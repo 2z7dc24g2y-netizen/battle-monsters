@@ -1620,6 +1620,9 @@ window.fbLeague = (function () {
       return { code: c, name: teams[c].name || '', score: k, acc: a ? r / a : 0, players: list.length };
     }).sort(function (x, y) { return y.score - x.score || y.acc - x.acc || (x.code < y.code ? -1 : 1); });
   }
+  /* 盟主任期紀錄：league/reigns/{開始時間} = { code, end（換旗時間，還在任為 null）, how（first 第一任 / week 週結算 / capture 打下） } */
+  function reignStart(D, f, how) { return D.ref('league/reigns/' + Number(f.since)).set({ code: f.code, end: null, how: how }); }
+  function reignEnd(D, since, t) { return D.ref('league/reigns/' + Number(since) + '/end').set(t); }
   /* 換週：第一個看到新的一週的人負責結算上一週；還沒有盟主時，上週積分第一名的班成為盟主 */
   function rollover(D, st) {
     var w = st.w, s = st.season;
@@ -1633,7 +1636,7 @@ window.fbLeague = (function () {
         var champ = st.flag ? st.flag.code : '';
         if (!champ && top && top.score > 0) {
           champ = top.code;
-          jobs.push(D.ref('league/flag').transaction(function (f) { if (f) return; return { code: top.code, since: now(), w: w, how: 'week' }; }).then(function (x) { if (x.committed) st.flag = x.snapshot.val(); }));
+          jobs.push(D.ref('league/flag').transaction(function (f) { if (f) return; return { code: top.code, since: now(), w: w, how: 'week' }; }).then(function (x) { if (x.committed) { st.flag = x.snapshot.val(); return reignStart(D, st.flag, 'week'); } }));
         }
         jobs.push(D.ref('league/hist/' + prev).set({ champ: champ, top: sc.slice(0, 5).map(function (o) { return { code: o.code, name: o.name, score: o.score }; }) }));
         jobs.push(D.ref('league/wk/' + addDays(prev, -7)).set(null));
@@ -1643,8 +1646,8 @@ window.fbLeague = (function () {
   }
   function load(role) {
     var D = db(role), w = weekOf(now());
-    return Promise.all(['cfg', 'teams', 'flag', 'season', 'wk/' + w, 'hit', 'hist/' + addDays(w, -7)].map(function (k) { return once(D, 'league/' + k); })).then(function (v) {
-      var st = { w: w, cfg: cfgOf(v[0]), teams: v[1] || {}, flag: v[2] || null, season: v[3] || null, wk: v[4] || {}, hit: v[5] || {}, last: v[6] || null };
+    return Promise.all(['cfg', 'teams', 'flag', 'season', 'wk/' + w, 'hit', 'hist/' + addDays(w, -7), 'reigns'].map(function (k) { return once(D, 'league/' + k); })).then(function (v) {
+      var st = { w: w, cfg: cfgOf(v[0]), teams: v[1] || {}, flag: v[2] || null, season: v[3] || null, wk: v[4] || {}, hit: v[5] || {}, last: v[6] || null, reigns: Object.keys(v[7] || {}).map(function (k) { return Object.assign({ start: Number(k) }, v[7][k]); }) };
       Object.keys(st.teams).forEach(function (c) { var t = st.teams[c]; t.def = arr(t.def); });
       return rollover(D, st).then(function (did) { return did ? once(D, 'league/flag').then(function (f) { st.flag = f || st.flag; return st; }) : st; }, function () { return st; });
     }).then(function (st) {
@@ -1673,7 +1676,7 @@ window.fbLeague = (function () {
   /* 規則：還沒有盟主時，第一個參加聯盟的班自動拿到旗子（第一任盟主） */
   function claimFirst(st, code) {
     if (st.flag) return Promise.resolve(false);
-    return FBX.dbT.ref('league/flag').transaction(function (f) { if (f) return; return { code: code, since: now(), w: st.w, how: 'first' }; }).then(function (x) { if (x.committed) st.flag = x.snapshot.val(); return !!x.committed; });
+    return FBX.dbT.ref('league/flag').transaction(function (f) { if (f) return; return { code: code, since: now(), w: st.w, how: 'first' }; }).then(function (x) { if (!x.committed) return false; st.flag = x.snapshot.val(); return reignStart(FBX.dbT, st.flag, 'first').then(function () { return true; }); });
   }
   function propose(code, seat, name) {
     name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, L.NAME);
@@ -1699,7 +1702,12 @@ window.fbLeague = (function () {
         return D.ref('league/flag').transaction(function (f) {
           if (!f || f.code !== o.target || Number(f.since) !== r) return;
           return { code: o.code, since: now(), w: w, from: o.target, how: 'capture' };
-        }).then(function (y) { if (y.committed) { out.captured = true; st.flag = y.snapshot.val(); } return reset(); });
+        }).then(function (y) {
+          if (!y.committed) return reset();
+          var old = Number(r), nf = y.snapshot.val(), t = Number(nf.since);
+          out.captured = true; st.flag = nf;
+          return reignEnd(D, old, t).then(function () { return reignStart(D, nf, 'capture'); }).then(reset);
+        });
       }
       out.cleared = true; return reset();
     }));
@@ -1857,16 +1865,30 @@ API.leagueEnd = function (S, p) {
   var asked = Math.max(0, Math.min(200, Number(p.asked) || 0)), right = Math.max(0, Math.min(asked, Number(p.right) || 0));
   return { win: win, quit: quit, counted: !!pd.go, xpGain: gain, events: ev, newEgg: newEgg, ko: ko, target: pd.target, asked: quit ? 0 : asked, right: quit ? 0 : right, me: pub_(st, a.cls), left: lgLeft_(S, st) };
 };
-/* 盟主班：每位學生每天 +100 經驗給夥伴（不占科學島的每日上限） */
+/* 盟主班福利（依任期計算，不設上限）：
+ *   每段任期每位學生每小時 +5 經驗（按時間累積，沒開 App 的時段下次開啟時補算，不會少）；
+ *   打下旗子（capture / week）的班，每位學生在任期開始時一次 +10 經驗。
+ *   p.reigns = 本班的任期 [{ start, end（null＝還在任）, win }]；每位學生的進度存在 ext.lgr，同一段時間不會重複領。 */
 API.leagueBonus = function (S, p) {
-  var a = authStudent_(S, p), st = a.st, x = ext_(st), today = S.today();
-  if (!p.champ || x.lgb === today) return { gain: 0, events: [], me: pub_(st, a.cls) };
-  var ms = monsOf_(st), li = leadOf_(st, ms), L = ms[li], ev = [];
-  if (!L.hatched) { var hi = -1; ms.forEach(function (m, i) { if (m.hatched && (hi < 0 || m.level > ms[hi].level)) hi = i; }); if (hi < 0) return { gain: 0, events: [], me: pub_(st, a.cls), egg: true }; li = hi; L = ms[li]; }
-  var pre = stageOf(L.level), ups = applyXp_(L, LEAGUE.CHAMP_XP); ev.push({ i: li, levelUps: ups, evolved: stageOf(L.level) > pre });
-  st.totalXp = (Number(st.totalXp) || 0) + LEAGUE.CHAMP_XP; x.lgb = today;
+  var a = authStudent_(S, p), st = a.st, x = ext_(st), t = Date.now(), HOUR = 3600000;
+  var ms = monsOf_(st), li = leadOf_(st, ms), L = ms[li];
+  var lg = x.lgr || {}, gain = 0, list = Array.isArray(p.reigns) ? p.reigns.slice(0, 60) : [];
+  var fresh = JSON.parse(JSON.stringify(lg));
+  list.forEach(function (r) {
+    if (!r || String(r.code) !== String(a.cls.code)) return;
+    var start = Number(r.start), end = r.end == null ? t : Math.min(Number(r.end), t);
+    if (!(start > 0) || start > t || !(end >= start)) return;
+    var key = String(Math.round(start)), e = fresh[key] || { x: 0, b: 0 };
+    var total = Math.floor((end - start) * 5 / HOUR), owed = total - (e.x || 0);
+    if (owed > 0) { gain += owed; e.x = total; }
+    if (r.win && !e.b) { e.b = 1; gain += 10; }
+    fresh[key] = e;
+  });
+  if (!gain) return { gain: 0, events: [], me: pub_(st, a.cls) };
+  if (!L.hatched) return { gain: 0, events: [], me: pub_(st, a.cls), egg: true };
+  var pre = stageOf(L.level), ups = applyXp_(L, gain), ev = [{ i: li, levelUps: ups, evolved: stageOf(L.level) > pre }];
+  st.totalXp = (Number(st.totalXp) || 0) + gain; x.lgr = fresh;
   var newEgg = grantEgg_(st, ms); setMons_(st, ms); S.saveStudent(st);
-  return { gain: LEAGUE.CHAMP_XP, events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
+  return { gain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
 };
-
 })();

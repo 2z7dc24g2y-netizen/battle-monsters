@@ -2496,9 +2496,10 @@ function leagueCard(force) {
       LG.pub[st.w] = 1;
       call('leagueDef', S.auth).then(function (d) { S.lgLeft = d.left; return window.fbLeague.publishDef('S', st, S.auth.code, d); }).then(renderLeagueCard).catch(function () { LG.pub[st.w] = 0; });
     }
-    if (st.flag && st.flag.code === S.auth.code && LG.bonus !== lgToday()) {
-      LG.bonus = lgToday();
-      call('leagueBonus', Object.assign({ champ: true }, S.auth)).then(function (r) {
+    var myReigns = (st.reigns || []).filter(function (r) { return r.code === S.auth.code; }).map(function (r) { return { start: r.start, end: r.end == null ? null : r.end, win: r.how !== 'first' }; });
+    if (myReigns.length && Date.now() - (LG.bonusAt || 0) > 60000) {
+      LG.bonusAt = Date.now();
+      call('leagueBonus', Object.assign({ reigns: myReigns }, S.auth)).then(function (r) {
         if (!r.gain) return;
         S.me = r.me; renderLab(true); toast('盟主班福利：理化獸 +' + r.gain + ' 經驗');
         r.events.forEach(function (ev) { if (ev.evolved) revealEvolve(r.me.mons[ev.i]); });
