@@ -2621,7 +2621,7 @@ function openLeagueT() {
       var b = this, on = !t.on; busy(b, true, '儲存中');
       window.fbLeague.setTeam('T', code, { on: on }).then(function () {
         if (!on) return;
-        return call('leagueTDef', { tok: S.tok, code: code }).then(function (d) { return window.fbLeague.publishDef('T', st, code, d); });
+        return window.fbLeague.claimFirst(st, code).then(function () { return call('leagueTDef', { tok: S.tok, code: code }); }).then(function (d) { return window.fbLeague.publishDef('T', st, code, d); });
       }).then(function () { toast(on ? '已參加對戰聯盟，學生的研究室會出現聯盟卡片' : '已退出對戰聯盟'); go(); }).catch(function (e) { toast(rulesMsg(e).replace('同學對戰', '對戰聯盟')); busy(b, false); });
     };
     lgBindApprove(st, go);

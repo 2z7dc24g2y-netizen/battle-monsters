@@ -1670,6 +1670,11 @@ window.fbLeague = (function () {
     return db(role).ref('league/teams/' + code).update(o).then(function () { st.teams[code] = Object.assign(t, o); return true; });
   }
   function setTeam(role, code, o) { return db(role).ref('league/teams/' + code).update(o); }
+  /* 規則：還沒有盟主時，第一個參加聯盟的班自動拿到旗子（第一任盟主） */
+  function claimFirst(st, code) {
+    if (st.flag) return Promise.resolve(false);
+    return FBX.dbT.ref('league/flag').transaction(function (f) { if (f) return; return { code: code, since: now(), w: st.w, how: 'first' }; }).then(function (x) { if (x.committed) st.flag = x.snapshot.val(); return !!x.committed; });
+  }
   function propose(code, seat, name) {
     name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, L.NAME);
     if (!name) return Promise.reject(new Error('請輸入隊名。'));
@@ -1700,7 +1705,7 @@ window.fbLeague = (function () {
     }));
     return Promise.all(jobs).then(function () { return out; });
   }
-  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
+  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
 })();
 window.HATCH_FB = true;
 
