@@ -1593,6 +1593,7 @@ window.fbDiary = {
 };
 /* ---------- 理化獸對戰聯盟（Firebase：league/） ----------
  * league/cfg                      網管設定 { from, to（台灣時間幾點到幾點開放）, qnat, qsubj }
+ * league/pubChamp                 首頁公開的盟主資料（任何人可讀）{ code, name, since, def }
  * league/lock/{目標班}/{位置}        挑戰中鎖定 { by, t }
  * league/teams/{班}               { on（老師開關）, name（審核過的隊名）, pend（學生提的隊名）, def（防守 5 隻）, defW（哪一週選的）, n（人數） }
  * league/flag                     目前盟主 { code, since, w }
@@ -1679,6 +1680,17 @@ window.fbLeague = (function () {
     });
     out.busy = busy; return out;
   }
+  /* 首頁公開的盟主資料（還沒登入也看得到）：league/pubChamp = { code, name, since, def } */
+  var PUBK = '';
+  function publishChamp(st) {
+    var f = st && st.flag, t = f && st.teams[f.code];
+    if (!f || !t || !t.on || !(t.def || []).length) return Promise.resolve(false);
+    var k = f.code + '|' + f.since + '|' + (t.defW || '') + '|' + t.def.length + '|' + (t.name || '');
+    if (PUBK === k) return Promise.resolve(false);
+    PUBK = k;
+    return FBX.dbT.ref('league/pubChamp').set({ code: f.code, name: t.name || '', since: Number(f.since) || 0, def: t.def.map(function (m) { return { el: m.el, stage: m.stage, mon: m.mon, lv: m.lv, seat: m.seat || 0, nm: m.nm || '' }; }) }).then(function () { return true; }, function () { PUBK = ''; return false; });
+  }
+  function readChamp() { return FBX.dbT.ref('league/pubChamp').once('value').then(function (x) { return x.val(); }); }
   function acquire(target, slots, by) {
     var D = FBX.dbT, got = [];
     return Promise.all(slots.map(function (i) {
@@ -1737,7 +1749,7 @@ window.fbLeague = (function () {
     }));
     return Promise.all(jobs).then(function () { return out; });
   }
-  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, acquire: acquire, release: release, lockedBy: lockedBy, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
+  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, publishChamp: publishChamp, readChamp: readChamp, acquire: acquire, release: release, lockedBy: lockedBy, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
 })();
 window.HATCH_FB = true;
 
