@@ -332,6 +332,10 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .xmsg{font-family:var(--f-display);color:#d6342c!important;font-size:clamp(18px,2vw,24px)!important}
 .xhat{position:absolute;top:-4%;left:50%;width:34%;transform:translateX(-30%) rotate(-12deg);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.xlights i{animation:none}}
+.hthrone{max-width:560px;margin:16px auto 0;position:relative;z-index:2}
+.hthrone .lgx-throne{margin:0;cursor:pointer;text-align:center}
+.hthrone .lgx-fig{position:relative}.hthrone .xhat{position:absolute;top:-6px;left:-4px;width:34%;rotate:-14deg;pointer-events:none;z-index:2}
+.hthrone .lgx-team{gap:4px}.hthrone .lgx-fig figcaption b{font-size:11px;color:#fff}.hthrone .lgx-fig figcaption span{font-size:10px}
 .hcar{position:relative;max-width:520px;margin:14px auto 0;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px}
 .hc-view{overflow:hidden;touch-action:pan-y;cursor:pointer;border-radius:22px;outline:none}
 .hc-view:focus-visible{box-shadow:0 0 0 3px var(--accent,#e0a526)}
@@ -1105,33 +1109,18 @@ function openDex(k) {
   openOv('<div class="ov-head"><h2>怪獸圖鑑</h2><button class="x" aria-label="關閉">×</button></div>' + dexHtml(), 'wide');
   var c = k && document.getElementById('dex-' + k); if (c) setTimeout(function () { c.scrollIntoView({ block: 'center' }); c.style.boxShadow = '0 0 0 3px var(--accent,#e0a526)'; }, 30);
 }
-/* 首頁：一次展示一隻怪獸，左右滑動或按箭頭切換；點一下打開完整圖鑑 */
+/* 首頁：盟主王座風格——五系進化體站成一排，點一下打開完整圖鑑 */
 var HC = { i: 0, list: [] };
 function renderHome() {
-  HC.list = []; ORDER_.forEach(function (k) { [1, 2, 3].forEach(function (st) { HC.list.push({ k: k, s: st }); }); });
-  var chev = function (d) { return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
   var hat = xmasOn() ? '<svg class="xhat" viewBox="0 0 60 44" aria-hidden="true"><path d="M6 36C14 14 30 4 50 10c-6 4-8 10-6 22z" fill="#d6342c"/><circle cx="51" cy="9" r="6" fill="#fff"/><rect x="2" y="32" width="46" height="10" rx="5" fill="#fff"/></svg>' : '';
-  $('#home-orbs').className = 'hcar';
-  $('#home-orbs').innerHTML = '<button class="hc-nav" id="hc-prev" aria-label="上一隻">' + chev(-1) + '</button>' +
-    '<div class="hc-view" id="hc-view" role="button" tabindex="0" aria-label="打開完整怪獸圖鑑"><div class="hc-track" id="hc-track">' +
-    HC.list.map(function (x, i) { var e = EL[x.k]; return '<figure class="hc-card" aria-hidden="' + (i !== HC.i) + '"><div class="hc-art"><img src="' + STAND[x.k + x.s] + '" alt="' + e.stages[x.s - 1] + '" class="el-' + x.k + '" draggable="false">' + (hat && x.s === 1 ? hat : '') + '</div>' +
-      '<figcaption><b>' + e.stages[x.s - 1] + '</b><span class="row" style="justify-content:center;gap:6px">' + elPill(x.k) + '<small>' + ['幼年體', '成長體', '進化體'][x.s - 1] + '・' + e.trait + '</small></span></figcaption></figure>'; }).join('') +
-    '</div></div><button class="hc-nav" id="hc-next" aria-label="下一隻">' + chev(1) + '</button>' +
-    '<div class="hc-dots" aria-hidden="true">' + HC.list.map(function () { return '<i></i>'; }).join('') + '</div><div class="hc-hint">左右滑動看下一隻・點一下看完整圖鑑</div>';
-  var go = function (d) { HC.i = (HC.i + d + HC.list.length) % HC.list.length; hcMove(); };
-  $('#hc-prev').onclick = function () { go(-1); }; $('#hc-next').onclick = function () { go(1); };
-  var v = $('#hc-view'), x0 = null, y0 = 0, dx = 0, moved = false;
-  v.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; });
-  v.addEventListener('pointermove', function (e) {
-    if (x0 === null) return; dx = e.clientX - x0;
-    if (!moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) moved = true;
-    if (moved) $('#hc-track').style.transform = 'translateX(calc(' + (-HC.i * 100) + '% + ' + dx + 'px))', $('#hc-track').style.transition = 'none';
-  });
-  var end = function () { if (x0 === null) return; x0 = null; $('#hc-track').style.transition = ''; if (moved && Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else hcMove(); };
-  v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end); v.addEventListener('pointerleave', end);
-  v.addEventListener('click', function () { if (moved) { moved = false; return; } openDex(HC.list[HC.i].k); });
-  v.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDex(HC.list[HC.i].k); } });
-  hcMove();
+  var flag = typeof LG_FLAG !== 'undefined' ? LG_FLAG : '';
+  $('#home-orbs').className = 'hthrone';
+  $('#home-orbs').innerHTML = '<div class="lgx-throne" id="home-throne" role="button" tabindex="0" aria-label="打開完整怪獸圖鑑"><span class="lgx-tag">' + flag + '盟主王座</span>' +
+    '<div class="lgx-cname">五系怪獸・終極進化</div>' +
+    '<div class="lgx-team">' + ORDER_.map(function (k) { var e = EL[k]; return '<figure class="lgx-fig"><img src="' + STAND[k + 3] + '" alt="' + e.stages[2] + '" class="el-' + k + '" draggable="false">' + hat + '<figcaption><b>' + e.stages[2] + '</b><span>' + e.name + '系</span></figcaption></figure>'; }).join('') + '</div>' +
+    '<div class="hc-hint" style="color:#ffe3a3">點一下看完整怪獸圖鑑</div></div>';
+  var tr = $('#home-throne'); tr.onclick = function () { openDex(); };
+  tr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDex(); } };
   $('#dex-open').onclick = function () { openDex(); };
   $('#diary-open').onclick = function () { openDiary(); };
   xmasHome();
@@ -1142,11 +1131,6 @@ function renderHome() {
   }
 }
 
-function hcMove() {
-  var t = $('#hc-track'); if (!t) return; t.style.transform = 'translateX(' + (-HC.i * 100) + '%)';
-  t.querySelectorAll('.hc-card').forEach(function (c, i) { c.setAttribute('aria-hidden', i !== HC.i); });
-  document.querySelectorAll('.hc-dots i').forEach(function (d, i) { d.className = i === HC.i ? 'on' : ''; });
-}
 
 /* ---------- 開發者日記（所有人可看；網管登入後可以發文、編輯、刪除） ---------- */
 var DIARY_TAG = { dev: '開發者', admin: '網管', sys: '系統公告' };
@@ -1210,11 +1194,11 @@ function diaryEdit(o) {
   };
 }
 
-/* ---------- 聖誕節（每年 12/1～12/31，台灣時間；網址加 ?xmas=1 或 ?xmas=0 可強制開關） ---------- */
+/* ---------- 聖誕節（每年 11/20～12/31，台灣時間；網址加 ?xmas=1 或 ?xmas=0 可強制開關） ---------- */
 function xmasOn() {
   var q = /[?&]xmas=([01])/.exec(location.search); if (q) return q[1] === '1';
   var md; try { md = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { var d = new Date(); md = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  return md >= '12-01' && md <= '12-31';
+  return md >= '11-20' && md <= '12-31';
 }
 function xmasHome() {
   if (!xmasOn() || $('#xmas-tree')) return;
