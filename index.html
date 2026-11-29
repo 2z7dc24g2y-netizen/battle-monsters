@@ -1117,7 +1117,7 @@ function renderHome() {
   $('#home-orbs').className = 'hthrone';
   $('#home-orbs').innerHTML = '<div class="lgx-throne" id="home-throne" role="button" tabindex="0" aria-label="打開完整怪獸圖鑑"><span class="lgx-tag">' + flag + '盟主王座</span>' +
     '<div class="lgx-cname">五系怪獸・終極進化</div>' +
-    '<div class="lgx-team">' + ORDER_.map(function (k) { var e = EL[k]; return '<figure class="lgx-fig"><img src="' + STAND[k + 3] + '" alt="' + e.stages[2] + '" class="el-' + k + '" draggable="false">' + hat + '<figcaption><b>' + e.stages[2] + '</b><span>' + e.name + '系</span></figcaption></figure>'; }).join('') + '</div>' +
+    '<div class="lgx-team">' + ORDER_.map(function (k) { var e = EL[k]; return '<figure class="lgx-fig"><img src="' + STAND[k + 3] + '" alt="' + e.stages[2] + '" class="el-' + k + '" draggable="false"><figcaption><b>' + e.stages[2] + '</b><span>' + e.name + '系</span></figcaption></figure>'; }).join('') + '</div>' +
     '<div class="hc-hint" style="color:#ffe3a3">點一下看完整怪獸圖鑑</div></div>';
   var tr = $('#home-throne'); tr.onclick = function () { openDex(); };
   tr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDex(); } };
