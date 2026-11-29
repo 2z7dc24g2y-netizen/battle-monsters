@@ -792,6 +792,67 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 .lg-rank .r{display:grid;grid-template-columns:44px 1fr auto auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
 .lg-rank .r span:nth-child(2){display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
 .lg-rank .r.me{box-shadow:inset 0 0 0 2px var(--accent,#e0a526)}.lg-rank .r.off{opacity:.5}
+/* ===== 對戰聯盟（遊戲風格） ===== */
+.ov.lgx .ov-box{padding:0;gap:0;overflow-x:hidden;background:radial-gradient(130% 55% at 50% 0,#4a2f8f 0,#1b1436 52%,#0e0a1f 100%);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 80px -30px #000}
+.ov.lgx .ov-box>*{flex-shrink:0}
+.lgx-hero{position:relative;padding:22px 16px 14px;text-align:center;overflow:hidden}
+.lgx-hero::before{content:"";position:absolute;inset:-40% -20% auto;height:180%;background:repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,210,90,.08) 0 6deg,transparent 6deg 18deg);animation:lgxspin 40s linear infinite;pointer-events:none;-webkit-mask-image:radial-gradient(60% 50% at 50% 30%,#000,transparent);mask-image:radial-gradient(60% 50% at 50% 30%,#000,transparent)}
+@keyframes lgxspin{to{transform:rotate(360deg)}}
+.lgx-hero .x{position:absolute;top:12px;right:12px;z-index:2}
+.lgx-sub{position:relative;font-size:11px;letter-spacing:.42em;color:#b6a6ec;font-weight:700}
+.lgx-hero h2{position:relative;margin:2px 0 0;font-size:clamp(30px,8.4vw,42px);letter-spacing:.06em;line-height:1.15;background:linear-gradient(#fffbe0,#ffd34d 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4a1f00) drop-shadow(0 0 22px rgba(255,190,60,.5))}
+.lgx-stats{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.lgx-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:8px 4px 7px;backdrop-filter:blur(4px)}
+.lgx-stat b{display:block;font-family:var(--f-num);font-size:24px;line-height:1.1;color:#fff}
+.lgx-stat span{font-size:11px;color:#c3b8ee}
+.lgx-stat.hot b{color:#ffd34d;text-shadow:0 0 12px rgba(255,211,77,.6)}
+.lgx-stat.off b{color:#8a80ad}
+.lgx-throne{position:relative;margin:4px 14px 16px;padding:18px 14px 16px;border-radius:26px;text-align:center;overflow:hidden;color:#fff;
+  background:linear-gradient(165deg,#7a4a0e,#3a2306 55%,#1f1404);box-shadow:0 0 0 2px #ffd34d,0 0 34px rgba(255,200,60,.4),inset 0 0 50px rgba(255,200,60,.18)}
+.lgx-throne::before{content:"";position:absolute;left:50%;top:38%;width:240%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgba(255,226,140,.13) 0 8deg,transparent 8deg 24deg);animation:lgxspin 26s linear infinite;pointer-events:none}
+.lgx-throne>*{position:relative}
+.lgx-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;background:linear-gradient(#ffe48a,#e0a526);color:#3a2207;font-weight:900;font-size:13px;letter-spacing:.12em;box-shadow:0 3px 0 #8a5a10}
+.lgx-tag .lg-flag{width:18px;height:18px;animation:lgxwave 1.6s ease-in-out infinite;transform-origin:20% 90%}
+@keyframes lgxwave{50%{transform:rotate(-8deg) skewY(-4deg)}}
+.lgx-cname{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,8vw,38px);margin:8px 0 0;color:#ffe9a8;text-shadow:0 3px 0 #4a2a00,0 0 18px rgba(255,200,80,.6);overflow-wrap:anywhere}
+.lgx-team{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:6px 0 4px;min-height:64px}
+.lgx-team img{width:19%;max-width:72px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5));animation:lgxbob 2.4s ease-in-out infinite}
+.lgx-team img:nth-child(2){animation-delay:-.5s}.lgx-team img:nth-child(3){animation-delay:-1s}.lgx-team img:nth-child(4){animation-delay:-1.5s}.lgx-team img:nth-child(5){animation-delay:-2s}
+.lgx-team img.off,.lgx-mini img.off{filter:grayscale(1) brightness(.45);opacity:.6;animation:none}
+@keyframes lgxbob{50%{transform:translateY(-5px)}}
+.lgx-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffe3a3;margin:2px 4px 12px}
+.lgx-bar{flex:1;height:8px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.lgx-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff5c3d,#ffd34d);box-shadow:0 0 10px rgba(255,140,60,.8)}
+.lgx-big{all:unset;box-sizing:border-box;display:block;width:100%;padding:14px;border-radius:16px;cursor:pointer;font-family:var(--f-display);font-size:22px;letter-spacing:.12em;color:#fff;text-align:center;
+  background:linear-gradient(#ff8a5c,#e8443a);box-shadow:0 5px 0 #8e2117,0 0 22px rgba(255,90,60,.55);animation:lgxpulse 1.6s ease-in-out infinite}
+.lgx-big:active{transform:translateY(4px);box-shadow:0 1px 0 #8e2117}
+.lgx-big[disabled]{animation:none;background:#4a3a2a;box-shadow:0 4px 0 #2a1f14;color:#c9b89a;font-size:16px;letter-spacing:0;cursor:default}
+@keyframes lgxpulse{50%{box-shadow:0 5px 0 #8e2117,0 0 34px rgba(255,110,60,.95)}}
+.lgx-mine-note{padding:10px;border-radius:14px;background:rgba(255,211,77,.15);color:#ffe9a8;font-weight:700;font-size:14px}
+.lgx-h{display:flex;align-items:center;gap:8px;margin:0 16px 8px;font-family:var(--f-display);font-size:18px;color:#d9cffb;letter-spacing:.08em}
+.lgx-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.3),transparent)}
+.lgx-list{display:flex;flex-direction:column;gap:10px;padding:0 14px}
+.lgx-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 10px 10px 10px;border-radius:18px;color:#fff;
+  background:linear-gradient(100deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1)}
+.lgx-card.mine{border-color:#5fb2f0;box-shadow:0 0 18px rgba(95,178,240,.35),inset 0 0 0 1px #5fb2f0;background:linear-gradient(100deg,rgba(95,178,240,.22),rgba(95,178,240,.04))}
+.lgx-rk{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:19px;background:#2d2556;color:#cfc6f5}
+.lgx-rk.r1{background:linear-gradient(#ffe48a,#d9971f);color:#3a2207}.lgx-rk.r2{background:linear-gradient(#f2f4f8,#9aa3b5);color:#1f2433}.lgx-rk.r3{background:linear-gradient(#ffc69a,#b26a33);color:#2d1606}
+.lgx-nm{display:flex;align-items:center;gap:6px;font-weight:900;font-size:16px;min-width:0}
+.lgx-nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgx-you{flex:none;font-size:10px;font-weight:900;letter-spacing:.1em;padding:1px 6px;border-radius:6px;background:#5fb2f0;color:#06213a}
+.lgx-meta{font-size:12px;color:#b9aee0}
+.lgx-mini{display:flex;gap:0;margin:2px 0 3px}
+.lgx-mini img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+.lgx-card .lgx-bar{height:5px}
+.lgx-go{all:unset;box-sizing:border-box;min-width:68px;min-height:48px;padding:0 12px;border-radius:14px;cursor:pointer;display:grid;place-items:center;font-family:var(--f-display);font-size:17px;color:#fff;
+  background:linear-gradient(#5fb2f0,#2f74c8);box-shadow:0 4px 0 #1b4a85}
+.lgx-go:active{transform:translateY(3px);box-shadow:0 1px 0 #1b4a85}
+.lgx-go[disabled]{background:rgba(255,255,255,.08);box-shadow:none;color:#8f86b5;font-family:inherit;font-size:11px;line-height:1.3;text-align:center;max-width:76px;cursor:default}
+.lgx-rules{margin:16px 14px 18px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);color:#c3b8ee;font-size:13px;line-height:1.7}
+.lgx-rules summary{cursor:pointer;font-weight:700;color:#e4dcff}
+.lgx-rules ul{margin:6px 0 0;padding-left:18px}
+.lgx-last{text-align:center;font-size:12px;color:#b6a6ec;margin:-6px 0 12px}
+@media (prefers-reduced-motion:reduce){.lgx-hero::before,.lgx-throne::before,.lgx-team img,.lgx-big,.lgx-tag .lg-flag{animation:none}}
 @media (max-width:420px){.lg-sea{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.lg-rank .r{grid-template-columns:34px 1fr auto;}.lg-rank .r>:last-child{grid-column:2/-1}}
 </style>
 
@@ -2534,33 +2595,51 @@ function lgNameOv() {
   };
 }
 /* 聯盟島：每班一座小島，盟主插旗 */
-function lgIsle(st, code, mine) {
-  var t = st.teams[code], champ = st.flag && st.flag.code === code, rk = lgRank(st, code);
-  var down = mine ? [] : window.fbLeague.hits(st, code, S.auth.code), def = t.def || [];
-  var icons = def.map(function (m, i) { var off = down.indexOf(i) >= 0; return '<img src="' + STAND[m.el + m.stage] + '" alt="' + esc(m.mon) + (off ? '（已擊倒）' : '') + '" class="' + (off ? 'off' : '') + '">'; }).join('');
+function lgState(st, code, mine) {
+  var t = st.teams[code] || {}, def = t.def || [], down = mine ? [] : window.fbLeague.hits(st, code, S.auth.code);
   var foes = mine ? [] : window.fbLeague.foes(st, code, S.auth.code), left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft;
-  var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : left <= 0 ? '今天的場數打完了' : !foes.length ? '已全部擊倒' : '';
-  return '<div class="lg-isle' + (champ ? ' champ' : '') + (mine ? ' mine' : '') + '">' +
-    '<svg class="lg-land" viewBox="0 0 120 56" aria-hidden="true"><ellipse cx="60" cy="40" rx="56" ry="14" fill="#e9d29a"/><ellipse cx="60" cy="34" rx="46" ry="12" fill="#7cc36b"/><ellipse cx="44" cy="30" rx="16" ry="6" fill="#93d37f"/></svg>' +
-    (champ ? '<div class="lg-crown">' + LG_FLAG + '<b>盟主</b></div>' : '') +
-    '<div class="lg-def">' + (icons || '<span class="small muted">還沒有防守隊</span>') + '</div>' +
-    '<b class="lg-nm">' + esc(lgName(st, code)) + '</b>' +
-    '<span class="small muted">' + (rk ? '第 ' + rk.n + ' 名・' + rk.o.score + ' 分' : '') + (mine ? '・我們班' : def.length ? '・本輪擊倒 ' + down.length + '/' + def.length : '') + '</span>' +
-    (mine ? '' : '<button class="btn sm' + (champ ? ' orange' : '') + '" data-lg="' + esc(code) + '"' + (why ? ' disabled' : '') + '>' + (why || (champ ? '挑戰盟主' : '挑戰')) + '</button>') + '</div>';
+  var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : left <= 0 ? '今天打完了' : !foes.length ? '已全部擊倒' : '';
+  var imgs = function (cls) { return def.map(function (m, i) { var off = down.indexOf(i) >= 0; return '<img src="' + STAND[m.el + m.stage] + '" alt="' + esc(m.mon) + (off ? '（已擊倒）' : '') + '"' + (off ? ' class="off"' : '') + '>'; }).join(''); };
+  return { def: def, down: down, why: why, imgs: imgs, pct: def.length ? Math.round(down.length / def.length * 100) : 0 };
+}
+function lgThrone(st, code, mine) {
+  var g = lgState(st, code, mine);
+  return '<div class="lgx-throne"><span class="lgx-tag">' + LG_FLAG + '盟主王座</span>' +
+    '<div class="lgx-cname">' + esc(lgName(st, code)) + '</div>' +
+    '<div class="lgx-team">' + (g.imgs() || '<span class="small" style="color:#ffe3a3">防守隊集結中…</span>') + '</div>' +
+    (mine ? '<div class="lgx-mine-note">我們班正在守護王座！每位同學每小時 +5 經驗</div>'
+      : '<div class="lgx-prog"><span>攻破進度</span><div class="lgx-bar"><i style="width:' + g.pct + '%"></i></div><b class="num">' + g.down.length + '/' + (g.def.length || window.fbLeague.L.DEF) + '</b></div>' +
+        '<button class="lgx-big" data-lg="' + esc(code) + '"' + (g.why ? ' disabled' : '') + '>' + (g.why || '挑戰盟主') + '</button>') + '</div>';
+}
+function lgCard(st, code, mine) {
+  var g = lgState(st, code, mine), rk = lgRank(st, code), n = rk ? rk.n : 0;
+  return '<div class="lgx-card' + (mine ? ' mine' : '') + '"><div class="lgx-rk' + (n && n <= 3 ? ' r' + n : '') + '">' + (n || '–') + '</div>' +
+    '<div style="min-width:0"><div class="lgx-nm"><span>' + esc(lgName(st, code)) + '</span>' + (mine ? '<i class="lgx-you">我們班</i>' : '') + '</div>' +
+    '<div class="lgx-mini">' + g.imgs() + '</div>' +
+    '<div class="lgx-meta">' + (rk ? rk.o.score + ' 分・答對 ' + (rk.o.score || rk.o.acc ? Math.round(rk.o.acc * 100) + '%' : '–') : '尚無成績') + (mine || !g.def.length ? '' : '・擊倒 ' + g.down.length + '/' + g.def.length) + '</div></div>' +
+    (mine ? '' : '<button class="lgx-go" data-lg="' + esc(code) + '"' + (g.why ? ' disabled' : '') + '>' + (g.why || '挑戰') + '</button>') + '</div>';
 }
 function openLeague() {
   var draw = function () {
-    var st = LG.st, mine = S.auth.code, codes = Object.keys(st.teams).filter(function (c) { return st.teams[c].on; });
-    codes.sort(function (a, b) { var f = st.flag ? st.flag.code : ''; return (b === f) - (a === f) || (b === mine) - (a === mine) || ((lgRank(st, a) || { n: 99 }).n - (lgRank(st, b) || { n: 99 }).n); });
-    var left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft, last = st.last;
-    openOv('<div class="ov-head"><h2>理化獸對戰聯盟</h2><button class="x" aria-label="關閉">×</button></div>' +
-      '<p class="small muted" style="margin:0">本週 ' + lgMD(st.w) + '～' + lgMD(window.fbLeague.addDays(st.w, 6)) + '（週日 24:00 結算）・開放 ' + lgHours(st.cfg) + '・今天還能打 ' + left + ' 場。每場最多面對 ' + window.fbLeague.L.FOES + ' 隻防守獸，雙方統一 Lv' + window.fbLeague.L.LV + '、不算服裝，比答題。擊倒的防守獸會記在全班，打下盟主班全部防守獸就換旗。</p>' +
-      (last && last.champ ? '<p class="small" style="margin:0">上週盟主：<b>' + esc(lgName(st, last.champ)) + '</b></p>' : '') +
-      '<div class="lg-sea">' + codes.map(function (c) { return lgIsle(st, c, c === mine); }).join('') + '</div>' +
-      '<h3 style="margin:4px 0 0">本週排名</h3><div class="lg-rank">' + (st.scores.length ? st.scores.map(function (o, i) {
-        return '<div class="r' + (o.code === mine ? ' me' : '') + '"><b class="num">' + (i + 1) + '</b><span>' + (st.flag && st.flag.code === o.code ? LG_FLAG : '') + esc(lgName(st, o.code)) + '</span><span class="num">' + o.score + ' 分</span><span class="small muted num">答對 ' + (o.score || o.acc ? Math.round(o.acc * 100) + '%' : '–') + '</span></div>';
-      }).join('') : '<p class="muted small">還沒有班級參賽。</p>') + '</div>' +
-      '<p class="small muted" style="margin:0">班級分數＝本週擊倒防守獸數前 ' + window.fbLeague.L.TOP + ' 名同學的加總，同分比答對率。</p>', 'wide');
+    var st = LG.st, mine = S.auth.code, champ = st.flag && st.teams[st.flag.code] && st.teams[st.flag.code].on ? st.flag.code : '';
+    var codes = Object.keys(st.teams).filter(function (c) { return st.teams[c].on && c !== champ; });
+    codes.sort(function (a, b) { return ((lgRank(st, a) || { n: 99 }).n - (lgRank(st, b) || { n: 99 }).n) || (a < b ? -1 : 1); });
+    var left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft, last = st.last, L = window.fbLeague.L;
+    var endT = new Date(st.end + 'T00:00:00+08:00').getTime(), rem = Math.max(0, endT - (window.fbNow ? window.fbNow() : Date.now()));
+    var dd = Math.floor(rem / 864e5), hh = Math.floor(rem % 864e5 / 36e5);
+    openOv('<div class="lgx-hero"><button class="x" aria-label="關閉">×</button><div class="lgx-sub">SEASON ' + lgMD(st.w) + '</div><h2>理化獸對戰聯盟</h2>' +
+      '<div class="lgx-stats"><div class="lgx-stat' + (left > 0 ? ' hot' : ' off') + '"><b>' + left + '</b><span>今天剩餘場數</span></div>' +
+      '<div class="lgx-stat"><b>' + (dd ? dd + '<small style="font-size:13px">天</small>' : '') + hh + '<small style="font-size:13px">時</small></b><span>距離本週結算</span></div>' +
+      '<div class="lgx-stat' + (st.open ? ' hot' : ' off') + '"><b style="font-size:18px;line-height:1.45">' + (st.open ? '開戰中' : '休戰中') + '</b><span>' + lgHours(st.cfg) + '</span></div></div></div>' +
+      (last && last.champ ? '<div class="lgx-last">上週盟主：' + esc(lgName(st, last.champ)) + '</div>' : '') +
+      (champ ? lgThrone(st, champ, champ === mine) : '<div class="lgx-throne"><span class="lgx-tag">' + LG_FLAG + '盟主王座</span><div class="lgx-cname">虛位以待</div><div class="lgx-mine-note" style="margin-top:8px">還沒有盟主，系統會先把旗子交給積分最高的班。</div></div>') +
+      '<div class="lgx-h">挑戰者</div><div class="lgx-list">' + (codes.length ? codes.map(function (c) { return lgCard(st, c, c === mine); }).join('') : '<p class="small" style="color:#b9aee0;margin:0">還沒有其他班級參賽。</p>') + '</div>' +
+      '<details class="lgx-rules"><summary>規則說明</summary><ul>' +
+      '<li>每人每天可打 ' + L.PER_DAY + ' 場，每場最多面對 ' + L.FOES + ' 隻防守獸。</li>' +
+      '<li>雙方統一 Lv' + L.LV + '、不算服裝，比的是答題。</li>' +
+      '<li>擊倒的防守獸算全班的；打下盟主班全部 ' + L.DEF + ' 隻就換旗。</li>' +
+      '<li>打下旗子的班每位同學 +10 經驗；當盟主期間每小時 +5 經驗。</li>' +
+      '<li>班級分數＝本週擊倒數前 ' + L.TOP + ' 名同學加總，同分比答對率；週日 24:00 結算。</li></ul></details>', 'wide lgx');
     $('#ov-box').querySelectorAll('[data-lg]').forEach(function (b) { b.onclick = function () { lgChallenge(b.dataset.lg, b); }; });
   };
   if (LG.st && Date.now() - LG.at < 15000) draw();
