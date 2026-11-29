@@ -2476,13 +2476,13 @@ function renderLeagueCard() {
     '<div class="lg-champ">' + (champ ? LG_FLAG + '<span>盟主：<b>' + esc(lgName(st, champ)) + '</b>' + (champ === code ? '（就是我們班！每天每人 +' + window.fbLeague.L.CHAMP_XP + ' 經驗）' : '') + '</span>' : '<span>還沒有盟主：本週積分第一名的班級，週日結算後成為第一任盟主。</span>') + '</div>' +
     '<div class="small">我們的隊名：' + nameRow + ' <button class="btn ghost sm" id="lg-nm">' + (me.name || me.pend ? '改隊名' : '取隊名') + '</button></div>' +
     '<div class="small muted">本週 ' + lgMD(st.w) + '～' + lgMD(window.fbLeague.addDays(st.w, 6)) + '・' + (rk ? '我們班第 ' + rk.n + ' 名（' + rk.o.score + ' 分）' : '還沒有成績') + '・開放 ' + lgHours(st.cfg) + '・題目：' + esc(lgSubj(st.cfg)) + '</div>' +
-    '<div class="row"><button class="btn big" id="lg-go">進入聯盟島</button>' + (st.open ? '' : '<span class="small muted">現在不是開放時間</span>') + '</div>';
+    '<div class="row"><button class="btn big" id="lg-go">進入對戰聯盟</button>' + (st.open ? '' : '<span class="small muted">現在不是開放時間</span>') + '</div>';
   $('#lg-go').onclick = function () { openLeague(); };
   $('#lg-nm').onclick = function () { lgNameOv(); };
 }
 function lgNameOv() {
   openOv('<div class="ov-head"><h2>幫我們班取隊名</h2><button class="x" aria-label="關閉">×</button></div>' +
-    '<p class="small muted" style="margin:0">隊名會顯示在聯盟島上，其他班級都看得到。最多 ' + window.fbLeague.L.NAME + ' 個字，老師審核通過才會換上。不要用同學的名字。</p>' +
+    '<p class="small muted" style="margin:0">隊名會顯示在對戰聯盟裡，其他班級都看得到。最多 ' + window.fbLeague.L.NAME + ' 個字，老師審核通過才會換上。不要用同學的名字。</p>' +
     '<label class="f">隊名<input type="text" id="lg-nmi" maxlength="' + window.fbLeague.L.NAME + '" placeholder="例如：雷霆實驗室"></label>' +
     '<div class="err" id="lg-nme" hidden></div><div><button class="btn green" id="lg-nmok">送出給老師審核</button></div>');
   $('#lg-nmok').onclick = function () {
@@ -2511,7 +2511,7 @@ function openLeague() {
     var st = LG.st, mine = S.auth.code, codes = Object.keys(st.teams).filter(function (c) { return st.teams[c].on; });
     codes.sort(function (a, b) { var f = st.flag ? st.flag.code : ''; return (b === f) - (a === f) || (b === mine) - (a === mine) || ((lgRank(st, a) || { n: 99 }).n - (lgRank(st, b) || { n: 99 }).n); });
     var left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft, last = st.last;
-    openOv('<div class="ov-head"><h2>理化獸對戰聯盟島</h2><button class="x" aria-label="關閉">×</button></div>' +
+    openOv('<div class="ov-head"><h2>理化獸對戰聯盟</h2><button class="x" aria-label="關閉">×</button></div>' +
       '<p class="small muted" style="margin:0">本週 ' + lgMD(st.w) + '～' + lgMD(window.fbLeague.addDays(st.w, 6)) + '（週日 24:00 結算）・開放 ' + lgHours(st.cfg) + '・今天還能打 ' + left + ' 場。每場最多面對 ' + window.fbLeague.L.FOES + ' 隻防守獸，雙方統一 Lv' + window.fbLeague.L.LV + '、不算服裝，比答題。擊倒的防守獸會記在全班，打下盟主班全部防守獸就換旗。</p>' +
       (last && last.champ ? '<p class="small" style="margin:0">上週盟主：<b>' + esc(lgName(st, last.champ)) + '</b></p>' : '') +
       '<div class="lg-sea">' + codes.map(function (c) { return lgIsle(st, c, c === mine); }).join('') + '</div>' +
