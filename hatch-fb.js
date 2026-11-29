@@ -1651,6 +1651,12 @@ window.fbLeague = (function () {
       Object.keys(st.teams).forEach(function (c) { var t = st.teams[c]; t.def = arr(t.def); });
       return rollover(D, st).then(function (did) { return did ? once(D, 'league/flag').then(function (f) { st.flag = f || st.flag; return st; }) : st; }, function () { return st; });
     }).then(function (st) {
+      /* 還沒有盟主、但已有班參加：先把旗子給本週積分最高的班（同分依班號），讓大家有防守隊可以打 */
+      if (st.flag) return st;
+      var top = scores(st.wk, st.teams)[0];
+      if (!top) return st;
+      return claimFirst(st, top.code).then(function () { return st; }, function () { return st; });
+    }).then(function (st) {
       st.open = isOpen(st.cfg); st.scores = scores(st.wk, st.teams); st.end = addDays(w, 7); return st;
     });
   }
