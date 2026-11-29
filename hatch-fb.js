@@ -1814,12 +1814,12 @@ API.leagueStart = function (S, p) {
   if (lgLeft_(S, st) <= 0) fail_('今天的 ' + LEAGUE.PER_DAY + ' 場聯盟戰已經打完，明天再來。');
   if (String(p.target || '') === String(a.cls.code)) fail_('不能挑戰自己的班級。');
   var foes = (Array.isArray(p.foes) ? p.foes : []).slice(0, LEAGUE.FOES).map(function (f) {
-    var el = ELEMENTS[f.el] ? f.el : 'fire', stg = Math.max(1, Math.min(3, Number(f.stage) || 1)), slot = Number(f.slot);
+    var el = ELEMENTS[f.el] ? f.el : 'fire', stg = stageOf(LEAGUE.LV), slot = Number(f.slot);
     return { mi: slot, seat: 0, sname: '', el: el, lv: LEAGUE.LV, stage: stg, mon: ELEMENTS[el].stages[stg - 1] };
   }).filter(function (f) { return f.mi >= 0 && f.mi < LEAGUE.DEF; });
   if (!foes.length) fail_('這座島的防守隊都被打下了。');
   var q = p.q || {};
-  var cfg = { mode: 'student', teamA: mine.map(function (u) { u.seat = 0; u.lv = LEAGUE.LV; return u; }), teamB: foes, cpuAns: 0.62, cpuK: 0.25,
+  var cfg = { mode: 'student', teamA: mine.map(function (u) { u.seat = 0; u.lv = LEAGUE.LV; u.stage = stageOf(LEAGUE.LV); u.mon = ELEMENTS[u.el].stages[u.stage - 1]; return u; }), teamB: foes, cpuAns: 0.62, cpuK: 0.25,
     foeName: String(p.foeName || '防守隊').slice(0, 20), title: '理化獸對戰聯盟',
     note: '聯盟戰雙方統一 Lv' + LEAGUE.LV + '、不算服裝加成，比的是答題。擊倒的防守獸會記在班上，打下盟主班全部 ' + LEAGUE.DEF + ' 隻就換旗。勝利每隻出戰的理化獸 +' + GAME.XP_WIN + ' XP，輸了 +' + GAME.XP_LOSE + ' XP。開始戰鬥就算一場。' };
   x.lpend = { tok: 'L' + Date.now() + rnd_(1000), target: String(p.target || ''), slots: foes.map(function (f) { return f.mi; }) };

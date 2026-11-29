@@ -928,7 +928,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="stand-img.js?v=1"></script><script src="stand.js?v=20261129b"></script>
+<script src="stand-img.js?v=1"></script><script src="stand.js?v=20261129c"></script>
 <script></script>
 <script></script>
 <script>
@@ -2084,7 +2084,8 @@ function renderLab(keepArena) {
     (any ? '<p class="small muted" style="margin:0">題目來自自然科學島題庫。出手前先答一題集氣，看準時機攻擊、球來了就防守。勝利每隻出戰的理化獸 +15 XP，輸了也有 +5 XP。</p>' +
       '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
+    (any ? '<div class="row"><button class="btn ghost" id="a-wbook">📕 錯題本（' + wbLoad().length + '）</button></div>' : '') + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
+  if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();
@@ -2137,7 +2138,7 @@ var SUBJ = { M7A: { name: '數學（七上）', file: 'q-math-7a.js', v: 'QMATH7
       M8A: { name: '數學（八上）', file: 'q-math-8a.js', v: 'QMATH8A', isl: { 'E1-1': '1-1 乘法公式', 'E1-2': '1-2 多項式的加減', 'E1-3': '1-3 多項式的乘除', 'E2-1': '2-1 平方根與近似值', 'E2-2': '2-2 根式的運算', 'E2-3': '2-3 畢氏定理', 'E3-1': '3-1 提公因式與乘法公式作因式分解', 'E3-2': '3-2 利用十字交乘法因式分解', 'E4-1': '4-1 因式分解法解一元二次方程式', 'E4-2': '4-2 配方法與公式解', 'E4-3': '4-3 應用問題', 'E5-1': '5-1 相對與累積次數分配圖表' } },
       M8B: { name: '數學（八下）', file: 'q-math-8b.js', v: 'QMATH8B', isl: { 'H1-1': '1-1 等差數列', 'H1-2': '1-2 等差級數', 'H1-3': '1-3 等比數列', 'H2-1': '2-1 函數與函數圖形', 'H3-1': '3-1 三角形與多邊形的內角與外角', 'H3-2': '3-2 尺規作圖', 'H3-3': '3-3 三角形的全等性質', 'H3-4': '3-4 垂直平分線與角平分線的性質', 'H3-5': '3-5 三角形的邊角關係', 'H4-1': '4-1 平行', 'H4-2': '4-2 平行四邊形', 'H4-3': '4-3 特殊四邊形' } }, EN1: { name: '英語（基本1200字）', file: 'q-eng-1200.js', v: 'QENG1', isl: { 'W01': '第1組（a/an ~ between）', 'W02': '第2組（bicycle ~ classmate）', 'W03': '第3組（classroom ~ eat）', 'W04': '第4組（egg ~ fruit）', 'W05': '第5組（fry ~ however）', 'W06': '第6組（hundred ~ lovely）', 'W07': '第7組（low ~ November）', 'W08': '第8組（now ~ program）', 'W09': '第9組（proud ~ share）', 'W10': '第10組（sharp ~ successful）', 'W11': '第11組（sugar ~ turn）', 'W12': '第12組（turtle ~ zoo）' } }, EN2: { name: '英語（進階800字）', file: 'q-eng-adv.js', v: 'QENG2', isl: { 'V01': '第1組（absent ~ captain）', 'V02': '第2組（careless ~ diet）', 'V03': '第3組（difference ~ freezer）', 'V04': '第4組（freezing ~ lamb）', 'V05': '第5組（lantern ~ pajamas）', 'V06': '第6組（pale ~ sailor）', 'V07': '第7組（salary ~ stamp）', 'V08': '第8組（steak ~ trap）', 'V09': '第9組（trash ~ youth）' } } };
 /* 題庫檔更新時改這個版本號，學生的瀏覽器才會下載新版 */
-var QBANK_V = '20261129b';
+var QBANK_V = '20261129c';
 function subjExtras_(keys, pick) {
   var list = (Array.isArray(keys) ? keys : []).filter(function (k) { return SUBJ[k]; }), out = { qs: [], isl: {} };
   return Promise.all(list.map(function (k) {
@@ -2150,8 +2151,20 @@ function subjExtras_(keys, pick) {
     }).then(function (qs) { var pk = pick && pick[k]; if (pk && pk.length) { var f = qs.filter(function (q) { return pk.indexOf(q.isl) >= 0; }); if (f.length) qs = f; } out.qs = out.qs.concat(qs); Object.assign(out.isl, s.isl); }, function () {});
   })).then(function () { return out; });
 }
+function wbKey_() { try { return S && S.auth && S.auth.code ? 'wb-' + S.auth.code + '-' + S.auth.seat : ''; } catch (e) { return ''; } }
+function wbLoad() { var k = wbKey_(); if (!k) return []; try { return JSON.parse(store(k) || '[]') || []; } catch (e) { return []; } }
+function wbSave(l) { var k = wbKey_(); if (k) store(k, JSON.stringify(l.slice(0, 150))); }
+function wbAdd(list) { if (!wbKey_() || !Array.isArray(list)) return; var cur = wbLoad(), ids = {}; list.forEach(function (q) { if (q && q.id && q.stem) ids[q.id] = 1; }); cur = cur.filter(function (x) { return !ids[x.id]; }); var now = Date.now(); list.forEach(function (q) { if (q && q.id && q.stem && q.answer) cur.unshift({ id: String(q.id), stem: String(q.stem).slice(0, 600), A: String(q.A || ''), B: String(q.B || ''), C: String(q.C || ''), D: String(q.D || ''), answer: String(q.answer), explanation: String(q.explanation || '').slice(0, 300), isl: String(q.isl || ''), image: typeof q.image === 'string' && q.image.length < 30000 ? q.image : '', t: now }); }); wbSave(cur); }
+function wbOpen() {
+  var L = wbLoad();
+  openOv('<button class="x" aria-label="關閉">✕</button><h2 style="margin:0">📕 我的錯題本（' + L.length + '）</h2><p class="small muted" style="margin:0">對戰時答錯的題目會自動收進來。看懂了就按「學會了」把它移除。最多保留 150 題。</p>' +
+    (L.length ? L.map(function (q, i) { return '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:4px"><div class="small muted">' + esc(q.isl) + '</div><div style="white-space:pre-wrap">' + esc(q.stem) + '</div>' + (q.image ? '<img src="' + q.image + '" alt="" style="max-width:100%;max-height:30vh;background:#fff;border-radius:8px">' : '') + ['A', 'B', 'C', 'D'].map(function (k) { return '<div class="small" style="' + (k === q.answer ? 'color:#5cc97a;font-weight:700' : 'opacity:.75') + '">' + (k === q.answer ? '✔ ' : '　') + k + '. ' + esc(q[k]) + '</div>'; }).join('') + (q.explanation ? '<div class="small" style="color:#f2c14e">解析：' + esc(q.explanation) + '</div>' : '') + '<div><button class="btn ghost" data-wb="' + i + '">學會了，移除</button></div></div>'; }).join('') + '<div><button class="btn ghost" id="wb-clear">全部清空</button></div>'
+      : '<p class="muted">目前沒有錯題，繼續保持！</p>'), 'wide');
+  document.querySelectorAll('#ov-box [data-wb]').forEach(function (b) { b.onclick = function () { var l = wbLoad(); l.splice(+b.dataset.wb, 1); wbSave(l); wbOpen(); renderLab(); }; });
+  var c = $('#wb-clear'); if (c) c.onclick = function () { if (confirm('確定清空錯題本？')) { wbSave([]); wbOpen(); renderLab(); } };
+}
 function openBattle(cfg, handlers) {
-  closeBattle();
+  closeBattle(); cfg.wbKey = wbKey_();
   subjExtras_(cfg.qsubj, cfg.qpick).then(function (ex) { cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
 }
 function buildBT_(cfg, handlers) {
@@ -2167,6 +2180,7 @@ function closeBattle() { if (BT) { BT.f.remove(); BT = null; document.body.class
 window.addEventListener('message', function (e) {
   if (!BT || e.source !== BT.f.contentWindow) return;
   var d = e.data || {}, h = BT.h;
+  if (d.t === 'cb-wrong') { wbAdd(d.list); return; }
   if (d.t === 'cb-close') { var after = h.close; closeBattle(); if (after) after(); }
   else if (h[d.t]) h[d.t](d);
 });
