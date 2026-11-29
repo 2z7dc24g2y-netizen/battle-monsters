@@ -816,6 +816,9 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 @keyframes lgxwave{50%{transform:rotate(-8deg) skewY(-4deg)}}
 .lgx-cname{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,8vw,38px);margin:8px 0 0;color:#ffe9a8;text-shadow:0 3px 0 #4a2a00,0 0 18px rgba(255,200,80,.6);overflow-wrap:anywhere}
 .lgx-team{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:6px 0 4px;min-height:64px}
+.lgx-fig{margin:0;width:19%;max-width:76px;display:flex;flex-direction:column;align-items:center;position:relative}.lgx-fig img{width:100%!important;max-width:none!important}
+.lgx-fig figcaption{display:flex;flex-direction:column;align-items:center;font-size:10px;line-height:1.25;color:#ffe3a3;max-width:100%}.lgx-fig figcaption b{font-size:12px;color:#fff}.lgx-fig figcaption span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgx-fig.busy img{filter:saturate(.4) brightness(.7)}.lgx-busy{position:absolute;top:30%;left:50%;translate:-50% 0;font-style:normal;font-size:10px;font-weight:900;background:#e8443a;color:#fff;border-radius:6px;padding:1px 5px;white-space:nowrap;box-shadow:0 0 8px rgba(255,80,60,.7)}
 .lgx-team img{width:19%;max-width:72px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5));animation:lgxbob 2.4s ease-in-out infinite}
 .lgx-team img:nth-child(2){animation-delay:-.5s}.lgx-team img:nth-child(3){animation-delay:-1s}.lgx-team img:nth-child(4){animation-delay:-1.5s}.lgx-team img:nth-child(5){animation-delay:-2s}
 .lgx-team img.off,.lgx-mini img.off{filter:grayscale(1) brightness(.45);opacity:.6;animation:none}
@@ -2596,17 +2599,25 @@ function lgNameOv() {
 }
 /* 聯盟島：每班一座小島，盟主插旗 */
 function lgState(st, code, mine) {
-  var t = st.teams[code] || {}, def = t.def || [], down = mine ? [] : window.fbLeague.hits(st, code, S.auth.code);
-  var foes = mine ? [] : window.fbLeague.foes(st, code, S.auth.code), left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft;
-  var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : left <= 0 ? '今天打完了' : !foes.length ? '已全部擊倒' : '';
-  var imgs = function (cls) { return def.map(function (m, i) { var off = down.indexOf(i) >= 0; return '<img src="' + STAND[m.el + m.stage] + '" alt="' + esc(m.mon) + (off ? '（已擊倒）' : '') + '"' + (off ? ' class="off"' : '') + '>'; }).join(''); };
+  var t = st.teams[code] || {}, def = t.def || [], by = S.auth.code + '-' + S.auth.seat, down = mine ? [] : window.fbLeague.hits(st, code, S.auth.code);
+  var foes = mine ? [] : window.fbLeague.foes(st, code, S.auth.code, by), left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft;
+  var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : left <= 0 ? '今天打完了' : !foes.length ? (foes.busy ? '挑戰中' : '已全部擊倒') : '';
+  var busy = function (i) { return !mine && down.indexOf(i) < 0 && window.fbLeague.lockedBy(st, code, i, by); };
+  var who = function (m) { return (m.seat ? m.seat + ' 號' + (m.nm ? ' ' + m.nm : '') : '') ; };
+  var imgs = function (big) {
+    return def.map(function (m, i) {
+      var off = down.indexOf(i) >= 0, bz = busy(i), tip = esc(m.mon + ' Lv' + (m.lv || '') + (who(m) ? '・' + who(m) : '') + (m.gs ? '・服裝：' + m.gs : '') + (off ? '（已擊倒）' : bz ? '（挑戰中）' : ''));
+      var im = '<img src="' + STAND[m.el + m.stage] + '" alt="' + tip + '" title="' + tip + '"' + (off ? ' class="off"' : '') + '>';
+      return big ? '<figure class="lgx-fig' + (bz ? ' busy' : '') + '">' + im + (bz ? '<i class="lgx-busy">挑戰中</i>' : '') + '<figcaption><b class="num">Lv' + (m.lv || '') + '</b><span>' + esc(who(m)) + '</span></figcaption></figure>' : im;
+    }).join('');
+  };
   return { def: def, down: down, why: why, imgs: imgs, pct: def.length ? Math.round(down.length / def.length * 100) : 0 };
 }
 function lgThrone(st, code, mine) {
   var g = lgState(st, code, mine);
   return '<div class="lgx-throne"><span class="lgx-tag">' + LG_FLAG + '盟主王座</span>' +
     '<div class="lgx-cname">' + esc(lgName(st, code)) + '</div>' +
-    '<div class="lgx-team">' + (g.imgs() || '<span class="small" style="color:#ffe3a3">防守隊集結中…</span>') + '</div>' +
+    '<div class="lgx-team">' + (g.imgs(true) || '<span class="small" style="color:#ffe3a3">防守隊集結中…</span>') + '</div>' +
     (mine ? '<div class="lgx-mine-note">我們班正在守護王座！每位同學每小時 +5 經驗</div>'
       : '<div class="lgx-prog"><span>攻破進度</span><div class="lgx-bar"><i style="width:' + g.pct + '%"></i></div><b class="num">' + g.down.length + '/' + (g.def.length || window.fbLeague.L.DEF) + '</b></div>' +
         '<button class="lgx-big" data-lg="' + esc(code) + '"' + (g.why ? ' disabled' : '') + '>' + (g.why || '挑戰盟主') + '</button>') + '</div>';
@@ -2636,7 +2647,8 @@ function openLeague() {
       '<div class="lgx-h">挑戰者</div><div class="lgx-list">' + (codes.length ? codes.map(function (c) { return lgCard(st, c, c === mine); }).join('') : '<p class="small" style="color:#b9aee0;margin:0">還沒有其他班級參賽。</p>') + '</div>' +
       '<details class="lgx-rules"><summary>規則說明</summary><ul>' +
       '<li>每人每天可打 ' + L.PER_DAY + ' 場，每場最多面對 ' + L.FOES + ' 隻防守獸。</li>' +
-      '<li>雙方統一 Lv' + L.LV + '、不算服裝，比的是答題。</li>' +
+      '<li>盟主隊是該班等級最高的 ' + L.DEF + ' 隻理化獸，顯示主人。你用自己的理化獸出戰，等級不變，服裝加成有算。</li>' +
+      '<li>有人正在挑戰的防守獸會標示「挑戰中」，暫時打不到。</li>' +
       '<li>擊倒的防守獸算全班的；打下盟主班全部 ' + L.DEF + ' 隻就換旗。</li>' +
       '<li>打下旗子的班每位同學 +10 經驗；當盟主期間每小時 +5 經驗。</li>' +
       '<li>班級分數＝本週擊倒數前 ' + L.TOP + ' 名同學加總，同分比答對率；週日 24:00 結算。</li></ul></details>', 'wide lgx');
@@ -2646,9 +2658,13 @@ function openLeague() {
   else window.fbLeague.load('S').then(function (st) { LG.st = st; LG.at = Date.now(); draw(); }).catch(function (e) { toast(rulesMsg(e).replace('同學對戰', '對戰聯盟')); });
 }
 function lgChallenge(code, btn) {
-  var st = LG.st, foes = window.fbLeague.foes(st, code, S.auth.code), auth = S.auth;
+  var st = LG.st, auth = S.auth, by = auth.code + '-' + auth.seat, foes0 = window.fbLeague.foes(st, code, auth.code, by), got = [];
   busy(btn, true, '準備中');
-  call('leagueStart', Object.assign({ target: code, foes: foes, foeName: lgName(st, code) + (st.flag && st.flag.code === code ? '（盟主）' : '') + ' 防守隊', q: { qnat: st.cfg.qnat, qsubj: st.cfg.qsubj }, open: st.open }, auth)).then(function (r) {
+  window.fbLeague.acquire(code, foes0.map(function (f) { return f.slot; }), by).then(function (slots) {
+    got = slots; var foes = foes0.filter(function (f) { return slots.indexOf(f.slot) >= 0; });
+    if (!foes.length) { LG.at = 0; throw new Error('這座島的防守獸正被其他同學挑戰中，等一下再來。'); }
+    return call('leagueStart', Object.assign({ target: code, foes: foes, foeName: lgName(st, code) + (st.flag && st.flag.code === code ? '（盟主）' : '') + ' 防守隊', q: { qnat: st.cfg.qnat, qsubj: st.cfg.qsubj }, open: st.open }, auth));
+  }).then(function (r) {
     closeOv(); S.lgLeft = r.left;
     var tok = r.cfg.tok, res = null, rec = null;
     openBattle(r.cfg, {
@@ -2664,6 +2680,7 @@ function lgChallenge(code, btn) {
         }).catch(function (e) { reply({ t: 'cb-reward', html: '<span>' + esc(rulesMsg(e).replace('同學對戰', '對戰聯盟')) + '</span>' }); });
       },
       close: function () {
+        window.fbLeague.release(code, got, by); LG.at = 0;
         renderLab();
         if (rec && rec.captured) openOv('<div class="ov-head"><h2>換旗了！</h2><button class="x" aria-label="關閉">×</button></div><div class="lg-champ big">' + LG_FLAG + '<span>我們班打下盟主的全部防守獸，成為新的盟主！</span></div><p class="small muted" style="margin:0">盟主班每位同學每天 +' + window.fbLeague.L.CHAMP_XP + ' 經驗，守住旗子就一直有。</p>');
         if (!res) return;
@@ -2672,7 +2689,7 @@ function lgChallenge(code, btn) {
         if (res.newEgg >= 0) chain = chain.then(function () { return revealEgg(res.me.mons[res.newEgg]); });
       }
     });
-  }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
+  }).catch(function (e) { window.fbLeague.release(code, got, by); toast(e.message); }).then(function () { busy(btn, false); });
 }
 /* 老師：班級參賽開關、隊名審核、本週成績 */
 function lgApproveRow(st, code, admin) {

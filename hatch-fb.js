@@ -1593,6 +1593,7 @@ window.fbDiary = {
 };
 /* ---------- 理化獸對戰聯盟（Firebase：league/） ----------
  * league/cfg                      網管設定 { from, to（台灣時間幾點到幾點開放）, qnat, qsubj }
+ * league/lock/{目標班}/{位置}        挑戰中鎖定 { by, t }
  * league/teams/{班}               { on（老師開關）, name（審核過的隊名）, pend（學生提的隊名）, def（防守 5 隻）, defW（哪一週選的）, n（人數） }
  * league/flag                     目前盟主 { code, since, w }
  * league/season                   已結算到哪一週 { w }
@@ -1646,8 +1647,8 @@ window.fbLeague = (function () {
   }
   function load(role) {
     var D = db(role), w = weekOf(now());
-    return Promise.all(['cfg', 'teams', 'flag', 'season', 'wk/' + w, 'hit', 'hist/' + addDays(w, -7), 'reigns'].map(function (k) { return once(D, 'league/' + k); })).then(function (v) {
-      var st = { w: w, cfg: cfgOf(v[0]), teams: v[1] || {}, flag: v[2] || null, season: v[3] || null, wk: v[4] || {}, hit: v[5] || {}, last: v[6] || null, reigns: Object.keys(v[7] || {}).map(function (k) { return Object.assign({ start: Number(k) }, v[7][k]); }) };
+    return Promise.all(['cfg', 'teams', 'flag', 'season', 'wk/' + w, 'hit', 'hist/' + addDays(w, -7), 'reigns', 'lock'].map(function (k) { return once(D, 'league/' + k); })).then(function (v) {
+      var st = { w: w, cfg: cfgOf(v[0]), teams: v[1] || {}, flag: v[2] || null, season: v[3] || null, wk: v[4] || {}, hit: v[5] || {}, last: v[6] || null, lock: v[8] || {}, reigns: Object.keys(v[7] || {}).map(function (k) { return Object.assign({ start: Number(k) }, v[7][k]); }) };
       Object.keys(st.teams).forEach(function (c) { var t = st.teams[c]; t.def = arr(t.def); });
       return rollover(D, st).then(function (did) { return did ? once(D, 'league/flag').then(function (f) { st.flag = f || st.flag; return st; }) : st; }, function () { return st; });
     }).then(function (st) {
@@ -1666,16 +1667,33 @@ window.fbLeague = (function () {
     var h = ((st.hit || {})[target] || {})[mine];
     return h && h.w === st.w && Number(h.r) === reign(st, target) ? Object.keys(h.s || {}).map(Number) : [];
   }
-  function foes(st, target, mine) {
-    var t = st.teams[target], down = hits(st, target, mine), out = [];
-    (t && t.def || []).forEach(function (m, i) { if (down.indexOf(i) < 0 && out.length < L.FOES) out.push({ slot: i, el: m.el, stage: m.stage, mon: m.mon }); });
-    return out;
+  /* 挑戰中鎖定：league/lock/{目標班}/{位置} = { by: 班-座號, t: 時間 }，超過 15 分鐘視為沒人在打 */
+  var LOCK_TTL = 15 * 60000;
+  function lockedBy(st, target, slot, by) { var l = ((st.lock || {})[target] || {})[slot]; return !!(l && l.by !== by && now() - Number(l.t) < LOCK_TTL); }
+  function foes(st, target, mine, by) {
+    var t = st.teams[target], down = hits(st, target, mine), out = [], busy = 0;
+    (t && t.def || []).forEach(function (m, i) {
+      if (down.indexOf(i) >= 0) return;
+      if (lockedBy(st, target, i, by)) { busy++; return; }
+      if (out.length < L.FOES) out.push({ slot: i, el: m.el, stage: m.stage, mon: m.mon, lv: m.lv, seat: m.seat, nm: m.nm, g: m.g || null, gs: m.gs || '' });
+    });
+    out.busy = busy; return out;
+  }
+  function acquire(target, slots, by) {
+    var D = FBX.dbT, got = [];
+    return Promise.all(slots.map(function (i) {
+      return D.ref('league/lock/' + target + '/' + i).transaction(function (cur) { if (cur && cur.by !== by && now() - Number(cur.t) < LOCK_TTL) return; return { by: by, t: now() }; }).then(function (r) { if (r.committed) got.push(i); });
+    })).then(function () { return got; });
+  }
+  function release(target, slots, by) {
+    var D = FBX.dbT;
+    return Promise.all((slots || []).map(function (i) { return D.ref('league/lock/' + target + '/' + i).transaction(function (cur) { if (cur && cur.by === by) return null; return; }); })).catch(function () {});
   }
   /* 防守隊每週選一次（換旗、換週才換）；還沒有防守隊時立刻補上 */
   function publishDef(role, st, code, d) {
     var t = st.teams[code] || {};
-    if (t.def && t.def.length && t.defW === st.w && t.def.length >= Math.min(L.DEF, d.def.length)) return Promise.resolve(false);
-    var o = { def: d.def, defW: st.w, n: d.n };
+    if (t.def && t.def.length && t.defW === st.w && t.defV === 2 && t.def.length >= Math.min(L.DEF, d.def.length)) return Promise.resolve(false);
+    var o = { def: d.def, defW: st.w, defV: 2, n: d.n };
     return db(role).ref('league/teams/' + code).update(o).then(function () { st.teams[code] = Object.assign(t, o); return true; });
   }
   function setTeam(role, code, o) { return db(role).ref('league/teams/' + code).update(o); }
@@ -1719,7 +1737,7 @@ window.fbLeague = (function () {
     }));
     return Promise.all(jobs).then(function () { return out; });
   }
-  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
+  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, acquire: acquire, release: release, lockedBy: lockedBy, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
 })();
 window.HATCH_FB = true;
 
@@ -1806,25 +1824,26 @@ API.deleteClass = function (S, p) {
  *  聯盟資料放在 Firebase 的 league/（見 window.fbLeague），這裡只處理學生自己的紀錄與經驗
  * ============================================================ */
 function lgLeft_(S, st) { var g = ext_(st).lg; return g && g.d === S.today() ? Math.max(0, LEAGUE.PER_DAY - (Number(g.n) || 0)) : LEAGUE.PER_DAY; }
-/* 班上最強 5 隻：每位學生只派自己等級最高的一隻，同級比經驗（不記座號、姓名） */
-function lgDef_(S, code) {
-  return S.listStudents(code).map(function (st) {
-    var best = null;
-    monsOf_(st).forEach(function (m) { if (m.hatched && (!best || m.level > best.level || (m.level === best.level && m.xp > best.xp))) best = m; });
-    return best ? { seat: st.seat, m: best } : null;
-  }).filter(Boolean).sort(function (a, b) { return b.m.level - a.m.level || b.m.xp - a.m.xp || a.seat - b.seat; }).slice(0, LEAGUE.DEF).map(function (x) {
-    var stg = stageOf(x.m.level); return { el: x.m.element, stage: stg, mon: ELEMENTS[x.m.element].stages[stg - 1], lv: x.m.level };
+/* 防守隊：系統自動挑全班等級最高的 5 隻理化獸（同級比經驗，再比座號），記下主人的座號與姓名和服裝加成 */
+function lgDef_(S, code, cls) {
+  var list = S.listStudents(code), gm = cls && gearOn_(cls) ? gearMap_(S, list) : {}, all = [];
+  list.forEach(function (st) { monsOf_(st).forEach(function (m) { if (m.hatched) all.push({ st: st, m: m }); }); });
+  all.sort(function (a, b) { return b.m.level - a.m.level || b.m.xp - a.m.xp || a.st.seat - b.st.seat; });
+  return all.slice(0, LEAGUE.DEF).map(function (x) {
+    var stg = stageOf(x.m.level), g = gm[x.st.key || (x.st.code + '-' + x.st.seat)], o = { el: x.m.element, stage: stg, mon: ELEMENTS[x.m.element].stages[stg - 1], lv: x.m.level, seat: x.st.seat, nm: String(x.st.name || '').slice(0, 12) };
+    if (g) { o.g = g.sum; o.gs = gearTxt_(g); }
+    return o;
   });
 }
 API.leagueDef = function (S, p) {
   var a = authStudent_(S, p);
-  return { code: a.cls.code, def: lgDef_(S, a.cls.code), n: S.listStudents(a.cls.code).length, left: lgLeft_(S, a.st) };
+  return { code: a.cls.code, def: lgDef_(S, a.cls.code, a.cls), n: S.listStudents(a.cls.code).length, left: lgLeft_(S, a.st) };
 };
 API.leagueTDef = function (S, p) {
   var cls = myClass_(S, authStaff_(S, p), p.code);
-  return { code: cls.code, def: lgDef_(S, cls.code), n: S.listStudents(cls.code).length };
+  return { code: cls.code, def: lgDef_(S, cls.code, cls), n: S.listStudents(cls.code).length };
 };
-/* 出戰：p.foes = 對方還沒被我們班擊倒的防守獸（最多 3 隻，slot＝防守位置），雙方統一 Lv20、不算服裝 */
+/* 出戰：p.foes = 對方還沒被我們班擊倒、也沒人在挑戰的防守獸（最多 3 隻，slot＝防守位置）。雙方都用真實等級，服裝加成有算 */
 API.leagueStart = function (S, p) {
   var a = authStudent_(S, p), st = a.st, x = ext_(st);
   var mine = teamOf_(st);
@@ -1832,15 +1851,18 @@ API.leagueStart = function (S, p) {
   if (p.open === false) fail_('現在不是聯盟開放時間。');
   if (lgLeft_(S, st) <= 0) fail_('今天的 ' + LEAGUE.PER_DAY + ' 場聯盟戰已經打完，明天再來。');
   if (String(p.target || '') === String(a.cls.code)) fail_('不能挑戰自己的班級。');
+  var cleanG = function (g) { var o = {}, n = 0; if (g && typeof g === 'object') Object.keys(g).forEach(function (k) { var v = Number(g[k]); if (n < 60 && /^[A-Za-z_]{1,24}$/.test(k) && isFinite(v)) { o[k] = Math.max(-100, Math.min(100, v)); n++; } }); return n ? o : null; };
   var foes = (Array.isArray(p.foes) ? p.foes : []).slice(0, LEAGUE.FOES).map(function (f) {
-    var el = ELEMENTS[f.el] ? f.el : 'fire', stg = stageOf(LEAGUE.LV), slot = Number(f.slot);
-    return { mi: slot, seat: 0, sname: '', el: el, lv: LEAGUE.LV, stage: stg, mon: ELEMENTS[el].stages[stg - 1] };
+    var el = ELEMENTS[f.el] ? f.el : 'fire', lv = Math.max(1, Math.min(99, Math.round(Number(f.lv)) || 1)), stg = stageOf(lv), slot = Number(f.slot), u = { mi: slot, seat: Math.max(0, Math.min(99, Number(f.seat) || 0)), sname: String(f.nm || '').slice(0, 12), el: el, lv: lv, stage: stg, mon: ELEMENTS[el].stages[stg - 1] };
+    var g = gearOn_(a.cls) ? cleanG(f.g) : null; if (g) { u.g = g; u.gs = String(f.gs || '').slice(0, 60); }
+    return u;
   }).filter(function (f) { return f.mi >= 0 && f.mi < LEAGUE.DEF; });
   if (!foes.length) fail_('這座島的防守隊都被打下了。');
+  if (gearOn_(a.cls)) { var gm = gearMap_(S, [st]), gA = gm[st.key || (st.code + '-' + st.seat)]; if (gA) mine.forEach(function (u) { u.g = gA.sum; u.gs = gearTxt_(gA); }); }
   var q = p.q || {};
-  var cfg = { mode: 'student', teamA: mine.map(function (u) { u.seat = 0; u.lv = LEAGUE.LV; u.stage = stageOf(LEAGUE.LV); u.mon = ELEMENTS[u.el].stages[u.stage - 1]; return u; }), teamB: foes, cpuAns: 0.62, cpuK: 0.25,
+  var cfg = { mode: 'student', teamA: mine.map(function (u) { u.seat = 0; return u; }), teamB: foes, cpuAns: 0.62, cpuK: 0.25,
     foeName: String(p.foeName || '防守隊').slice(0, 20), title: '理化獸對戰聯盟',
-    note: '聯盟戰雙方統一 Lv' + LEAGUE.LV + '、不算服裝加成，比的是答題。擊倒的防守獸會記在班上，打下盟主班全部 ' + LEAGUE.DEF + ' 隻就換旗。勝利每隻出戰的理化獸 +' + GAME.XP_WIN + ' XP，輸了 +' + GAME.XP_LOSE + ' XP。開始戰鬥就算一場。' };
+    note: '聯盟戰用你自己的理化獸（等級不變、服裝加成有算），對手是對方班上等級最高的防守獸，比的是答題。擊倒的防守獸會記在班上，打下盟主班全部 ' + LEAGUE.DEF + ' 隻就換旗。勝利每隻出戰的理化獸 +' + GAME.XP_WIN + ' XP，輸了 +' + GAME.XP_LOSE + ' XP。開始戰鬥就算一場。' };
   x.lpend = { tok: 'L' + Date.now() + rnd_(1000), target: String(p.target || ''), slots: foes.map(function (f) { return f.mi; }) };
   S.saveStudent(st);
   cfg.tok = x.lpend.tok;
