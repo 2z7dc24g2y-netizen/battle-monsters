@@ -291,6 +291,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .stack{display:flex;flex-direction:column;gap:14px}
+.sj-t{font-size:13px;color:var(--muted);margin:10px 0 6px}.sj-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sj-g .chip{text-align:center;padding:10px 8px}
 .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--card-2);color:var(--ink)}
@@ -1936,8 +1937,11 @@ $('#b-subj').onclick = function () {
   var sel = {}; ((S.board.cls.qsubj) || []).forEach(function (k) { sel[k] = 1; }); var nat = S.board.cls.qnat !== false;
   openOv('<div class="ov-head"><h2>對戰題目科目</h2><button class="x" aria-label="關閉">×</button></div>' +
     '<p class="small muted" style="margin:0">自然科學島預設會出題，可以取消。勾選的科目會加入白板對戰、私人對戰和同學對戰的題庫；兩者至少要留一個。</p>' +
-    '<div class="row" id="sj"><button type="button" class="chip" id="sj-nat" aria-pressed="' + nat + '">自然科學島</button>' +
-    Object.keys(SUBJ).map(function (k) { return '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + !!sel[k] + '">' + esc(SUBJ[k].name) + '</button>'; }).join('') +
+    '<div id="sj"><div class="sj-t">自然科</div><div class="sj-g"><button type="button" class="chip" id="sj-nat" aria-pressed="' + nat + '">自然科學島</button></div>' +
+    [['國中數學', ['M7A', 'M7B', 'M8A', 'M8B']], ['運算練習', ['M4', 'M5']]].map(function (g) {
+      var ks = g[1].filter(function (k) { return SUBJ[k]; }); if (!ks.length) return '';
+      return '<div class="sj-t">' + g[0] + '</div><div class="sj-g">' + ks.map(function (k) { return '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + !!sel[k] + '">' + esc(SUBJ[k].name.replace(/^數學（(.)）$/, '$1')) + '</button>'; }).join('') + '</div>';
+    }).join('') +
     '</div><div class="row"><button class="btn green" id="sj-save">儲存</button></div>', 'wide');
   $('#sj').querySelectorAll('.chip[data-s]').forEach(function (c) { c.onclick = function () { var k = c.dataset.s; if (sel[k]) delete sel[k]; else sel[k] = 1; c.setAttribute('aria-pressed', !!sel[k]); }; });
   $('#sj-nat').onclick = function () { nat = !nat; $('#sj-nat').setAttribute('aria-pressed', nat); };
