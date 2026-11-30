@@ -1018,7 +1018,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=4"></script><script src="stand.js?v=20261130a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=4"></script><script src="stand.js?v=20261130b"></script>
 <script></script>
 <script></script>
 <script>
@@ -1420,7 +1420,7 @@ function renderClasses(list) {
 $('#c-create').onclick = function () {
   var b = this; showErr('#c-err'); busy(b, true, '建立中');
   call('createClass', { tok: S.tok, name: $('#c-name').value, code: $('#c-code').value, count: Number($('#c-count').value), scope: Object.keys(newScope) })
-    .then(function (d) { $('#c-name').value = ''; $('#c-code').value = ''; S.board = d; renderBoard(); show('v-board'); toast('班級建立好了，每位同學都領到一顆蛋！'); })
+    .then(function (d) { $('#c-name').value = ''; $('#c-code').value = ''; S.board = d; renderBoard(); show('v-board'); blInit(); toast('班級建立好了，每位同學都領到一顆蛋！'); })
     .catch(function (e) { showErr('#c-err', e); }).then(function () { busy(b, false); });
 };
 
@@ -2416,7 +2416,7 @@ function revealEgg(m) {
 $('#b-battle').onclick = function () {
   var btn = this, code = S.board.cls.code, FBR = window.fbRoom; busy(btn, true, '讀取中');
   call('teacherRoster', { tok: S.tok, code: code }).then(function (r) {
-    var events = [], lastJ = { seats: [], pressed: [], sides: {} }, stopW = null, rtOff = null, m = { rt: false };
+    var events = [], lastJ = { seats: [], pressed: [], sides: {} }, stopW = null, rtOff = null, m = { rt: true };
     var go = function () {
       openBattle({ mode: 'teacher', turn: m.rt !== true, roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
         'cb-ready': function () { reply({ t: 'cb-joined', seats: lastJ.seats, pressed: lastJ.pressed, sides: lastJ.sides }); },
@@ -3095,7 +3095,8 @@ function hostStart() {
       note: pk ? '對方用自己的手機操作。打完各用掉一次今天的挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : '同學用自己的手機操作。私人對戰不算每天 3 次挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' }, {
       'cb-remote': function (d) { ch.turn(d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
       'cb-state': function (d) {
-        m.live = true; m.lastUsed = (d && d.units || []).filter(function (u) { return u.seat === S.auth.seat; }).map(function (u) { return u.mi; });
+        if (d && d.phase === 'battle') m.live = true;
+        m.lastUsed = (d && d.units || []).filter(function (u) { return u.seat === S.auth.seat; }).map(function (u) { return u.mi; });
         if (!m.hbT) m.hbT = setInterval(function () { F.D.beat(m.id).catch(function () {}); }, 5000);
         ch.state(d).catch(function () {});
       },
