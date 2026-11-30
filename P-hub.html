@@ -245,7 +245,7 @@ html,body{background:transparent!important}
 
 <script src="stand-img.js?v=1"></script><script src="p-stand.js?v=7"></script>
 <script src="gear.js?v=s5"></script>
-<script src="p-core.js?v=s5"></script><script src="school-p.js"></script><script src="hanabi.js?v=1"></script><script src="ending.js?v=1"></script>
+<script src="p-core.js?v=s6"></script><script src="school-p.js"></script><script src="hanabi.js?v=1"></script><script src="ending.js?v=1"></script>
 <script>var MON_FILES=["earth1", "earth2", "earth3", "elec1", "elec2", "elec3", "fire1", "fire2", "fire3", "water1", "water2", "water3", "wood1", "wood2", "wood3"],MON_V=6;window.MON_ANIM=window.MON_ANIM||{};function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]&&MON_FILES.indexOf(k)>=0}),n=need.length;if(!n)return cb();need.forEach(function(k){var s=document.createElement("script");s.src="mon/"+k+".js?v="+MON_V;s.onload=s.onerror=function(){if(--n===0)cb()};document.head.appendChild(s)})}</script>
 <script>
 (function(){
@@ -298,7 +298,7 @@ function renderArena(){
   var nextI=STAGES.findIndex(function(s,i){return unlocked(P,i)&&!P.clear[s.id]}),tl=teamLv();
   var h='<div class="summary"><div class="sbox"><b>'+cleared()+'<small class="muted" style="font-size:14px"> / '+STAGES.length+'</small></b><span>已通關</span></div><div class="sbox"><b>'+totalStars()+'<small class="muted" style="font-size:14px"> / '+STAGES.length*3+'</small></b><span>星星</span></div><div class="sbox"><b>'+(P.wins||0)+'</b><span>勝場</span></div><div class="sbox"><b>'+(tl?'Lv'+tl:'–')+'</b><span>隊伍最高等級</span></div></div>';
   if(!P.mons.length)h+='<div class="howto"><b>還沒有理化獸。</b>先去培育中心領養，才能上場挑戰。 <button class="btn sm" data-go="nursery">去培育中心</button></div>';
-  h+='<p class="small muted" style="margin:0">每一關的對手來自一座島，戰鬥時答的是那座島的例題；聯合特訓混合好幾座島出題，第 26～30 關是 Boss 戰。每場隨機一種天氣，會讓某個屬性變強。對手上場的數量會和你帶的理化獸一樣多。勝利 1 星；沒有理化獸倒下 +1 星；答對率 70% 以上 +1 星。</p><div class="ladder">';
+  h+='<p class="small muted" style="margin:0">每一關的對手來自一座島，戰鬥時答的是那座島的例題；聯合特訓混合好幾座島出題，第 26～30 關是 Boss 戰，之後還有雙 Boss、進階雙 Boss 和三 Boss 戰（共 50 關）。每場隨機一種天氣，會讓某個屬性變強。對手上場的數量會和你帶的理化獸一樣多。勝利 1 星；沒有理化獸倒下 +1 星；答對率 70% 以上 +1 星。</p><div class="ladder">';
   STAGES.forEach(function(s,i){var un=unlocked(P,i),st=P.clear[s.id]||0,mx=Math.max.apply(null,s.team.map(function(t){return t.lv})),col=stageCol(s);
     h+='<div class="stg'+(i===nextI?' next':'')+(un?'':' lock')+'" style="--c:'+col+'"><div class="hd"><span class="no">'+(i+1)+'</span><span class="nm"><b>'+(s.isBoss?'<span class="tag hot" style="margin-right:4px">'+(s.bossN>1?['','','雙 ','三 '][s.bossN]:'')+'BOSS</span>':'')+esc(s.isle)+'</b><span>對手：'+esc(s.boss)+'</span></span>'+
       (st?'<span class="stars">'+[1,2,3].map(function(n){return starSvg(n<=st)}).join('')+'</span>':i===nextI?'<span class="tag hot">下一關</span>':'')+'</div>'+

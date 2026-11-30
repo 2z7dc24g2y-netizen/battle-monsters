@@ -27,7 +27,7 @@ function stageOf(lv){return lv>=20?3:lv>=10?2:1}
 function monName(el,lv){return EL[el].stages[stageOf(lv)-1]}
 function lvProgress(xp){var lv=lvOf(xp);if(lv>=LV_MAX)return{lv:lv,cur:1,need:1,pct:1};var a=xpAt(lv),b=xpAt(lv+1);return{lv:lv,cur:xp-a,need:b-a,pct:(xp-a)/(b-a)}}
 
-/* ---- 關卡：30 關。原本 16 關的代號不變（學生的通關紀錄照舊），中間加入聯合特訓；第 26～30 關是 Boss 戰 ---- */
+/* ---- 關卡：共 50 關。原本 16 關的代號不變（學生的通關紀錄照舊），中間加入聯合特訓；第 26～30 關是 Boss 戰 ---- */
 /* [代號, 題目來源島, 關卡名稱, 對手, 隊伍, 混合出題的島(選填), Boss] */
 /* 雙 Boss：五系兩兩配對共 10 關，依序解鎖（第一關要先通過「深海指揮艦」）；掉落的服裝跟兩隻 Boss 的屬性一樣 */
 var EL_NM={water:'水',fire:'火',wood:'木',earth:'土',elec:'電'};
@@ -36,6 +36,8 @@ var BOSS_OF={water:{img:'BS2',name:'深海指揮官 波賽',short:'波賽',role:
 var DBL_ISL={water:['K','F'],fire:['J','B'],wood:['L','D'],earth:['H','I'],elec:['Q','A']};
 var DBL_COMBO={'water,fire':'熔岩蒸氣爆','water,wood':'森林豪雨','water,earth':'土石流','water,elec':'雷暴巨浪','fire,wood':'燎原野火','fire,earth':'火山爆發','fire,elec':'電漿風暴','wood,earth':'樹根地裂','wood,elec':'雷擊森林','earth,elec':'地磁風暴'};
 var DBL=[];(function(){var o=['water','fire','wood','earth','elec'],n=0;for(var i=0;i<5;i++)for(var j=i+1;j<5;j++){DBL.push({id:n?'DB'+(n+1):'DB',a:o[i],b:o[j],n:n,lv:Math.min(30,27+Math.floor(n/3)),pow:+(1+n*.04).toFixed(2)});n++}})();
+/* 進階雙 Boss：同樣的 Boss 配對，換另一隻帶頭、等級 30、Boss 更強，混合更多島出題；共 9 關，接在第一輪 10 關之後 */
+var DBX=[];(function(){var ex=['E','M','N','C','G','I','D','H','L'];for(var i=0;i<9;i++){var d=DBL[i];DBX.push({id:'DX'+(i+1),a:d.b,b:d.a,key:d.a+','+d.b,lv:30,pow:+(1.4+i*.03).toFixed(2),extra:ex[i]})}})();
 var STAGES=[
  ['A','A','物質組成島','原子守衛 阿道',[['earth',1]]],
  ['K','K','聲光島','回音劇團 小波',[['water',2]]],
@@ -68,6 +70,7 @@ var STAGES=[
  ['BS4','H','Boss 戰・水晶地心','大地守護者 岩鐵',[['earth',29],['fire',28],['elec',28]],['A','E','H'],1],
  ['ALL','ALL','最終 Boss・理化獸競技場','雷霆元帥 辛巴王',[['elec',30],['earth',29],['water',29]],null,1]
 ].concat(DBL.map(function(d){return [d.id,DBL_ISL[d.a][0],'雙 Boss 戰・'+EL_NM[d.a]+'與'+EL_NM[d.b],BOSS_OF[d.a].short+' ＆ '+BOSS_OF[d.b].short,[[d.a,d.lv],[d.b,d.lv]],DBL_ISL[d.a].concat(DBL_ISL[d.b]),2]}))
+.concat(DBX.map(function(d){return [d.id,DBL_ISL[d.a][0],'進階雙 Boss 戰・'+EL_NM[d.a]+'與'+EL_NM[d.b],BOSS_OF[d.a].short+' ＆ '+BOSS_OF[d.b].short,[[d.a,d.lv],[d.b,d.lv]],DBL_ISL[d.a].concat(DBL_ISL[d.b],[d.extra]).filter(function(x,j,a){return a.indexOf(x)===j}),2]}))
  .concat([['TB','ALL','三 Boss 戰・三神殿聯軍','岩鐵・綠蒂・赫菲',[['earth',30],['wood',30],['fire',30]],null,3]]).map(function(s,i){var b=!!s[6];return{id:s[0],isl:s[1],isle:s[2],boss:s[3],team:s[4].map(function(t){return{el:t[0],lv:t[1]}}),mix:s[5]||null,isBoss:b,bossN:s[6]||0,i:i,
   cpuAns:Math.min(.9,.5+i*.012+(b?.04:0)),cpuK:Math.min(.46,.18+i*.009+(b?.03:0)),first:40+i*12+(b?60:0),again:10+Math.round(i*1.6)}});
 /* Boss 戰：帶頭的 Boss 理化獸血量 ×1.8、攻擊 ×1.15，而且不管你帶幾隻，Boss 一定上場 */
@@ -77,6 +80,7 @@ var MULTI_BOSS={
   TB:{req:'BS4',combo:{name:'三神殿共鳴',desc:'兩隻以上 Boss 在場時，每 3 輪合力攻擊你的全隊一次'},list:[
     {img:'BS4',name:'大地守護者 岩鐵',role:'def'},{img:'BS3',name:'森林賢者 綠蒂',role:'sup'},{img:'BS1',name:'熔岩鍛造師 赫菲',role:'atk'}]}};
 DBL.forEach(function(d,i){MULTI_BOSS[d.id]={req:i?DBL[i-1].id:'BS2',pow:d.pow,els:[d.a,d.b],combo:{name:DBL_COMBO[d.a+','+d.b],desc:'兩隻 Boss 都在場時，每 3 輪合力攻擊你的全隊一次'},list:[BOSS_OF[d.a],BOSS_OF[d.b]]}});
+DBX.forEach(function(d,i){MULTI_BOSS[d.id]={req:i?DBX[i-1].id:'DB10',pow:d.pow,els:[d.a,d.b],combo:{name:DBL_COMBO[d.key]+'・強化',desc:'兩隻 Boss 都在場時，每 3 輪合力攻擊你的全隊一次'},list:[BOSS_OF[d.a],BOSS_OF[d.b]]}});
 MULTI_BOSS.TB.els=['earth','wood','fire'];
 var BOSS_ROLE={atk:{name:'攻擊型',hp:1.6,atk:1.3,desc:'攻擊特別痛'},sup:{name:'輔助型',hp:1.5,atk:1,desc:'每 2 輪替血最少的 Boss 補 15% 血'},def:{name:'防禦型',hp:2.1,atk:.9,desc:'每 3 輪替全部 Boss 上護盾'}};
 STAGES.forEach(function(s){var m=MULTI_BOSS[s.id];if(m){s.bosses=m.list;s.req=m.req;s.combo=m.combo;s.img=m.list[0].img;s.els=m.els;s.pow=m.pow||1}});
