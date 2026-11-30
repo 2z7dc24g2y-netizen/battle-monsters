@@ -1730,22 +1730,20 @@ window.fbLeague = (function () {
       o.ko.forEach(function (i) { h.s[i] = 1; });
       return h;
     }).then(function (x) {
-      var h = x.snapshot.val() || {}, s = Object.keys(h.s || {});
+      var h = x.snapshot.val() || {}, s = Object.keys(h.s || {}), since = Number(h.r) || 0;
       out.down = s.length;
       if (s.length < n) return;
       var reset = function () { return D.ref('league/hit/' + o.target + '/' + o.code).set({ w: w, r: r, s: {} }); };
-      if (st.flag && st.flag.code === o.target) {
-        return D.ref('league/flag').transaction(function (f) {
-          if (!f || f.code !== o.target || Number(f.since) !== r) return;
-          return { code: o.code, since: now(), w: w, from: o.target, how: 'capture' };
-        }).then(function (y) {
-          if (!y.committed) return reset();
-          var old = Number(r), nf = y.snapshot.val(), t = Number(nf.since);
-          out.captured = true; st.flag = nf;
-          return reignEnd(D, old, t).then(function () { return reignStart(D, nf, 'capture'); }).then(reset);
-        });
-      }
-      out.cleared = true; return reset();
+      /* 換旗以伺服器上的盟主為準（不信本機快取）：盟主任期要和擊倒紀錄的任期相同才換 */
+      return D.ref('league/flag').transaction(function (f) {
+        if (!f || f.code !== o.target || Number(f.since) !== since) return;
+        return { code: o.code, since: now(), w: w, from: o.target, how: 'capture' };
+      }).then(function (y) {
+        if (!y.committed) { out.cleared = true; return reset(); }
+        var nf = y.snapshot.val(), t = Number(nf.since);
+        out.captured = true; st.flag = nf;
+        return reignEnd(D, since, t).then(function () { return reignStart(D, nf, 'capture'); }).then(reset);
+      });
     }));
     return Promise.all(jobs).then(function () { return out; });
   }
