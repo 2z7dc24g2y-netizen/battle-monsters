@@ -861,7 +861,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 .lgx-last{text-align:center;font-size:12px;color:#b6a6ec;margin:-6px 0 12px}
 @media (prefers-reduced-motion:reduce){.lgx-hero::before,.lgx-throne::before,.lgx-team img,.lgx-big,.lgx-tag .lg-flag{animation:none}}
 @media (max-width:420px){.lg-sea{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.lg-rank .r{grid-template-columns:34px 1fr auto;}.lg-rank .r>:last-child{grid-column:2/-1}}
-</style>
+.lvn{display:inline-block;margin:4px 0 0 4px;padding:2px 8px;border-radius:10px;background:#fff3df;border:1px solid #e0a526;color:#7a4b00;font-size:12px;font-weight:800;cursor:pointer}</style>
 
 
 <header class="top">
@@ -1646,13 +1646,42 @@ function liveTick() {
     $('#b-livebar').hidden = false;
     $('#b-livebar').innerHTML = '<b>' + (LIVE.paused ? '課堂監控已暫停' : '課堂監控中') + '</b><span class="live lg"><i></i>在操作 <b>' + c.g + '</b></span><span class="live ly"><i></i>沒在動或切走 <b>' + c.y + '</b></span><span class="live lx"><i></i>沒上線 <b>' + c.x + '</b></span>' +
       (away ? '<span class="live lr"><i></i>離開中 <b>' + away + '</b></span>' : '') +
-      '<button class="btn sm ghost" id="lv-log">離開紀錄（' + LIVE.log.length + '・逾時 ' + lateN + '）</button><button class="btn sm ghost" id="lv-pause">' + (LIVE.paused ? '繼續監控' : '暫停') + '</button><button class="btn sm red" id="lv-end">結束監控</button>';
-    $('#lv-log').onclick = liveLogOv; $('#lv-pause').onclick = function () { liveMode(LIVE.paused ? 'on' : 'pause'); }; $('#lv-end').onclick = function () { stopLive(); };
+      '<button class="btn sm ghost" id="lv-all" title="在全班同學的畫面跳出提醒">🔔 通知全班</button><button class="btn sm ghost" id="lv-log">離開紀錄（' + LIVE.log.length + '・逾時 ' + lateN + '）</button><button class="btn sm ghost" id="lv-pause">' + (LIVE.paused ? '繼續監控' : '暫停') + '</button><button class="btn sm red" id="lv-end">結束監控</button>';
+    $('#lv-log').onclick = liveLogOv; $('#lv-all').onclick = function () { liveNudge(0); }; $('#lv-pause').onclick = function () { liveMode(LIVE.paused ? 'on' : 'pause'); }; $('#lv-end').onclick = function () { stopLive(); };
     S.board.students.forEach(function (m) { var b = document.querySelector('#b-grid .mon[data-seat="' + m.seat + '"]'); if (!b) return;
-      b.querySelectorAll('.live,.livea').forEach(function (x) { x.remove(); }); b.insertAdjacentHTML('beforeend', liveTag(m.seat));
+      b.querySelectorAll('.live,.livea,.lvn').forEach(function (x) { x.remove(); }); b.insertAdjacentHTML('beforeend', liveTag(m.seat) + '<span class="lvn" role="button" tabindex="0" data-seat="' + m.seat + '" title="只提醒這位同學">🔔 通知</span>');
       b.classList.toggle('lv-x', d.live[m.seat] && d.live[m.seat].s === 'x'); });
   }).catch(function (e) { toast(e.message); });
 }
+/* 老師決定要不要提醒：to＝座號，0＝全班。學生端不會自動跳警告 */
+function liveNudge(to) {
+  var now = Date.now(); LIVE.nz = LIVE.nz || {};
+  if (now - (LIVE.nz[to] || 0) < 8000) return toast('剛剛已經通知過了');
+  LIVE.nz[to] = now;
+  call('updateClass', { tok: S.tok, code: S.board.cls.code, nudge: { to: to } }).then(function (d) { S.board = d; toast(to ? '已通知 ' + stuName(to) : '已通知全班'); })
+    .catch(function (e) { LIVE.nz[to] = 0; toast(e.message); });
+}
+(function () {
+  var g = document.getElementById('b-grid'); if (!g) return;
+  function hit(e) { var t = e.target.closest && e.target.closest('.lvn'); if (!t) return; e.stopPropagation(); e.preventDefault(); liveNudge(Number(t.dataset.seat)); }
+  g.addEventListener('click', hit, true);
+  g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') hit(e); }, true);
+})();
+/* 學生端：收到老師的通知才跳出（3 分鐘內、沒看過的才顯示） */
+window.fbNudge = function (code, n) {
+  try {
+    if (!n || !S.auth || String(S.auth.code) !== String(code) || S.tok) return;
+    var mine = Number(n.to) === 0 || Number(n.to) === Number(S.auth.seat);
+    if (!mine || (window.fbNow ? window.fbNow() : Date.now()) - Number(n.at) > 180000) return;
+    var k = 'sciHatch.nudge.' + code + '-' + S.auth.seat;
+    if (localStorage.getItem(k) === n.id) return; localStorage.setItem(k, n.id);
+    var el = document.getElementById('nudge-ov'); if (el) el.remove(); el = document.createElement('div'); el.id = 'nudge-ov';
+    el.style.cssText = 'position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(10,8,20,.6);padding:20px';
+    el.innerHTML = '<div style="background:#fff;color:#2b2039;border-radius:22px;padding:22px;max-width:420px;width:100%;text-align:center;font:600 17px/1.6 system-ui,\'Noto Sans TC\',sans-serif"><div style="font-size:22px;font-weight:900;margin-bottom:6px;color:#2f74b3">🔔 老師提醒</div><div>' + esc(n.msg || '請回到課堂畫面，專心上課。') + '</div><button type="button" style="margin-top:14px;min-height:48px;min-width:160px;border:0;border-radius:14px;background:#2f74b3;color:#fff;font:800 17px system-ui,sans-serif">我知道了</button></div>';
+    el.querySelector('button').onclick = function () { el.remove(); };
+    document.body.appendChild(el);
+  } catch (e) {}
+};
 function liveLogOv() {
   var cnt = {}; LIVE.log.forEach(function (x) { var c = cnt[x.seat] = cnt[x.seat] || { n: 0, late: 0 }; c.n++; if (x.late) c.late++; });
   openOv('<div class="ov-head"><h2>今天的離開紀錄</h2><button class="x" aria-label="關閉">×</button></div>' +
@@ -1670,7 +1699,7 @@ function liveMode(m) {
 function stopLive(silent) {
   if (LIVE.on && !silent && S.board) call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: 'off' }).catch(function () {});
   LIVE.on = false; clearInterval(LIVE.timer); clearInterval(LIVE.beat); var b = $('#b-live'); if (b) b.setAttribute('aria-pressed', 'false'); var bar = $('#b-livebar'); if (bar) bar.hidden = true;
-  document.querySelectorAll('#b-grid .live,#b-grid .livea').forEach(function (x) { x.remove(); }); document.querySelectorAll('#b-grid .lv-x').forEach(function (x) { x.classList.remove('lv-x'); });
+  document.querySelectorAll('#b-grid .live,#b-grid .livea,#b-grid .lvn').forEach(function (x) { x.remove(); }); document.querySelectorAll('#b-grid .lv-x').forEach(function (x) { x.classList.remove('lv-x'); });
 }
 $('#b-live').onclick = function () {
   if (LIVE.on) { stopLive(); return; }

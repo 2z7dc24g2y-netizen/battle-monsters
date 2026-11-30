@@ -662,6 +662,8 @@ var API = {
     if (cls.qnat === false && !(cls.qsubj || []).length) fail_('自然科學島和其他科目至少要勾選一個。');
     if (p.gear != null) cls.gear = p.gear ? '1' : '0';
     /* 課堂監控：on 開始、pause 暫停、off 結束（學生頁面依這個決定要不要記錄離開） */
+    /* 老師按「通知」：to 是座號，0 代表全班；學生端只在 3 分鐘內、還沒看過的通知才跳出 */
+    if (p.nudge) { var nt = Math.round(Number(p.nudge.to) || 0); cls.nudge = { id: 'N' + Date.now().toString(36) + Math.floor(Math.random() * 100), to: nt >= 0 && nt <= 99 ? nt : 0, msg: String(p.nudge.msg || '請回到課堂畫面，專心上課。').slice(0, 40), at: window.fbNow ? window.fbNow() : Date.now() }; }
     if (p.mon != null) cls.mon = p.mon === 'on' ? { on: true, at: Date.now() } : p.mon === 'pause' ? { on: false, paused: true, at: Date.now() } : null;
     if (p.count != null) {
       var n = Number(p.count);
@@ -1119,9 +1121,7 @@ var FBX = (function () {
     } else if (r.out) r.out = 0;
     try { localStorage.setItem(k, JSON.stringify(r)); } catch (e) {}
     o.out = r.out; o.lo = r.lo; o.bk = r.bk; o.dur = r.dur; o.ev = r.ev; o.late = r.late; o.md = d;
-    if (!vis && monOn(code)) { try { if (!/^請回到課堂/.test(document.title)) { MONT = document.title; document.title = '請回到課堂（10 秒內）'; } } catch (e) {} }
-    if (vis && MONT != null) { try { document.title = MONT; } catch (e) {} MONT = null; }
-    if (back) setTimeout(function () { monTell(back); }, 30);
+    /* 學生端保持安靜：只記錄離開與返回，不跳警告；要不要提醒由老師在白板按「通知」決定 */
   }
   var MONT = null;
   function monTell(r) {
@@ -1175,7 +1175,7 @@ var FBX = (function () {
     return LISTEN[key];
   }
   function ensureClass(db, code, staff) {
-    var j = [watch(db, 'classes/' + code, function (v) { if (v) C.classes[code] = v; else delete C.classes[code]; }),
+    var j = [watch(db, 'classes/' + code, function (v) { if (v) { C.classes[code] = v; if (!staff && window.fbNudge) { try { window.fbNudge(code, v.nudge); } catch (e) {} } } else delete C.classes[code]; }),
       watch(db, 'students/' + code, function (v) { C.students[code] = v || {}; })];
     j.push(watch(db, 'gear/' + code, function (v) { C.gear[code] = v || {}; }));
     if (staff) {
