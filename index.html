@@ -1018,7 +1018,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=4"></script><script src="stand.js?v=20261129c"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=4"></script><script src="stand.js?v=20261130a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2362,7 +2362,7 @@ function openBattle(cfg, handlers) {
   subjExtras_(cfg.qsubj, cfg.qpick).then(function (ex) { cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
 }
 function buildBT_(cfg, handlers) {
-  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 4; } catch (e) {} }
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 5; } catch (e) {} }
   var json = function (o) { return JSON.stringify(o).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe');
   f.className = 'btframe'; f.title = '理化獸對戰';
@@ -2416,9 +2416,9 @@ function revealEgg(m) {
 $('#b-battle').onclick = function () {
   var btn = this, code = S.board.cls.code, FBR = window.fbRoom; busy(btn, true, '讀取中');
   call('teacherRoster', { tok: S.tok, code: code }).then(function (r) {
-    var events = [], lastJ = { seats: [], pressed: [], sides: {} }, stopW = null, rtOff = null;
+    var events = [], lastJ = { seats: [], pressed: [], sides: {} }, stopW = null, rtOff = null, m = { rt: false };
     var go = function () {
-      openBattle({ mode: 'teacher', roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
+      openBattle({ mode: 'teacher', turn: m.rt !== true, roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
         'cb-ready': function () { reply({ t: 'cb-joined', seats: lastJ.seats, pressed: lastJ.pressed, sides: lastJ.sides }); },
         'cb-remote': function (d) { FBR.T.turn(code, d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
         'cb-state': function (d) { FBR.T.state(code, d).catch(function () {}); },
@@ -2432,7 +2432,10 @@ $('#b-battle').onclick = function () {
       });
       if (FBR) stopW = FBR.T.watch(code, function (d) { lastJ = { seats: d.online, pressed: d.pressed, sides: d.sides }; reply({ t: 'cb-joined', seats: d.online, pressed: d.pressed, sides: d.sides }); });
     };
-    if (FBR) FBR.T.reset(code).then(go, function (e) { toast('同學的手機暫時連不上，先用白板操作。'); FBR = null; go(); }); else go();
+    openOv('<div class="reveal"><h2>白板對戰</h2><p class="muted" style="margin:0">選擇戰鬥方式，同學的手機會一起進入戰鬥。</p>' + turnPickHtml(m) + '<div class="row"><button class="btn orange big" id="wb-go">開始戰鬥</button><button class="btn ghost" id="wb-x">取消</button></div></div>');
+    turnPickBind(m);
+    $('#wb-x').onclick = function () { closeOv(); };
+    $('#wb-go').onclick = function () { closeOv(); if (FBR) FBR.T.reset(code).then(go, function (e) { toast('同學的手機暫時連不上，先用白板操作。'); FBR = null; go(); }); else go(); };
   }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
 };
 
