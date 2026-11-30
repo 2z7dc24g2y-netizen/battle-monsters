@@ -129,9 +129,9 @@ function battleReward(p,st,won){var t=todayStr();if(p.day.d!==t)p.day={d:t,n:0};
 function unlocked(p,i){var s=STAGES[i];if(s&&s.req)return !!p.clear[s.req];return i===0||!!p.clear[STAGES[i-1].id]}
 
 /* ---- 競技島 Boss 掉寶：只在 Boss 關卡勝利、而且今天的戰鬥獎勵還沒領完時判定 ----
- * 單 Boss：20% 金色；雙 Boss：保證金色，另外 20% 升成菁英（同一份獎勵）；三 Boss：保證菁英
+ * 單 Boss：20% 金色；雙 Boss：保證金色，另外 20% 升成菁英（進階雙 Boss 35%）（同一份獎勵）；三 Boss：保證菁英
  * 掉落的是你已經擁有的服裝，品質只升不降（普通 → 金色 → 菁英） */
-function dropQuality(n,r){r=r==null?Math.random():r;if(n>=3)return 3;if(n===2)return r<.2?3:2;if(n===1)return r<.2?2:0;return 0}
+function dropQuality(n,r,adv){r=r==null?Math.random():r;if(n>=3)return 3;if(n===2)return r<(adv?.35:.2)?3:2;if(n===1)return r<.2?2:0;return 0}
 function ownCode(code,p){
   if(code===0||code==null)return false;var c=String(code),m;
   if((m=/^([A-Q])(\d+)$/.exec(c)))return !!(readJ(ISLE_KEYS[m[1]]).stamps||{})[m[2]];
@@ -141,7 +141,7 @@ function ownCode(code,p){
   return false}
 function ownedItems(p){var out=[],I=window.GEAR_ITEMS||{};Object.keys(I).forEach(function(cat){var o=I[cat];(o.lock||[]).forEach(function(code,i){if(ownCode(code,p))out.push({cat:cat,name:o.names[i],code:code})})});return out}
 function rollDrop(p,st){
-  var q=dropQuality(st.bossN||0);if(!q||!window.GEAR||!GEAR.qUp)return null;
+  var q=dropQuality(st.bossN||0,null,/^DX/.test(st.id||''));if(!q||!window.GEAR||!GEAR.qUp)return null;
   var qm=GEAR.qLoad(),own=ownedItems(p),pool=own.filter(function(x){return GEAR.qOf(qm,x.cat,x.name)<q});
   /* 有屬性的關卡：優先掉那幾系的服裝；那幾系都升滿了才從其他服裝裡挑 */
   if(st.els&&GEAR.itemEl){var mine=pool.filter(function(x){return st.els.indexOf(GEAR.itemEl(x.name,x.code))>=0});if(mine.length)pool=mine}
