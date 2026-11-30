@@ -4,5 +4,6 @@
 window.XMAS_SETS = ['wood1','wood2','wood3'];
 window.XMAS_ON = function () {
   try { if (/[?&]xmas=1/.test(location.search) || localStorage.getItem('xmas') === '1') return true; } catch (e) {}
-  return new Date(Date.now() + 288e5).getUTCMonth() === 11;
+  var d = new Date(Date.now() + 288e5), m = d.getUTCMonth();
+  return m === 11 || (m === 10 && d.getUTCDate() === 30); /* 11/30 提前開跑，12/31 結束 */
 };
