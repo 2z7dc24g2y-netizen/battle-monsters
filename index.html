@@ -1018,7 +1018,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=4"></script><script src="stand.js?v=20261130b"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261201a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2417,8 +2417,8 @@ $('#b-battle').onclick = function () {
   var btn = this, code = S.board.cls.code, FBR = window.fbRoom; busy(btn, true, '讀取中');
   call('teacherRoster', { tok: S.tok, code: code }).then(function (r) {
     var events = [], lastJ = { seats: [], pressed: [], sides: {} }, stopW = null, rtOff = null, m = { rt: true };
-    var go = function () {
-      openBattle({ mode: 'teacher', turn: m.rt !== true, roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
+    var go = function (boss) {
+      openBattle({ mode: boss === true ? 'boss' : 'teacher', turn: boss === true ? false : m.rt !== true, roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
         'cb-ready': function () { reply({ t: 'cb-joined', seats: lastJ.seats, pressed: lastJ.pressed, sides: lastJ.sides }); },
         'cb-remote': function (d) { FBR.T.turn(code, d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
         'cb-state': function (d) { FBR.T.state(code, d).catch(function () {}); },
@@ -2432,9 +2432,10 @@ $('#b-battle').onclick = function () {
       });
       if (FBR) stopW = FBR.T.watch(code, function (d) { lastJ = { seats: d.online, pressed: d.pressed, sides: d.sides }; reply({ t: 'cb-joined', seats: d.online, pressed: d.pressed, sides: d.sides }); });
     };
-    openOv('<div class="reveal"><h2>白板對戰</h2><p class="muted" style="margin:0">選擇戰鬥方式，同學的手機會一起進入戰鬥。</p>' + turnPickHtml(m) + '<div class="row"><button class="btn orange big" id="wb-go">開始戰鬥</button><button class="btn ghost" id="wb-x">取消</button></div></div>');
+    openOv('<div class="reveal"><h2>白板對戰</h2><p class="muted" style="margin:0">選擇戰鬥方式，同學的手機會一起進入戰鬥。</p>' + turnPickHtml(m) + '<div class="row"><button class="btn orange big" id="wb-go">開始戰鬥</button><button class="btn red2" id="wb-boss">挑戰理化大魔王</button><button class="btn ghost" id="wb-x">取消</button></div><p class="small muted" style="margin:0">理化大魔王：老師當魔王，全班一起打；魔王的攻擊會打在每個人身上，答對率高的同學比較耐打。</p></div>');
     turnPickBind(m);
     $('#wb-x').onclick = function () { closeOv(); };
+    $('#wb-boss').onclick = function () { closeOv(); if (FBR) FBR.T.reset(code).then(function () { go(true); }, function (e) { toast('同學的手機暫時連不上，魔王戰需要同學用手機。'); }); else toast('魔王戰需要同學用手機連線。'); };
     $('#wb-go').onclick = function () { closeOv(); if (FBR) FBR.T.reset(code).then(go, function (e) { toast('同學的手機暫時連不上，先用白板操作。'); FBR = null; go(); }); else go(); };
   }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
 };
@@ -2558,6 +2559,7 @@ function rtPhone(src) {
     rcShow(head + '<div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
       ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join(''));
     $('#rc-ov').querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { send({ k: o.dataset.k }, '已送出 ' + o.dataset.k); }; });
+    if (r.fb && r.fb.ok && r.fb.d) toast((r.fb.ult ? '大招！' : '命中！') + '魔王 -' + r.fb.d);
   } else if (r.st === 'tg') {
     rcShow(head + '<p style="margin:0;color:#8ef59a;font-weight:800">答對了！' + esc(r.me || '') + ' 要打誰？</p>' + (r.tg || []).map(function (x) { return tgBtn(x, '', 0); }).join('') +
       (r.ult ? '<div class="stack" style="gap:6px;margin-top:6px"><b style="color:var(--accent,#f2c14e)">大招：' + esc(r.un) + '</b><span class="small">' + esc(r.ud || '') + '</span>' + ((r.utg || []).length ? r.utg.map(function (x) { return tgBtn(x, ' orange', 1); }).join('') : '<button class="btn big orange rc-b" data-u="" data-ult="1">發動大招</button>') + '</div>' : ''));
@@ -2612,6 +2614,24 @@ function bfStage(units, act, me, phase) {
   });
   Object.keys(BFS.u).forEach(function (k) { if (!keep[k]) { BFS.u[k].d.remove(); delete BFS.u[k]; } });
 }
+/* 理化大魔王：手機上的簡化戰場（魔王血量、自己的血量與答對率、全班還站著幾人） */
+function bfBoss(src, st, me, units, mine) {
+  bfStage([], '', me, 'x');
+  var b = st.boss, u = mine[0], phase = st.phase, bp = b.mx ? Math.max(0, Math.round(b.hp / b.mx * 100)) : 0;
+  var alive = units.filter(function (x) { return x.a; }).length, img = u ? (window.STAND || {})[u.el + u.st] : '';
+  var up = u && u.mx ? Math.max(0, Math.round(u.hp / u.mx * 100)) : 0, dots = u && u.w ? u.w.split('') : [];
+  var txt, cls = '';
+  if (phase === 'end') { var w = st.win === 'A'; txt = w ? '打倒魔王了！全班獲勝！' : '魔王贏了…下次再來！'; cls = w ? 'win' : 'lose'; }
+  else if (phase === 'battle') { txt = u ? (u.a ? '答對就打魔王，連對 5 題大招！答對率越高，魔王打你越不痛。' : '你倒下了，幫隊友加油！') : '戰鬥開始了，等下一場加入'; cls = u && u.a ? 'go' : ''; }
+  else txt = '等老師按「開打」。手機請保持開著。';
+  $('#bf-head').innerHTML = '<div class="bf-top"><b>' + esc(b.n || '理化大魔王') + '</b><button class="btn ghost" id="bf-min">縮小</button></div>' +
+    '<div class="bf-me B"><div><h2>魔王血量 ' + bp + '%</h2><div style="width:100%;height:12px;border-radius:9px;background:#0d0912;overflow:hidden"><i style="width:' + bp + '%;display:block;height:100%;background:linear-gradient(90deg,#d24a32,#ff9c80)"></i></div>' +
+    '<p>全班還站著 ' + alive + ' / ' + units.length + ' 人' + (phase === 'battle' && b.left != null ? '・剩 ' + Math.floor(b.left / 60) + ':' + ('0' + b.left % 60).slice(-2) : '') + '</p></div></div>' +
+    (u ? '<div class="bf-me A">' + (img ? '<img src="' + img + '" alt="">' : '') + '<div><h2>' + esc(u.m) + ' 血量 ' + up + '%</h2><p>最近答題：' + (dots.length ? dots.map(function (x) { return x === '1' ? '✔' : '✘'; }).join(' ') : '還沒答') + (u.ac != null ? '・答對率係數 ' + u.ac + '%' : '') + '</p></div></div>' : '') +
+    '<div class="bf-st ' + cls + '">' + txt + '</div>';
+  $('#bf-rest').innerHTML = '';
+  $('#bf-min').onclick = function () { RCs.min = true; bfRender(); };
+}
 function bfRender() {
   var o = $('#bf'), bar = $('#rc-bar'); if (!o || !bar) return;
   var src = S.auth ? bfSrc() : null, min = src && (src.k === 'duel' ? DU.min : RCs.min), busyBt = !!document.querySelector('.btframe');
@@ -2622,6 +2642,7 @@ function bfRender() {
   if (o.hidden) return;
   if (!o.dataset.sk) { o.dataset.sk = 1; o.innerHTML = '<div class="bf-box"><div id="bf-head"></div><div class="bfs" id="bf-stage" hidden></div><div id="bf-rest"></div></div>'; BFS.el = $('#bf-stage'); BFS.u = {}; }
   var me = S.auth.seat, st = src.st || null, units = st && st.units || [], mine = units.filter(function (u) { return u.seat === me; });
+  if (st && st.boss) { bfBoss(src, st, me, units, mine); return; }
   var side = mine.length ? mine[0].s : src.side, phase = st ? st.phase : 'setup', names = (st && st.names) || { A: '藍隊', B: '紅隊' };
   var L = S.me && S.me.mons ? S.me.mons[S.me.lead] : null, heroImg = mine.length ? (window.STAND || {})[mine[0].el + mine[0].st] : L && L.hatched ? (window.STAND || {})[L.element + L.stage] : '';
   var sideTxt = side === 'B' ? '紅隊' : '藍隊';
