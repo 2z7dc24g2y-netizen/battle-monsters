@@ -2667,7 +2667,7 @@ function lgChallenge(code, btn) {
       'cb-end': function (d) {
         call('leagueEnd', Object.assign({ tok: tok, result: d.result, used: d.used, ko: d.ko || [], asked: d.asked, right: d.right }, auth)).then(function (x) {
           res = x; S.me = x.me; S.lgLeft = x.left;
-          if (d.result === 'quit' && !x.counted) { closeBattle(); renderLab(); return; }
+          if (d.result === 'quit' && !x.counted) { window.fbLeague.release(code, got, by); LG.at = 0; closeBattle(); renderLab(); return; }
           return window.fbLeague.record(LG.st, { code: auth.code, seat: auth.seat, target: x.target, ko: x.ko, asked: x.asked, right: x.right }).then(function (o) {
             rec = o; LG.at = 0;
             reply({ t: 'cb-reward', html: '<b class="num">+' + x.xpGain + '</b><span>每隻出戰的理化獸各得 XP・擊倒防守獸 ' + x.ko.length + ' 隻' + (o.captured ? '・打下盟主，我們班換旗了！' : o.cleared ? '・這座島的防守隊全部擊倒，已補滿' : o.n ? '・全班本輪已擊倒 ' + o.down + '/' + o.n : '') + '</span>' });
