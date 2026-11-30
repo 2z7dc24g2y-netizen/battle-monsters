@@ -377,6 +377,15 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px;display:flex;align-items:baseline;gap:6px;font-size:14px;color:var(--muted)}
 .stat b{font-family:var(--f-num);font-size:24px;color:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:10px}
+.toolwrap{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:100%}
+.tgtabs{display:flex;flex-wrap:wrap;gap:8px}
+.tgrp{padding:8px;border:2px dashed var(--line);border-radius:14px}
+.toolwrap.editing .tools{outline:2px dashed var(--blue);outline-offset:3px;min-height:48px;padding:6px;border-radius:12px}
+.toolwrap.editing .tools .btn{touch-action:none;cursor:grab;animation:tjig .5s infinite alternate}
+.toolwrap.editing .tools .btn.dragging{opacity:.35}
+.tdrag{position:fixed;z-index:9999;pointer-events:none;opacity:.9;transform:scale(1.05)}
+.tdrop{box-shadow:-4px 0 0 var(--orange,#f90)}
+@keyframes tjig{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 .mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,128px),1fr));gap:12px}
 @media (min-width:1400px){.mons{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
 .mon{position:relative;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;transition:transform .1s,border-color .1s;font:inherit;color:inherit}
@@ -935,21 +944,34 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
         <h1 id="b-title">班級</h1>
         <div class="stats" id="b-stats"></div>
       </div>
-      <div class="tools">
+      <div class="toolwrap" id="b-toolwrap">
+        <div class="tools" id="tg-main" data-g="main">
         <button class="btn orange" id="b-q">課堂題</button>
-        <button class="btn" id="b-select">選取多位加分</button>
         <button class="btn red" id="b-battle">白板對戰</button>
+        <button class="btn" id="b-select">選取多位加分</button>
+        <button class="btn orange" id="b-mis">本節任務</button>
+        <button class="btn" id="b-live" aria-pressed="false" title="學生切走畫面 10 秒沒回來會通知你；綠燈在操作、黃燈沒動或切走、紅燈離開中、灰燈沒上線">課堂監控</button>
         <button class="btn green" id="b-rank">排行榜</button>
+        </div>
+        <div class="tgtabs">
+          <button class="btn ghost sm" id="b-gcls" aria-expanded="false">班級管理 ▾</button>
+          <button class="btn ghost sm" id="b-gset" aria-expanded="false">設定 ▾</button>
+          <button class="btn ghost sm" id="b-edit" title="拖曳按鈕調整位置，會記在你的老師帳號">✎ 排版</button>
+          <button class="btn ghost sm" id="b-refresh" aria-label="重新整理" title="重新整理">↻</button>
+        </div>
+        <div class="tools tgrp" id="tg-cls" data-g="cls" hidden>
         <button class="btn ghost" id="b-pins">名單與 PIN</button>
         <button class="btn ghost" id="b-co" title="讓其他老師也能管理這個班級">導師</button>
         <button class="btn ghost" id="b-scope">出題範圍</button>
-        <button class="btn ghost" id="b-subj" title="對戰時除了自然科學島，還可以加入哪些科目的題目">對戰題目：自然科</button>
-        <button class="btn ghost" id="b-gear" title="同學對戰、白板對戰時，每位學生套用自己在科學島的服裝加成">服裝加成：開</button>
-        <button class="btn orange" id="b-mis">本節任務</button>
         <button class="btn" id="b-league" title="和其他班級的理化獸比賽，打下盟主班就換旗">對戰聯盟</button>
         <button class="btn" id="b-duel" title="開放一段時間，讓學生用自己的手機私下組隊對戰（不會出現在白板上）">私人對戰</button>
-        <button class="btn" id="b-live" aria-pressed="false" title="學生切走畫面 10 秒沒回來會通知你；綠燈在操作、黃燈沒動或切走、紅燈離開中、灰燈沒上線">課堂監控</button>
-        <button class="btn ghost" id="b-refresh" aria-label="重新整理">重新整理</button>
+        </div>
+        <div class="tools tgrp" id="tg-set" data-g="set" hidden>
+        <button class="btn ghost" id="b-subj" title="對戰時除了自然科學島，還可以加入哪些科目的題目">對戰題目：自然科</button>
+        <button class="btn ghost" id="b-gear" title="同學對戰、白板對戰時，每位學生套用自己在科學島的服裝加成">服裝加成：開</button>
+        </div>
+        <div class="small muted" id="b-editbar" hidden>排版模式：按住按鈕拖到想放的位置（可拖進「班級管理」「設定」區）。「課堂題」「白板對戰」「選取多位加分」須留在常用區。
+          <button class="btn sm" id="b-edone">完成</button> <button class="btn ghost sm" id="b-ereset">還原預設</button></div>
       </div>
     </div>
     <div class="misbar" id="b-misbar" hidden></div>
@@ -1401,8 +1423,92 @@ $('#c-create').onclick = function () {
     .then(function (d) { $('#c-name').value = ''; $('#c-code').value = ''; S.board = d; renderBoard(); show('v-board'); toast('班級建立好了，每位同學都領到一顆蛋！'); })
     .catch(function (e) { showErr('#c-err', e); }).then(function () { busy(b, false); });
 };
+
+/* ---- 白板按鈕分組＋可拖曳排版 ---- */
+var BL = { def: { main: ['b-q','b-battle','b-select','b-mis','b-live','b-rank'], cls: ['b-pins','b-co','b-scope','b-league','b-duel'], set: ['b-subj','b-gear'] },
+  keep: ['b-q','b-battle','b-select'], edit: false, loaded: false, cur: null };
+function blLoad() {
+  var o = null; try { o = JSON.parse(localStorage.getItem('bm.boardLayout') || 'null'); } catch (e) {}
+  return o && o.v === 1 ? o : null;
+}
+function blApply(lay) {
+  lay = lay || { v: 1, main: BL.def.main, cls: BL.def.cls, set: BL.def.set };
+  var seen = {}, wrap = $('#b-toolwrap');
+  ['main', 'cls', 'set'].forEach(function (g) {
+    (lay[g] || []).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || seen[id] || !wrap.contains(el) || el.classList.contains('sm')) return;
+      if (g !== 'main' && BL.keep.indexOf(id) >= 0) return;
+      seen[id] = 1; document.getElementById('tg-' + g).appendChild(el);
+    });
+  });
+  ['main', 'cls', 'set'].forEach(function (g) {
+    BL.def[g].forEach(function (id) { if (!seen[id]) { seen[id] = 1; document.getElementById('tg-' + g).appendChild(document.getElementById(id)); } });
+  });
+  BL.cur = lay; blShow();
+}
+function blRead() {
+  var o = { v: 1 };
+  ['main', 'cls', 'set'].forEach(function (g) { o[g] = [].map.call(document.querySelectorAll('#tg-' + g + ' .btn'), function (b) { return b.id; }); });
+  return o;
+}
+function blShow() {
+  ['cls', 'set'].forEach(function (g) {
+    var box = document.getElementById('tg-' + g), tab = document.getElementById(g === 'cls' ? 'b-gcls' : 'b-gset');
+    var open = BL.edit || tab.getAttribute('aria-expanded') === 'true';
+    box.hidden = !open; tab.setAttribute('aria-expanded', open);
+  });
+  $('#b-toolwrap').classList.toggle('editing', BL.edit); $('#b-editbar').hidden = !BL.edit; $('#b-edit').hidden = BL.edit;
+}
+function blSave(reset) {
+  var lay = reset ? null : blRead();
+  try { if (lay) localStorage.setItem('bm.boardLayout', JSON.stringify(lay)); else localStorage.removeItem('bm.boardLayout'); } catch (e) {}
+  call('teacherLayout', reset ? { tok: S.tok, reset: 1 } : { tok: S.tok, layout: lay }).catch(function () { toast('排版已存在這台裝置，雲端帳號暫時沒存成功'); });
+}
+function blInit() {
+  var lay = blLoad(); blApply(lay);
+  call('teacherLayout', { tok: S.tok }).then(function (r) {
+    if (r && r.layout && r.layout.v === 1) { try { localStorage.setItem('bm.boardLayout', JSON.stringify(r.layout)); } catch (e) {} if (!BL.edit) blApply(r.layout); }
+  }).catch(function () {});
+}
+(function () {
+  var wrap = document.getElementById('b-toolwrap'), drag = null;
+  document.getElementById('b-gcls').onclick = function () { this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true'); blShow(); };
+  document.getElementById('b-gset').onclick = function () { this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true'); blShow(); };
+  document.getElementById('b-edit').onclick = function () { BL.edit = true; blShow(); };
+  document.getElementById('b-edone').onclick = function () { BL.edit = false; blSave(false); blShow(); toast('排版已儲存'); };
+  document.getElementById('b-ereset').onclick = function () { blApply(null); blSave(true); toast('已還原預設排版'); };
+  wrap.addEventListener('click', function (e) {
+    if (!BL.edit) return; var b = e.target.closest('.tools .btn'); if (b) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  wrap.addEventListener('pointerdown', function (e) {
+    if (!BL.edit) return; var b = e.target.closest('.tools .btn'); if (!b) return;
+    e.preventDefault();
+    var r = b.getBoundingClientRect(), g = b.cloneNode(true); g.removeAttribute('id'); g.className += ' tdrag'; g.style.width = r.width + 'px';
+    document.body.appendChild(g); drag = { b: b, g: g, dx: e.clientX - r.left, dy: e.clientY - r.top, over: null };
+    b.classList.add('dragging'); move(e);
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+  function clear() { [].forEach.call(document.querySelectorAll('.tdrop'), function (x) { x.classList.remove('tdrop'); }); }
+  function move(e) {
+    if (!drag) return; drag.g.style.left = (e.clientX - drag.dx) + 'px'; drag.g.style.top = (e.clientY - drag.dy) + 'px';
+    clear(); drag.over = null;
+    var el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return;
+    var t = el.closest('.tools .btn');
+    if (t && t !== drag.b) { drag.over = t; t.classList.add('tdrop'); return; }
+    var box = el.closest('.tools'); if (box) drag.over = box;
+  }
+  function up() {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    if (!drag) return; var d = drag; drag = null; clear(); d.g.remove(); d.b.classList.remove('dragging');
+    var o = d.over; if (!o) return;
+    var box = o.classList.contains('tools') ? o : o.parentNode;
+    if (box.id !== 'tg-main' && BL.keep.indexOf(d.b.id) >= 0) { toast('這顆是常用功能，要留在上方常用區'); return; }
+    if (o.classList.contains('tools')) box.appendChild(d.b); else box.insertBefore(d.b, o);
+  }
+})();
 function openBoard(code) {
-  call('board', { tok: S.tok, code: code }).then(function (d) { S.board = d; S.select = false; S.picked = {}; renderBoard(); show('v-board'); }).catch(function (e) { toast(e.message); });
+  call('board', { tok: S.tok, code: code }).then(function (d) { S.board = d; S.select = false; S.picked = {}; renderBoard(); show('v-board'); blInit(); }).catch(function (e) { toast(e.message); });
 }
 function refreshBoard(btn) {
   busy(btn, true, '更新中');

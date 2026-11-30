@@ -537,6 +537,13 @@ var API = {
     if (who.role === 'admin') { out.teachers = API.adminTeachers(S, { tok: out.tok }).teachers; out.apps = API.adminApps(S, { tok: out.tok }).apps; }
     return out;
   },
+  teacherLayout: function (S, p) {
+    var who = authStaff_(S, p); if (who.role !== 'teacher') return { layout: null };
+    var t = S.getTeacher(who.id);
+    if (p.layout) { t.layout = p.layout; S.saveTeacher(t); }
+    else if (p.reset) { delete t.layout; S.saveTeacher(t); }
+    return { layout: t.layout || null };
+  },
   logout: function (S, p) { if (p.tok) S.tokDel(String(p.tok)); return {}; },
   changePin: function (S, p) {
     var who = authStaff_(S, p);
@@ -992,7 +999,7 @@ API.duelEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, counted: counted, team: team, result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
-var WRITE_ACTIONS = { classCo: 1, duelSet: 1, duelEnd: 1,  missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
+var WRITE_ACTIONS = { teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1,  missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
 function runApi_(S, action, payload) {
   try {
@@ -1359,7 +1366,7 @@ var FBX = (function () {
   }
 
   /* ---------- 入口：取代原本的伺服器呼叫 ---------- */
-  var STAFF_ACT = /^(teacherLogin|logout|changePin|admin|board|updateClass|createClass|classCo|pins|resetPin|reward|teacherRoster|teacherAward|classQuestion|liveBoard|duelSet|leagueT|mission(Set|End)$|room(T|Open|Close|Assign|Team))/;
+  var STAFF_ACT = /^(teacherLogin|logout|changePin|admin|board|updateClass|createClass|classCo|pins|resetPin|reward|teacherRoster|teacherAward|teacherLayout|classQuestion|liveBoard|duelSet|leagueT|mission(Set|End)$|room(T|Open|Close|Assign|Team))/;
   function run(action, p) {
     var r = JSON.parse(runApi_(Store, action, p));
     if (!r.ok) throw new Error(r.error);
