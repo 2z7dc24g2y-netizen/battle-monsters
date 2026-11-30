@@ -74,6 +74,37 @@ function bossMain() {
   loadMon(['boss'], initSpr);
   function sprPlay(n, o) { if (B.spr) B.spr.play(n, o); }
 
+  /* ---------- 大招特效 ---------- */
+  function cutin(img, small, big, c1, c2, flip) {
+    var d = document.createElement('div'); d.className = 'cutin';
+    d.innerHTML = '<div class="shade"></div><div class="band" style="background:linear-gradient(90deg,' + c1 + ',' + c2 + ')">' + (img ? '<img src="' + img + '" alt="" style="' + (flip ? 'transform:skewY(6deg) scaleX(-1)' : '') + '">' : '') + '<div class="t"><small>' + esc(small) + '</small><b>' + esc(big) + '</b></div></div>';
+    stage.appendChild(d); setTimeout(function () { d.remove(); }, 1300);
+  }
+  function rectIn(el) { var a = el.getBoundingClientRect(), b = stage.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }; }
+  function ultStudent(u) {
+    var col = (EL[u.el] && EL[u.el].color) || '#ffd24d', c = grid.querySelector('[data-s="' + u.seat + '"]');
+    Snd.fx('cutin'); cutin((STAND || {})[u.el + u.st], u.seat + ' 號 ' + u.name + '・連對 5 題', '全力一擊！', col, '#2b2039');
+    setTimeout(function () {
+      if (!c) return; var a = rectIn(c), t = rectIn(box), cb = box.getBoundingClientRect(), sb = stage.getBoundingClientRect();
+      var ty = cb.top - sb.top + cb.height * .5;
+      for (var i = 0; i < 5; i++) (function (i) {
+        var s = document.createElement('div'); s.className = 'shot'; s.style.color = col; s.style.left = a.x + 'px'; s.style.top = a.y + 'px'; s.style.zIndex = 40; stage.appendChild(s);
+        var an = s.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + ((t.x - a.x) + (i - 2) * 14) + 'px),calc(-50% + ' + (ty - a.y) + 'px)) scale(1.6)', opacity: 1 }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'both' });
+        an.onfinish = function () { s.remove(); };
+      })(i);
+      c.style.boxShadow = '0 0 0 3px ' + col + ',0 0 18px ' + col; setTimeout(function () { c.style.boxShadow = ''; }, 900);
+    }, 650);
+  }
+  function ultBoss() {
+    Snd.fx('cutin'); cutin((STAND || {}).boss, NAME + '・連對 5 題', '期中考大爆炸！', '#7a2fb0', '#2b2039');
+    setTimeout(function () {
+      for (var i = 0; i < 3; i++) (function (i) {
+        var r = document.createElement('div'); r.style.cssText = 'position:absolute;left:50%;top:40%;width:60px;height:60px;border:6px solid #d9a0ff;border-radius:50%;z-index:41;pointer-events:none;box-shadow:0 0 24px #b05cff';
+        stage.appendChild(r); var an = r.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .95 }, { transform: 'translate(-50%,-50%) scale(26)', opacity: 0 }], { duration: 900, delay: i * 180, easing: 'ease-out', fill: 'both' }); an.onfinish = function () { r.remove(); };
+      })(i);
+      flash('#7a2fb0');
+    }, 650);
+  }
   /* ---------- 小工具 ---------- */
   function accOf(u) { var w = u.win, r = 0; w.forEach(function (x) { r += x; }); return (r + 1) / (w.length + 2); }
   function mulOf(u) { return Math.max(.12, 1 - P.RED * accOf(u)); }
@@ -196,7 +227,7 @@ function bossMain() {
     if (B.over) return;
     B.boss.hp = Math.max(0, B.boss.hp - dmg); u.dmg += dmg; S.stats.A.dmg += dmg;
     floatBoss('-' + dmg, ult); Snd.fx(ult ? 'crit' : 'hit');
-    if (ult) { flash('#ffd24d'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+    if (ult) { ultStudent(u); setTimeout(function () { flash('#ffd24d'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }, 1150); }
     var now = Date.now();
     if (!B.atking && B.spr && now - B.hurtAt > 1500 && B.boss.hp > 0) { B.hurtAt = now; sprPlay('hurt', { done: function () { if (!B.over) sprPlay('idle'); } }); }
     bars();
@@ -208,8 +239,8 @@ function bossMain() {
     if (B.atking || B.over || B.phase !== 'battle') return;
     B.atking = true; B.lastAtk = Date.now(); B.atkN++;
     sprPlay(ult ? 'skill' : 'attack', { done: function () { if (!B.over) sprPlay('idle'); } });
-    if (ult) { Snd.fx('cutin'); flash('#b05cff'); } else Snd.fx('shoot');
-    await sleep(ult ? 700 : 420);
+    if (ult) ultBoss(); else Snd.fx('shoot');
+    await sleep(ult ? 1300 : 420);
     if (B.over) { B.atking = false; return; }
     var base = Math.round(P.ATK * (ult ? P.BULT : 1));
     aliveList().forEach(function (u) {
