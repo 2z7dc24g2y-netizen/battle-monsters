@@ -45,7 +45,17 @@
       return JSON.stringify(a);
     }
     if (k === 'sciIsles.P.v1') return scoreP(J(srv)) > scoreP(J(loc)) ? srv : loc;
-    if (k === 'sciIsles.cap.v1') return Object.keys(J(srv).a || {}).length > Object.keys(J(loc).a || {}).length ? srv : loc;
+    if (k === 'sciIsles.cap.v1') {
+      var L = J(loc), R = J(srv), base = Object.keys(R.a || {}).length > Object.keys(L.a || {}).length ? R : L;
+      /* 連續天數、最高紀錄、成就、今天的每日任務：兩邊都看，取比較好的，不跟著答題數整包被蓋掉 */
+      var sl = L.st || {}, sr = R.st || {}, top = (sr.last || -1) > (sl.last || -1) ? sr : (sl.last || -1) > (sr.last || -1) ? sl : ((sr.n || 0) > (sl.n || 0) ? sr : sl);
+      base.st = { n: top.n || 0, last: top.last == null ? -1 : top.last, best: Math.max(sl.best || 0, sr.best || 0), tot: Math.max(sl.tot || 0, sr.tot || 0) };
+      base.ach = union(L.ach, R.ach);
+      var dl = L.d, dr = R.d;
+      if (dl && dr) base.d = dl.day !== dr.day ? (dl.day > dr.day ? dl : dr) : (dr.done && !dl.done ? dr : dl.done && !dr.done ? dl : (Object.keys(dr.c || {}).reduce(function (s, x) { return s + dr.c[x]; }, 0) > Object.keys(dl.c || {}).reduce(function (s, x) { return s + dl.c[x]; }, 0) ? dr : dl));
+      else base.d = dl || dr || null;
+      return JSON.stringify(base);
+    }
     return loc;
   }
   /* 學校版只有一套理化獸：把對戰吧的隊伍放進競技島的存檔（領養、注入在學校版關閉） */
