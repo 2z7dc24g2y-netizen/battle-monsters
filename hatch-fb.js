@@ -1556,6 +1556,8 @@ var FBX = (function () {
         });
       },
       setOpen: function (id, v) { return dbT.ref('duels/' + STU.code + '/list/' + id + '/open').set(!!v); },
+      /* 房主戰鬥中的心跳（m/{id}/hb），同學據此判斷房主是否還在 */
+      beat: function (id) { return dbT.ref('duels/' + STU.code + '/m/' + id + '/hb').set(firebase.database.ServerValue.TIMESTAMP); },
       counts: function (id, a, b) { return dbT.ref('duels/' + STU.code + '/list/' + id).update({ na: a, nb: b }); },
       shut: function (id, to) {
         var base = dbT.ref('duels/' + STU.code), j = [base.child('list/' + id).set(null), base.child('m/' + id).set(null)];
@@ -1573,6 +1575,7 @@ var FBX = (function () {
         if (h.list) on(base.child('list/' + id), h.list);
         if (h.joined) on(base.child('m/' + id + '/joined'), function (v) { h.joined(v || {}); });
         if (h.ans) on(base.child('m/' + id + '/ans'), h.ans);
+        if (h.hb) on(base.child('m/' + id + '/hb'), h.hb);
         return function () { offs.forEach(function (f) { f(); }); };
       },
       host: function (id) { return hostAt(dbT, 'duels/' + STU.code + '/m/' + id); },

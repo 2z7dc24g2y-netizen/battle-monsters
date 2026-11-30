@@ -2941,7 +2941,11 @@ function guestEnter(o) {
   DU.min = false;
   P.join(true, myName(), o.side).catch(function (e) { toast(rulesMsg(e)); duClear(); });
   var w1 = P.watch({
-    state: function (v) { if (!DU.me || DU.me.id !== o.id) return; var was = stateHas(DU.me.state, S.auth.seat); DU.me.state = v; if (!was && stateHas(v, S.auth.seat)) buzz(); duSettle(); bfRender(); },
+    state: function (v) {
+      if (!DU.me || DU.me.id !== o.id) return; var was = stateHas(DU.me.state, S.auth.seat); DU.me.state = v; if (!was && stateHas(v, S.auth.seat)) buzz();
+      if (v && v.phase) DU.me.lastPhase = v.phase;
+      var mu = ((v && v.units) || []).filter(function (u) { return u.seat === S.auth.seat; }).map(function (u) { return u.mi; }); if (mu.length) DU.me.myUsed = mu;
+      duSettle(); bfRender(); },
     turn: onTurn(P),
     all: function (v) { if (!DU.me || DU.me.id !== o.id) return; DU.me.all = v || {}; bfRender(); }
   });
@@ -2950,9 +2954,12 @@ function guestEnter(o) {
     if (v) { DU.me.seen = 1; return; }
     if (!DU.me.seen) return;
     if (DU.me.state && DU.me.state.phase === 'end') { DU.me.closed = 1; bfRender(); return; }
+    if (DU.me.lastPhase === 'battle' && !DU.me.settled) { duAbandon(DU.me, '房主離開了這場對戰。'); return; }
     toast('房間已經關閉了。'); duClear();
-  } });
-  DU.me.stop = function () { w1(); w2(); };
+  }, hb: function (v) { if (DU.me && DU.me.id === o.id && v) DU.me.hb = Number(v) || DU.me.hb; } });
+  /* 心跳：房主超過 30 秒沒有回應，視為離開，這一方判輸 */
+  var hbChk = setInterval(function () { var m = DU.me; if (!m || m.id !== o.id) return; if (m.lastPhase === 'battle' && !m.settled && m.hb && F.D.now() - m.hb > 30000) duAbandon(m, '房主沒有回應超過 30 秒，這場判定離開。'); }, 5000);
+  DU.me.stop = function () { w1(); w2(); clearInterval(hbChk); };
   bfRender(); duRender();
 }
 function duSwitch() {
@@ -2968,6 +2975,14 @@ function duClear() {
   DU.me = null; DU.min = false; rcClose(); bfRender(); duRender();
   if (m.ev) revealAfter(m.ev);
   if (!$('#v-lab').hidden) renderLab();
+}
+/* 房主中途離開：這場由同學這台結算（藍隊判輸、紅隊判贏） */
+function duAbandon(m, msg) {
+  if (!m || m.settled) return; m.settled = true;
+  var result = m.side === 'A' ? 'lose' : 'win';
+  call('duelEnd', Object.assign({ id: m.id, kind: m.kind, result: result, used: m.myUsed || [] }, S.auth)).then(function (x) {
+    S.me = x.me; S.battlesLeft = x.battlesLeft; toast(msg + ' ' + rewardTxt(x));
+  }, function (e) { toast(msg + ' ' + e.message); }).then(function () { if (DU.me === m) duClear(); });
 }
 /* 參加者自己結算（開房的人在戰鬥畫面裡結算） */
 function duSettle() {
@@ -3074,13 +3089,18 @@ function hostStart() {
   F.D.setOpen(m.id, false).catch(function () {});
   call('duelCfg', Object.assign({ A: A, B: B, full: m.kind === 'pk' }, S.auth)).then(function (r) {
     if (DU.me !== m) return;
-    var pk = m.kind === 'pk', ch = F.D.host(m.id), res = null;
+    var pk = m.kind === 'pk', ch = F.D.host(m.id), res = null, ended = false;
     openBattle({ mode: 'duel', me: S.auth.seat, teamA: r.cfg.teamA, teamB: r.cfg.teamB, remote: true, turn: m.rt !== true, qsubj: r.cfg.qsubj, qpick: r.cfg.qpick, noNatural: r.cfg.noNatural, joined: guests,
       title: pk ? 'PK 對戰' : '私人組隊對戰', nameA: pk ? nm(S.auth.seat) : '藍隊', nameB: pk ? nm(B[0]) : '紅隊',
       note: pk ? '對方用自己的手機操作。打完各用掉一次今天的挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : '同學用自己的手機操作。私人對戰不算每天 3 次挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' }, {
       'cb-remote': function (d) { ch.turn(d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
-      'cb-state': function (d) { ch.state(d).catch(function () {}); },
+      'cb-state': function (d) {
+        m.live = true; m.lastUsed = (d && d.units || []).filter(function (u) { return u.seat === S.auth.seat; }).map(function (u) { return u.mi; });
+        if (!m.hbT) m.hbT = setInterval(function () { F.D.beat(m.id).catch(function () {}); }, 5000);
+        ch.state(d).catch(function () {});
+      },
       'cb-end': function (d) {
+        ended = true; if (m.hbT) { clearInterval(m.hbT); m.hbT = null; }
         var result = d.result === 'A' ? 'win' : d.result === 'B' ? 'lose' : 'draw';
         call('duelEnd', Object.assign({ id: m.id, kind: m.kind, result: result, used: d.used || [] }, S.auth)).then(function (x) {
           res = x; S.me = x.me; S.battlesLeft = x.battlesLeft;
@@ -3088,7 +3108,13 @@ function hostStart() {
         }).catch(function (e) { reply({ t: 'cb-reward', html: '<span>' + esc(e.message) + '</span>' }); });
       },
       'cb-rt-on': function () { if (!m.rtOff) m.rtOff = ch.rt(function (list) { reply({ t: 'cb-rt-in', list: list }); }); },
-      close: function () { if (m.rtOff) m.rtOff(); if (m.stop) m.stop(); F.D.shut(m.id, m.to); if (DU.me === m) DU.me = null; renderLab(); revealAfter(res); }
+      close: function () {
+        if (m.hbT) { clearInterval(m.hbT); m.hbT = null; }
+        var done = function () { if (m.rtOff) m.rtOff(); if (m.stop) m.stop(); F.D.shut(m.id, m.to); if (DU.me === m) DU.me = null; renderLab(); revealAfter(res); };
+        /* 戰鬥中途離開（還沒結算）：開房的人這一方判輸 */
+        if (m.live && !ended) { ended = true; call('duelEnd', Object.assign({ id: m.id, kind: m.kind, result: 'lose', used: m.lastUsed || [] }, S.auth)).then(function (x) { res = x; S.me = x.me; S.battlesLeft = x.battlesLeft; }).catch(function () {}).then(done); }
+        else done();
+      }
     });
   }).catch(function (e) { toast(e.message); m.started = false; hostCancel(); });
 }
