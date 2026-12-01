@@ -1490,7 +1490,7 @@ var FBX = (function () {
         if (!STU) return Promise.resolve();
         var r = db.ref(path + '/joined/' + sv());
         if (!on) { r.onDisconnect().cancel(); return r.set(null); }
-        return r.set({ name: String(name || ''), side: side === 'B' ? 'B' : 'A', at: Date.now() }).then(function () { if (path.indexOf('duels/') === 0 || path.indexOf('league/duel/') === 0) r.onDisconnect().remove(); });
+        return r.set({ name: String(name || ''), side: side === 'B' ? 'B' : 'A', at: Date.now() }).then(function () { if (path.indexOf('duels/') === 0 || path.indexOf('lgduel/') === 0) r.onDisconnect().remove(); });
       },
       ack: function (id) { return db.ref(path + '/ack/' + id).set(true); },
       resp: function (id, v) { return db.ref(path + '/resp/' + id).set(v); }
@@ -1595,14 +1595,14 @@ var FBX = (function () {
       player: function (id) { return playerAt(dbT, 'duels/' + STU.code + '/m/' + id); }
     },
     /* ---------- 聯盟跨班即時 PK（一對一，各用自己的手機；只給經驗） ----------
-     * league/duel/list/{房號}   房間列表 { host（座號）, hc（班代碼）, hcn（班名）, hn（名字）, open, at, tm（顯示用的隊伍圖示） }
-     * league/duel/m/{房號}      房間：joined/{座號}、gteam（加入者的隊伍）、state、turn、ack、resp、hb
+     * lgduel/list/{房號}   房間列表 { host（座號）, hc（班代碼）, hcn（班名）, hn（名字）, open, at, tm（顯示用的隊伍圖示） }
+     * lgduel/m/{房號}      房間：joined/{座號}、gteam（加入者的隊伍）、state、turn、ack、resp、hb
      * 加入者的座號加 100 當作對戰裡的座號（避免和房主的座號重複），例如 903 班 5 號 → 105 */
     L: {
       ok: true,
       now: function () { return Room.D.now(); },
       lobby: function (h) {
-        var r = dbT.ref('league/duel/list'), sk = dbT.ref('.info/serverTimeOffset');
+        var r = dbT.ref('lgduel/list'), sk = dbT.ref('.info/serverTimeOffset');
         sk.on('value', function (s) { Room.D.skew = Number(s.val()) || 0; });
         r.on('value', function (s) {
           var v = s.val() || {}, now = Room.D.now();
@@ -1612,28 +1612,28 @@ var FBX = (function () {
       },
       newId: function () { return 'l' + Date.now().toString(36) + (STU ? STU.code : '') + (STU ? STU.seat : 0) + Math.floor(Math.random() * 90 + 10); },
       open: function (id, o) {
-        var base = dbT.ref('league/duel'), L = base.child('list/' + id), M = base.child('m/' + id);
+        var base = dbT.ref('lgduel'), L = base.child('list/' + id), M = base.child('m/' + id);
         var rec = { host: STU.seat, hc: STU.code, hcn: String(o.cn || ''), hn: String(o.name || ''), open: true, tm: o.tm || [], at: firebase.database.ServerValue.TIMESTAMP };
         L.onDisconnect().remove(); M.onDisconnect().remove();
         return L.set(rec).then(function () { return M.child('joined/' + STU.seat).set({ name: String(o.name || ''), side: 'A', at: Date.now() }); });
       },
       /* 加入別人的房間：先搶下「open」（同一時間只有一個人搶得到），再交出自己的隊伍。回傳 true＝搶到 */
       claim: function (id, g) {
-        var base = dbT.ref('league/duel'), op = base.child('list/' + id + '/open');
+        var base = dbT.ref('lgduel'), op = base.child('list/' + id + '/open');
         return op.transaction(function (cur) { if (cur === null) return null; if (cur === true) return false; return; }).then(function (r) {
           if (!r.committed || !r.snapshot || r.snapshot.val() !== false) return false;
           return base.child('m/' + id + '/gteam').set(JSON.parse(JSON.stringify(g))).then(function () { return true; });
         });
       },
-      setOpen: function (id, v) { return dbT.ref('league/duel/list/' + id + '/open').set(!!v); },
-      beat: function (id) { return dbT.ref('league/duel/m/' + id + '/hb').set(firebase.database.ServerValue.TIMESTAMP); },
+      setOpen: function (id, v) { return dbT.ref('lgduel/list/' + id + '/open').set(!!v); },
+      beat: function (id) { return dbT.ref('lgduel/m/' + id + '/hb').set(firebase.database.ServerValue.TIMESTAMP); },
       shut: function (id) {
-        var base = dbT.ref('league/duel'), j = [base.child('list/' + id).set(null), base.child('m/' + id).set(null)];
+        var base = dbT.ref('lgduel'), j = [base.child('list/' + id).set(null), base.child('m/' + id).set(null)];
         base.child('list/' + id).onDisconnect().cancel(); base.child('m/' + id).onDisconnect().cancel();
         return Promise.all(j).catch(function () {});
       },
       watchRoom: function (id, h) {
-        var base = dbT.ref('league/duel'), offs = [];
+        var base = dbT.ref('lgduel'), offs = [];
         var on = function (r, fn) { r.on('value', function (s) { fn(s.val()); }, function () {}); offs.push(function () { r.off(); }); };
         if (h.list) on(base.child('list/' + id), h.list);
         if (h.joined) on(base.child('m/' + id + '/joined'), function (v) { h.joined(v || {}); });
@@ -1641,8 +1641,8 @@ var FBX = (function () {
         if (h.hb) on(base.child('m/' + id + '/hb'), h.hb);
         return function () { offs.forEach(function (f) { f(); }); };
       },
-      host: function (id) { return hostAt(dbT, 'league/duel/m/' + id); },
-      player: function (id, vs) { return playerAt(dbT, 'league/duel/m/' + id, vs); }
+      host: function (id) { return hostAt(dbT, 'lgduel/m/' + id); },
+      player: function (id, vs) { return playerAt(dbT, 'lgduel/m/' + id, vs); }
     }
   };
 
