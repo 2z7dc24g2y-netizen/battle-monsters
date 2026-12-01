@@ -775,7 +775,7 @@ function title(){
     ov.innerHTML='<h1>挑戰理化大魔王</h1><div class="hero"><img src="stand/boss.webp" alt="理化大魔王"></div>'+
      '<p>答對國中自然題目就攻擊，答錯魔王會越來越快。一場約 5 分鐘。</p>'+
      '<h2>選你的理化獸</h2><div class="cards" id="cards">'+cards()+'</div>'+
-     (maxS>1?'<div class="seg" id="stg">'+[1,2,3].map(function(n){return '<button data-s="'+n+'" aria-pressed="'+(n===SV.stage)+'"'+(n>maxS?' disabled style="opacity:.35"':'')+'>第 '+n+' 階外觀'+(n>maxS?' 🔒':'')+'</button>'}).join('')+'</div>':'')+
+     '<div class="seg" id="stg">'+[1,2,3].map(function(n){return '<button data-s="'+n+'" aria-pressed="'+(n===SV.stage)+'"'+(n>maxS?' disabled style="opacity:.45"':'')+'>第 '+n+' 階外觀'+(n>maxS?'<small>🔒 贏 '+(n===2?1:3)+' 場解鎖</small>':'')+'</button>'}).join('')+'</div>'+
      '<div class="pas"><b>'+e.n+'系・被動「'+e.pn+'」</b><br>'+e.pd+(wk===SV.el?'<br><b style="color:#ffb09e">本週魔王怕'+e.n+'系：傷害 +30%</b>':'')+'</div>'+
      '<div class="lbl">選擇出題範圍（可多選）</div><div class="bks" id="bks">'+[1,2,3,4,5,6].map(function(n){return '<button data-b="'+n+'" aria-pressed="'+(SV.bks.indexOf(n)>=0)+'">第 '+n+' 冊<small>'+BOOK[n][0]+'・'+BOOK[n][1]+'</small></button>'}).join('')+'</div>'+
      '<div class="lbl">難度</div><div class="seg" id="dfs">'+Object.keys(DIFF).map(function(k){return '<button data-d="'+k+'" aria-pressed="'+(k===SV.df)+'">'+DIFF[k].n+'<small>'+DIFF[k].s+'</small></button>'}).join('')+'</div>'+
