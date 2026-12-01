@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>武俠火柴人 試玩版</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#120c19;color:#f5efe2;font-family:"Noto Sans TC",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:10px}
+#wrap{width:100%;max-width:520px}
+h1{font-size:18px;margin:4px 0 8px;color:#e8c25a}
+canvas{width:100%;display:block;border-radius:12px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.hud .r{text-align:right}
+.bar{height:12px;background:#3a2c4d;border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:100%;background:#5cc97a;transition:width .2s}
+#mid{font-weight:700;color:#e8c25a;font-size:15px;min-width:44px;text-align:center}
+#qbox{display:none;background:#241a33;border:2px solid #c9a24d;border-radius:12px;padding:12px;margin-top:10px}
+#qt{height:8px;background:#3a2c4d;border-radius:4px;overflow:hidden;margin-bottom:8px}
+#qti{display:block;height:100%;width:100%;background:#ffb84d;transition:width .1s linear}
+#qs{font-size:16px;line-height:1.5;margin-bottom:8px}
+#qo button{display:block;width:100%;margin:6px 0;padding:10px 12px;border-radius:10px;border:0;background:#3b2d55;color:#fff;font-size:15px;text-align:left;font-family:inherit}
+#qo button:active{background:#56417a}
+#end{display:none;text-align:center;margin-top:12px}
+#end p{font-size:18px;margin:6px 0 10px}
+.btn{padding:10px 18px;border-radius:12px;border:0;background:#e8c25a;color:#2a1d0a;font-weight:700;font-size:16px;font-family:inherit}
+.note{font-size:12px;color:#b9aee0;margin-top:10px;line-height:1.6}
+</style></head>
+<body><div id="wrap">
+<h1>武俠火柴人．試玩版</h1>
+<div class="hud">
+  <div><b>你的少俠</b><div class="bar"><i id="hP"></i></div></div>
+  <div id="mid">對打</div>
+  <div class="r"><b>魔教刺客</b><div class="bar"><i id="hE" style="background:#ff7a6a"></i></div></div>
+</div>
+<canvas id="c"></canvas>
+<div id="qbox">
+  <div id="qt"><i id="qti"></i></div>
+  <div id="qs"></div>
+  <div id="qo"></div>
+</div>
+<div id="end"><p id="msg"></p><button class="btn" id="again">再打一場</button></div>
+<div class="note">雙方會自動過招。每隔一陣子跳出一題，10 秒內答對，少俠就使出必殺一擊；答錯或超時，少俠會中招並且停頓。</div>
+</div>
+<script src="boss-q.js?v=3"></script>
+<script>
+(function(){
+var CFG={HP:100,ULT:22,ULTFAIL:12,STUNOK:.8,STUNFAIL:1.1,QTIME:10,GAP:6,FIRST:5,PA_CD:2.2,PA_DMG:4,EA_CD:2.4,EA_DMG:5,GROUND:252,HIPY:212};
+var DUR={sword:.7,kick:.6,dart:.6,ult:1.5};
+var cv=document.getElementById('c'),g=cv.getContext('2d');
+var W=360,H=280;cv.width=W*2;cv.height=H*2;g.setTransform(2,0,0,2,0,0);
+function $(i){return document.getElementById(i)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function P2(o,len,a,d){return{x:o.x+d*Math.sin(a)*len,y:o.y+Math.cos(a)*len}}
+
+var P,E,PROJ,TXT,quiz,nextQ,phase,shake,tm=0,last=0,used={};
+
+function mkF(x,dir,isP){return{x:x,dir:dir,isP:isP,hp:CFG.HP,cd:1.2,stun:0,anim:null,flash:0,trail:[]}}
+function reset(){
+  P=mkF(70,1,true);E=mkF(290,-1,false);PROJ=[];TXT=[];quiz=null;nextQ=CFG.FIRST;phase='fight';shake=0;used={};
+  $('qbox').style.display='none';$('end').style.display='none';
+}
+
+/* 姿勢：依動作回傳各關節角度（0 = 朝下，正值往前） */
+function angles(f){
+  var A={ua:.3+Math.sin(tm*3)*.05,fa:.6,ba:-.5,bf:-.3,la:.1,lb:-.05,ra:-.15,rb:.05};
+  var a=f.anim;
+  if(a){
+    var p=clamp(a.t/a.d,0,1);
+    if(a.k==='sword'){A.ua=lerp(-2.5,1.5,ease(clamp((p-.1)/.5,0,1)));A.fa=A.ua;}
+    if(a.k==='dart'){A.ua=lerp(-1.6,1.2,ease(clamp((p-.15)/.35,0,1)));A.fa=A.ua;}
+    if(a.k==='kick'){A.la=.1+Math.sin(clamp(p*1.3,0,1)*Math.PI)*1.5;A.lb=-.2;}
+    if(a.k==='ult'){A.ua=lerp(-2.8,1.4,ease(clamp(p/.6,0,1)));A.fa=A.ua;A.ba=lerp(-.5,2.2,ease(clamp((p-.2)/.5,0,1)));A.bf=A.ba;}
+  }
+  return A;
+}
+function shoulder(f){return{x:f.x+f.dir*2,y:CFG.HIPY-30}}
+function hand(f){var A=angles(f),s=shoulder(f),el=P2(s,18,A.ua,f.dir);return P2(el,16,A.fa,f.dir)}
+
+function txt(x,y,s,c){TXT.push({x:x,y:y,s:s,c:c,t:0})}
+function hurt(f,dmg){
+  if(phase!=='fight'||f.hp<=0)return;
+  f.hp=Math.max(0,f.hp-dmg);f.flash=.25;txt(f.x,150,'-'+dmg,'#ff8a7a');shake=Math.max(shake,.3);
+  if(f.hp<=0)endGame();
+}
+function endGame(){
+  phase='end';quiz=null;$('qbox').style.display='none';
+  var win=E.hp<=0;
+  $('msg').textContent=(win?'你打倒了魔教刺客！':'少俠落敗…')+'（剩餘血量 '+Math.round(P.hp)+'）';
+  $('end').style.display='block';
+}
+function go(f,k,dmg){f.anim={k:k,t:0,d:DUR[k],dmg:dmg,hit:false}}
+function near(f,o,r){var dx=o.x-f.x;return dx*f.dir>0&&Math.abs(dx)<r}
+
+function ai(f,o,dt){
+  f.cd-=dt;f.stun-=dt;f.flash-=dt;
+  if(f.stun>0)f.anim=null;
+  if(f.anim){
+    var a=f.anim;a.t+=dt;var p=a.t/a.d;
+    if(a.k==='sword'&&!a.hit&&p>=.5){a.hit=true;if(near(f,o,84))hurt(o,a.dmg)}
+    if(a.k==='kick'&&!a.hit&&p>=.45){a.hit=true;if(near(f,o,88))hurt(o,a.dmg)}
+    if(a.k==='dart'&&!a.hit&&p>=.45){a.hit=true;var h=hand(f);PROJ.push({x:h.x,y:h.y,vx:f.dir*280,dmg:a.dmg,from:f})}
+    if(a.k==='ult'&&!a.hit&&p>=.6){a.hit=true;hurt(o,a.dmg);shake=.6}
+    if(a.t>=a.d)f.anim=null;
+  }else if(f.stun<=0&&f.cd<=0){
+    var d=Math.abs(o.x-f.x),k;
+    k=d>96?'dart':(Math.random()<.5?'sword':'kick');
+    go(f,k,f.isP?CFG.PA_DMG:CFG.EA_DMG);
+    f.cd=(f.isP?CFG.PA_CD:CFG.EA_CD)*(.85+Math.random()*.3);
+  }
+  if(!f.anim&&f.stun<=0){var dd=o.x-f.x;if(Math.abs(dd)>60)f.x+=Math.sign(dd)*38*dt}
+  f.x=clamp(f.x,28,332);
+}
+function projUpd(dt){
+  for(var i=PROJ.length-1;i>=0;i--){
+    var p=PROJ[i];p.x+=p.vx*dt;var tgt=p.from===P?E:P;
+    if(Math.abs(p.x-tgt.x)<14&&p.y>168&&p.y<252){hurt(tgt,p.dmg);PROJ.splice(i,1);continue}
+    if(p.x<-20||p.x>W+20)PROJ.splice(i,1);
+  }
+}
+
+/* 題目：從 boss-q.js 的 BQ 抽（每題格式：[冊,章,難度,題幹,A,B,C,D,答案索引,解析]） */
+function pickQ(){
+  var bank=(window.BQ||[]).filter(function(r){return r&&r.length>=10&&typeof r[8]==='number'&&r[8]>=0&&r[8]<=3});
+  if(!bank.length)bank=[[0,0,1,'最輕的金屬是哪一種？','鐵','鋁','鉛','鋰',3,'']];
+  var r;for(var k=0;k<60;k++){r=bank[Math.floor(Math.random()*bank.length)];if(!used[r[3]])break}
+  used[r[3]]=1;
+  return{stem:r[3],opts:[r[4],r[5],r[6],r[7]],ans:r[8],t:CFG.QTIME,active:true};
+}
+function showQ(){
+  quiz=pickQ();$('qs').textContent=quiz.stem;
+  var box=$('qo');box.innerHTML='';
+  quiz.opts.forEach(function(o,i){
+    var b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'. '+o;
+    b.onclick=function(){answer(i)};box.appendChild(b);
+  });
+  $('qbox').style.display='block';
+}
+function answer(k){
+  if(!quiz||!quiz.active||phase!=='fight')return;
+  quiz.active=false;
+  var ok=k===quiz.ans;
+  if(ok){
+    P.stun=0;go(P,'ult',CFG.ULT);
+    E.stun=CFG.STUNOK;txt(P.x,120,'必殺！','#ffd24d');
+  }else{
+    P.stun=CFG.STUNFAIL;P.anim=null;
+    txt(P.x,120,k<0?'超時！':'失手！','#ff8a7a');
+    hurt(P,CFG.ULTFAIL);
+  }
+  $('qbox').style.display='none';quiz=null;nextQ=CFG.GAP;
+}
+
+function update(dt){
+  TXT.forEach(function(t){t.t+=dt});TXT=TXT.filter(function(t){return t.t<1});
+  if(phase!=='fight')return;
+  ai(P,E,dt);ai(E,P,dt);projUpd(dt);
+  if(quiz&&quiz.active){
+    quiz.t-=dt;$('qti').style.width=(Math.max(0,quiz.t)/CFG.QTIME*100)+'%';
+    if(quiz.t<=0)answer(-1);
+  }else{
+    nextQ-=dt;if(nextQ<=0&&phase==='fight')showQ();
+  }
+}
+
+/* 畫面 */
+function seg(a,b){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+function drawF(f){
+  var A=angles(f),d=f.dir,hip={x:f.x,y:CFG.HIPY},neck={x:f.x+d*2,y:CFG.HIPY-36};
+  var base=f.isP?'#f5efe2':'#f0c9c0',col=f.flash>0?'#ff6a5a':base;
+  g.save();g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3.2;g.lineCap='round';g.lineJoin='round';
+  if(f.stun>0)g.globalAlpha=.7;
+  var k1=P2(hip,20,A.ra,d),f1=P2(k1,20,A.rb,d);seg(hip,k1);seg(k1,f1);
+  var k2=P2(hip,20,A.la,d),f2=P2(k2,20,A.lb,d);seg(hip,k2);seg(k2,f2);
+  seg(hip,neck);
+  g.beginPath();g.arc(neck.x,neck.y-11,10,0,Math.PI*2);g.fillStyle='#120c19';g.fill();g.strokeStyle=col;g.stroke();
+  var sh={x:neck.x,y:neck.y+6};
+  var be=P2(sh,18,A.ba,d),bh=P2(be,16,A.bf,d);seg(sh,be);seg(be,bh);
+  var el=P2(sh,18,A.ua,d),wh=P2(el,16,A.fa,d);seg(sh,el);seg(el,wh);
+  var tip=P2(wh,34,A.fa,d);
+  g.strokeStyle=f.isP?'#e8f0ff':'#ffb4a0';g.lineWidth=2.5;seg(wh,tip);
+  if(f.anim&&f.anim.k==='sword'){f.trail.push({x:tip.x,y:tip.y,t:tm})}
+  f.trail=f.trail.filter(function(p){return tm-p.t<.22});
+  for(var i=1;i<f.trail.length;i++){
+    var a=f.trail[i-1],b=f.trail[i];
+    g.globalAlpha=(1-(tm-b.t)/.22)*.7;g.strokeStyle='#fff6d0';g.lineWidth=4;
+    g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+  }
+  if(f.anim&&f.anim.k==='ult'){
+    var pr=clamp(f.anim.t/f.anim.d,0,1);
+    g.globalAlpha=Math.sin(pr*Math.PI)*.8;g.strokeStyle='#ffd24d';g.lineWidth=4;
+    g.beginPath();g.arc(hip.x,hip.y-20,46+pr*20,0,Math.PI*2);g.stroke();
+  }
+  g.restore();
+}
+function draw(){
+  g.save();
+  if(shake>0)g.translate((Math.random()-.5)*10*shake,(Math.random()-.5)*6*shake);
+  g.clearRect(-20,-20,W+40,H+40);
+  var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a2a52');gr.addColorStop(1,'#1a1226');
+  g.fillStyle=gr;g.fillRect(-20,-20,W+40,H+40);
+  g.fillStyle='rgba(255,220,140,.14)';g.beginPath();g.arc(290,60,34,0,Math.PI*2);g.fill();
+  g.fillStyle='#2a1d3d';g.beginPath();g.moveTo(0,200);g.lineTo(70,140);g.lineTo(140,200);g.lineTo(220,130);g.lineTo(300,195);g.lineTo(360,160);g.lineTo(360,260);g.lineTo(0,260);g.fill();
+  g.fillStyle='#2c2038';g.fillRect(0,CFG.GROUND,W,H-CFG.GROUND);
+  g.strokeStyle='#c9a24d';g.lineWidth=1;g.beginPath();g.moveTo(0,CFG.GROUND);g.lineTo(W,CFG.GROUND);g.stroke();
+  PROJ.forEach(function(p){
+    g.save();g.strokeStyle='#e8f0ff';g.lineWidth=2.4;g.beginPath();g.moveTo(p.x-p.vx/280*10,p.y);g.lineTo(p.x,p.y);g.stroke();
+    g.fillStyle='#e8f0ff';g.beginPath();g.moveTo(p.x+p.vx/280*4,p.y);g.lineTo(p.x-p.vx/280*2,p.y-3);g.lineTo(p.x-p.vx/280*2,p.y+3);g.fill();g.restore();
+  });
+  drawF(P);drawF(E);
+  TXT.forEach(function(t){
+    g.save();g.globalAlpha=1-t.t;g.font='bold 16px "Noto Sans TC",sans-serif';g.textAlign='center';
+    g.lineWidth=4;g.strokeStyle='#120c19';g.strokeText(t.s,t.x,t.y-t.t*30);
+    g.fillStyle=t.c;g.fillText(t.s,t.x,t.y-t.t*30);g.restore();
+  });
+  g.restore();
+}
+function hud(){
+  $('hP').style.width=(P.hp/CFG.HP*100)+'%';
+  $('hE').style.width=(E.hp/CFG.HP*100)+'%';
+  $('mid').textContent=quiz&&quiz.active?Math.ceil(quiz.t)+'秒':(phase==='fight'?'對打':'');
+}
+function loop(ts){
+  var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;tm+=dt;
+  shake=Math.max(0,shake-dt*2);
+  update(dt);draw();hud();
+  requestAnimationFrame(loop);
+}
+
+$('again').onclick=function(){reset()};
+reset();
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
