@@ -2811,7 +2811,7 @@ function lgpRender() {
   if (LP.fail) { box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0">跨班 PK 還沒啟用（網管要先更新資料庫規則）。</p>'; return; }
   var mine = S.auth.code, can = S.me && S.me.hatchedCount > 0, busyNow = !!DU.me;
   var rooms = LP.rooms.filter(function (r) { return r.open === true && r.hc !== mine; });
-  box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0 0 6px">和其他班同時在線的同學一對一 PK，各用自己的手機、帶全部的理化獸。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +15 XP、輸了 +5 XP。' + (LP.left != null ? ' 今天還剩 ' + LP.left + ' 場。' : '') + '</p>' +
+  box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0 0 6px">和其他班同時在線的同學一對一 PK，各用自己的手機、帶全部的理化獸。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +15 XP、輸了 +5 XP。<b>這 3 場和上面「挑戰防守獸」的場數分開算</b>，' + (LP.left != null ? '跨班 PK 今天還剩 ' + LP.left + ' 場。' : '跨班 PK 今天還有 3 場。') + '</p>' +
     '<div class="row"><button class="btn orange" id="lgp-open"' + (can && !busyNow ? '' : ' disabled') + '>開一個房間等對手</button>' + (can ? '' : '<span class="small" style="color:#b9aee0">蛋孵化之後才能上場。</span>') + '</div>' +
     (rooms.length ? rooms.map(function (r) {
       return '<div class="ar-room"><div class="pinfo"><b>' + esc(r.hcn || r.hc) + '・' + r.host + ' 號 ' + esc(r.hn) + '</b><br><span class="small muted">' + (r.tm || []).length + ' 隻理化獸等你挑戰</span></div>' +
@@ -2869,7 +2869,7 @@ function openLeague() {
     var endT = new Date(st.end + 'T00:00:00+08:00').getTime(), rem = Math.max(0, endT - (window.fbNow ? window.fbNow() : Date.now()));
     var dd = Math.floor(rem / 864e5), hh = Math.floor(rem % 864e5 / 36e5);
     openOv('<div class="lgx-hero"><button class="x" aria-label="關閉">×</button><div class="lgx-sub">SEASON ' + lgMD(st.w) + '</div><h2>理化獸對戰聯盟</h2>' +
-      '<div class="lgx-stats"><div class="lgx-stat' + (left > 0 ? ' hot' : ' off') + '"><b>' + left + '</b><span>今天剩餘場數</span></div>' +
+      '<div class="lgx-stats"><div class="lgx-stat' + (left > 0 ? ' hot' : ' off') + '"><b>' + left + '</b><span>今天剩餘挑戰場數</span></div>' +
       '<div class="lgx-stat"><b>' + (dd ? dd + '<small style="font-size:13px">天</small>' : '') + hh + '<small style="font-size:13px">時</small></b><span>距離本週結算</span></div>' +
       '<div class="lgx-stat' + (st.open ? ' hot' : ' off') + '"><b style="font-size:18px;line-height:1.45">' + (st.open ? '開戰中' : '休戰中') + '</b><span>' + lgHours(st.cfg) + '</span></div></div></div>' +
       (last && last.champ ? '<div class="lgx-last">上週盟主：' + esc(lgName(st, last.champ)) + '</div>' : '') +
@@ -3147,7 +3147,7 @@ function pkInvite(seat, name) {
 function hostCancel(msg) {
   var m = DU.me; if (!m || m.role !== 'host') return;
   clearInterval(m.timer); if (m.stop) m.stop(); window.fbRoom[m.lg ? 'L' : 'D'].shut(m.id, m.to);
-  DU.me = null; if ($('#pk-x') || $('#rm-x')) closeOv(); if (msg) toast(msg); duRender();
+  DU.me = null; if ($('#pk-x') || $('#rm-x') || $('#lgp-x')) closeOv(); if (msg) toast(msg); duRender();
 }
 /* 私人組隊：開房間 */
 function roomOpen() {
