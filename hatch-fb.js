@@ -1709,7 +1709,7 @@ window.fbLeague = (function () {
   }
   function release(target, slots, by) {
     var D = FBX.dbT;
-    return Promise.all((slots || []).map(function (i) { return D.ref('league/lock/' + target + '/' + i).transaction(function (cur) { if (cur && cur.by === by) return null; return; }); })).catch(function () {});
+    return Promise.all((slots || []).map(function (i) { return D.ref('league/lock/' + target + '/' + i).transaction(function (cur) { if (cur === null || cur.by === by) return null; return; }); })).catch(function () {});
   }
   /* 防守隊每週選一次（換旗、換週才換）；還沒有防守隊時立刻補上 */
   function publishDef(role, st, code, d) {
@@ -1729,6 +1729,15 @@ window.fbLeague = (function () {
     if (!name) return Promise.reject(new Error('請輸入隊名。'));
     return FBX.dbT.ref('league/teams/' + code).update({ pend: name, pendBy: Number(seat) || 0, pendAt: now() });
   }
+  /* 網管手動換旗（補救用）：結束目前盟主任期，指定新盟主 */
+  function setChamp(st, code) {
+    var D = FBX.dbS, old = st.flag, t = now();
+    return D.ref('league/flag').set({ code: code, since: t, w: st.w, from: old ? old.code : '', how: 'admin' }).then(function () {
+      var jobs = [D.ref('league/reigns/' + t).set({ code: code, end: null, how: 'admin' })];
+      if (old && old.since) jobs.push(D.ref('league/reigns/' + Number(old.since) + '/end').set(t));
+      return Promise.all(jobs);
+    }).then(function () { st.flag = { code: code, since: t, w: st.w, how: 'admin' }; PUBK = ''; return publishChamp(st); });
+  }
   function setCfg(c) { var x = cfgOf(c); return FBX.dbS.ref('league/cfg').set({ from: x.from, to: x.to, qnat: x.qnat, qsubj: x.qsubj }); }
   /* 聯盟戰結束：記個人成績、記擊倒；打下盟主班全部防守獸就換旗 */
   function record(st, o) {
@@ -1745,19 +1754,23 @@ window.fbLeague = (function () {
       if (s.length < n) return;
       var reset = function () { return D.ref('league/hit/' + o.target + '/' + o.code).set({ w: w, r: r, s: {} }); };
       /* 換旗以伺服器上的盟主為準（不信本機快取）：盟主任期要和擊倒紀錄的任期相同才換 */
+      /* 注意：Firebase 交易第一次常拿到本機的 null（還沒有快取），這時要回傳 null 讓 SDK 拿伺服器真正的值重跑；
+       * 直接 return（中止）會讓換旗永遠不成立，擊倒紀錄還被清空。 */
       return D.ref('league/flag').transaction(function (f) {
-        if (!f || f.code !== o.target || Number(f.since) !== since) return;
+        if (f === null) return null;
+        if (f.code !== o.target || Number(f.since) !== since) return;
         return { code: o.code, since: now(), w: w, from: o.target, how: 'capture' };
       }).then(function (y) {
-        if (!y.committed) { out.cleared = true; return reset(); }
-        var nf = y.snapshot.val(), t = Number(nf.since);
+        var nf = y.snapshot.val();
+        if (!y.committed || !nf || nf.code !== o.code || nf.from !== o.target || Number(nf.since) === since) { out.cleared = true; return reset(); }
+        var t = Number(nf.since);
         out.captured = true; st.flag = nf;
         return reignEnd(D, since, t).then(function () { return reignStart(D, nf, 'capture'); }).then(reset);
       });
     }));
     return Promise.all(jobs).then(function () { return out; });
   }
-  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, publishChamp: publishChamp, readChamp: readChamp, acquire: acquire, release: release, lockedBy: lockedBy, propose: propose, setCfg: setCfg, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
+  return { L: L, load: load, foes: foes, hits: hits, reign: reign, publishDef: publishDef, setTeam: setTeam, claimFirst: claimFirst, publishChamp: publishChamp, readChamp: readChamp, acquire: acquire, release: release, lockedBy: lockedBy, propose: propose, setCfg: setCfg, setChamp: setChamp, record: record, scores: scores, weekOf: weekOf, addDays: addDays, isOpen: isOpen, cfgOf: cfgOf };
 })();
 window.HATCH_FB = true;
 

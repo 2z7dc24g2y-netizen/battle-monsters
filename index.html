@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=5"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026113010"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=6"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026113010"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -2896,7 +2896,7 @@ function openLeagueA() {
       Object.keys(SUBJ).map(function (k) { return '<button type="button" class="chip" data-s="' + k + '" aria-pressed="' + !!sel[k] + '">' + esc(SUBJ[k].name) + '</button>'; }).join('') + '</div></div>' +
       '<div class="row"><button class="btn green" id="lga-save">儲存設定</button></div>' +
       '<h3 style="margin:6px 0 0">隊名審核</h3>' + (codes.map(function (k) { return lgApproveRow(st, k, true); }).join('') || '<p class="small muted" style="margin:0">沒有待審的隊名。</p>') +
-      '<h3 style="margin:6px 0 0">參賽班級</h3><div class="lg-rank">' + (codes.filter(function (k) { return st.teams[k].on; }).map(function (k) { var rk = lgRank(st, k); return '<div class="r"><b class="num">' + esc(k) + '</b><span>' + (st.flag && st.flag.code === k ? LG_FLAG : '') + esc(lgName(st, k)) + '</span><span class="num">' + (rk ? rk.o.score + ' 分' : '–') + '</span><span class="small muted">' + (st.teams[k].def || []).length + ' 隻防守</span></div>'; }).join('') || '<p class="small muted">還沒有班級參賽。老師在班級看板按「對戰聯盟」就能參加。</p>') + '</div>', 'wide');
+      '<h3 style="margin:6px 0 0">參賽班級</h3><div class="lg-rank">' + (codes.filter(function (k) { return st.teams[k].on; }).map(function (k) { var rk = lgRank(st, k); return '<div class="r"><b class="num">' + esc(k) + '</b><span>' + (st.flag && st.flag.code === k ? LG_FLAG : '') + esc(lgName(st, k)) + '</span><span class="num">' + (rk ? rk.o.score + ' 分' : '–') + '</span><span class="small muted">' + (st.teams[k].def || []).length + ' 隻防守</span>' + (st.flag && st.flag.code === k ? '' : '<button class="btn ghost sm" data-lgchamp="' + esc(k) + '">設為盟主</button>') + '</div>'; }).join('') || '<p class="small muted">還沒有班級參賽。老師在班級看板按「對戰聯盟」就能參加。</p>') + '</div>', 'wide');
     $('#lga-sj').querySelectorAll('.chip[data-s]').forEach(function (x) { x.onclick = function () { var k = x.dataset.s; if (sel[k]) delete sel[k]; else sel[k] = 1; x.setAttribute('aria-pressed', !!sel[k]); }; });
     $('#lga-nat').onclick = function () { nat = !nat; this.setAttribute('aria-pressed', nat); };
     $('#lga-save').onclick = function () {
@@ -2905,6 +2905,10 @@ function openLeagueA() {
       window.fbLeague.setCfg({ from: Number($('#lga-f').value), to: Number($('#lga-t').value), qnat: nat, qsubj: Object.keys(sel) }).then(function () { toast('聯盟設定已儲存'); go(); }).catch(function (e) { toast(rulesMsg(e).replace('同學對戰', '對戰聯盟')); busy(b, false); });
     };
     lgBindApprove(st, go);
+    $('#ov-box').querySelectorAll('[data-lgchamp]').forEach(function (b) { b.onclick = function () {
+      var k = b.dataset.lgchamp; if (!confirm('把盟主旗子交給「' + lgName(st, k) + '」（' + k + '）嗎？目前盟主的任期會結束。')) return;
+      busy(b, true, '換旗中'); window.fbLeague.setChamp(st, k).then(function () { toast('已換旗'); LG.at = 0; go(); }).catch(function (e) { toast(rulesMsg(e).replace('同學對戰', '對戰聯盟')); busy(b, false); });
+    }; });
   };
   if (!window.fbLeague) { toast('對戰聯盟要在連線版使用。'); return; }
   go();
