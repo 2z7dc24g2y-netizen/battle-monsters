@@ -232,7 +232,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
     var cv = document.createElement('canvas'), W = 520, H = 430, X = W / 2, Y = H - 4;
     cv.width = W; cv.height = H; box.appendChild(cv);
     var g = cv.getContext('2d'), imgs = {}, cur = 'idle', fi = 0, tm = 0, done = null, hold = false;
-    var FPS = { idle: 7, attack: 12, skill: 9, hurt: 12, victory: 8, defeat: 4 };
+    var FPS = { idle: 7, attack: 12, skill: 9, hurt: 12, victory: 8, defeat: 8 };
     function meta(n) { return MON_ANIM && MON_ANIM.boss && MON_ANIM.boss[n]; }
     function img(n) { var m = meta(n); if (!m) return null; if (!imgs[n]) { var i = new Image(); i.src = m.src; imgs[n] = i; } return imgs[n]; }
     function draw() {

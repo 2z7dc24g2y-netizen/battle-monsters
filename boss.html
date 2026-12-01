@@ -155,7 +155,7 @@ window.MON_ANIM=window.MON_ANIM||{};
 var BQ=window.BQ||[],BQC=window.BQC||[];
 var MONBASE='mon/';
 function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]}),n=need.length;if(!n){cb&&cb();return}
-  need.forEach(function(k){var s=document.createElement('script');s.src=MONBASE+k+'.js?v=6';s.onload=s.onerror=function(){if(--n===0&&cb)cb()};document.head.appendChild(s)})}
+  need.forEach(function(k){var s=document.createElement('script');s.src=MONBASE+k+'.js?v=7';s.onload=s.onerror=function(){if(--n===0&&cb)cb()};document.head.appendChild(s)})}
 
 /* ---------- 設定 ---------- */
 var EL={
@@ -324,7 +324,7 @@ document.addEventListener('visibilitychange',function(){try{if(AC)document.hidde
 /* ---------- 動畫播放（橫向格子圖 → canvas） ---------- */
 function Spr(host,key,o){
   o=o||{};var cv=document.createElement('canvas'),W=o.W||520,H=o.H||430,X=W/2,Y=H-4,sc=o.scale||1;cv.width=W;cv.height=H;host.appendChild(cv);
-  var g=cv.getContext('2d'),imgs={},cur='idle',fi=0,tm=0,done=null,hold=false,FPS={idle:7,attack:12,skill:9,hurt:12,victory:8,defeat:4};
+  var g=cv.getContext('2d'),imgs={},cur='idle',fi=0,tm=0,done=null,hold=false,FPS={idle:7,attack:12,skill:9,hurt:12,victory:8,defeat:8};
   function meta(n){var a=MON_ANIM[key];return a&&a[n]}
   function img(n){var m=meta(n);if(!m)return null;if(!imgs[n]){var i=new Image();i.src=m.src;imgs[n]=i}return imgs[n]}
   function draw(){var m=meta(cur),i=img(cur);if(!m||!i||!i.complete||!i.naturalWidth)return;var s=sc*(o.body?o.body/m.bodyW:1);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=!m.pixel;g.drawImage(i,fi*m.w,0,m.w,m.h,X-m.anchorX*s,Y-m.groundY*s,m.w*s,m.h*s)}
