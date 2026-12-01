@@ -976,8 +976,8 @@ API.duelCfg = function (S, p) {
   cfg.noNatural = cls.qnat === false;
   return { cfg: cfg, xpWin: GAME.XP_WIN, xpLose: GAME.XP_LOSE, battlesLeft: battlesLeft_(S, a.st) };
 };
-/* 聯盟跨班即時 PK：每人每天最多 GAME.LGPK_PER_DAY 場（x.lg = { d: 日期, n: 場數 }），只給經驗、不影響盟主旗與週積分 */
-function lgpkLeft_(S, st) { var x = ext_(st).lg; return x && x.d === S.today() ? Math.max(0, GAME.LGPK_PER_DAY - (Number(x.n) || 0)) : GAME.LGPK_PER_DAY; }
+/* 聯盟跨班即時 PK：每人每天最多 GAME.LGPK_PER_DAY 場（x.lpk = { d: 日期, n: 場數 }；注意 x.lg 是挑戰防守獸的場數，不能共用），只給經驗、不影響盟主旗與週積分 */
+function lgpkLeft_(S, st) { var x = ext_(st).lpk; return x && x.d === S.today() ? Math.max(0, GAME.LGPK_PER_DAY - (Number(x.n) || 0)) : GAME.LGPK_PER_DAY; }
 /* 跨班 PK 出戰陣容：自己全隊（含服裝加成）。開房的人用它組自己這隊，加入的人把它交給房主 */
 API.duelTeam = function (S, p) {
   var a = authStudent_(S, p), st = a.st;
@@ -999,7 +999,7 @@ API.duelEnd = function (S, p) {
   if (counted) {
     var today = S.today();
     if (st.battleDate !== today) { st.battleDate = today; st.battleCount = 0; }
-    if (lg) { var lx = x.lg && x.lg.d === today ? x.lg : { d: today, n: 0 }; lx.n = (Number(lx.n) || 0) + 1; x.lg = lx; } else if (!team) st.battleCount++;
+    if (lg) { var lx = x.lpk && x.lpk.d === today ? x.lpk : { d: today, n: 0 }; lx.n = (Number(lx.n) || 0) + 1; x.lpk = lx; } else if (!team) st.battleCount++;
     gain = res === 'win' ? GAME.XP_WIN : GAME.XP_LOSE;
     if (res === 'win') st.wins++; else if (res === 'lose') st.losses++;
     var ms = monsOf_(st);
