@@ -324,7 +324,7 @@ document.addEventListener('visibilitychange',function(){try{if(AC)document.hidde
 /* ---------- 動畫播放（橫向格子圖 → canvas） ---------- */
 function Spr(host,key,o){
   o=o||{};var cv=document.createElement('canvas'),W=o.W||520,H=o.H||430,X=W/2,Y=H-4,sc=o.scale||1;cv.width=W;cv.height=H;host.appendChild(cv);
-  var g=cv.getContext('2d'),imgs={},cur='idle',fi=0,tm=0,done=null,hold=false,FPS={idle:7,attack:12,skill:9,hurt:12,victory:8,defeat:6};
+  var g=cv.getContext('2d'),imgs={},cur='idle',fi=0,tm=0,done=null,hold=false,FPS={idle:7,attack:12,skill:9,hurt:12,victory:8,defeat:4};
   function meta(n){var a=MON_ANIM[key];return a&&a[n]}
   function img(n){var m=meta(n);if(!m)return null;if(!imgs[n]){var i=new Image();i.src=m.src;imgs[n]=i}return imgs[n]}
   function draw(){var m=meta(cur),i=img(cur);if(!m||!i||!i.complete||!i.naturalWidth)return;var s=sc*(o.body?o.body/m.bodyW:1);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=!m.pixel;g.drawImage(i,fi*m.w,0,m.w,m.h,X-m.anchorX*s,Y-m.groundY*s,m.w*s,m.h*s)}
@@ -481,7 +481,7 @@ function popNum(x,y,txt,cls,sz){var f=document.createElement('div');f.className=
 function floatAt(box,txt,cls,dx){var c=ctr(box);popNum(c.x+(dx||0),c.y-box.offsetHeight*.3,txt,cls)}
 function flash(c,a){var f=document.createElement('div');f.className='flash';f.style.background=c;if(a!=null)f.style.opacity=a;$('#stage').appendChild(f);setTimeout(function(){f.remove()},520)}
 function say(t){var b=$('#bubble');b.textContent=t;b.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){b.classList.remove('on')},2400)}
-function banner(t,c,ms){var b=$('#banner');b.innerHTML='<b style="background:'+c+'">'+esc(t)+'</b>';b.hidden=false;return sleep(ms||1200).then(function(){b.hidden=true})}
+function banner(t,c,ms,top){var b=$('#banner');b.innerHTML='<b style="background:'+c+'">'+esc(t)+'</b>';b.style.placeItems=top?'start center':'';b.style.paddingTop=top?'2%':'';b.hidden=false;return sleep(ms||1200).then(function(){b.hidden=true;b.style.placeItems='';b.style.paddingTop=''})}
 function cutin(img,small,big,c1,dur){var d=document.createElement('div');d.className='cutin';var CD=dur||1.4;d.style.setProperty('--cd',CD+'s');d.innerHTML='<div class="shade"></div><div class="band" style="background:linear-gradient(90deg,'+c1+',#2b2039)">'+(img?'<img src="'+img+'" alt="">':'')+'<div class="t"><small>'+esc(small)+'</small><b>'+esc(big)+'</b></div></div>';$('#stage').appendChild(d);setTimeout(function(){d.remove()},CD*1000+60)}
 function at(ms,f){return setTimeout(function(){if(G&&!G.over||f.always)f()},ms)}
 
@@ -736,7 +736,7 @@ function end(win){
   if(s.maxC>SV.maxCombo)SV.maxCombo=s.maxC;if(win&&('SABC'.indexOf(rk)<'SABC'.indexOf(SV.bestRank||'C')||!SV.bestRank))SV.bestRank=rk;save();
   if(bossSpr)bossSpr.play(win?'defeat':'victory',{hold:win});if(meSpr)meSpr.play(win?'victory':'hurt');
   fx(win?'win':'lose');say(pick(win?TAUNT.win:TAUNT.lose));
-  banner(win?'魔王倒下了！':'你倒下了…',win?'#3d7fd0':'#6b1f2a',1500).then(function(){showResult(win,rk,acc)});
+  banner(win?'魔王倒下了！':'你倒下了…',win?'#3d7fd0':'#6b1f2a',1500,true).then(function(){return sleep(win?2200:600)}).then(function(){showResult(win,rk,acc)});
 }
 function mmss(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function showResult(win,rk,acc){

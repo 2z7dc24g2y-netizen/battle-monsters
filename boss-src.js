@@ -232,7 +232,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
     var cv = document.createElement('canvas'), W = 520, H = 430, X = W / 2, Y = H - 4;
     cv.width = W; cv.height = H; box.appendChild(cv);
     var g = cv.getContext('2d'), imgs = {}, cur = 'idle', fi = 0, tm = 0, done = null, hold = false;
-    var FPS = { idle: 7, attack: 12, skill: 9, hurt: 12, victory: 8, defeat: 6 };
+    var FPS = { idle: 7, attack: 12, skill: 9, hurt: 12, victory: 8, defeat: 4 };
     function meta(n) { return MON_ANIM && MON_ANIM.boss && MON_ANIM.boss[n]; }
     function img(n) { var m = meta(n); if (!m) return null; if (!imgs[n]) { var i = new Image(); i.src = m.src; imgs[n] = i; } return imgs[n]; }
     function draw() {
@@ -547,7 +547,10 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
     MU.stop();
     var L = armyList(); bars(); pub(true);
     if (why === 'class') { sprPlay('defeat', { hold: true }); Snd.fx('win'); } else { sprPlay('victory'); Snd.fx('ko'); }
+    var bn = $('#banner'); bn.style.placeItems = 'start center'; bn.style.paddingTop = '2%';
     await banner(why === 'class' ? '魔王倒下了！全班獲勝！' : why === 'time' ? '時間到，魔王撐住了…' : '全班倒光，魔王獲勝！', why === 'class' ? '#3d7fd0' : '#6b1f2a');
+    bn.style.placeItems = ''; bn.style.paddingTop = '';
+    if (why === 'class') await new Promise(function (r) { setTimeout(r, 2200); });
     var mvp = L.slice().sort(function (a, b) { return b.dmg - a.dmg; })[0], alive = L.filter(function (u) { return u.a; }).length;
     var sa = S.stats.A, sb = S.stats.B, acc = sa.asked ? Math.round(sa.correct / sa.asked * 100) : 0;
     var cls = why === 'class', xp = cls ? CFG.xpWin : CFG.xpLose;
