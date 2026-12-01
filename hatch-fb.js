@@ -12,6 +12,7 @@ var GAME = {
   HATCH_WRONG: 2,
   HATCH_FINISH: 10,
   BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
+  LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
   XP_WIN: 15,
   XP_LOSE: 5,
   REVIEW_PER_DAY: 3,    // 每天最多放幾題錯題複習
@@ -975,6 +976,17 @@ API.duelCfg = function (S, p) {
   cfg.noNatural = cls.qnat === false;
   return { cfg: cfg, xpWin: GAME.XP_WIN, xpLose: GAME.XP_LOSE, battlesLeft: battlesLeft_(S, a.st) };
 };
+/* 聯盟跨班即時 PK：每人每天最多 GAME.LGPK_PER_DAY 場（x.lg = { d: 日期, n: 場數 }），只給經驗、不影響盟主旗與週積分 */
+function lgpkLeft_(S, st) { var x = ext_(st).lg; return x && x.d === S.today() ? Math.max(0, GAME.LGPK_PER_DAY - (Number(x.n) || 0)) : GAME.LGPK_PER_DAY; }
+/* 跨班 PK 出戰陣容：自己全隊（含服裝加成）。開房的人用它組自己這隊，加入的人把它交給房主 */
+API.duelTeam = function (S, p) {
+  var a = authStudent_(S, p), st = a.st;
+  if (lgpkLeft_(S, st) <= 0) fail_('今天的跨班 PK 已經打滿 ' + GAME.LGPK_PER_DAY + ' 場了，明天再來。');
+  var t = teamOf_(st); if (!t.length) fail_('你的理化獸都還沒孵化。');
+  var gm = gearOn_(a.cls) ? gearMap_(S, [st]) : {}, g = gm[st.key];
+  t.forEach(function (u) { if (g) { u.g = g.sum; u.gs = gearTxt_(g); } });
+  return { units: t, name: st.name || '', cls: a.cls.name || a.cls.code, qsubj: a.cls.qsubj || [], qpick: a.cls.qpick || {}, noNatural: a.cls.qnat === false, xpWin: GAME.XP_WIN, xpLose: GAME.XP_LOSE, left: lgpkLeft_(S, st) };
+};
 /* 對戰結束：每個人結算自己（同一場只算一次）；今天還有挑戰次數才扣一次、拿經驗 */
 API.duelEnd = function (S, p) {
   var a = authStudent_(S, p), st = a.st, x = ext_(st), id = String(p.id || '').slice(0, 40);
@@ -983,11 +995,11 @@ API.duelEnd = function (S, p) {
   if (dd.indexOf(id) >= 0) return { xpGain: 0, counted: false, dup: true, events: [], newEgg: -1, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
   dd.push(id); x.dd = dd.slice(-20);
   var res = p.result === 'win' ? 'win' : p.result === 'draw' ? 'draw' : 'lose';
-  var team = p.kind === 'team', counted = team || battlesLeft_(S, st) > 0, gain = 0, ev = [], newEgg = -1;
+  var team = p.kind === 'team', lg = p.kind === 'lpk', counted = team || (lg ? lgpkLeft_(S, st) > 0 : battlesLeft_(S, st) > 0), gain = 0, ev = [], newEgg = -1;
   if (counted) {
     var today = S.today();
     if (st.battleDate !== today) { st.battleDate = today; st.battleCount = 0; }
-    if (!team) st.battleCount++;
+    if (lg) { var lx = x.lg && x.lg.d === today ? x.lg : { d: today, n: 0 }; lx.n = (Number(lx.n) || 0) + 1; x.lg = lx; } else if (!team) st.battleCount++;
     gain = res === 'win' ? GAME.XP_WIN : GAME.XP_LOSE;
     if (res === 'win') st.wins++; else if (res === 'lose') st.losses++;
     var ms = monsOf_(st);
@@ -997,7 +1009,7 @@ API.duelEnd = function (S, p) {
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
   }
   S.saveStudent(st);
-  return { xpGain: gain, counted: counted, team: team, result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
+  return { xpGain: gain, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
 var WRITE_ACTIONS = { teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1,  missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
@@ -1464,20 +1476,21 @@ var FBX = (function () {
     };
   }
   /* 參加戰鬥的手機：看戰況、收到輪到自己就回應 */
-  function playerAt(db, path) {
+  function playerAt(db, path, seatOv) {
+    var sv = function () { return seatOv != null ? seatOv : STU ? STU.seat : 0; };
     return {
       watch: function (h) {
-        var base = db.ref(path), me = STU ? String(STU.seat) : '', offs = [];
+        var base = db.ref(path), me = sv() ? String(sv()) : '', offs = [];
         function on(p, fn) { if (!fn) return; var r = base.child(p); r.on('value', function (s) { fn(s.val()); }, function () {}); offs.push(function () { r.off(); }); }
         on('open', h.open); on('state', h.state); on('turn', h.turn); if (h.joined) on('joined/' + me, h.joined); if (h.all) on('joined', h.all);
         return function () { offs.forEach(function (f) { f(); }); };
       },
-      beat: function () { if (!STU) return; db.ref(path + '/presence/' + STU.seat).set({ n: Date.now() % 1e9 }).catch(function () {}); },
+      beat: function () { if (!STU) return; db.ref(path + '/presence/' + sv()).set({ n: Date.now() % 1e9 }).catch(function () {}); },
       join: function (on, name, side) {
         if (!STU) return Promise.resolve();
-        var r = db.ref(path + '/joined/' + STU.seat);
+        var r = db.ref(path + '/joined/' + sv());
         if (!on) { r.onDisconnect().cancel(); return r.set(null); }
-        return r.set({ name: String(name || ''), side: side === 'B' ? 'B' : 'A', at: Date.now() }).then(function () { if (path.indexOf('duels/') === 0) r.onDisconnect().remove(); });
+        return r.set({ name: String(name || ''), side: side === 'B' ? 'B' : 'A', at: Date.now() }).then(function () { if (path.indexOf('duels/') === 0 || path.indexOf('league/duel/') === 0) r.onDisconnect().remove(); });
       },
       ack: function (id) { return db.ref(path + '/ack/' + id).set(true); },
       resp: function (id, v) { return db.ref(path + '/resp/' + id).set(v); }
@@ -1580,6 +1593,56 @@ var FBX = (function () {
       },
       host: function (id) { return hostAt(dbT, 'duels/' + STU.code + '/m/' + id); },
       player: function (id) { return playerAt(dbT, 'duels/' + STU.code + '/m/' + id); }
+    },
+    /* ---------- 聯盟跨班即時 PK（一對一，各用自己的手機；只給經驗） ----------
+     * league/duel/list/{房號}   房間列表 { host（座號）, hc（班代碼）, hcn（班名）, hn（名字）, open, at, tm（顯示用的隊伍圖示） }
+     * league/duel/m/{房號}      房間：joined/{座號}、gteam（加入者的隊伍）、state、turn、ack、resp、hb
+     * 加入者的座號加 100 當作對戰裡的座號（避免和房主的座號重複），例如 903 班 5 號 → 105 */
+    L: {
+      ok: true,
+      now: function () { return Room.D.now(); },
+      lobby: function (h) {
+        var r = dbT.ref('league/duel/list'), sk = dbT.ref('.info/serverTimeOffset');
+        sk.on('value', function (s) { Room.D.skew = Number(s.val()) || 0; });
+        r.on('value', function (s) {
+          var v = s.val() || {}, now = Room.D.now();
+          h.rooms(Object.keys(v).map(function (id) { var o = v[id] || {}; o.id = id; return o; }).filter(function (o) { return now - Number(o.at || now) < 20 * 60000; }));
+        }, function () { Room.L.ok = false; if (h.fail) h.fail(); });
+        return function () { r.off(); sk.off(); };
+      },
+      newId: function () { return 'l' + Date.now().toString(36) + (STU ? STU.code : '') + (STU ? STU.seat : 0) + Math.floor(Math.random() * 90 + 10); },
+      open: function (id, o) {
+        var base = dbT.ref('league/duel'), L = base.child('list/' + id), M = base.child('m/' + id);
+        var rec = { host: STU.seat, hc: STU.code, hcn: String(o.cn || ''), hn: String(o.name || ''), open: true, tm: o.tm || [], at: firebase.database.ServerValue.TIMESTAMP };
+        L.onDisconnect().remove(); M.onDisconnect().remove();
+        return L.set(rec).then(function () { return M.child('joined/' + STU.seat).set({ name: String(o.name || ''), side: 'A', at: Date.now() }); });
+      },
+      /* 加入別人的房間：先搶下「open」（同一時間只有一個人搶得到），再交出自己的隊伍。回傳 true＝搶到 */
+      claim: function (id, g) {
+        var base = dbT.ref('league/duel'), op = base.child('list/' + id + '/open');
+        return op.transaction(function (cur) { if (cur === null) return null; if (cur === true) return false; return; }).then(function (r) {
+          if (!r.committed || !r.snapshot || r.snapshot.val() !== false) return false;
+          return base.child('m/' + id + '/gteam').set(JSON.parse(JSON.stringify(g))).then(function () { return true; });
+        });
+      },
+      setOpen: function (id, v) { return dbT.ref('league/duel/list/' + id + '/open').set(!!v); },
+      beat: function (id) { return dbT.ref('league/duel/m/' + id + '/hb').set(firebase.database.ServerValue.TIMESTAMP); },
+      shut: function (id) {
+        var base = dbT.ref('league/duel'), j = [base.child('list/' + id).set(null), base.child('m/' + id).set(null)];
+        base.child('list/' + id).onDisconnect().cancel(); base.child('m/' + id).onDisconnect().cancel();
+        return Promise.all(j).catch(function () {});
+      },
+      watchRoom: function (id, h) {
+        var base = dbT.ref('league/duel'), offs = [];
+        var on = function (r, fn) { r.on('value', function (s) { fn(s.val()); }, function () {}); offs.push(function () { r.off(); }); };
+        if (h.list) on(base.child('list/' + id), h.list);
+        if (h.joined) on(base.child('m/' + id + '/joined'), function (v) { h.joined(v || {}); });
+        if (h.gteam) on(base.child('m/' + id + '/gteam'), h.gteam);
+        if (h.hb) on(base.child('m/' + id + '/hb'), h.hb);
+        return function () { offs.forEach(function (f) { f(); }); };
+      },
+      host: function (id) { return hostAt(dbT, 'league/duel/m/' + id); },
+      player: function (id, vs) { return playerAt(dbT, 'league/duel/m/' + id, vs); }
     }
   };
 
