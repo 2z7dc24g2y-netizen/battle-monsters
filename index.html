@@ -2370,7 +2370,7 @@ function openBattle(cfg, handlers) {
   subjExtras_(cfg.qsubj, cfg.qpick).then(function (ex) { cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
 }
 function buildBT_(cfg, handlers) {
-  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 5; } catch (e) {} }
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 6; } catch (e) {} }
   var json = function (o) { return JSON.stringify(o).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe');
   f.className = 'btframe'; f.title = '理化獸對戰';
