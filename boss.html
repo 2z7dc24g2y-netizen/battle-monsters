@@ -202,8 +202,11 @@ var SV={wins:0,plays:0,bestT:0,bestRank:'',maxCombo:0,mute:false,el:'fire',df:'n
 try{Object.assign(SV,JSON.parse(localStorage.getItem('bossSolo.v1')||'{}'))}catch(e){}
 if(!Array.isArray(SV.bks)||!SV.bks.length)SV.bks=[1,2,3,4,5,6];if(!DIFF[SV.df])SV.df='norm';
 function save(){try{localStorage.setItem('bossSolo.v1',JSON.stringify(SV))}catch(e){}}
+/* 從對戰吧學生頁進來：?from=lab&el=fire&st=2，直接用自己養的理化獸（階段不受解鎖限制） */
+var QS={};location.search.slice(1).split('&').forEach(function(x){var p=x.split('=');if(p[0])QS[p[0]]=decodeURIComponent(p[1]||'')});
+var MINE=EL[QS.el]&&+QS.st>=1&&+QS.st<=3?{el:QS.el,st:+QS.st}:null;if(MINE){SV.el=MINE.el;SV.stage=MINE.st}
 function weekEl(){var d=Math.floor((Date.now()+8*3600e3)/864e5/7);return EKEYS[d%5]}
-function stageUnlocked(){return SV.wins>=3?3:SV.wins>=1?2:1}
+function stageUnlocked(){return Math.max(MINE&&MINE.el===SV.el?MINE.st:1,SV.wins>=3?3:SV.wins>=1?2:1)}
 
 /* ---------- 聲音 ---------- */
 var AC=null;
@@ -766,9 +769,9 @@ function shareCard(win,rk,acc){
 function stopAll(){MU.stop(0);if(bossSpr)bossSpr.stop();if(meSpr)meSpr.stop();bossSpr=meSpr=null;$('#bossbox').innerHTML='';$('#mebox').innerHTML='';if(G)G.over=true}
 function title(){
   var ov=$('#ov');ov.hidden=false;var wk=weekEl(),maxS=stageUnlocked();if(!SV.stage||SV.stage>maxS)SV.stage=maxS;
-  function cards(){return EKEYS.map(function(k){return '<button class="mc" data-e="'+k+'" aria-pressed="'+(k===SV.el)+'"><img src="'+standSrc(k,SV.stage)+'" alt=""><span style="color:'+EL[k].c+'">'+EL[k].st[SV.stage-1]+'</span></button>'}).join('')}
+  function cards(){return EKEYS.map(function(k){return '<button class="mc" data-e="'+k+'" aria-pressed="'+(k===SV.el)+'"><img src="'+standSrc(k,SV.stage)+'" alt=""><span style="color:'+EL[k].c+'">'+(MINE&&MINE.el===k?'⭐':'')+EL[k].st[SV.stage-1]+'</span></button>'}).join('')}
   function draw(){
-    var e=EL[SV.el];
+    maxS=stageUnlocked();if(!SV.stage||SV.stage>maxS)SV.stage=maxS;var e=EL[SV.el];
     ov.innerHTML='<h1>挑戰理化大魔王</h1><div class="hero"><img src="stand/boss.webp" alt="理化大魔王"></div>'+
      '<p>答對國中自然題目就攻擊，答錯魔王會越來越快。一場約 5 分鐘。</p>'+
      '<h2>選你的理化獸</h2><div class="cards" id="cards">'+cards()+'</div>'+
@@ -777,6 +780,7 @@ function title(){
      '<div class="lbl">選擇出題範圍（可多選）</div><div class="bks" id="bks">'+[1,2,3,4,5,6].map(function(n){return '<button data-b="'+n+'" aria-pressed="'+(SV.bks.indexOf(n)>=0)+'">第 '+n+' 冊<small>'+BOOK[n][0]+'・'+BOOK[n][1]+'</small></button>'}).join('')+'</div>'+
      '<div class="lbl">難度</div><div class="seg" id="dfs">'+Object.keys(DIFF).map(function(k){return '<button data-d="'+k+'" aria-pressed="'+(k===SV.df)+'">'+DIFF[k].n+'<small>'+DIFF[k].s+'</small></button>'}).join('')+'</div>'+
      '<button class="btn" id="go" style="font-size:20px;min-height:54px">開戰！</button>'+
+     '<div class="row">'+(QS.from==='lab'?'<a class="btn ghost" href="./" style="text-decoration:none;display:inline-grid;place-items:center">回對戰吧</a>':'<a class="btn ghost" href="./" style="text-decoration:none;display:inline-grid;place-items:center">對戰吧！理化獸首頁</a>')+'</div>'+
      '<div class="foot">本週魔王怕「'+EL[wk].n+'」系 ・ 已挑戰 '+SV.plays+' 次，打倒 '+SV.wins+' 次'+(SV.bestT?'，最快 '+mmss(SV.bestT):'')+(SV.bestRank?'，最高評價 '+SV.bestRank:'')+'<br>題目：國中自然第 1～6 冊（生物、理化、地科）。辛巴王 製作</div>';
     ov.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){SV.el=b.dataset.e;save();draw()}});
     ov.querySelectorAll('#stg [data-s]').forEach(function(b){b.onclick=function(){if(+b.dataset.s>maxS)return;SV.stage=+b.dataset.s;save();draw()}});

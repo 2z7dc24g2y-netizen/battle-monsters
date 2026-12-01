@@ -894,6 +894,9 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
       <button id="go-teacher"><span class="ic" style="background:var(--brand)">師</span><span><h2>老師・電子白板</h2><p>全班怪獸總覽、課堂題、上課加分</p></span></button>
       <button id="go-student"><span class="ic" style="background:var(--blue)">生</span><span><h2>學生・我的怪獸</h2><p>每天 10 題訓練、升級進化、怪獸對戰</p></span></button>
     </div>
+    <div class="entry">
+      <button id="go-boss"><span class="ic" style="background:linear-gradient(135deg,#7a2fb0,#d24a32);overflow:hidden"><img src="stand/boss.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"></span><span><h2>單機挑戰・理化大魔王</h2><p>免登入！選一隻理化獸，用第 1～6 冊自然題打倒魔王</p></span></button>
+    </div>
     <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="dex-open">完整怪獸圖鑑</button><button class="btn ghost" id="diary-open">開發者日記</button></div>
     <div class="footer">對戰吧！理化獸 · 作者 辛巴王</div>
   </section>
@@ -2203,6 +2206,7 @@ function renderClassQ(revealed, poolSize) {
 }
 
 /* ---------- 學生 ---------- */
+$('#go-boss').onclick = function () { location.href = 'boss.html'; };
 $('#go-student').onclick = function () {
   if (S.auth) { openLab(); return; }
   $('#s-code').value = store('code') || ''; $('#s-seat').value = store('seat') || '';
@@ -2277,8 +2281,9 @@ function renderLab(keepArena) {
     (any ? '<p class="small muted" style="margin:0">題目來自自然科學島題庫。出手前先答一題集氣，看準時機攻擊、球來了就防守。勝利每隻出戰的理化獸 +15 XP，輸了也有 +5 XP。</p>' +
       '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    (any ? '<div class="row"><button class="btn ghost" id="a-wbook">📕 錯題本（' + wbLoad().length + '）</button></div>' : '') + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
+    '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button><button class="btn ghost" id="a-boss">👑 用我的理化獸挑戰大魔王（單機）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
+  $('#a-boss').onclick = function () { location.href = 'boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : ''); };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();
