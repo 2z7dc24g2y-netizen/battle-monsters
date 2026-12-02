@@ -227,7 +227,7 @@ function pub_(st, cls) {
     todayTotal: st.todayDate === (cls && cls._today) ? (st.todayQs || []).length : GAME.DAILY,
     mons: ms.map(pubMon_), lead: lead,
     nextEgg: ms.length < GAME.MAX_MONS ? GAME.EGG_LV[ms.length] : 0,
-    mission: misPub_(st, cls), qt: Number(x.qt) || 30,
+    mission: misPub_(st, cls),
     isle: { today: x.isle && cls && x.isle.d === cls._today ? x.isle.x : 0, cap: GAME.ISLE_DAY_CAP, q: GAME.ISLE_XP_Q, lab: GAME.ISLE_XP_LAB, stamp: GAME.ISLE_XP_STAMP }
   };
   /* 夥伴（帶在身邊的那隻）的資料也放在最上層，白板與排行榜直接用 */
@@ -311,7 +311,7 @@ function ensureDaily_(S, cls, st) {
 function teamOf_(st) {
   return monsOf_(st).map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.hatched; }).map(function (x) {
     var stg = stageOf(x.m.level);
-    return { mi: x.i, seat: st.seat, sname: st.name || '', qt: Number(ext_(st).qt) || 0, el: x.m.element, lv: x.m.level, stage: stg, mon: ELEMENTS[x.m.element].stages[stg - 1] };
+    return { mi: x.i, seat: st.seat, sname: st.name || '', el: x.m.element, lv: x.m.level, stage: stg, mon: ELEMENTS[x.m.element].stages[stg - 1] };
   });
 }
 /* ---------- 服裝加成：讀學生在科學島的穿搭（學校網站版才有），算法與島上相同 ---------- */
@@ -384,13 +384,6 @@ var API = {
     if (newEgg >= 0 && !(mr && mr.newEgg >= 0)) { setMons_(st, ms); S.saveStudent(st); }
     var unseen = ms.map(function (m, i) { return m.hatched && m.seenHatch === false ? i : -1; }).filter(function (i) { return i >= 0; });
     return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0 };
-  },
-  /* 對戰答題時間（秒）：學生自己選，每場對戰、每個模式都用這個；長題目另外加時間照舊 */
-  setQt: function (S, p) {
-    var a = authStudent_(S, p), st = a.st, v = Number(p.v);
-    if ([20, 30, 45, 60, 90].indexOf(v) < 0) fail_('答題時間只能選 20、30、45、60 或 90 秒。');
-    ext_(st).qt = v; S.saveStudent(st);
-    return { me: pub_(st, a.cls) };
   },
   setLead: function (S, p) {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
@@ -1018,7 +1011,7 @@ API.duelEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
-var WRITE_ACTIONS = { teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1,  missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, setQt: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
+var WRITE_ACTIONS = { teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1,  missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
 function runApi_(S, action, payload) {
   try {

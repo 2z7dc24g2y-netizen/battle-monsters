@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=10"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026113010"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=11"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026113010"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1024,7 +1024,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261202a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261202b"></script>
 <script></script>
 <script></script>
 <script>
@@ -2274,11 +2274,7 @@ function renderLab(keepArena) {
   var acc = me.answered ? Math.round(me.correct / me.answered * 100) + '%' : '–';
   $('#lab-mon').innerHTML = '<div class="art' + (m.hatched ? ' st' + (m.stage || 1) : ' st1') + '">' + artOf(m) + '</div>' + body +
     '<div class="team"><div class="small"><b>我的隊伍</b>（最多 3 隻・點一隻設成夥伴，每日訓練的經驗都給牠' + (egg ? '；孵化點數會給蛋' : '') + '）</div><div class="slots">' + slots + '</div></div>' +
-    '<div class="small" id="qt-row"><b>對戰答題時間</b>　' + [20, 30, 45, 60, 90].map(function (v) { return '<button type="button" class="chip" data-qt="' + v + '" aria-pressed="' + (v === (me.qt || 30)) + '">' + v + ' 秒</button>'; }).join(' ') + '</div>' +
     '<div class="small">累積作答 <b class="num">' + me.answered + '</b> 題・正確率 <b class="num">' + acc + '</b>・連續 <b class="num">' + me.streak + '</b> 天・對戰 <b class="num">' + me.wins + '</b> 勝</div>';
-  $('#lab-mon').querySelectorAll('[data-qt]').forEach(function (b) {
-    b.onclick = function () { var v = Number(b.dataset.qt); if (v === (S.me.qt || 30)) return; call('setQt', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, v: v }).then(function (d) { S.me = d.me; renderLab(true); toast('對戰答題時間改成 ' + v + ' 秒'); }).catch(function (e) { toast(e.message); }); };
-  });
   $('#lab-mon').querySelectorAll('.slot[data-i]').forEach(function (b) {
     b.onclick = function () {
       var i = Number(b.dataset.i); if (i === S.me.lead) return;
@@ -2443,7 +2439,7 @@ $('#b-battle').onclick = function () {
   call('teacherRoster', { tok: S.tok, code: code }).then(function (r) {
     var events = [], lastJ = { seats: [], pressed: [], sides: {} }, stopW = null, rtOff = null, m = { rt: true };
     var go = function (boss) {
-      openBattle({ mode: boss === true ? 'boss' : 'teacher', turn: boss === true ? false : m.rt !== true, roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
+      openBattle({ mode: boss === true ? 'boss' : 'teacher', turn: boss === true ? false : m.rt !== true, qsec: m.qs || 30, roster: r.roster, questions: r.questions, qsubj: r.qsubj, qpick: r.qpick, noNatural: r.noNatural, canAward: true, xpWin: r.xpWin, xpLose: r.xpLose, remote: !!FBR, joined: [], pressed: [] }, {
         'cb-ready': function () { reply({ t: 'cb-joined', seats: lastJ.seats, pressed: lastJ.pressed, sides: lastJ.sides }); },
         'cb-remote': function (d) { FBR.T.turn(code, d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
         'cb-state': function (d) { FBR.T.state(code, d).catch(function () {}); },
@@ -2683,8 +2679,8 @@ function bfRender() {
   } else if (phase === 'battle') {
     var a = units.filter(function (u) { return u.u === st.act; })[0];
     if (st.rt) { stTxt = '連續攻擊中：答對就出手，答錯鎖 2 秒'; stCls = 'go'; }
-    else if (a && a.seat === me) { stTxt = '輪到你了！看手機跳出來的題目和按鈕'; stCls = 'go'; }
-    else stTxt = '第 ' + (st.round || 1) + ' 輪' + (a ? '・輪到' + (a.s === 'A' ? '藍隊' : '紅隊') + ' ' + a.seat + ' 號 ' + esc(a.m) : '');
+    else if (a && a.seat === me) { stTxt = '輪到你了！看手機跳出來的題目和按鈕' + (st.qs ? '（每題 ' + st.qs + ' 秒）' : ''); stCls = 'go'; }
+    else stTxt = '第 ' + (st.round || 1) + ' 輪' + (a ? '・輪到' + (a.s === 'A' ? '藍隊' : '紅隊') + ' ' + a.seat + ' 號 ' + esc(a.m) : '') + (st.qs ? '・每題 ' + st.qs + ' 秒' : '');
   } else {
     stTxt = src.k === 'wb' ? (mine.length ? '你已站上戰場，等老師按開始' : '你已加入' + sideTxt + '，等老師把你排上場')
       : (st ? '對方正在排陣，等他按開始' : '等房主按開始（目前 ' + Object.keys(src.all).length + ' 人）');
@@ -3127,18 +3123,28 @@ function revealAfter(x) {
   if (x.newEgg >= 0) chain = chain.then(function () { return revealEgg(x.me.mons[x.newEgg]); });
 }
 /* 私人對戰進場前：回合制（預設）或連續攻擊 */
+/* 開戰前設定的「每題答題時間」：開戰的人選，整場所有人都用同一個，並記住下次的選擇 */
+function qsOf(m) { if (m && !m.qs) m.qs = Number(store('qs')) || 30; return m ? m.qs : 30; }
 function turnPickHtml(m) {
   var rt = m && m.rt === true;
   return '<div class="row" id="tp" style="gap:8px;align-items:center"><span class="small muted">戰鬥方式</span>' +
     '<button type="button" class="chip" data-tp="turn" aria-pressed="' + (!rt) + '">回合制</button>' +
     '<button type="button" class="chip" data-tp="rt" aria-pressed="' + rt + '">連續攻擊</button></div>' +
-    '<p class="small muted" id="tp-h" style="margin:0">' + (rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '依速度輪流出招，輪到的人答題，答對才能出招。') + '</p>';
+    '<p class="small muted" id="tp-h" style="margin:0">' + (rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '依速度輪流出招，輪到的人答題，答對才能出招。') + '</p>' +
+    '<div class="row" id="qs-row" style="gap:8px;align-items:center"' + (rt ? ' hidden' : '') + '><span class="small muted">每題答題時間</span>' +
+    [20, 30, 45, 60, 90].map(function (v) { return '<button type="button" class="chip" data-qs="' + v + '" aria-pressed="' + (v === qsOf(m)) + '">' + v + ' 秒</button>'; }).join('') + '</div>';
 }
 function turnPickBind(m) {
   var box = $('#tp'); if (!box || !m) return;
+  var qr0 = $('#qs-row'); if (qr0) qr0.onclick = function (e) {
+    var q = e.target.closest ? e.target.closest('[data-qs]') : null; if (!q) return;
+    m.qs = Number(q.dataset.qs); store('qs', String(m.qs));
+    qr0.querySelectorAll('[data-qs]').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.qs) === m.qs)); });
+  };
   box.onclick = function (e) {
     var b = e.target.closest ? e.target.closest('[data-tp]') : null; if (!b) return;
     m.rt = b.dataset.tp === 'rt';
+    var qr = $('#qs-row'); if (qr) qr.hidden = m.rt;
     box.querySelectorAll('[data-tp]').forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.tp === 'rt') === m.rt)); });
     var h = $('#tp-h'); if (h) h.textContent = m.rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '依速度輪流出招，輪到的人答題，答對才能出招。';
   };
@@ -3216,7 +3222,7 @@ function hostStart() {
   cfgP.then(function (r) {
     if (DU.me !== m) return;
     var pk = m.kind === 'pk', ch = Dx.host(m.id), res = null, ended = false;
-    openBattle({ mode: 'duel', me: S.auth.seat, teamA: r.cfg.teamA, teamB: r.cfg.teamB, remote: true, turn: m.rt !== true, qsubj: r.cfg.qsubj, qpick: r.cfg.qpick, noNatural: r.cfg.noNatural, joined: guests,
+    openBattle({ mode: 'duel', me: S.auth.seat, teamA: r.cfg.teamA, teamB: r.cfg.teamB, remote: true, turn: m.rt !== true, qsec: m.qs || 30, qsubj: r.cfg.qsubj, qpick: r.cfg.qpick, noNatural: r.cfg.noNatural, joined: guests,
       title: pk ? 'PK 對戰' : '私人組隊對戰', nameA: pk ? nm(S.auth.seat) : '藍隊', nameB: pk ? nm(B[0]) : '紅隊',
       note: m.lg ? '跨班 PK：對方用自己的手機操作。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : pk ? '對方用自己的手機操作。打完各用掉一次今天的挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : '同學用自己的手機操作。私人對戰不算每天 3 次挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' }, {
       'cb-remote': function (d) { ch.turn(d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
