@@ -728,8 +728,8 @@ var API = {
       var ev = { seat: seat, hatchedNow: false, levelUps: 0, evolved: false, idx: li, newEgg: -1 };
       if (p.kind === 'hatch') { ev.hatchedNow = applyHatch_(ms[ei], amt); ev.idx = ei; }
       else if (p.kind === 'hatchNow') { ev.hatchedNow = applyHatch_(ms[ei], 100); ev.idx = ei; }
-      else if (p.kind === 'xpZero') { ms[li].xp = 0; }
-      else if (p.kind === 'xpDown') { var mm = ms[li], d = Math.max(0, amt); mm.xp -= d; while (mm.xp < 0 && mm.level > 1) { mm.level--; mm.xp += needXp(mm.level); } if (mm.xp < 0) mm.xp = 0; }
+      else if (p.kind === 'xpZero') { st.totalXp = Math.max(0, (Number(st.totalXp) || 0) - (Number(ms[li].xp) || 0)); ms[li].xp = 0; }
+      else if (p.kind === 'xpDown') { var mm = ms[li], d = Math.max(0, amt), short = 0; mm.xp -= d; while (mm.xp < 0 && mm.level > 1) { mm.level--; mm.xp += needXp(mm.level); } if (mm.xp < 0) { short = -mm.xp; mm.xp = 0; } st.totalXp = Math.max(0, (Number(st.totalXp) || 0) - (d - short)); }   /* 累計經驗（排行榜用）一起扣 */
       else if (p.kind === 'egg') { ev.newEgg = grantEgg_(st, ms, true); }
       else { var pre = stageOf(ms[li].level), was = ms[li].hatched; ev.levelUps = applyXp_(ms[li], amt); st.totalXp = (Number(st.totalXp) || 0) + amt; ev.evolved = was && stageOf(ms[li].level) > pre; }
       if (ev.hatchedNow && ms[ev.idx]) ms[ev.idx].seenHatch = true; // 在白板上揭曉過了
