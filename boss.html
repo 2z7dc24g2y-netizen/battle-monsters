@@ -203,6 +203,11 @@ try{Object.assign(SV,JSON.parse(localStorage.getItem('bossSolo.v1')||'{}'))}catc
 if(!Array.isArray(SV.bks)||!SV.bks.length)SV.bks=[1,2,3,4,5,6];if(!DIFF[SV.df])SV.df='norm';
 function save(){try{localStorage.setItem('bossSolo.v1',JSON.stringify(SV))}catch(e){}}
 /* 從對戰吧學生頁進來：?from=lab&el=fire&st=2，直接用自己養的理化獸（階段不受解鎖限制） */
+/* 從對戰吧嵌在框裡打時，離開＝通知上一層關掉；單獨打開則回首頁 */
+var EMB=window.parent!==window;
+function goHome(){if(EMB)parent.postMessage({boss:'close'},location.origin);else location.href='./'}
+if(EMB){var _ta=0;['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,function(){var n=Date.now();if(n-_ta>5000){_ta=n;parent.postMessage({boss:'act'},location.origin)}},{passive:true,capture:true})});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="./"]');if(a){e.preventDefault();goHome()}},true)}
 var QS={};location.search.slice(1).split('&').forEach(function(x){var p=x.split('=');if(p[0])QS[p[0]]=decodeURIComponent(p[1]||'')});
 var MINE=EL[QS.el]&&+QS.st>=1&&+QS.st<=3?{el:QS.el,st:+QS.st}:null;if(MINE){SV.el=MINE.el;SV.stage=MINE.st}
 function weekEl(){var d=Math.floor((Date.now()+8*3600e3)/864e5/7);return EKEYS[d%5]}
@@ -811,7 +816,7 @@ $('#mute').textContent=SV.mute?'音效關':'音效開';
 function fxLabel(){$('#fxb').textContent=SV.nofx?'特效關':'特效開';$('#fxb').style.opacity=SV.nofx?'.6':'1'}
 fxLabel();
 $('#fxb').onclick=function(){SV.nofx=!SV.nofx;fxLabel();DIM.style.opacity=0;VIG.style.opacity=0;if(SV.nofx){PT.length=RG.length=BM.length=BL.length=SL.length=PJ.length=OB.length=SP.length=MC.length=PL.length=0;$('#stage').classList.remove('shake');document.querySelectorAll('.flash,.confetti').forEach(function(e){e.remove()});CAM.zt=1;CAM.tr=0}save()};
-$('#leave').onclick=function(){if(G&&!G.over&&G.state!=='end'&&!confirm('現在離開會放棄這場戰鬥，確定嗎？'))return;stopAll();location.href='./'};
+$('#leave').onclick=function(){if(G&&!G.over&&G.state!=='end'&&!confirm('現在離開會放棄這場戰鬥，確定嗎？'))return;stopAll();goHome()};
 requestAnimationFrame(function(t){last=t;loop(t)});
 window.__P=P;window.__G=function(){return G};window.__ans=answer;
 title();

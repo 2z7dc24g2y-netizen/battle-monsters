@@ -1073,9 +1073,10 @@ function renderWho(id) {
     html = '<span>' + esc(S.clsName) + ' ' + S.auth.seat + ' 號</span><button class="btn ghost sm" id="w-out">登出</button>';
   }
   w.innerHTML = html;
-  var o = $('#w-out'); if (o) o.onclick = function () { if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); show('v-home'); };
+  var o = $('#w-out'); if (o) o.onclick = function () { wLogout(); };
   var c = $('#w-classes'); if (c) c.onclick = function () { S.select = false; S.picked = {}; renderSelbar(); teacherHome(); };
 }
+function wLogout() { bossClose(); if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
 function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
 function busy(btn, on, label) {
   if (!btn) return;
@@ -1822,8 +1823,17 @@ $('#b-live').onclick = function () {
 };
 /* 學生端：每分鐘回報一次在哪裡、有沒有在操作 */
 var BEAT = { last: Date.now(), timer: 0 };
+/* 單機大魔王放在這一頁裡的全螢幕框中打（不離開本頁），老師的課堂監控才不會顯示離線 */
+var BOSS = { frame: null };
+function bossOpen(url) {
+  bossClose(); var f = document.createElement('iframe'); f.src = url; f.allow = 'autoplay'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#0b0b14';
+  document.body.appendChild(f); BOSS.frame = f; BEAT.last = Date.now(); beat();
+}
+function bossClose() { if (BOSS.frame) { BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; BEAT.last = Date.now(); beat(); } }
+window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || !e.data.boss) return; if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'act') BEAT.last = Date.now(); });
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { BEAT.last = Date.now(); }, { passive: true, capture: true }); });
 function whereNow() {
+  if (BOSS.frame) return '單機挑戰大魔王';
   if (document.querySelector('.btframe')) { BEAT.last = Date.now(); return '對戰中'; }
   if (DU.me && DU.me.role === 'guest') { BEAT.last = Date.now(); return '同學對戰中'; }
   if (RCs.inField) { BEAT.last = Date.now(); return '白板作戰中'; }
@@ -1850,8 +1860,11 @@ function misCelebrate(g, me) {
   if (g.newEgg >= 0) chain = chain.then(function () { return revealEgg(me.mons[g.newEgg]); });
   return chain;
 }
-function startBeat() { clearInterval(BEAT.timer); beat(); BEAT.timer = setInterval(beat, 60000); }
-document.addEventListener('visibilitychange', function () { if (S.auth) beat(); });
+function startBeat() { clearInterval(BEAT.timer); BEAT.last = Date.now(); beat(); BEAT.timer = setInterval(function () { idleCheck(); beat(); }, 60000); }
+/* 學生閒置超過 1 小時自動登出（戰鬥中、打大魔王中都算有動作，不會被登出） */
+var IDLE_MS = 60 * 60 * 1000;
+function idleCheck() { if (!S.auth || S.tok) return; if (Date.now() - BEAT.last > IDLE_MS) { wLogout(); toast('閒置超過 1 小時，已自動登出。'); } }
+document.addEventListener('visibilitychange', function () { if (S.auth) { idleCheck(); if (S.auth) beat(); } });
 $('#b-select').onclick = function () { S.select = !S.select; S.picked = {}; renderBoard(); if (S.select) toast('點同學的卡片來選取，再按下方按鈕加分'); };
 function renderSelbar() {
   var bar = $('#selbar');
@@ -2286,7 +2299,7 @@ function renderLab(keepArena) {
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
     '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button><button class="btn ghost" id="a-boss">👑 用我的理化獸挑戰大魔王（單機）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
-  $('#a-boss').onclick = function () { location.href = 'boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : ''); };
+  $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();
