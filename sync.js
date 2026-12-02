@@ -15,6 +15,17 @@
   var inFrame = false; try { inFrame = window.parent !== window && window.parent.location.host === location.host && !!window.parent.document; } catch (e) { inFrame = false; }
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  /* 衣服（avatar）換了就記下時間，換裝置合併時「最後換的那份」才贏，不會被另一台的舊款蓋掉 */
+  try {
+    if (!Storage.prototype.__shxAv) {
+      var origSet = Storage.prototype.setItem; Storage.prototype.__shxAv = 1;
+      Storage.prototype.setItem = function (k, v) {
+        var old = null; if (k === 'sciIsles.avatar') { try { old = this.getItem(k); } catch (e) {} }
+        origSet.call(this, k, v);
+        if (!window.__shxNoStamp && k === 'sciIsles.avatar' && old !== String(v)) { try { origSet.call(this, 'sciIsles.avT', String(Date.now())); } catch (e) {} }
+      };
+    }
+  } catch (e) {}
   function auth() { try { var a = JSON.parse(ls(AK) || 'null'); return a && a.code && a.seat && a.pin ? a : null; } catch (e) { return null; } }
   function who(a) { return a ? a.code + '-' + a.seat : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -44,6 +55,8 @@
       if (b.lamp) a.lamp = b.lamp;
       return JSON.stringify(a);
     }
+    if (k === 'sciIsles.avT') return String(Math.max(Number(loc) || 0, Number(srv) || 0));
+    if (k === 'sciIsles.gearq') { var gl = J(loc), gr = J(srv), go = {}; Object.keys(gl).concat(Object.keys(gr)).forEach(function (x) { go[x] = Math.max(+gl[x] || 1, +gr[x] || 1); }); return JSON.stringify(go); }
     if (k === 'sciIsles.P.v1') return scoreP(J(srv)) > scoreP(J(loc)) ? srv : loc;
     if (k === 'sciIsles.cap.v1') {
       var L = J(loc), R = J(srv), base = Object.keys(R.a || {}).length > Object.keys(L.a || {}).length ? R : L;
@@ -82,11 +95,14 @@
       var srv = r.data ? J(r.data) : {}, changed = false, mine = ls(OK) === who(a);
       /* 伺服器上還是拆島前的舊存檔：先拆開搬到新的島 */
       if (window.SPLIT) SPLIT.fixAll(srv);
+      var avSrv = (Number(srv['sciIsles.avT']) || 0) >= (Number(ls('sciIsles.avT')) || 0);   // 沒有時間記錄的舊存檔：以雲端為準
       if (!mine) { clearLocal(); ls(OK, who(a)); changed = true; }
       Object.keys(srv).forEach(function (k) {
         if (k.indexOf('sciIsles.') !== 0 || SKIP.test(k)) return;
-        var loc = ls(k), v = mine ? mergeKey(k, loc, srv[k]) : srv[k];
+        window.__shxNoStamp = 1;
+        var loc = ls(k), v = mine ? (k === 'sciIsles.avatar' ? (avSrv ? srv[k] : loc) : mergeKey(k, loc, srv[k])) : srv[k];
         if (v !== loc) { ls(k, v); changed = true; }
+        window.__shxNoStamp = 0;
       });
       keepServer(r); mirror();
       if (r.me) { var x = auth(); if (x) { x.name = r.me.name; x.cls = r.me.clsName; ls(AK, JSON.stringify(x)); } }

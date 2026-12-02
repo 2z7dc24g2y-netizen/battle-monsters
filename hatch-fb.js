@@ -838,6 +838,19 @@ API.isleSave = function (S, p) {
   var data; try { data = JSON.parse(raw || '{}'); } catch (e) { fail_('存檔格式不正確。'); }
   if (!data || typeof data !== 'object') fail_('存檔格式不正確。');
   Object.keys(data).forEach(function (k) { if (k.indexOf('sciIsles.') !== 0 || typeof data[k] !== 'string') delete data[k]; });
+  /* 衣服：雲端的比較新（或這台沒有時間記錄）就保留雲端的，避免舊款被另一台裝置蓋回去；道具品質只升不降 */
+  try {
+    var pk = st.key || (st.code + '-' + st.seat), pv = S.getIsle ? S.getIsle(pk) : null, pd = pv && (pv.data !== undefined ? pv.data : pv);
+    pd = typeof pd === 'string' ? JSON.parse(pd) : pd;
+    if (pd && typeof pd === 'object') {
+      if (pd['sciIsles.avatar'] && (Number(pd['sciIsles.avT']) || 0) > (Number(data['sciIsles.avT']) || 0)) { data['sciIsles.avatar'] = pd['sciIsles.avatar']; data['sciIsles.avT'] = pd['sciIsles.avT']; }
+      if (pd['sciIsles.gearq']) {
+        var gl = JSON.parse(data['sciIsles.gearq'] || '{}') || {}, gr = JSON.parse(pd['sciIsles.gearq']) || {}, go = {};
+        Object.keys(gl).concat(Object.keys(gr)).forEach(function (x) { go[x] = Math.max(+gl[x] || 1, +gr[x] || 1); });
+        data['sciIsles.gearq'] = JSON.stringify(go);
+      }
+    }
+  } catch (e) {}
   var at = Date.now();
   if (S.putIsle) S.putIsle(st.key || (st.code + '-' + st.seat), JSON.stringify(data), at);
   var r = isleAward_(S, st, data);
