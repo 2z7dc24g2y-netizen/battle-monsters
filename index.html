@@ -1024,7 +1024,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261202b"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261202c"></script>
 <script></script>
 <script></script>
 <script>
@@ -2379,6 +2379,7 @@ function wbOpen() {
   var c = $('#wb-clear'); if (c) c.onclick = function () { if (confirm('確定清空錯題本？')) { wbSave([]); wbOpen(); renderLab(); } };
 }
 function openBattle(cfg, handlers) {
+  if (cfg && cfg.mode === 'student' && !cfg.qsec) cfg.qsec = Number(store('qs')) || 30;
   closeBattle(); cfg.wbKey = wbKey_();
   subjExtras_(cfg.qsubj, cfg.qpick).then(function (ex) { cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
 }
@@ -2396,6 +2397,7 @@ window.addEventListener('message', function (e) {
   if (!BT || e.source !== BT.f.contentWindow) return;
   var d = e.data || {}, h = BT.h;
   if (d.t === 'cb-wrong') { wbAdd(d.list); return; }
+  if (d.t === 'cb-qs') { if ([20, 30, 45, 60, 90].indexOf(+d.v) >= 0) store('qs', +d.v); return; }
   if (d.t === 'cb-close') { var after = h.close; closeBattle(); if (after) after(); }
   else if (h[d.t]) h[d.t](d);
 });
