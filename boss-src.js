@@ -297,7 +297,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
     return { seat: m.seat, mi: m.mi, m: m.mon, el: m.el, st: m.stage, lv: lv, name: m.sname || '', hp: mx, mx: mx, a: 1, win: [], streak: 0, n: 0, stt: 'q', qq: null, fb: null, dmg: 0, right: 0, asked: 0, ult: 0 };
   }
   function floatBoss(txt, big) {
-    var f = document.createElement('div'); f.className = 'float dmg' + (big ? ' big' : ''); f.style.left = (42 + Math.random() * 16) + '%';
+    var f = document.createElement('div'); f.className = 'float dmg' + (big ? ' big' : ''); f.style.left = (34 + Math.random() * 32) + '%'; f.style.marginTop = Math.round(Math.random() * 50 - 10) + 'px';
     f.innerHTML = '<b>' + txt + '</b>'; box.appendChild(f); setTimeout(function () { f.remove(); }, 1200);
   }
   function popCell(u, txt) {
@@ -401,10 +401,21 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
     }
     bars(); pub();
   }
+  /* 每次答對：從該同學的格子射出一顆屬性小彈（火球、水滴、葉片…）飛向魔王，命中時小爆炸；同時最多 60 顆，避免全班一起答對時卡頓 */
+  function shotBoss(u) {
+    try {
+      if (PJ.length > 60) return;
+      var c = grid.querySelector('[data-s="' + u.seat + '"]'); if (!c) return;
+      var a = rectIn(c), t = bPos(), el = EFX[u.el] ? u.el : 'fire', f = EFX[el];
+      var tx = t.x + (Math.random() - .5) * 90, ty = t.y + (Math.random() - .5) * 70;
+      setTimeout(function () { if (!B.over) proj(a.x, a.y, tx, ty, .38 + Math.random() * .16, f.cols[1], 11, el, function () { burst(tx, ty, el, .55); }); }, Math.random() * 180);
+    } catch (e) {}
+  }
   function hitBoss(u, dmg, ult) {
     if (B.over) return;
     B.boss.hp = Math.max(0, B.boss.hp - dmg); u.dmg += dmg; S.stats.A.dmg += dmg;
     floatBoss('-' + dmg, ult); Snd.fx(ult ? 'crit' : 'hit');
+    if (!ult) shotBoss(u);
     if (ult) { ultStudent(u); setTimeout(function () { flash('#ffd24d'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }, 1150); }
     var now = Date.now();
     if (!B.atking && B.spr && now - B.hurtAt > 1500 && B.boss.hp > 0) { B.hurtAt = now; sprPlay('hurt', { done: function () { if (!B.over) sprPlay('idle'); } }); }
