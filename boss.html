@@ -736,13 +736,15 @@ function applyUp(id){var u=G.up,m=G.me;
 
 /* ---------- 結束 ---------- */
 function rankOf(win,acc,hp){if(!win)return 'C';if(acc>=.8&&hp>=.7)return 'S';if(acc>=.7)return 'A';return 'B'}
+function fxQuiet(){return new Promise(function(r){var t0=Date.now();(function chk(){var busy=PJ.length+RG.length+BM.length+BL.length+SL.length+OB.length+MC.length+(PT.length>40?1:0);if((!busy&&Date.now()-t0>350)||Date.now()-t0>3000)r();else setTimeout(chk,80)})()})}
 function end(win){
   if(G.over)return;G.over=true;G.state='end';MU.stop();var s=G.stats,acc=s.ans?s.ok/s.ans:0,rk=rankOf(win,acc,G.me.hp/G.me.mx);
   SV.plays++;if(win){SV.wins++;if(!SV.bestT||G.clock<SV.bestT)SV.bestT=Math.round(G.clock)}
   if(s.maxC>SV.maxCombo)SV.maxCombo=s.maxC;if(win&&('SABC'.indexOf(rk)<'SABC'.indexOf(SV.bestRank||'C')||!SV.bestRank))SV.bestRank=rk;save();
+  (win?fxQuiet():Promise.resolve()).then(function(){
   if(bossSpr)bossSpr.play(win?'defeat':'victory',{hold:win});if(meSpr)meSpr.play(win?'victory':'hurt');
   fx(win?'win':'lose');say(pick(win?TAUNT.win:TAUNT.lose));
-  banner(win?'魔王倒下了！':'你倒下了…',win?'#3d7fd0':'#6b1f2a',1500,true).then(function(){return sleep(win?2200:600)}).then(function(){showResult(win,rk,acc)});
+  banner(win?'魔王倒下了！':'你倒下了…',win?'#3d7fd0':'#6b1f2a',1500,true).then(function(){return sleep(win?2200:600)}).then(function(){showResult(win,rk,acc)});});
 }
 function mmss(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function showResult(win,rk,acc){

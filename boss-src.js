@@ -553,11 +553,21 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
   });
 
   /* ---------- 結束 ---------- */
+  /* 等場上的特效（彈道、光環、光束、爆炸）播完，再讓魔王倒下，免得搞笑倒下動畫被特效蓋住；最多等 3 秒 */
+  function fxQuiet() {
+    return new Promise(function (r) {
+      var t0 = Date.now();
+      (function chk() {
+        var busy = PJ.length + RG.length + BM.length + BL.length + SL.length + OB.length + MC.length + (PT.length > 40 ? 1 : 0);
+        if ((!busy && Date.now() - t0 > 350) || Date.now() - t0 > 3000) r(); else setTimeout(chk, 80);
+      })();
+    });
+  }
   async function finish(why) {
     if (B.over) return; B.over = true; clearInterval(B.timer); B.phase = 'end'; S.phase = 'end'; B.winner = why === 'class' ? 'class' : 'boss';
     MU.stop();
     var L = armyList(); bars(); pub(true);
-    if (why === 'class') { sprPlay('defeat', { hold: true }); Snd.fx('win'); } else { sprPlay('victory'); Snd.fx('ko'); }
+    if (why === 'class') { await fxQuiet(); sprPlay('defeat', { hold: true }); Snd.fx('win'); } else { sprPlay('victory'); Snd.fx('ko'); }
     var bn = $('#banner'); bn.style.placeItems = 'start center'; bn.style.paddingTop = '2%';
     await banner(why === 'class' ? '魔王倒下了！全班獲勝！' : why === 'time' ? '時間到，魔王撐住了…' : '全班倒光，魔王獲勝！', why === 'class' ? '#3d7fd0' : '#6b1f2a');
     bn.style.placeItems = ''; bn.style.paddingTop = '';
