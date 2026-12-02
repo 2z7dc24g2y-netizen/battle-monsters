@@ -843,6 +843,17 @@ API.isleSave = function (S, p) {
     var pk = st.key || (st.code + '-' + st.seat), pv = S.getIsle ? S.getIsle(pk) : null, pd = pv && (pv.data !== undefined ? pv.data : pv);
     pd = typeof pd === 'string' ? JSON.parse(pd) : pd;
     if (pd && typeof pd === 'object') {
+      /* 各島的進度（答過的題、實驗、印章、到過的地方）：與雲端上的取聯集，只增不減，舊的存檔不會把別台玩的進度蓋掉 */
+      Object.keys(data).forEach(function (k) {
+        if (!/^sciIsles\.([A-OQ-Z]\.)?v1$/.test(k) || typeof pd[k] !== 'string') return;
+        var x = JSON.parse(data[k] || '{}') || {}, y = JSON.parse(pd[k]) || {};
+        ['answered', 'labs', 'stamps', 'visited'].forEach(function (f) {
+          if (!x[f] && !y[f]) return; var o = {};
+          [y[f], x[f]].forEach(function (m) { if (m && typeof m === 'object') Object.keys(m).forEach(function (q) { if (m[q] && (!o[q] || typeof m[q] === 'object')) o[q] = m[q]; }); });
+          x[f] = o;
+        });
+        data[k] = JSON.stringify(x);
+      });
       if (pd['sciIsles.avatar'] && (Number(pd['sciIsles.avT']) || 0) > (Number(data['sciIsles.avT']) || 0)) { data['sciIsles.avatar'] = pd['sciIsles.avatar']; data['sciIsles.avT'] = pd['sciIsles.avT']; }
       if (pd['sciIsles.gearq']) {
         var gl = JSON.parse(data['sciIsles.gearq'] || '{}') || {}, gr = JSON.parse(pd['sciIsles.gearq']) || {}, go = {};
