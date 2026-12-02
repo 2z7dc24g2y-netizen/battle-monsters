@@ -568,10 +568,12 @@ function renderPrep(){
     '<div class="roster">'+P.mons.map(function(m){var lv=lvOf(m.xp),on=S.bring.indexOf(m.id)>=0;return '<button class="rchip" data-id="'+m.id+'" aria-pressed="'+on+'"><img src="'+STAND[m.el+stageOf(lv)]+'" alt=""><span><b>'+esc(monName(m.el,lv))+'</b><br><span class="elpill" style="background:'+EL[m.el].color+'">'+EL[m.el].name+'・'+EL[m.el].role+'</span> <span class="num">Lv'+lv+'</span></span></button>'}).join('')+'</div>'+
     '<div class="row">'+(window.BWX?BWX.chip(S.wx):'')+(STG.bosses?'<span class="wxchip" style="--wc:#ff3d7a"><i></i>'+STG.bosses.map(function(b){return esc(b.name.split(' ').pop())+'（'+BOSS_ROLE[b.role].name+'：'+BOSS_ROLE[b.role].desc+'）'}).join('、')+'</span><span class="wxchip" style="--wc:#ff8fd0"><i></i>聯合技「'+esc(STG.combo.name)+'」：'+esc(STG.combo.desc)+'</span>':STG.isBoss?'<span class="wxchip" style="--wc:#ff3d7a"><i></i>Boss 戰：帶頭的 Boss 血量 ×'+BOSS_HP+'、攻擊 ×'+BOSS_ATK+'</span>':'')+
     (STG.isBoss&&!STG.duel?'<span class="wxchip" style="--wc:#f2c14e"><i></i>'+(STG.bossN>=3?'勝利必得菁英版服裝':STG.bossN===2?'勝利必得金色版服裝（'+(/^DX/.test(STG.id)?35:20)+'% 升菁英）':'勝利有 20% 機率得到金色版服裝')+(STG.els?'・掉落'+STG.els.map(function(k){return EL[k].name}).join('、')+'系服裝':'')+'</span>':'')+'</div>'+
+    '<div class="row" style="gap:8px;align-items:center"><span class="small muted">每題答題時間</span>'+[20,30,45,60,90].map(function(v){return '<button type="button" class="chip" data-qs="'+v+'" aria-pressed="'+(v===qsPick())+'">'+v+' 秒</button>'}).join('')+'</div>'+
     '<div class="tip">拖曳自己的理化獸可以和別的位置交換，點一下換到下一排。<button class="btn sm" id="autoForm" type="button">一鍵排陣</button> 屬性提示：'+tips.join('、')+'</div>'+
     '<div class="small muted">題目出自'+(STG.id==='ALL'?'全部島嶼':STG.mix?STG.mix.map(function(k){return esc(ISLE_NAMES[k])}).join('、'):esc(STG.isle))+'的例題・'+(STG.duel?'勝利':best?'再次勝利':'首次通關')+' 可得 <b style="color:var(--gold-2)">'+rw+'</b> 經驗能量・今天已領 '+tdy+' / '+DAILY_REWARDED+' 場獎勵'+(STG.duel?'':'（首次通關不限）')+'</div>'+
     gearHtml()+'<div class="row">'+(STG.duel?'<a class="btn ghost" href="'+STG.isl+'.html#ret='+STG.isl+(STG.tier+1)+'">回到島上</a>':'<a class="btn ghost" href="P.html#arena">回競技場</a>')+'<span class="small muted rotate">手機轉成橫向，戰場會更大。</span></div>';
   c.querySelectorAll('.rchip').forEach(function(b){b.onclick=function(){var id=+b.dataset.id,i=S.bring.indexOf(id);if(i>=0){if(S.bring.length>1)S.bring.splice(i,1)}else S.bring.push(id);Snd.fx('click');reset()}});
+  c.querySelectorAll('[data-qs]').forEach(function(b){b.onclick=function(){store('qs',b.dataset.qs);Snd.fx('click');c.querySelectorAll('[data-qs]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}});
   $('#start').onclick=startBattle;
   $('#autoForm').onclick=autoForm;
   if(window.BWX)BWX.scene($('#stage'),S.wx);
@@ -800,9 +802,10 @@ async function takeTurn(u){
 
 /* --- 答題集氣 --- */
 function pickQ(){var base=QUESTIONS.filter(function(q){return S.isles.indexOf(q.isl)>=0});if(!base.length)base=QUESTIONS;var pool=base.filter(function(q){return !S.qUsed[q.id]});if(!pool.length){S.qUsed={};pool=base}var q=pool[rnd(pool.length)];S.qUsed[q.id]=1;return q}
+function qsPick(){var v=Number(store('qs'));return [20,30,45,60,90].indexOf(v)>=0?v:30}
 function askQuestion(u){
   return new Promise(function(resolve){
-    var q=pickQ(),c=$('#console'),cpu=isCpu(u.side),T=30,left=T,done=false,ans=String(q.answer).trim();
+    var q=pickQ(),c=$('#console'),cpu=isCpu(u.side),T=qsPick(),left=T,done=false,ans=String(q.answer).trim();
     var long=['A','B','C','D'].some(function(k){return String(q[k]).length>16});
     c.innerHTML='<div class="chead">'+whoHtml(u,'答題集氣・答對 +1 格（'+u.gauge+'/3）')+'<div class="row"><span class="pillx">'+esc(q.isl+' '+ISLANDS[q.isl])+'</span><div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#3a2c4d" stroke-width="4"/><circle id="rg" cx="20" cy="20" r="17" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg><b id="tl">'+T+'</b></div></div></div>'+
       '<div class="stem">'+esc(q.stem)+'</div>'+
