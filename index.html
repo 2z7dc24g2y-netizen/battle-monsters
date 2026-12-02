@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=9"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026113010"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=10"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026113010"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1024,7 +1024,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261201c"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261202a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2274,7 +2274,11 @@ function renderLab(keepArena) {
   var acc = me.answered ? Math.round(me.correct / me.answered * 100) + '%' : '–';
   $('#lab-mon').innerHTML = '<div class="art' + (m.hatched ? ' st' + (m.stage || 1) : ' st1') + '">' + artOf(m) + '</div>' + body +
     '<div class="team"><div class="small"><b>我的隊伍</b>（最多 3 隻・點一隻設成夥伴，每日訓練的經驗都給牠' + (egg ? '；孵化點數會給蛋' : '') + '）</div><div class="slots">' + slots + '</div></div>' +
+    '<div class="small" id="qt-row"><b>對戰答題時間</b>　' + [20, 30, 45, 60, 90].map(function (v) { return '<button type="button" class="chip" data-qt="' + v + '" aria-pressed="' + (v === (me.qt || 30)) + '">' + v + ' 秒</button>'; }).join(' ') + '</div>' +
     '<div class="small">累積作答 <b class="num">' + me.answered + '</b> 題・正確率 <b class="num">' + acc + '</b>・連續 <b class="num">' + me.streak + '</b> 天・對戰 <b class="num">' + me.wins + '</b> 勝</div>';
+  $('#lab-mon').querySelectorAll('[data-qt]').forEach(function (b) {
+    b.onclick = function () { var v = Number(b.dataset.qt); if (v === (S.me.qt || 30)) return; call('setQt', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, v: v }).then(function (d) { S.me = d.me; renderLab(true); toast('對戰答題時間改成 ' + v + ' 秒'); }).catch(function (e) { toast(e.message); }); };
+  });
   $('#lab-mon').querySelectorAll('.slot[data-i]').forEach(function (b) {
     b.onclick = function () {
       var i = Number(b.dataset.i); if (i === S.me.lead) return;
