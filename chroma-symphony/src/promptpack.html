@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>光譜交響戰任務包</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070911; --panel:#10131d; --line:#262c3d; --line2:#3d465e; --text:#e7e9f0; --dim:#8a91a6;
+    --accent:#ffb238; --cyan:#46c9d6; --good:#45e0a8;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Rajdhani',-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    font-size:16px; line-height:1.7; padding:20px 16px 60px;
+  }
+  main{max-width:760px; margin:0 auto;}
+  h1{font-family:'Orbitron',sans-serif; font-weight:900; font-size:clamp(22px,6vw,30px); letter-spacing:2px; margin:6px 0 4px;}
+  .sub{font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:3px; color:var(--accent); margin:0 0 18px;}
+  h2{font-family:'Orbitron',sans-serif; font-size:16px; letter-spacing:2px; margin:38px 0 10px; padding-top:14px; border-top:1px solid var(--line);}
+  h3{font-size:17px; margin:22px 0 4px;}
+  p{margin:6px 0; color:#c7cbd8; text-wrap:pretty;}
+  .dim{color:var(--dim); font-size:14px;}
+  .box{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent); padding:12px 14px; margin:12px 0;}
+  table{border-collapse:collapse; width:100%; font-size:14px;}
+  .scroll{overflow-x:auto;}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--panel); font-weight:700; letter-spacing:1px; white-space:nowrap;}
+  .tag{display:inline-block; font-family:'Share Tech Mono',monospace; font-size:11px; padding:1px 7px; border:1px solid var(--line2); color:var(--dim); margin-right:6px;}
+  .tag.gpt{color:var(--good); border-color:var(--good);} .tag.gem{color:var(--cyan); border-color:var(--cyan);} .tag.me{color:var(--accent); border-color:var(--accent);}
+  .card{background:var(--panel); border:1px solid var(--line); margin:10px 0 18px;}
+  .card header{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line);}
+  .card header span{font-weight:700; letter-spacing:.5px;}
+  button.copy{
+    appearance:none; background:var(--accent); color:#1a1204; border:none; padding:6px 14px; cursor:pointer;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:14px; letter-spacing:1px; flex:0 0 auto;
+  }
+  button.copy.ok{background:var(--good);}
+  pre{
+    margin:0; padding:12px 14px; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
+    font-family:'Share Tech Mono',ui-monospace,monospace; font-size:12.5px; line-height:1.65; color:#d6d9e6; user-select:all; -webkit-user-select:all;
+  }
+  ul,ol{padding-left:22px; margin:6px 0;} li{margin:3px 0; color:#c7cbd8;}
+  code{font-family:'Share Tech Mono',monospace; font-size:12.5px; background:var(--panel); border:1px solid var(--line); padding:1px 6px;}
+  .swatches{display:flex; gap:4px; margin:8px 0;} .swatches i{flex:1; height:22px; display:block; border:1px solid rgba(255,255,255,.15);}
+</style>
+</head>
+<body>
+<main>
+  <h1>光譜交響戰　任務包</h1>
+  <p class="sub">PROJECT BRIEF FOR CHATGPT &amp; GEMINI</p>
+
+  <div class="box">
+    <p><b>分工</b>：我（Claude）是專案主管與程式；<span class="tag gpt">ChatGPT</span>畫圖；<span class="tag gem">Gemini</span>做影片、也可以幫忙寫歌。每張卡片右上角的「複製」按鈕，直接貼給對應的 AI 就能用。做好的檔案再傳回給我，我負責整合、驗收、發布。</p>
+  </div>
+
+  <h2>0　專案現況與取捨</h2>
+  <div class="scroll"><table>
+    <tr><th>項目</th><th>狀態</th></tr>
+    <tr><td>節奏射擊玩法</td><td>已完成並發布：七色對應 Do 到 Si，R、G、B 剛好是 Do、Mi、Sol；升降音用左側 <code>♯</code> <code>♭</code> 鍵</td></tr>
+    <tr><td>曲庫</td><td>16 首（公版曲＋原創各風格），支援匯入自訂歌曲</td></tr>
+    <tr><td>美術</td><td>目前是程式繪製的原創外星人。有圖就換：<code>alien.png</code>、<code>bg.jpg</code>、<code>cannon.png</code> 三個檔名已預留，沒有檔案時自動用程式繪圖</td></tr>
+    <tr><td>外星人造型</td><td>Claude 的吉祥物與標誌是受保護的品牌角色，我不能做長得像它的外星人，所以全部使用原創設計。請不要在給 ChatGPT 的指令裡加這個要求</td></tr>
+    <tr><td>流行歌</td><td>流行歌、動漫、電影主題曲的旋律有版權。遊戲若要公開分享（例如貼到 Facebook），可能被下架或檢舉。曲庫只收公版曲（作曲者過世 70 年以上或傳統民謠）與原創</td></tr>
+  </table></div>
+
+  <h2>1　ChatGPT：美術素材</h2>
+  <p>每一張圖，先貼「共用美術規範」，再貼該張圖的指令（可以放在同一則訊息裡）。要求它「一次只做一張」，不滿意就叫它微調，不要整組重畫，比較省額度。</p>
+
+  <h3><span class="tag gpt">ChatGPT</span>共用美術規範</h3>
+  <div class="swatches"><i style="background:#121248"></i><i style="background:#6f2c66"></i><i style="background:#e07a4d"></i><i style="background:#ffb238"></i><i style="background:#4dfff0"></i><i style="background:#d46bff"></i><i style="background:#e8e8f0"></i></div>
+  <div class="card"><header><span>共用美術規範（每張圖前面都先貼）</span><button class="copy">複製</button></header>
+<pre>ART DIRECTION (apply to every image):
+Original sci-fi mobile rhythm-shooter. World: Earth's sky at dusk, deep indigo (#121248) to magenta (#6f2c66) to a warm orange horizon (#e07a4d), faint aurora ribbons, cute-but-menacing alien "jelly drones" invading. Look: clean, glossy, vector-like game art with soft rim light, bold readable silhouettes, subtle gradients, thin dark outlines, high contrast so it reads on a small phone screen. Accent colors: amber #ffb238, cyan #4dfff0, violet #d46bff, neutral off-white. Fully original design. No text, no letters, no logos, no watermarks, no real-world brands, no existing characters or mascots.</pre></div>
+
+  <h3>圖 1：外星人（最重要）　檔名 alien.png</h3>
+  <p class="dim">遊戲會把這隻外星人上色成七種顏色，所以身體要是「中性淺灰白」。要求透明背景 PNG。</p>
+  <div class="card"><header><span>alien.png　1024×1024 透明背景</span><button class="copy">複製</button></header>
+<pre>Create ONE original alien character sprite for a mobile game, front view, perfectly symmetrical, centered, filling about 80% of the frame.
+Design: a smooth glossy dome-shaped "jelly drone" body; a dark curved visor across the front with two round white glowing eyes (small black pupils, slightly angry-cute); two thin antennae each ending in a small glowing bulb; two stubby round side nubs as arms; three short wavy tentacle-like feelers hanging underneath.
+IMPORTANT: the body must be a NEUTRAL LIGHT GREY / OFF-WHITE (about #d8d8e0) with soft shading and one small glossy highlight, so the game can tint it any color. Keep the visor dark. Flat even lighting.
+Output: PNG with a fully transparent background, 1024x1024. No ground shadow, no extra objects, no text.</pre></div>
+
+  <h3>圖 2：天空背景　檔名 bg.jpg</h3>
+  <p class="dim">只要天空與遠景，不要建築、地面、角色：城市剪影、窗燈、砲台都由遊戲自己畫在上面。</p>
+  <div class="card"><header><span>bg.jpg　960×1360 直式</span><button class="copy">複製</button></header>
+<pre>Create a vertical mobile game background, portrait 960x1360 pixels (aspect ratio 24:34), JPG.
+Scene: a dramatic dusk sky over Earth. Top: deep indigo with a few small stars. Middle: violet and magenta clouds with faint aurora ribbons (teal and violet). Bottom: glowing warm orange-pink horizon, with a soft dark silhouette of distant mountains along the bottom 10%.
+Strict rules: NO buildings, NO ground details, NO characters, NO ships, NO text. Keep the center area calm and not busy, because many small sprites will move on top. The bottom 12% fades to near-black. Painterly but clean, matches the art direction.</pre></div>
+
+  <h3>圖 3：砲台　檔名 cannon.png</h3>
+  <div class="card"><header><span>cannon.png　512×512 透明背景</span><button class="copy">複製</button></header>
+<pre>Create ONE front-view sci-fi "prism cannon" turret for a mobile game, symmetrical, centered, its base touching the bottom edge of the frame.
+Design: a compact gunmetal column (dark blue-grey, subtle amber trim lights) topped by a tall clear glass triangular prism with bright white edge highlights, as if it splits white light into a rainbow. No ground platform, no beam, no flames, no text.
+Output: PNG with a fully transparent background, 512x512. The turret should fill about 70% of the frame height.</pre></div>
+
+  <h3>圖 4（選配）：分享封面　檔名 cover.png</h3>
+  <p class="dim">給網站縮圖或 Facebook 貼文用，目前遊戲不會載入它。</p>
+  <div class="card"><header><span>cover.png　1200×630</span><button class="copy">複製</button></header>
+<pre>Create a landscape key-art poster, 1200x630. A fleet of colorful glossy alien "jelly drones" (dome bodies, dark visors with two round white eyes, antennae, three tentacles; colored red, yellow, green, cyan, blue, violet and white) fills a dusk sky in neat rows. Below, a small city skyline at sunset and a glowing glass-prism cannon firing a rainbow beam upward from the bottom center. Dynamic but clean composition, lots of room around the center. No text, no logos, no watermark.</pre></div>
+
+  <h2>2　Gemini：影片</h2>
+  <p>建議用 Veo，直式 9:16。每支 8 秒左右，下載 mp4 後壓到 8 MB 以下再傳給我（我可以放在開場畫面）。影片不要有音樂與配音，因為遊戲有自己的音樂。</p>
+
+  <h3><span class="tag gem">Gemini</span>影片 1：開場動畫　intro.mp4</h3>
+  <div class="card"><header><span>intro.mp4　9:16，8 秒</span><button class="copy">複製</button></header>
+<pre>Vertical 9:16, 8 seconds, polished 3D animated game cinematic, no text, no dialogue, no music.
+Dusk over a city: indigo sky fading to a warm orange horizon, a small glowing city skyline at the bottom. A swirling violet-and-cyan portal ripples open at the top center of the sky. Cute glossy alien "jelly drones" (dome-shaped bodies, dark visors with two round white eyes, two antennae, three wavy tentacles; each one a different pure color: red, yellow, green, cyan, blue, violet, white) pour out of the portal one after another and glide down, snapping into neat rows that fill the upper half of the sky. At the bottom center, a gunmetal defense cannon topped with a glass prism powers up, then fires a bright rainbow beam upward. Slow cinematic push-in camera, vivid but readable colors, original designs only.</pre></div>
+
+  <h3><span class="tag gem">Gemini</span>影片 2：勝利畫面　win.mp4</h3>
+  <div class="card"><header><span>win.mp4　9:16，6 秒</span><button class="copy">複製</button></header>
+<pre>Vertical 9:16, 6 seconds, polished 3D animated game cinematic, no text, no dialogue, no music.
+The same dusk city, now safe: colorful alien jelly drones (dome bodies, dark visors, white round eyes, antennae, tentacles, in red, yellow, green, cyan, blue, violet, white) retreat in a long line back into a glowing portal in the sky while soft rainbow aurora ribbons ripple above. City windows glow warmly, small fireworks burst over the skyline, the camera slowly tilts up to the aurora.</pre></div>
+
+  <h3><span class="tag gem">Gemini</span>影片 3：失敗畫面　lose.mp4</h3>
+  <div class="card"><header><span>lose.mp4　9:16，6 秒</span><button class="copy">複製</button></header>
+<pre>Vertical 9:16, 6 seconds, polished 3D animated game cinematic, no text, no dialogue, no music.
+The dusk city skyline loses its lights one block at a time as a protective shimmering dome over it cracks and fades. Dozens of colorful alien jelly drones (dome bodies, dark visors, round white eyes, antennae, tentacles) hover overhead in neat rows, looking smug. Slow pull-back camera, moody and dramatic but not violent or scary for children.</pre></div>
+
+  <h2>3　ChatGPT 或 Gemini：幫忙寫歌</h2>
+  <p>把下面整段貼給它，再補一句你要的曲風與主題（例如「幫我寫 3 首童謠風、每首 24 小節以內的原創歌」）。它會輸出 JSON，貼到遊戲的「自訂」分頁就能玩。寫歌很耗字，由它們來做可以省我的額度。</p>
+  <div class="card"><header><span>寫歌指令（含格式說明與範例）</span><button class="copy">複製</button></header>
+<pre>You are a game music composer writing songs for a rhythm game. Output ONLY a JSON array of song objects, nothing else.
+
+GAME RULES
+- The melody uses 7 notes of C major: 1=Do 2=Re 3=Mi 4=Fa 5=Sol 6=La 7=Si.
+- Note DSL (tokens separated by spaces; "|" is a bar line and is ignored):
+  [#|b][degree 0-7][octave marks][length marks]
+  degree 0 = rest. Octave: ' = one octave up, , = one octave down (e.g. 1' is high Do, 5, is low Sol).
+  Length: default = 1 beat. Each _ halves it (5_ = 0.5 beat, 5__ = 0.25). Each - adds one beat (5- = 2 beats, 5--- = 4 beats). A trailing . multiplies by 1.5 (3. = 1.5 beats).
+  Accidentals: #4 = F sharp, b7 = B flat, b3 = E flat. Use them sparingly (under 10 percent of notes).
+- EVERY bar must add up to exactly bpb beats (bpb is 4 or 3). Check each bar before answering.
+- chords: one chord name per bar, separated by spaces. Allowed: letter A-G, optional # or b, optional suffix m, 7, m7, maj7 (examples: C Am F G7 Bb Em Dm7). If there are fewer chords than bars they repeat.
+
+SONG OBJECT FIELDS
+{"id":"ascii_id","name":"歌名 (max 20 chars)","style":"nursery|classical|folk|pop|edm|rock","bpm":60-180,"bpb":4,"repeat":1,"notes":"...","chords":"...","tail":"1---","tailChords":"C"}
+repeat (1-3) plays the notes string multiple times; tail is an optional final bar(s) played once at the end.
+
+DESIGN RULES
+- 16 to 32 bars total. Singable melodies built from a repeated motif. Mostly stepwise motion with a few leaps.
+- nursery: slow, simple, quarter notes. pop/folk: eighth notes allowed. edm/rock: up to 8 eighth notes per bar, use rests (0_) for syncopation.
+- Use all of Do to Si across the song so every color appears at least once.
+- COPYRIGHT: only traditional/public-domain melodies (composer died more than 70 years ago) or completely original melodies. NEVER reproduce a copyrighted pop, anime, film, game or TV theme, even partly.
+
+EXAMPLE (public domain)
+[{"id":"twinkle","name":"小星星","style":"nursery","bpm":96,"bpb":4,"repeat":2,"notes":"1 1 5 5|6 6 5-|4 4 3 3|2 2 1-|5 5 4 4|3 3 2-|5 5 4 4|3 3 2-|1 1 5 5|6 6 5-|4 4 3 3|2 2 1-","chords":"C F C G C G C G C F C C","tail":"1---","tailChords":"C"}]
+
+Now write the songs I ask for in this exact JSON format.</pre></div>
+  <p class="dim">匯入方式：遊戲選曲畫面 → 最右邊「自訂」分頁 → 匯入自訂歌曲 → 貼上 JSON → 儲存。歌曲只存在你的手機或電腦。格式有誤時畫面會指出哪一首、哪個音符有問題，貼回去請 AI 修正即可。</p>
+
+  <h2>4　交件規格與流程</h2>
+  <div class="scroll"><table>
+    <tr><th>檔名</th><th>規格</th><th>用途</th></tr>
+    <tr><td><code>alien.png</code></td><td>1024×1024 透明 PNG、淺灰白身體</td><td>取代程式畫的外星人，遊戲自動上色成七種色光</td></tr>
+    <tr><td><code>bg.jpg</code></td><td>960×1360、無建築</td><td>天空背景</td></tr>
+    <tr><td><code>cannon.png</code></td><td>512×512 透明 PNG</td><td>中央砲台</td></tr>
+    <tr><td><code>intro.mp4</code> <code>win.mp4</code> <code>lose.mp4</code></td><td>9:16、各 8 MB 以下、無聲音</td><td>開場、勝利、失敗畫面</td></tr>
+    <tr><td>自訂歌曲 JSON</td><td>貼進遊戲的「自訂」分頁；想收進正式曲庫就貼給我</td><td>新歌</td></tr>
+  </table></div>
+  <ol>
+    <li>用上面的指令請 ChatGPT 出圖、Gemini 做影片。</li>
+    <li>檔案存好後，<b>附加到跟我的對話</b>，說一句「整合素材」。</li>
+    <li>我會檢查透明背景、尺寸與色調，換進遊戲，用手機尺寸實際跑過再發布。素材不合格我會直接告訴你哪裡要重做，以及該給 AI 的修改指令。</li>
+  </ol>
+
+  <h2>5　我接下來的工作</h2>
+  <ul>
+    <li>等你試玩後的回饋：延遲校正是否準、難度是否合適、哪幾首歌好玩或太難。</li>
+    <li>擴充：特殊音符（長按）、Boss 關、成就與每日挑戰、更多公版曲與原創曲，目標 30 首以上。</li>
+    <li>素材整合與音效再打磨。</li>
+  </ul>
+</main>
+<script>
+document.querySelectorAll('.card').forEach(card=>{
+  const btn=card.querySelector('button.copy'), pre=card.querySelector('pre');
+  btn.addEventListener('click',async()=>{
+    const text=pre.innerText;
+    let ok=false;
+    try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){}
+    if(!ok){
+      try{ const r=document.createRange(); r.selectNodeContents(pre); const s=getSelection(); s.removeAllRanges(); s.addRange(r); ok=document.execCommand('copy'); }catch(e){}
+    }
+    btn.textContent=ok?'已複製':'請手動全選複製'; btn.classList.toggle('ok',ok);
+    setTimeout(()=>{ btn.textContent='複製'; btn.classList.remove('ok'); },1800);
+  });
+});
+</script>
+</body>
+</html>
