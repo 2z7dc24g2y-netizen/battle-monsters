@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>光譜交響戰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#160d33; --bg-1:#22164a; --panel:#2b1d5c; --panel-2:#3a2878;
+    --line:#120a2a; --line-strong:#4a3896; --ink:#120a2a;
+    --text:#fff6fb; --text-dim:#c3b6ea;
+    --accent:#ffc93c; --accent-2:#5ce1ff; --pink:#ff6fb1; --danger:#ff5468; --good:#4dff7a;
+    --r:16px;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    box-sizing:border-box; color-scheme:dark;
+  }
+  html,body{height:100%;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; color:var(--text);
+    background:radial-gradient(120% 60% at 50% 0%, #3b1f6e 0%, #1c1040 55%, #120a2a 100%) fixed, var(--bg-0);
+    font-family:'Noto Sans TC',-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; font-weight:700;
+    display:flex; flex-direction:column; align-items:center;
+    padding:8px 10px 10px; overflow-x:hidden; touch-action:manipulation;
+  }
+  .mono{font-family:'Baloo 2','Noto Sans TC',sans-serif; font-weight:800; font-variant-numeric:tabular-nums;}
+  #stage-wrap{
+    position:relative; flex:1 1 auto; min-height:0;
+    width:min(100%, 460px, max(280px, calc((100vh - 190px) * 0.7059)));
+    width:min(100%, 460px, max(280px, calc((100dvh - 190px) * 0.7059)));
+    display:flex; flex-direction:column; align-items:center;
+  }
+  #hud{
+    width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:5px 6px 5px 12px; margin-bottom:6px; border-radius:999px;
+    background:linear-gradient(#3d2a80,#2a1c5c); border:3px solid var(--ink);
+    box-shadow:0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.18);
+    font-size:13px; color:var(--text-dim);
+  }
+  #hud .hud-label{font-family:'Baloo 2',sans-serif; font-size:11px; letter-spacing:1px; margin-right:4px; color:var(--accent);}
+  #hud b{color:var(--text); font-family:'Baloo 2',sans-serif; font-weight:800; font-size:16px;}
+  #hud .hud-group{display:flex; align-items:center; gap:12px;}
+  #hud .hud-btns{display:flex; gap:5px;}
+  #hudSong{flex:1; min-width:0; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; color:var(--text);}
+  .hbtn{
+    width:30px; height:30px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:linear-gradient(#6a52c9,#4a3896); color:#fff; border:2.5px solid var(--ink); cursor:pointer;
+    box-shadow:0 2px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.3);
+  }
+  .hbtn:active{transform:translateY(2px); box-shadow:0 0 0 var(--ink);}
+  .hbtn svg{width:14px; height:14px; display:block;}
+  #canvas-frame{
+    position:relative; width:100%; aspect-ratio:480/680; overflow:hidden; flex:0 0 auto;
+    border:3px solid var(--ink); border-radius:22px; background:#160d33;
+    box-shadow:0 4px 0 var(--ink), 0 0 0 2px rgba(255,255,255,.08) inset;
+  }
+  canvas{display:block; width:100%; height:100%; touch-action:none;}
+  .frame-corner{display:none;}
+
+  .overlay{
+    position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center;
+    justify-content:safe center; gap:10px; padding:16px 14px;
+    background:linear-gradient(rgba(34,18,78,.90),rgba(18,10,42,.95)); text-align:center; overflow-y:auto;
+  }
+  .hidden{display:none !important;}
+  .title{
+    font-weight:900; font-size:clamp(30px,9vw,42px); letter-spacing:4px; margin:6px 0 0; line-height:1.1; color:#ffe27a;
+    -webkit-text-stroke:2px var(--ink); paint-order:stroke fill;
+    text-shadow:0 4px 0 var(--ink), 0 0 22px rgba(255,170,60,.55);
+  }
+  .subtitle{font-family:'Baloo 2',sans-serif; font-size:12px; letter-spacing:5px; color:var(--accent-2); margin:0;}
+  .panel-title{font-weight:900; font-size:22px; letter-spacing:3px; margin:0; color:#fff; text-shadow:0 3px 0 var(--ink);}
+  .seg{display:flex; width:100%; max-width:380px; gap:6px;}
+  .seg button{
+    flex:1; padding:7px 4px; border-radius:999px; background:var(--panel); color:var(--text-dim); border:2.5px solid var(--ink);
+    font-family:inherit; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 3px 0 var(--ink);
+  }
+  .seg button .stars{display:block; font-size:10px; letter-spacing:1px; color:var(--accent); line-height:1;}
+  .seg button.on{background:linear-gradient(#ffe07a,#ffb21f); color:var(--ink); box-shadow:0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.6);}
+  .seg button.on .stars{color:var(--ink);}
+  .tabs{display:flex; gap:4px; justify-content:center; width:100%; max-width:380px;}
+  .tabs button{
+    flex:1; padding:5px 2px; min-width:0; border-radius:12px; background:var(--panel); color:var(--text-dim); border:2.5px solid var(--ink);
+    font-family:inherit; font-weight:900; font-size:12.5px; cursor:pointer; box-shadow:0 2px 0 var(--ink);
+  }
+  .tabs button.on{color:var(--ink); background:var(--tab,#ff6fb1);}
+  #menu{overflow:hidden; justify-content:flex-start; gap:8px; background:linear-gradient(rgba(30,14,70,.55),rgba(18,10,42,.94) 42%),url(assets/cover.jpg) center top/cover no-repeat;}
+  #songList{width:100%; max-width:380px; display:flex; flex-direction:column; gap:8px; flex:1 1 auto; min-height:0; overflow-y:auto; padding:2px 2px 6px;}
+  #songList .btn{flex:0 0 auto;}
+  .song{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px; text-align:left; padding:7px 10px 7px 7px; cursor:pointer;
+    background:linear-gradient(100deg,var(--panel-2),var(--panel)); border:2.5px solid var(--ink); border-radius:var(--r);
+    box-shadow:0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.12);
+  }
+  .song:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink);}
+  .song .cover{
+    flex:0 0 auto; width:46px; height:46px; border-radius:12px; border:2.5px solid var(--ink); position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:20px; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35);
+  }
+  .song .cover::after{content:''; position:absolute; left:4px; right:4px; top:3px; height:40%; border-radius:9px; background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0));}
+  .song .nm{font-weight:900; font-size:15.5px;}
+  .song .meta{font-family:'Baloo 2','Noto Sans TC',sans-serif; font-weight:600; font-size:11px; color:var(--text-dim);}
+  .song .info{flex:1; min-width:0;}
+  .song .best{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12px; color:var(--accent); text-align:right; white-space:nowrap; line-height:1.15;}
+  .song .best div:first-child{font-size:20px;}
+  .song .dots{display:flex; gap:3px; margin-top:3px;}
+  .song .dots i{display:block; width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ink);}
+  .btn{
+    appearance:none; cursor:pointer; border:3px solid var(--ink); border-radius:999px;
+    background:linear-gradient(#ffe07a,#ffb21f); color:var(--ink);
+    font-family:inherit; font-weight:900; font-size:16px; letter-spacing:1px; padding:9px 24px;
+    box-shadow:0 4px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.65);
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink);}
+  .btn.secondary{background:linear-gradient(#6a52c9,#4a3896); color:#fff; box-shadow:0 4px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.25);}
+  .btn.small{padding:5px 13px; font-size:13px; box-shadow:0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.3);}
+  .row{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center;}
+  .note-small{font-size:12px; font-weight:500; color:var(--text-dim); line-height:1.6; margin:0;}
+  .how{font-size:13.5px; font-weight:500; color:var(--text-dim); line-height:1.75; text-align:left; width:100%; max-width:380px; background:var(--panel); border:2.5px solid var(--ink); border-radius:var(--r); padding:12px 14px;}
+  .how b{color:#fff; font-weight:900;}
+  .legend{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; width:100%; max-width:380px;}
+  .legend div{padding:6px 0; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12px; border:2px solid var(--ink); border-radius:10px; background:var(--panel);}
+  .legend i{display:block; width:18px; height:18px; border-radius:50%; margin:0 auto 3px; border:2px solid var(--ink);}
+  #grade{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:96px; line-height:.9; margin:0; color:var(--accent); -webkit-text-stroke:3px var(--ink); filter:drop-shadow(0 5px 0 var(--ink));}
+  #grade.stamp{animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both;}
+  @keyframes stamp{0%{transform:scale(3) rotate(-18deg); opacity:0;} 60%{transform:scale(.9) rotate(-8deg); opacity:1;} 100%{transform:scale(1) rotate(-8deg);}}
+  #finalScore{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:34px; margin:0; text-shadow:0 3px 0 var(--ink);}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; width:100%; max-width:340px;}
+  .stats div{background:var(--panel); border:2px solid var(--ink); border-radius:12px; padding:5px 4px; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:17px;}
+  .stats span{display:block; font-size:10px; letter-spacing:1px; color:var(--text-dim);}
+  #nameEntry{display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap;}
+  #nameInput, textarea, select{
+    padding:8px 12px; border:2.5px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink);
+    font-family:inherit; font-weight:700; font-size:14px;
+  }
+  #nameInput{width:160px; text-align:center;}
+  textarea{width:100%; max-width:380px; height:150px; font-size:12px; resize:vertical; font-family:ui-monospace,monospace; font-weight:500;}
+  select{max-width:260px;}
+  #lbList,#lbListGo{list-style:none; margin:0; padding:0; width:100%; max-width:340px; max-height:300px; overflow-y:auto; border:2.5px solid var(--ink)!important; border-radius:var(--r); background:var(--panel)!important;}
+  #lbList li,#lbListGo li{display:flex; gap:10px; padding:6px 12px; font-size:13px; border-bottom:1px solid rgba(255,255,255,.07);}
+  #lbList .rank,#lbListGo .rank{width:30px; color:var(--accent); font-family:'Baloo 2',sans-serif;} 
+  #lbList .nm,#lbListGo .nm{flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  #lbList .sc,#lbListGo .sc{font-family:'Baloo 2',sans-serif; font-weight:800;} #lbList li.me,#lbListGo li.me{background:rgba(255,201,60,.18);}
+
+  #controls{width:100%; flex:1 1 auto; min-height:84px; max-height:180px; display:flex; gap:8px; margin-top:8px; user-select:none; -webkit-user-select:none;}
+  #mods{display:flex; flex-direction:column; gap:8px; width:62px; flex:0 0 auto;}
+  #colorGroup{flex:1; min-width:0; display:flex; gap:8px;}
+  .kbtn{
+    min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+    border:3px solid var(--ink); border-radius:20px; color:#fff; cursor:pointer; touch-action:none;
+    font-family:'Baloo 2',sans-serif; font-weight:800; -webkit-user-select:none; user-select:none;
+    position:relative; overflow:hidden; transition:transform .05s, box-shadow .05s, filter .05s;
+    box-shadow:0 6px 0 var(--ink), inset 0 -6px 0 rgba(0,0,0,.18);
+    text-shadow:0 2px 0 rgba(0,0,0,.35);
+  }
+  .kbtn::before{content:''; position:absolute; left:8%; right:8%; top:5px; height:34%; border-radius:14px; background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0)); pointer-events:none;}
+  .kbtn small{font-size:12px; font-weight:700; opacity:.9; letter-spacing:1px; line-height:1;}
+  .color-btn{flex:1; height:auto; font-size:34px; line-height:1;}
+  #rBtn{background:linear-gradient(#ff8590,#ff3b4e) !important; color:#fff !important;}
+  #gBtn{background:linear-gradient(#8dffaa,#22d65a) !important; color:#fff !important;}
+  #bBtn{background:linear-gradient(#8098ff,#3550f0) !important; color:#fff !important;}
+  .mod-btn{flex:1; font-size:24px; min-height:36px; border-radius:16px; background:linear-gradient(#6a52c9,#4a3896);}
+  .kbtn.cue{animation:cue .45s ease-in-out infinite alternate;}
+  @keyframes cue{from{filter:brightness(1);} to{filter:brightness(1.35); box-shadow:0 6px 0 var(--ink), 0 0 0 4px #fff, 0 0 22px rgba(255,255,255,.7);}}
+  .kbtn.on{transform:translateY(5px); box-shadow:0 1px 0 var(--ink), inset 0 4px 10px rgba(0,0,0,.25), 0 0 26px currentColor; filter:brightness(1.25);}
+  #rBtn.on{box-shadow:0 1px 0 var(--ink), 0 0 28px #ff4d5e;} #gBtn.on{box-shadow:0 1px 0 var(--ink), 0 0 28px #4dff7a;} #bBtn.on{box-shadow:0 1px 0 var(--ink), 0 0 28px #3d5cff;}
+  #sharpBtn.on{background:linear-gradient(#ffe07a,#ffb21f); color:var(--ink); text-shadow:none;}
+  #flatBtn.on{background:linear-gradient(#a6ecff,#47c3ff); color:var(--ink); text-shadow:none;}
+  @media (max-width:400px){ .color-btn{font-size:30px;} #mods{width:54px;} }
+  .hotTag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:#ff4d5e; color:#fff; border:2px solid var(--ink); font-size:10.5px; font-weight:900; line-height:1.3; vertical-align:middle; letter-spacing:1px;}
+  .tabs button{position:relative;}
+  .tabs button .hotTag{position:absolute; top:-9px; right:-4px; margin:0; font-size:9px; padding:0 5px; background:#ffc93c; color:var(--ink);}
+  .song.hot{background:linear-gradient(100deg,#8a1f3d,#3a2878 70%); box-shadow:0 3px 0 var(--ink), 0 0 0 2px #ffc93c inset, 0 0 18px rgba(255,201,60,.35);}
+  #speedBtn.hot{background:linear-gradient(#ffe07a,#ffb21f); color:var(--ink);}
+  #menu .row{gap:6px;} #menu .row .btn.small{padding:5px 10px;}
+  #resultScreen{isolation:isolate}
+  #resVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:-1;pointer-events:none;display:none}
+  #resVid.on{display:block}
+  #introWrap{position:absolute;inset:0;z-index:50;background:#000;display:none;align-items:center;justify-content:center}
+  #introWrap.on{display:flex}
+  #introWrap video{width:100%;height:100%;object-fit:cover}
+  #introWrap span{position:absolute;bottom:14px;right:16px;font-size:12px;color:#fffb;letter-spacing:.12em;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="hud">
+    <div class="hud-group">
+      <span><span class="hud-label">SCORE</span><b id="hudScore" class="mono">0</b></span>
+      <span><span class="hud-label">ACC</span><b id="hudAcc" class="mono">--</b></span>
+    </div>
+    <div id="hudSong"></div>
+    <div class="hud-btns">
+      <button class="hbtn" id="pauseBtn" title="暫停"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+      <button class="hbtn" id="muteBtn" title="靜音">
+        <svg id="muteOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg id="muteOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M4 9v6h4l5 5V4L8 9H4z"/><line x1="16" y1="9" x2="21" y2="14"/><line x1="21" y1="9" x2="16" y2="14"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="canvas-frame">
+    <div id="introWrap"><video id="introVid" muted playsinline preload="none" src="assets/intro.mp4"></video><span>輕觸跳過</span></div>
+    <canvas id="game" width="480" height="680"></canvas>
+    <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
+    <div class="frame-corner bl"></div><div class="frame-corner br"></div>
+
+    <!-- MENU -->
+    <div id="menu" class="overlay">
+      <h1 class="title">光譜交響戰</h1>
+      <p class="subtitle">CHROMA SYMPHONY DEFENSE</p>
+      <div class="seg" id="diffSeg">
+        <button data-d="easy"><span class="stars">&#9733;</span>輕鬆</button><button data-d="normal" class="on"><span class="stars">&#9733;&#9733;</span>標準</button><button data-d="hard"><span class="stars">&#9733;&#9733;&#9733;</span>極限</button>
+      </div>
+      <div class="tabs" id="styleTabs"></div>
+      <div id="songList"></div>
+      <div class="row">
+        <button class="btn secondary small" id="howBtn">玩法</button>
+        <button class="btn secondary small" id="lbBtn">榮譽榜</button>
+        <button class="btn secondary small" id="speedBtn">速度 <span id="speedVal" class="mono">1x</span></button>
+        <button class="btn secondary small" id="calBtn">&lsaquo; 延遲 <span id="calVal" class="mono">0</span>ms &rsaquo;</button>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="howScreen" class="overlay hidden">
+      <p class="panel-title">作戰須知</p>
+      <div class="how">
+        天空佈滿外星人！每一隻外星人代表一個音符，牠們會依照歌曲節拍俯衝下來，在<b>光環</b>被擊破的瞬間要<b>按對顏色</b>，砲台就會替你演奏出旋律。<br>
+        七種色光對應七個音：<b>R=Do、G=Mi、B=Sol</b> 是三原色；<b>黃(R+G)=Re、青(G+B)=Fa、紫(R+B)=La、白(R+G+B)=Si</b>。同時按下的顏色會混成新色光。<br>
+        外星人身上有 <b>♯</b> 或 <b>♭</b> 記號時，要<b>同時按住</b>左邊的升音或降音鍵。<br>
+        時機越準分數越高；漏掉或按錯會讓地球護盾受損，護盾歸零任務失敗。<br>
+        電腦鍵盤有多組按法，可依手勢自選：<br>紅 <b>R / Z / F / J / 1</b>　綠 <b>G / X / H / K / 2</b>　藍 <b>B / C / V / L / 3</b><br>升音 <b>S / W / → / ; / 4</b>　降音 <b>A / Q / ← / ' / 5</b>　暫停 <b>Esc</b>。<br>建議左手 Z X C、右手 J K L 都能打，雙手交替更輕鬆；數字鍵盤的 1 2 3 4 5 也可用。
+      </div>
+      <div class="legend" id="legend"></div>
+      <button class="btn" id="howClose">了解</button>
+    </div>
+
+    <!-- PAUSE -->
+    <div id="pauseScreen" class="overlay hidden">
+      <p class="panel-title">任務暫停</p>
+      <div style="display:flex; flex-direction:column; gap:10px; width:210px;">
+        <button class="btn" id="resumeBtn">繼續作戰</button>
+        <button class="btn secondary" id="restartBtn">重新開始</button>
+        <button class="btn secondary" id="quitBtn">回選曲</button>
+      </div>
+      <p class="note-small">按鍵與畫面對不上？可到選曲畫面調整「延遲」。</p>
+    </div>
+
+    <!-- RESULT -->
+    <div id="resultScreen" class="overlay hidden">
+      <video id="resVid" muted loop playsinline preload="none" src="assets/win.mp4"></video>
+      <p class="panel-title" id="resTitle">任務完成</p>
+      <p id="grade">S</p>
+      <p id="finalScore">0</p>
+      <p class="note-small" id="resSong"></p>
+      <div class="stats" id="resStats"></div>
+      <p class="note-small" id="qualifyMsg"></p>
+      <div id="nameEntry" class="hidden">
+        <input id="nameInput" maxlength="10" placeholder="輸入你的名字">
+        <button class="btn small" id="submitBtn">送出成績</button>
+      </div>
+      <ol id="lbListGo" class="hidden" style="max-height:150px"></ol>
+      <div class="row">
+        <button class="btn" id="againBtn">再次出擊</button>
+        <button class="btn secondary" id="menuBtn">回選曲</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="lbScreen" class="overlay hidden">
+      <p class="panel-title">榮譽榜 TOP 50</p>
+      <select id="lbSong"></select>
+      <ul id="lbList"></ul>
+      <button class="btn secondary small" id="lbClose">關閉</button>
+    </div>
+
+    <!-- CUSTOM SONG -->
+    <div id="customScreen" class="overlay hidden">
+      <p class="panel-title">匯入自訂歌曲</p>
+      <p class="note-small">貼上 JSON 歌曲資料（可請 ChatGPT／Gemini 依指令包格式產生）。資料只存在這台裝置。</p>
+      <textarea id="customText" spellcheck="false" placeholder='{"id":"my1","name":"我的歌","style":"pop","bpm":100,"bpb":4,"notes":"1 2 3 1","chords":"C"}'></textarea>
+      <p class="note-small" id="customMsg"></p>
+      <div class="row">
+        <button class="btn small" id="customSave">儲存</button>
+        <button class="btn secondary small" id="customClear">清除全部自訂歌曲</button>
+        <button class="btn secondary small" id="customClose">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="mods">
+      <button class="kbtn mod-btn" id="sharpBtn">&#9839;<small>S</small></button>
+      <button class="kbtn mod-btn" id="flatBtn">&#9837;<small>A</small></button>
+    </div>
+    <div id="colorGroup">
+      <button class="kbtn color-btn" id="rBtn" >R<small>Do</small></button>
+      <button class="kbtn color-btn" id="gBtn" >G<small>Mi</small></button>
+      <button class="kbtn color-btn" id="bBtn" >B<small>Sol</small></button>
+    </div>
+  </div>
+</div>
+
+<script>

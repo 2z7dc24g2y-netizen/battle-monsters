@@ -1,0 +1,224 @@
+(function(){
+"use strict";
+const C=window.__CH, G=window.__GAME, S=G.S;
+const {DEG_COLOR,SOLFEGE,STYLES,DIFFS,escapeHtml,lsGet,lsSet}=C;
+const $=id=>document.getElementById(id);
+C.rebuildSongs();
+
+/* ---------- screens ---------- */
+const OVERLAYS=['menu','howScreen','pauseScreen','resultScreen','lbScreen','customScreen'];
+function show(id){ OVERLAYS.forEach(o=>$(o).classList.toggle('hidden',o!==id)); }
+function hideAll(){ OVERLAYS.forEach(o=>$(o).classList.add('hidden')); }
+function showMenu(){
+  S.screen='menu'; S.paused=false; G.releaseAll(); G.seedMenuAliens();
+  $('hudSong').textContent=''; $('hudScore').textContent='0'; $('hudAcc').textContent='--';
+  const ac=C.getAC(); if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+  renderSongs(); show('menu');
+}
+
+/* ---------- menu ---------- */
+let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','normal');
+if(!lsGet('chromaXmas26','')){ curStyle='xmas'; lsSet('chromaXmas26','1'); lsSet('chromaStyle','xmas'); }
+let curSpeed=parseFloat(lsGet('chromaSpeed','1')); if(!C.SPEEDS.includes(curSpeed)) curSpeed=1;
+C.getSpeed=()=>curSpeed;
+function renderSpeed(){ $('speedVal').textContent=curSpeed.toFixed(curSpeed%1?2:1).replace(/0$/,'')+'x'; $('speedBtn').classList.toggle('hot',curSpeed!==1); }
+if(!DIFFS[curDiff]) curDiff='normal';
+function bestKey(id,d){ return 'chromaBest_'+id+'_'+d; }
+const STYLE_COL={xmas:'#ff4d5e',nursery:'#ff6fb1',classical:'#b48cff',folk:'#45e0a8',pop:'#ffc93c',edm:'#5ce1ff',rock:'#ff6a4d',custom:'#c3b6ea'};
+function renderTabs(){
+  const box=$('styleTabs'); box.innerHTML='';
+  STYLES.concat([{id:'custom',name:'自訂'}]).forEach(s=>{
+    const b=document.createElement('button'); b.textContent=s.name; if(s.hot){ const t=document.createElement('span'); t.className='hotTag'; t.textContent='主打'; b.appendChild(t); } b.className=s.id===curStyle?'on':''; b.style.setProperty('--tab',STYLE_COL[s.id]||'#ff6fb1');
+    b.onclick=()=>{ C.sfxClick(); curStyle=s.id; lsSet('chromaStyle',s.id); renderTabs(); renderSongs(); };
+    box.appendChild(b);
+  });
+}
+function renderSongs(){
+  const list=$('songList'); list.innerHTML='';
+  const songs=C.getSongs().filter(s=>curStyle==='custom'?s.def.custom:(s.style===curStyle&&!s.def.custom));
+  songs.forEach(s=>{
+    const el=document.createElement('div'); el.className='song'+(s.def.hot?' hot':'');
+    const degs=new Set(s.notes.map(n=>n.deg));
+    const dots=[1,2,3,4,5,6,7].map(d=>`<i style="background:${DEG_COLOR[d]};opacity:${degs.has(d)?1:.18}"></i>`).join('');
+    let best=lsGet(bestKey(s.id,curDiff),''); let bestTxt='';
+    if(best){ try{ const o=JSON.parse(best); bestTxt=`<div>${o.grade}</div><div>${o.score}</div>`; }catch(e){} }
+    const secs=Math.round(s.totalBeats*60/(s.bpm*DIFFS[curDiff].bpm*curSpeed));
+    const sc=STYLE_COL[s.def.custom?'custom':s.style]||'#ff6fb1';
+    el.innerHTML=`<div class="cover" style="background:linear-gradient(135deg,${sc},#2b1d5c 130%)">${escapeHtml([...s.name][0]||'?')}</div><div class="info"><div class="nm">${escapeHtml(s.name)}${s.def.hot?'<span class="hotTag">主打</span>':''}</div><div class="meta">${escapeHtml(s.tag)}${s.tag?' · ':''}${Math.round(s.bpm*DIFFS[curDiff].bpm*curSpeed)} BPM · ${secs}s${s.usedAcc?' · ♯♭':''}</div><div class="dots">${dots}</div></div><div class="best">${bestTxt}</div>`;
+    el.onclick=()=>{ C.ensureAudio(); C.sfxClick(); hideAll(); playIntro(()=>G.startSong(s,curDiff)); };
+    list.appendChild(el);
+  });
+  if(curStyle==='custom'){
+    const add=document.createElement('button'); add.className='btn secondary small'; add.textContent='匯入自訂歌曲';
+    add.onclick=()=>{ C.sfxClick(); $('customMsg').textContent=''; show('customScreen'); };
+    list.appendChild(add);
+    if(!songs.length){ const p=document.createElement('p'); p.className='note-small'; p.textContent='還沒有自訂歌曲。可請 ChatGPT 或 Gemini 依指令包格式寫歌，再貼進來。'; list.insertBefore(p,add); }
+  }
+}
+document.querySelectorAll('#diffSeg button').forEach(b=>{
+  b.classList.toggle('on',b.dataset.d===curDiff);
+  b.onclick=()=>{ C.sfxClick(); curDiff=b.dataset.d; lsSet('chromaDiff',curDiff); document.querySelectorAll('#diffSeg button').forEach(x=>x.classList.toggle('on',x===b)); renderSongs(); };
+});
+renderTabs(); renderSongs(); renderSpeed();
+$('speedBtn').onclick=()=>{ C.sfxClick(); const i=C.SPEEDS.indexOf(curSpeed); curSpeed=C.SPEEDS[(i+1)%C.SPEEDS.length]; lsSet('chromaSpeed',String(curSpeed)); renderSpeed(); renderSongs(); };
+
+/* how-to */
+(function(){
+  const names=['R','R+G','G','G+B','B','R+B','R+G+B'];
+  $('legend').innerHTML=[1,2,3,4,5,6,7].map(d=>`<div><i style="background:${DEG_COLOR[d]}"></i>${SOLFEGE[d]}<br><span style="color:var(--text-dim);font-size:9.5px">${names[d-1]}</span></div>`).join('');
+})();
+$('howBtn').onclick=()=>{ C.sfxClick(); show('howScreen'); };
+$('howClose').onclick=()=>{ C.sfxClick(); lsSet('chromaSeen','1'); show('menu'); };
+if(!lsGet('chromaSeen','')) show('howScreen');
+
+/* latency calibration */
+function updateCal(){ $('calVal').textContent=(G.S.userOffset>0?'+':'')+G.S.userOffset; }
+$('calBtn').onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect(); const d=(e.clientX<r.left+r.width/2)?-10:10;
+  G.setUserOffset(Math.max(-200,Math.min(200,G.S.userOffset+d))); updateCal(); C.sfxClick();
+};
+updateCal();
+
+/* mute */
+C.setMuted(lsGet('chromaMuted','0')==='1');
+$('muteBtn').onclick=()=>{ C.ensureAudio(); C.setMuted(!C.isMuted()); };
+
+/* ---------- pause ---------- */
+let pausedAt=0;
+function setPaused(on){
+  if(on){
+    if(S.screen!=='play'||S.paused) return;
+    S.paused=true; pausedAt=C.clockNow(); G.releaseAll(); show('pauseScreen');
+    const ac=C.getAC(); if(ac){ try{ ac.suspend(); }catch(e){} }
+  } else {
+    if(!S.paused) return;
+    S.paused=false; hideAll(); G.resumeFix(pausedAt);
+    const ac=C.getAC(); if(ac){ try{ ac.resume(); }catch(e){} }
+  }
+}
+$('pauseBtn').onclick=()=>{ C.sfxClick(); setPaused(true); };
+$('resumeBtn').onclick=()=>{ setPaused(false); };
+$('restartBtn').onclick=()=>{ const ac=C.getAC(); if(ac) try{ ac.resume(); }catch(e){}; S.paused=false; hideAll(); G.startSong(S.song,S.diffKey); };
+$('quitBtn').onclick=()=>{ showMenu(); };
+document.addEventListener('chroma:togglepause',()=>setPaused(!S.paused));
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) setPaused(true); });
+window.addEventListener('pagehide',()=>setPaused(true));
+
+/* ---------- result + leaderboard ---------- */
+let dbNs=null;
+const dbReady=(async()=>{ try{ if(window.claude&&window.claude.use) dbNs=await window.claude.use('db'); }catch(e){ dbNs=null; } return dbNs; })();
+const col=id=>dbNs?dbNs.collection('lb_'+id):null;
+async function fetchTop(id){
+  const c=col(id); if(!c) return null;
+  try{
+    const snap=await c.orderBy('score','desc').limit(50).get();
+    const docs=snap.docs?snap.docs:snap;
+    return Array.from(docs).map(d=>Object.assign({id:d.id},d.data));
+  }catch(e){ console.error('lb fetch',e); return null; }
+}
+async function trim(id){
+  const c=col(id); if(!c) return;
+  try{
+    const snap=await c.orderBy('score','desc').limit(200).get(); const docs=Array.from(snap.docs?snap.docs:snap);
+    for(const d of docs.slice(50)){ try{ await c.doc(d.id).delete(); }catch(e){} }
+  }catch(e){}
+}
+function fillList(el,entries,meName){
+  el.innerHTML='';
+  if(!entries){ el.innerHTML='<li style="justify-content:center">排行榜暫時無法使用</li>'; return; }
+  if(!entries.length){ el.innerHTML='<li style="justify-content:center">還沒有成績，搶頭香！</li>'; return; }
+  entries.forEach((e,i)=>{
+    const li=document.createElement('li'); if(meName&&e.name===meName&&e.mine) li.className='me';
+    li.innerHTML=`<span class="rank">#${i+1}</span><span class="nm">${escapeHtml(e.name||'???')} <small style="color:var(--text-dim)">${escapeHtml(e.diff||'')}${e.grade?' '+escapeHtml(e.grade):''}</small></span><span class="sc">${Math.round(e.score)}</span>`;
+    el.appendChild(li);
+  });
+}
+let introDone=false;
+function playIntro(cb){
+  const w=$('introWrap'), v=$('introVid'); if(introDone||!w||!v){ cb(); return; }
+  introDone=true; let fin=false;
+  const end=()=>{ if(fin) return; fin=true; w.classList.remove('on'); try{ v.pause(); }catch(e){} cb(); };
+  w.classList.add('on'); w.onclick=end; v.onended=end; v.onerror=end; setTimeout(end,8500);
+  const pr=v.play(); if(pr&&pr.catch) pr.catch(end);
+}
+let lastResult=null;
+const GRADE_COLOR={S:'#ffb238',A:'#45e0a8',B:'#4d9fff',C:'#9aa4c0',D:'#ff5468'};
+document.addEventListener('chroma:finish',async ev=>{
+  const r=ev.detail; lastResult=r; G.releaseAll();
+  hideAll(); show('resultScreen');
+  { const rv=$('resVid'); if(rv){ if(r.ok){ rv.classList.add('on'); const q=rv.play(); if(q&&q.catch) q.catch(()=>{}); } else { rv.classList.remove('on'); try{ rv.pause(); }catch(e){} } } }
+  $('resTitle').textContent=r.ok?(r.fc?'FULL COMBO！':'任務完成'):'地球護盾崩潰';
+  $('grade').textContent=r.ok?r.grade:'D'; $('grade').classList.remove('stamp'); void $('grade').offsetWidth; $('grade').classList.add('stamp'); setTimeout(()=>{ try{ C.sfxCrash&&C.sfxCrash(); }catch(e){} },300); $('grade').style.color=GRADE_COLOR[r.ok?r.grade:'D'];
+  $('finalScore').textContent=r.score;
+  $('resSong').textContent=`${r.song.name}・${DIFFS[r.diffKey].name}${(S.speed||1)!==1?'・'+S.speed+'x':''}・準確度 ${Math.round(r.acc*100)}%`;
+  const c=r.counts;
+  $('resStats').innerHTML=[['PERFECT',c.perfect],['GREAT',c.great],['GOOD',c.good],['MISS',c.miss],['WRONG',c.wrong],['MAX COMBO',r.maxCombo]]
+    .map(([k,v])=>`<div><span>${k}</span>${v}</div>`).join('');
+  $('nameEntry').classList.add('hidden'); $('lbListGo').classList.add('hidden'); $('qualifyMsg').textContent='';
+  // personal best
+  const key=bestKey(r.song.id,r.diffKey); let prev=null; try{ prev=JSON.parse(lsGet(key,'null')); }catch(e){}
+  if(r.ok&&(!prev||r.score>prev.score)){ lsSet(key,JSON.stringify({score:r.score,grade:r.grade})); $('qualifyMsg').textContent='個人新紀錄！'; }
+  if(!r.ok||r.song.def.custom||r.score<=0) return;
+  await dbReady;
+  if(!dbNs) return;
+  const entries=await fetchTop(r.song.id);
+  if(!entries) return;
+  const qualifies=entries.length<50||r.score>entries[entries.length-1].score;
+  if(qualifies){ $('qualifyMsg').textContent+=(prev&&r.score<=prev.score?'':' ')+'擠進前 50 名，留下名字：'; $('nameEntry').classList.remove('hidden'); }
+  else { $('lbListGo').classList.remove('hidden'); fillList($('lbListGo'),entries); }
+});
+$('submitBtn').onclick=async ()=>{
+  const r=lastResult; if(!r) return;
+  let name=($('nameInput').value||'').trim().slice(0,10)||'匿名玩家';
+  const c=col(r.song.id); if(!c){ $('qualifyMsg').textContent='排行榜暫時無法使用'; return; }
+  $('nameEntry').querySelectorAll('button,input').forEach(x=>x.disabled=true);
+  try{
+    await c.add({name,score:r.score,grade:r.grade,diff:DIFFS[r.diffKey].name+((S.speed||1)!==1?' '+S.speed+'x':''),acc:Math.round(r.acc*100),ts:Date.now()});
+    await trim(r.song.id);
+    const entries=await fetchTop(r.song.id);
+    $('qualifyMsg').textContent='成績已送出！'; $('nameEntry').classList.add('hidden');
+    $('lbListGo').classList.remove('hidden'); fillList($('lbListGo'),entries);
+  }catch(e){
+    console.error(e); $('qualifyMsg').textContent='送出失敗，請稍後再試';
+    $('nameEntry').querySelectorAll('button,input').forEach(x=>x.disabled=false);
+  }
+};
+$('againBtn').onclick=()=>{ C.sfxClick(); hideAll(); G.startSong(lastResult.song,lastResult.diffKey); };
+$('menuBtn').onclick=()=>{ C.sfxClick(); showMenu(); };
+
+/* leaderboard screen */
+function fillSongSelect(){
+  const sel=$('lbSong'); sel.innerHTML='';
+  C.getSongs().filter(s=>!s.def.custom).forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=`${STYLES.find(x=>x.id===s.style).name}｜${s.name}`; sel.appendChild(o); });
+}
+async function loadLb(){
+  const list=$('lbList'); list.innerHTML='<li style="justify-content:center">載入中…</li>';
+  await dbReady; fillList(list,await fetchTop($('lbSong').value));
+}
+$('lbBtn').onclick=()=>{ C.sfxClick(); fillSongSelect(); if(S.song&&!S.song.def.custom) $('lbSong').value=S.song.id; show('lbScreen'); loadLb(); };
+$('lbSong').onchange=loadLb;
+$('lbClose').onclick=()=>{ C.sfxClick(); show('menu'); };
+
+/* ---------- custom songs ---------- */
+function saveCustom(){
+  const msg=$('customMsg');
+  let obj; try{ obj=JSON.parse($('customText').value); }catch(e){ msg.textContent='JSON 格式錯誤：'+e.message; return; }
+  const arr=Array.isArray(obj)?obj:[obj]; const cur=C.loadCustomDefs().filter(d=>!arr.some(a=>a&&a.id===d.id));
+  const added=[];
+  for(const d of arr){
+    try{
+      if(!d||!d.id||!d.name||!d.notes) throw new Error('缺少 id / name / notes');
+      const def={id:'c_'+String(d.id).replace(/[^\w]/g,'').slice(0,20),name:String(d.name).slice(0,20),style:d.style,bpm:Math.max(50,Math.min(200,+d.bpm||100)),bpb:+d.bpb===3?3:4,repeat:Math.max(1,Math.min(3,+d.repeat||1)),notes:String(d.notes),chords:String(d.chords||'C'),tail:d.tail?String(d.tail):'',tailChords:d.tailChords?String(d.tailChords):'C',tag:'自訂'};
+      C.buildSong(def); added.push(def);
+    }catch(e){ msg.textContent='歌曲「'+(d&&d.name||'?')+'」無法使用：'+e.message; return; }
+  }
+  lsSet('chromaCustom',JSON.stringify(cur.concat(added)));
+  C.rebuildSongs(); curStyle='custom'; lsSet('chromaStyle','custom'); renderTabs(); renderSongs();
+  msg.textContent='已儲存 '+added.length+' 首。'; $('customText').value='';
+}
+$('customSave').onclick=()=>{ C.sfxClick(); saveCustom(); };
+$('customClear').onclick=()=>{ lsSet('chromaCustom','[]'); C.rebuildSongs(); renderSongs(); $('customMsg').textContent='已清除。'; };
+$('customClose').onclick=()=>{ C.sfxClick(); show('menu'); };
+
+window.__UI={showMenu,setPaused};
+})();
