@@ -1844,7 +1844,7 @@ function bossOpen(url) {
   bossClose(); vpLock(true); var f = document.createElement('iframe'); f.src = url; f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen',''); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10001;background:#0b0b14;touch-action:none';
   document.body.appendChild(f); BOSS.frame = f; BEAT.last = Date.now(); beat();
 }
-function bossClose() { if (BOSS.frame) { BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; vpLock(false); BEAT.last = Date.now(); beat(); } }
+function bossClose() { if (BOSS.frame) { try { var cw = BOSS.frame.contentWindow; if (cw.__ccStop) cw.__ccStop(); cw.postMessage({ cc: 'stop' }, location.origin); BOSS.frame.contentWindow.document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); m.removeAttribute('src'); m.load(); }); } catch (x) {} BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; vpLock(false); BEAT.last = Date.now(); beat(); } }
 window.addEventListener('message', function (e) {
   if (e.origin === location.origin && e.data && e.data.t === 'cb-wrong' && BOSS.frame && e.source === BOSS.frame.contentWindow) { wbAdd(e.data.list); return; }
   if (e.origin !== location.origin || !e.data || !e.data.boss) return;

@@ -642,10 +642,21 @@ const Music = {
     const n = kind === 'battle' && this.int ? 'final' : kind; if (this.bad[n]) return false;
     if (this.cur === n && this.fileTimer) return true;
     this.fstop(); const a = this.aud(n); this.cur = n; try { a.currentTime = 0; } catch (e) {}
-    this.fileTimer = setInterval(() => { const on = Snd.musicOn && !G.paused; if (on && a.paused) { const r = a.play(); if (r && r.catch) r.catch(() => {}); } else if (!on && !a.paused) a.pause(); }, 150);
-    const r = a.play(); if (r && r.catch) r.catch(() => {}); return true;
+    if (!a._hooked) {   // 使用者用手機的「播放／暫停」或鎖定畫面暫停 → 視為關掉音樂，不再自動續播
+      a._hooked = true;
+      a.addEventListener('pause', () => { if (!a._self && this.cur === n && !document.hidden) { Snd.musicOn = false; const b = document.getElementById('btnMus'); if (b) b.classList.add('off'); } a._self = false; });
+    }
+    this.fileTimer = setInterval(() => this.fsync(), 250);
+    this.fsync(); return true;
   },
-  fstop() { if (this.fileTimer) clearInterval(this.fileTimer); this.fileTimer = null; if (this.cur && this.auds[this.cur]) this.auds[this.cur].pause(); this.cur = null; },
+  fsync() {
+    const a = this.cur && this.auds[this.cur]; if (!a) return;
+    const on = Snd.musicOn && !G.paused && !document.hidden;
+    if (on && a.paused) { const r = a.play(); if (r && r.catch) r.catch(() => {}); }
+    else if (!on && !a.paused) { a._self = true; a.pause(); }
+  },
+  fstop() { if (this.fileTimer) clearInterval(this.fileTimer); this.fileTimer = null; for (const k in this.auds) { const a = this.auds[k]; if (!a.paused) { a._self = true; a.pause(); } } this.cur = null; },
+  hardStop() { this.stop(); for (const k in this.auds) { const a = this.auds[k]; a._self = true; a.pause(); try { a.removeAttribute('src'); a.load(); } catch (e) {} } this.auds = {}; },
   start(kind) {
     this.stop(); this.kind = kind; this.int = 0; if (this.fstart(kind)) return;
     if (!Snd.ctx) return;
@@ -2767,9 +2778,9 @@ const Game = {
   },
   togglePause() {
     if (!['prematch', 'play'].includes(G.phase)) return;
-    G.paused = !G.paused; $('#pauseOv').classList.toggle('hidden', !G.paused); Snd.play('click');
+    G.paused = !G.paused; $('#pauseOv').classList.toggle('hidden', !G.paused); Snd.play('click'); Music.fsync();
   },
-  toggleMusic() { Snd.musicOn = !Snd.musicOn; $('#btnMus').classList.toggle('off', !Snd.musicOn); },
+  toggleMusic() { Snd.musicOn = !Snd.musicOn; $('#btnMus').classList.toggle('off', !Snd.musicOn); Music.fsync(); },
 };
 
 /* ===================== 標題背景動畫 ===================== */
@@ -2952,7 +2963,17 @@ const Editor = {
   const checkRotate = () => { const coarse = matchMedia('(pointer:coarse)').matches; $('#rotate').classList.toggle('hidden', rotOk || !coarse || innerWidth >= innerHeight); };
   $('#btnRotOk').addEventListener('click', () => { rotOk = true; checkRotate(); });
   window.addEventListener('resize', () => { checkRotate(); TitleBg.resize(); if (G.player && G.phase !== 'title') R.resize(); if (UI.wheelOpen()) UI.openWheel(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G.phase === 'play' && !G.paused) Game.togglePause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && G.phase === 'play' && !G.paused) Game.togglePause();
+    Music.fsync();   // 切到背景／鎖螢幕：音樂一律停
+    try { if (Snd.ctx) { if (document.hidden) Snd.ctx.suspend(); else Snd.ctx.resume(); } } catch (e) {}
+  });
+  // 關閉頁面、返回、iframe 被移除：徹底停掉所有音檔
+  window.addEventListener('pagehide', () => { Music.hardStop(); try { Snd.ctx && Snd.ctx.close(); } catch (e) {} });
+  window.addEventListener('beforeunload', () => Music.hardStop());
+  window.__ccStop = () => { Music.hardStop(); try { Snd.ctx && Snd.ctx.close(); } catch (e) {} };
+  window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cc === 'stop') Music.hardStop(); });
+  if ('mediaSession' in navigator) { try { navigator.mediaSession.setActionHandler('pause', () => { Snd.musicOn = false; $('#btnMus').classList.add('off'); Music.fsync(); }); navigator.mediaSession.setActionHandler('play', () => { Snd.musicOn = true; $('#btnMus').classList.remove('off'); Music.fsync(); }); navigator.mediaSession.setActionHandler('stop', () => Music.hardStop()); } catch (e) {} }
   checkRotate(); TitleBg.start();
   requestAnimationFrame(t => Game.loop(t));
   window.__G = G; window.__Game = Game;  // 方便除錯
