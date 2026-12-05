@@ -902,6 +902,9 @@ html,body{overflow-x:hidden}
     <div class="entry">
       <button id="go-boss"><span class="ic" style="background:linear-gradient(135deg,#7a2fb0,#d24a32);overflow:hidden"><img src="stand/boss.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"></span><span><h2>單機挑戰・理化大魔王</h2><p>免登入！選一隻理化獸，用第 1～6 冊自然題打倒魔王</p></span></button>
     </div>
+    <div class="entry">
+      <button id="go-cc"><span class="ic" style="background:#2563eb"><span>色</span></span><span><h2>色塊對決・單機版</h2><p>不用登入，和電腦對戰，練習不計次數與經驗</p></span></button>
+    </div>
     <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="dex-open">完整怪獸圖鑑</button><button class="btn ghost" id="diary-open">開發者日記</button></div>
     <div class="footer">對戰吧！理化獸 · 作者 辛巴王</div>
   </section>
@@ -1840,12 +1843,12 @@ window.addEventListener('message', function (e) {
   else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 3 場，按開始就算 1 場 */
     var id = e.data.id;
     if (!S.auth) { say({ bossgo: { id: id, ok: false, msg: '請先登入。' } }); return; }
-    call('bossGo', Object.assign({ diff: e.data.diff }, S.auth)).then(function (r) { BOSS.tok = r.tok; S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left } }); })
+    call('bossGo', Object.assign({ diff: e.data.diff, g: e.data.g }, S.auth)).then(function (r) { BOSS.tok = r.tok; if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left } }); })
       .catch(function (err) { say({ bossgo: { id: id, ok: false, msg: err.message } }); });
   } else if (e.data.boss === 'end') {   /* 打完領經驗 */
     if (!S.auth || !BOSS.tok) return; var tok = BOSS.tok; BOSS.tok = '';
-    call('bossEnd', Object.assign({ tok: tok, win: !!e.data.win }, S.auth)).then(function (r) {
-      S.bossLeft = r.left; if (r.me) S.me = r.me;
+    call('bossEnd', Object.assign({ tok: tok, win: !!e.data.win, g: e.data.g }, S.auth)).then(function (r) {
+      if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; if (r.me) S.me = r.me;
       say({ bossxp: { gain: r.gain, win: r.win, diff: r.diff, left: r.left, up: r.events && r.events[0] && r.events[0].levelUps > 0 } });
       if (!$('#v-lab').hidden) renderLab();
     }).catch(function () {});
@@ -2252,6 +2255,7 @@ function renderClassQ(revealed, poolSize) {
 
 /* ---------- 學生 ---------- */
 $('#go-boss').onclick = function () { location.href = 'boss.html'; };
+$('#go-cc').onclick = function () { location.href = 'color-clash/'; };
 $('#go-student').onclick = function () {
   if (S.auth) { openLab(); return; }
   $('#s-code').value = store('code') || ''; $('#s-seat').value = store('seat') || '';
@@ -2264,7 +2268,7 @@ $('#s-login').onclick = function () {
   call('studentLogin', auth).then(function (d) {
     S.auth = auth; store('code', auth.code); store('seat', String(auth.seat)); $('#s-pin').value = ''; setTimeout(startBeat, 800);
     if (window.SciSync) SciSync.setAuth(auth, d.me && d.me.name);
-    S.me = d.me; S.clsName = d.clsName; S.battlesLeft = d.battlesLeft; S.bossLeft = d.bossLeft; S.daily = null;
+    S.me = d.me; S.clsName = d.clsName; S.battlesLeft = d.battlesLeft; S.bossLeft = d.bossLeft; S.ccLeft = d.ccLeft; S.daily = null;
     if (window.SciSync && SciSync.setMission) SciSync.setMission(d.me && d.me.mission);
     openLab();
     var chain = Promise.resolve();
@@ -2325,11 +2329,12 @@ function renderLab(keepArena) {
   $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
     (any ? '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="row"><button class="btn big" id="a-boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" style="margin-left:8px">🎨 色塊對決</button></div><p class="small muted" style="margin:0">每天限 3 場（' + (S.bossLeft == null ? 3 : S.bossLeft) + '），地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
+    '<div class="row"><button class="btn big" id="a-boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" style="margin-left:8px">色塊對決</button></div><p class="small muted" style="margin:0">每天限 3 場（' + (S.bossLeft == null ? 3 : S.bossLeft) + '），地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
+    '<p class="small muted" style="margin:0">色塊對決：每天限 3 場（' + (S.ccLeft == null ? 3 : S.ccLeft) + '），經驗規則同大魔王：簡單 +15、普通與困難 +30、地獄 +60 XP；輸了 +5 XP（地獄 +10）。</p>' +
     '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
-  if ($('#a-cc')) $('#a-cc').onclick = function () { var a = S.auth || {}; location.href = 'color-clash/?' + new URLSearchParams({ name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '' }).toString(); };
   $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
+  $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? 3 : S.ccLeft }).toString()); };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();

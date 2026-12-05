@@ -13,6 +13,7 @@ var GAME = {
   HATCH_FINISH: 10,
   BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
   LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
+  CC_PER_DAY: 3,        // 色塊對決：每人每天最多場數（與大魔王分開計算，規則相同）
   BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每人每天最多場數（按下開始就算一場）
   BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）
   BOSS_LOSE: { easy: 5, norm: 5, hard: 10 },
@@ -386,7 +387,7 @@ var API = {
     var ms = monsOf_(st), newEgg = mr && mr.newEgg >= 0 ? mr.newEgg : grantEgg_(st, ms);
     if (newEgg >= 0 && !(mr && mr.newEgg >= 0)) { setMons_(st, ms); S.saveStudent(st); }
     var unseen = ms.map(function (m, i) { return m.hatched && m.seenHatch === false ? i : -1; }).filter(function (i) { return i >= 0; });
-    return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0 };
+    return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), ccLeft: gLeft_(S, st, 'cc'), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0 };
   },
   setLead: function (S, p) {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
@@ -502,16 +503,16 @@ var API = {
   bossGo: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
     if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
-    if (bossLeft_(S, st) <= 0) fail_('今天的 ' + GAME.BOSS_PER_DAY + ' 場大魔王挑戰已經打完，明天再來。');
-    var diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x.bs && x.bs.d === today ? x.bs : { d: today, n: 0 };
-    b.n = (Number(b.n) || 0) + 1; x.bs = b;
-    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now() };
+    if (gLeft_(S, st, p.g) <= 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
+    var g = gKey_(p.g), diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x[g] && x[g].d === today ? x[g] : { d: today, n: 0 };
+    b.n = (Number(b.n) || 0) + 1; x[g] = b;
+    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now(), g: g };
     S.saveStudent(st);
-    return { tok: x.bpend.tok, left: bossLeft_(S, st) };
+    return { tok: x.bpend.tok, left: gLeft_(S, st, g) };
   },
   bossEnd: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.bpend;
-    if (!pd || String(p.tok) !== String(pd.tok)) return { gain: 0, left: bossLeft_(S, st), me: pub_(st, a.cls) };
+    if (!pd || String(p.tok) !== String(pd.tok)) return { gain: 0, left: gLeft_(S, st, p.g), me: pub_(st, a.cls) };
     delete x.bpend;
     var win = p.win === true || p.win === 1, secs = (Date.now() - pd.t) / 1000;
     if (win && secs < 40) win = false;   /* 太快打完不算勝利（防止直接送出結果） */
@@ -520,7 +521,7 @@ var API = {
     st.totalXp = (Number(st.totalXp) || 0) + gain;
     var ev = [{ i: li, levelUps: ups, evolved: stageOf(ms[li].level) > pre }], newEgg = grantEgg_(st, ms);
     setMons_(st, ms); S.saveStudent(st);
-    return { win: win, diff: pd.diff, gain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), left: bossLeft_(S, st) };
+    return { win: win, diff: pd.diff, gain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), left: gLeft_(S, st, pd.g), g: pd.g };
   },
   battleEnd: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.pend;
@@ -821,7 +822,11 @@ function notifyXp_(S, who, cls, p, seats) {
     fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: window.MAIL_KEY || '', to: to, subject: '【對戰吧】' + (cls.name || cls.code) + ' ' + act, body: body }) }).catch(function () {});
   } catch (e) {}
 }
-function bossLeft_(S, st) { var b = ext_(st).bs; return b && b.d === S.today() ? Math.max(0, GAME.BOSS_PER_DAY - (Number(b.n) || 0)) : GAME.BOSS_PER_DAY; }
+/* 單機場次：g = 'cc'（色塊對決）或預設（理化大魔王），各自每天計次 */
+function gKey_(g) { return g === 'cc' ? 'cc' : 'bs'; }
+function gLimit_(g) { return g === 'cc' ? GAME.CC_PER_DAY : GAME.BOSS_PER_DAY; }
+function gLeft_(S, st, g) { var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, gLimit_(g) - (Number(b.n) || 0)) : gLimit_(g); }
+function bossLeft_(S, st) { return gLeft_(S, st, 'bs'); }
 function battlesLeft_(S, st) {
   return st.battleDate === S.today() ? Math.max(0, GAME.BATTLES_PER_DAY - st.battleCount) : GAME.BATTLES_PER_DAY;
 }

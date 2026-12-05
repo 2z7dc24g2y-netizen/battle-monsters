@@ -364,7 +364,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 <script src="../boss-q.js?v=4"></script>
 <script>
 /* 對戰吧傳入的學生身分（?name=&code=&seat=），沒有就是單機訪客 */
-const CC_ME = (() => { const q = new URLSearchParams(location.search); return { name: (q.get('name') || '').slice(0, 10), code: q.get('code') || '', seat: q.get('seat') || '' }; })();
+const CC_ME = (() => { const q = new URLSearchParams(location.search); return { from: q.get('from') === 'lab', left: q.get('left'), name: (q.get('name') || '').slice(0, 10), code: q.get('code') || '', seat: q.get('seat') || '' }; })();
 </script>
 <script>
 'use strict';
@@ -446,7 +446,25 @@ const CFG = {
 
 /* ===================== 工具 ===================== */
 const $ = s => document.querySelector(s);
-if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name;
+if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name + (CC_ME.from && CC_ME.left != null ? '　・　今天還能打 ' + CC_ME.left + ' 場' : '');
+if (CC_ME.from) { const bl = $('.backlink'); bl.textContent = '✕ 關閉'; bl.addEventListener('click', e => { e.preventDefault(); parent.postMessage({ boss: 'close' }, location.origin); }); }
+/* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天 3 場，規則同大魔王），結束後回報勝負領經驗 */
+const CC_GATE = { busy: false, counted: false, id: 0, cb: null };
+const CC_SRV = { easy: 'easy', normal: 'norm', hard: 'norm', hell: 'hard' };
+function ccGate(run) {
+  if (!CC_ME.from) { CC_GATE.counted = false; run(); return; }
+  if (CC_GATE.busy) return;
+  const id = ++CC_GATE.id; CC_GATE.busy = true;
+  CC_GATE.cb = (ok, msg) => { CC_GATE.busy = false; if (!ok) { UI.toast(msg || '今天的場數已經用完了。', 'r'); return; } CC_GATE.counted = true; run(); };
+  const sel = document.querySelector('#segDiff .on'), d = sel ? sel.dataset.v : 'normal';
+  parent.postMessage({ boss: 'go', g: 'cc', id, diff: CC_SRV[d] || 'norm' }, location.origin);
+  setTimeout(() => { if (CC_GATE.busy && CC_GATE.id === id) { CC_GATE.busy = false; CC_GATE.cb = null; UI.toast('連線逾時，請再試一次。', 'r'); } }, 12000);
+}
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.bossgo && CC_GATE.cb && e.data.bossgo.id === CC_GATE.id) { const cb = CC_GATE.cb; CC_GATE.cb = null; cb(e.data.bossgo.ok, e.data.bossgo.msg); }
+  if (e.data.bossxp) { const x = e.data.bossxp; UI.toast((x.win ? '勝利' : '挑戰') + ' +' + x.gain + ' XP' + (x.diff === 'hard' ? '（地獄雙倍）' : '') + (x.up ? '・升級了！' : '') + '　今天還能打 ' + x.left + ' 場', 'g'); }
+});
 const BLUE = 0, RED = 1, NEUTRAL = 2;
 const TEAM = ['藍', '紅'];
 const W_LIST = ['single', 'cross', 'nine', 'line'];
@@ -2486,10 +2504,12 @@ const Game = {
     G.phase = 'over'; G.overAt = G.now; Quiz.close(); UI.closeWheel(); G.aim = null;
     for (const u of G.units) u.lock = null;
     const cnt = MapMod.count(), win = cnt[0] > cnt[1] ? BLUE : cnt[1] > cnt[0] ? RED : -1;
+    if (CC_GATE.counted) { CC_GATE.counted = false; parent.postMessage({ boss: 'end', g: 'cc', win: win === G.player.team }, location.origin); }
     Music.stop(); Snd.play('beep');
     setTimeout(() => { Snd.play(win === G.player.team ? 'victory' : win < 0 ? 'tactic' : 'defeat'); UI.showResult(win, cnt); }, 1500);
   },
   toMenu() {
+    CC_GATE.counted = false;
     G.phase = 'title'; G.paused = false; Quiz.cur = null; G.tut = null; document.body.classList.remove('tut'); $('#tutBox').classList.add('hidden');
     ['result', 'pauseOv', 'help'].forEach(id => $('#' + id).classList.add('hidden'));
     $('#title').classList.remove('hidden'); Music.start('title'); TitleBg.start();
@@ -2810,14 +2830,14 @@ const Editor = {
     $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); desc();
   }));
   seg('#segMode', v => mode = +v); seg('#segDur', v => dur = +v); seg('#segDiff', v => diff = v); seg('#segSubj', v => subj = v); seg('#segTerr', v => { terr = v; $('#rowEdit').classList.toggle('hidden', v !== 'custom'); }); desc();
-  const playCustom = () => { Snd.init(); Snd.play('go'); Game.start(mode, dur, diff, subj, false, 'custom'); checkRotate(); };
+  const playCustom = () => { Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, 'custom')); checkRotate(); };
   $('#btnEdit').addEventListener('click', () => { Snd.init(); Snd.play('click'); Editor.open(CFG.MAP_H[mode], playCustom); });
-  $('#btnStart').addEventListener('click', () => { if (terr === 'custom' && !(G.custom && G.custom.H === CFG.MAP_H[mode])) { Editor.open(CFG.MAP_H[mode], playCustom); return; } Snd.init(); Snd.play('go'); Game.start(mode, dur, diff, subj, false, terr); checkRotate(); });
+  $('#btnStart').addEventListener('click', () => { if (terr === 'custom' && !(G.custom && G.custom.H === CFG.MAP_H[mode])) { Editor.open(CFG.MAP_H[mode], playCustom); return; } Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr)); checkRotate(); });
   $('#btnTut').addEventListener('click', () => { Snd.init(); Snd.play('go'); Game.start(1, 3600, 'easy', 'sci', true); checkRotate(); });
   $('#tutExit').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#tutAgain').addEventListener('click', () => { Snd.play('click'); Game.start(1, 3600, 'easy', 'sci', true); });
   $('#tutBattle').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
-  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); Game.start(mode, dur, diff, subj, false, terr); });
+  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr)); });
   $('#btnMenu').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#btnHelp').addEventListener('click', () => { Snd.init(); Snd.play('click'); $('#help').classList.remove('hidden'); });
   $('#btnPHelp').addEventListener('click', () => $('#help').classList.remove('hidden'));
