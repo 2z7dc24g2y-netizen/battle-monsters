@@ -80,7 +80,6 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #dpad .ar{font-size:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
 #dpad .ar.on::before{filter:brightness(1.4) saturate(1.2) drop-shadow(0 0 10px rgba(96,165,250,.95))}
 #dpad .ar.on{transform:scale(.93)}
-#dpad .ar.on__{transform:scale(.93);color:#fff;background:linear-gradient(180deg,#60a5fa,#2563eb);border-color:#dbeafe;box-shadow:0 0 18px rgba(96,165,250,.8),inset 0 1px 0 rgba(255,255,255,.4)}
 #dpad .u{left:32.5%;top:0}#dpad .d{left:32.5%;bottom:0}#dpad .l{left:0;top:32.5%}#dpad .rr{right:0;top:32.5%}
 #knob{display:none}
 #tutBox{position:absolute;left:50%;top:calc(var(--topH) + 4px);transform:translateX(-50%);width:clamp(260px,44vw,500px);z-index:7;padding:6px 10px 8px;border-radius:12px;pointer-events:auto;
@@ -103,12 +102,6 @@ body.tut #btnTac,body.tut .khint{display:none}
 #btnDash span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:max(18px,1.5em);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 4px #000,0 2px 6px #000,0 0 10px #000;pointer-events:none}
 #btnDash.cd .dimg{animation:none;filter:grayscale(.85) brightness(.55)}
 #btnDash.cd::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#22d3ee calc(var(--dp,0)*360deg),rgba(15,23,42,.55) 0);-webkit-mask:radial-gradient(circle,transparent 66%,#000 68%);mask:radial-gradient(circle,transparent 66%,#000 68%);pointer-events:none}
-#dock.sci{width:clamp(300px,66vw,700px)}
-#dock.quiz.sci{height:clamp(84px,27vh,124px)}
-#dock.sci #qBody{grid-template-columns:minmax(120px,40%) 1fr}
-#dock.sci #qText{white-space:normal;font-size:clamp(15px,3.2vh,26px);line-height:1.25;letter-spacing:0}
-#dock.sci #qOpts{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}
-#dock.sci .opt{font-size:clamp(14px,3vh,24px);padding:0 4px;line-height:1.1}
 #btnTac{pointer-events:auto;cursor:pointer}
 #btnTac.pulse{animation:pulse .8s infinite}
 .chev{margin-left:auto;font-size:max(11px,.68em);color:#fde68a;font-weight:800;white-space:nowrap}
@@ -213,7 +206,6 @@ body.tut #btnTac,body.tut .khint{display:none}
 .logo .lb{background:linear-gradient(180deg,#e0f2ff,#60a5fa 45%,#1d4ed8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(59,130,246,.75))}
 .logo .lr{background:linear-gradient(180deg,#ffe4ea,#fb7185 45%,#be123c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(244,63,94,.75))}
 .sub{margin-top:1.6vh;font-weight:800;letter-spacing:6px;color:#cbd5e1;font-size:clamp(11px,3vh,18px)}
-.sub2{margin-top:.8vh;color:var(--dim);font-size:clamp(10px,2.5vh,14px);letter-spacing:2px}
 .logoimg{display:block;margin:0 auto;height:clamp(70px,30vh,200px);width:auto;max-width:100%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
 .logo-box .logo{font-size:clamp(34px,13vh,92px);margin-top:.6vh}
 .sub{margin-top:.6vh!important}
@@ -279,7 +271,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 #edCode{width:min(560px,90vw);height:3.2em;background:#0b1328;color:#cbd5e1;border:1px solid var(--line);border-radius:8px;font-size:max(11px,.75em);padding:4px}
 
 /* ===== 答題框：題目在上、四個選項各佔一行（全裝置共用）——放在最後以覆蓋上面的舊規則 ===== */
-#dock.quiz,#dock.quiz.sci{height:auto;max-height:66vh;padding:6px 8px 8px;gap:5px;border-radius:16px;
+#dock.quiz,#dock.quiz.sci{height:auto;max-height:none;padding:6px 8px 8px;gap:5px;border-radius:16px;
   background:linear-gradient(180deg,rgba(16,24,54,.88),rgba(8,12,30,.92));border:1px solid rgba(165,180,252,.4)}
 #qBody,#dock.sci #qBody{display:flex;flex-direction:column;gap:5px;min-height:0}
 .qleft{align-items:flex-start;text-align:left}
@@ -293,6 +285,12 @@ body.tut #btnTac,body.tut .khint{display:none}
   min-height:32px;height:clamp(32px,9.2vh,46px);padding:2px 12px;line-height:1.15;border-radius:11px;font-size:clamp(14px,4.4vh,21px)}
 .opt b{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt .mk{position:static;display:inline-block;flex:none;opacity:.7}
+@media (max-height:340px){
+ #dock.quiz,#dock.quiz.sci{padding:4px 7px 6px;gap:3px}
+ #qBody,#dock.sci #qBody{gap:3px}#qOpts,#dock.sci #qOpts{gap:3px}
+ .opt,#dock.sci .opt{height:28px;min-height:28px;font-size:14px}
+ #dock.sci #qText{font-size:14px}
+}
 @media (pointer:coarse){
  #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + var(--dash) + 52px + env(safe-area-inset-right));width:auto;transform:none}
  .opt .mk{display:none!important}
@@ -1130,6 +1128,7 @@ const Quiz = {
     return { text: `${a} ${op} ${b} = ?`, ans, opts: U.shuffle([...set]) };
   },
   open(kind, limit) {
+    this.pend = null;
     this.cur = { kind, q: this.gen(), start: G.now, limit, busy: false };
     UI.showQuiz();
   },
@@ -1153,8 +1152,11 @@ const Quiz = {
     else if (c.kind === 'escape') Game.playerEscapeAnswer(ok, false);
     else Game.playerRespawnAnswer(ok, false);
   },
+  // 用遊戲時間排程（暫停時不走、不會因為逾時在等待期間重複判錯）
+  after(sec, fn) { this.pend = { at: G.now + sec, fn }; },
   update() {
-    const c = this.cur; if (!c) return;
+    if (this.pend && G.now >= this.pend.at) { const f = this.pend.fn; this.pend = null; f(); }
+    const c = this.cur; if (!c || c.busy) return;
     if (G.now - c.start >= c.limit) {
       this.noteWrong(c.q);
       if (c.kind === 'fire') Game.playerFireFail('逾時');
@@ -1745,19 +1747,22 @@ const R = {
     this.shake *= Math.pow(.02, dt);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     // 背景
-    const bg = g.createLinearGradient(0, 0, 0, this.h); bg.addColorStop(0, '#0b1430'); bg.addColorStop(1, '#060a1a');
-    g.fillStyle = bg; g.fillRect(0, 0, this.w, this.h);
-    const BA = Art.get('bg_arena');
+    // 背景只在地圖沒蓋滿畫面時才畫（地圖頭尾／左右留邊），省下每格全螢幕重繪
+    const mapTop = this.oy + (0 - this.camY) * cs, mapBot = this.oy + (G.H - this.camY) * cs;
+    const needBg = this.ox > 0 || mapTop > 0 || mapBot < this.h;
+    if (!this._bg || this._bgH !== this.h) { this._bg = g.createLinearGradient(0, 0, 0, this.h); this._bg.addColorStop(0, '#0b1430'); this._bg.addColorStop(1, '#060a1a'); this._bgH = this.h; }
+    g.fillStyle = this._bg; g.fillRect(0, 0, this.w, this.h);
+    const BA = needBg && Art.get('bg_arena');
     if (BA) { const sc = Math.max(this.w / BA.naturalWidth, this.h / BA.naturalHeight) * 1.05, bw = BA.naturalWidth * sc, bh = BA.naturalHeight * sc;
       g.globalAlpha = .9; g.drawImage(BA, (this.w - bw) / 2, (this.h - bh) / 2 - Math.sin(this.camY * .02) * 6, bw, bh); g.globalAlpha = 1; }
     g.strokeStyle = 'rgba(96,165,250,.05)'; g.lineWidth = 1;
     const go = (-this.camY * cs) % (cs / 2);
-    for (let y = go; y < this.h; y += cs / 2) { g.beginPath(); g.moveTo(0, y); g.lineTo(this.w, y); g.stroke(); }
+    if (needBg) { g.beginPath(); for (let y = go; y < this.h; y += cs / 2) { g.moveTo(0, y); g.lineTo(this.w, y); } g.stroke(); }
     g.setTransform(this.dpr, 0, 0, this.dpr, shx * this.dpr, shy * this.dpr);
     const y0 = Math.max(0, Math.floor(this.camY) - 1), y1 = Math.min(G.H - 1, Math.ceil(this.camY + this.viewRows) + 1);
     // 地圖外框光暈
-    g.save(); g.shadowColor = 'rgba(96,165,250,.35)'; g.shadowBlur = 24; g.fillStyle = '#050816';
-    g.fillRect(this.ox - 3, this.sy(y0) - 3, G.W * cs + 6, (y1 - y0 + 1) * cs + 6); g.restore();
+    if (needBg) { g.save(); g.shadowColor = 'rgba(96,165,250,.35)'; g.shadowBlur = 24; g.fillStyle = '#050816'; g.fillRect(this.ox - 3, this.sy(y0) - 3, G.W * cs + 6, (y1 - y0 + 1) * cs + 6); g.restore(); }
+    else { g.fillStyle = '#050816'; g.fillRect(this.ox, this.sy(y0), G.W * cs, (y1 - y0 + 1) * cs); }
     // 格子
     for (let y = y0; y <= y1; y++) for (let x = 0; x < G.W; x++) this.drawCell(G.cells[y * G.W + x]);
     // 基地標示
@@ -2572,7 +2577,7 @@ const Game = {
   lastTs: 0,
   nearVol(x, y) { const p = G.player; if (!p) return 1; const d = Math.abs(p.y - y) + Math.abs(p.x - x) * .5; return U.clamp(1 - d / 9, .08, 1); },
   start(mode, dur, diff = 'normal', subj = 'sci', tut = false, terrain = 'wall') {
-    Snd.init(); G.subj = subj; G.bks = CC_BKS.slice(); Quiz._bq = null; Quiz.recentB = []; Quiz.recent = []; G.tut = tut ? { step: -1, moves: 0 } : null; document.body.classList.toggle('tut', !!tut); $('#tutBox').classList.toggle('hidden', !tut);
+    Snd.init(); G.subj = subj; G.bks = CC_BKS.slice(); Quiz._bq = null; Quiz.recentB = []; Quiz.recent = []; Quiz.pend = null; Quiz.cur = null; G.tut = tut ? { step: -1, moves: 0 } : null; document.body.classList.toggle('tut', !!tut); $('#tutBox').classList.toggle('hidden', !tut);
     Object.assign(G, { mode, teamSize: mode, duration: dur, diff, W: CFG.MAP_W, H: CFG.MAP_H[mode], towerMode: mode >= 3, terrain: tut ? 'open' : terrain, seed: 100000 + Math.floor(Math.random() * 900000), now: 0, phase: 'prematch', paused: false,
       missiles: [], mines: [], items: [], shields: [], tickAcc: 0, lastBeep: -1, aim: null, selW: 'single' });
     G.prematchEnd = tut ? 1.2 : CFG.PREMATCH;
@@ -2739,14 +2744,14 @@ const Game = {
       else { a.lock.fireAt = G.now; a.lock.forceHit = true; UI.toast('答錯！對方立即開火', 'r'); }
     }
     const old = Quiz.cur; if (old) old.busy = true;
-    setTimeout(() => { if (Quiz.cur === old) Quiz.close(); this.escapeCheck(); }, 300);
+    Quiz.after(.3, () => { if (Quiz.cur === old) Quiz.close(); this.escapeCheck(); });
   },
   playerRespawnAnswer(ok, timeout) {
     const p = G.player; if (!p.respawn) { Quiz.close(); return; }
     if (ok) { p.respawn.count++; p.stats.correct++; Snd.play('correct'); }
     else { p.stats.wrong++; Snd.play('wrong'); if (timeout) UI.toast('逾時，換一題'); }
     if (p.respawn.count >= CFG.RESPAWN_NEED) { Quiz.close(); Units.leaveBase(p); }
-    else { const old = Quiz.cur; setTimeout(() => { if (Quiz.cur === old && p.respawn) Quiz.open('respawn', CFG.QUIZ_RESPAWN_TIME); }, 280); if (Quiz.cur) Quiz.cur.busy = true; }
+    else { const old = Quiz.cur; Quiz.after(.28, () => { if (Quiz.cur === old && p.respawn) Quiz.open('respawn', CFG.QUIZ_RESPAWN_TIME); }); if (Quiz.cur) Quiz.cur.busy = true; }
   },
   useItem(i) {
     const p = G.player; if (G.phase !== 'play' || p.respawn) return;
@@ -2972,6 +2977,8 @@ const Editor = {
   // 關閉頁面、返回、iframe 被移除：徹底停掉所有音檔
   window.addEventListener('pagehide', () => { Music.hardStop(); try { Snd.ctx && Snd.ctx.close(); } catch (e) {} });
   window.addEventListener('beforeunload', () => Music.hardStop());
+  // iOS 只允許在點擊當下開始播放：每次觸控都同步一次（已在播放就不做事）
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => Music.fsync(), { capture: true, passive: true }));
   window.__ccStop = () => { Music.hardStop(); try { Snd.ctx && Snd.ctx.close(); } catch (e) {} };
   window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cc === 'stop') Music.hardStop(); });
   if ('mediaSession' in navigator) { try { navigator.mediaSession.setActionHandler('pause', () => { Snd.musicOn = false; $('#btnMus').classList.add('off'); Music.fsync(); }); navigator.mediaSession.setActionHandler('play', () => { Snd.musicOn = true; $('#btnMus').classList.remove('off'); Music.fsync(); }); navigator.mediaSession.setActionHandler('stop', () => Music.hardStop()); } catch (e) {} }
