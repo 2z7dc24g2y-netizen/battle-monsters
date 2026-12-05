@@ -448,7 +448,7 @@ const CFG = {
 const $ = s => document.querySelector(s);
 /* 擋掉 iOS 連點放大與雙指縮放 */
 (() => { ['gesturestart', 'gesturechange', 'dblclick'].forEach(k => document.addEventListener(k, e => e.preventDefault(), { passive: false })); })();
-if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name + (CC_ME.from && CC_ME.left != null ? '　・　今天還能打 ' + CC_ME.left + ' 場' : '');
+if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name + (CC_ME.from && CC_ME.left !== '' ? '　・　今天還能打 ' + CC_ME.left + ' 場' : '');
 if (CC_ME.from) { const bl = $('.backlink'); bl.textContent = '✕ 關閉'; bl.addEventListener('click', e => { e.preventDefault(); parent.postMessage({ boss: 'close' }, location.origin); }); }
 /* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天 3 場，規則同大魔王），結束後回報勝負領經驗 */
 const CC_GATE = { busy: false, counted: false, id: 0, cb: null };
@@ -465,7 +465,7 @@ function ccGate(run) {
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.bossgo && CC_GATE.cb && e.data.bossgo.id === CC_GATE.id) { const cb = CC_GATE.cb; CC_GATE.cb = null; cb(e.data.bossgo.ok, e.data.bossgo.msg); }
-  if (e.data.bossxp) { const x = e.data.bossxp; UI.toast((x.win ? '勝利' : '挑戰') + ' +' + x.gain + ' XP' + (x.diff === 'hard' ? '（地獄雙倍）' : '') + (x.up ? '・升級了！' : '') + '　今天還能打 ' + x.left + ' 場', 'g'); }
+  if (e.data.bossxp) { const x = e.data.bossxp; UI.toast((x.win ? '勝利' : '挑戰') + ' +' + x.gain + ' XP' + (x.diff === 'hard' ? '（地獄雙倍）' : '') + (x.up ? '・升級了！' : '') + (x.left == null ? '' : '　今天還能打 ' + x.left + ' 場'), 'g'); }
 });
 const BLUE = 0, RED = 1, NEUTRAL = 2;
 const TEAM = ['藍', '紅'];

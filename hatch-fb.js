@@ -13,8 +13,8 @@ var GAME = {
   HATCH_FINISH: 10,
   BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
   LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
-  CC_PER_DAY: 3,        // 色塊對決：每人每天最多場數（與大魔王分開計算，規則相同）
-  BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每人每天最多場數（按下開始就算一場）
+  CC_PER_DAY: null,     // 色塊對決：每天場數上限（null = 不限）
+  BOSS_PER_DAY: null,   // 單機挑戰理化大魔王：每天場數上限（null = 不限）
   BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）
   BOSS_LOSE: { easy: 5, norm: 5, hard: 10 },
   XP_WIN: 15,
@@ -503,7 +503,7 @@ var API = {
   bossGo: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
     if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
-    if (gLeft_(S, st, p.g) <= 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
+    if (gLeft_(S, st, p.g) === 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
     var g = gKey_(p.g), diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x[g] && x[g].d === today ? x[g] : { d: today, n: 0 };
     b.n = (Number(b.n) || 0) + 1; x[g] = b;
     x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now(), g: g };
@@ -825,7 +825,7 @@ function notifyXp_(S, who, cls, p, seats) {
 /* 單機場次：g = 'cc'（色塊對決）或預設（理化大魔王），各自每天計次 */
 function gKey_(g) { return g === 'cc' ? 'cc' : 'bs'; }
 function gLimit_(g) { return g === 'cc' ? GAME.CC_PER_DAY : GAME.BOSS_PER_DAY; }
-function gLeft_(S, st, g) { var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, gLimit_(g) - (Number(b.n) || 0)) : gLimit_(g); }
+function gLeft_(S, st, g) { var lim = gLimit_(g); if (lim == null) return null; var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, lim - (Number(b.n) || 0)) : lim; }
 function bossLeft_(S, st) { return gLeft_(S, st, 'bs'); }
 function battlesLeft_(S, st) {
   return st.battleDate === S.today() ? Math.max(0, GAME.BATTLES_PER_DAY - st.battleCount) : GAME.BATTLES_PER_DAY;

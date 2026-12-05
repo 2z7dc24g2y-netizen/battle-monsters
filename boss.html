@@ -806,7 +806,7 @@ window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.
   if(e.data.bossgo){var r=e.data.bossgo,cb=GOCB[r.id];if(cb){delete GOCB[r.id];cb(r.ok,r.msg)}}
   if(e.data.bossxp){XPRES=e.data.bossxp;showXp()}});
 function showXp(){var ov=$('#ov');if(!XPRES||!ov||ov.hidden||ov.querySelector('#xpbox'))return;var x=XPRES,h=ov.querySelector('.rk');
-  var box='<div id="xpbox" style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#2c2554;border:1px solid #f2c14e;color:#ffe083;font-weight:800;text-align:center">'+(x.win?'勝利':'挑戰')+' +'+x.gain+' XP'+(x.diff==='hard'?'（地獄雙倍）':'')+(x.up?'・升級了！':'')+'<div style="font-weight:400;font-size:12px;color:#cfc8e6">今天還能打 '+x.left+' 場</div></div>';
+  var box='<div id="xpbox" style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#2c2554;border:1px solid #f2c14e;color:#ffe083;font-weight:800;text-align:center">'+(x.win?'勝利':'挑戰')+' +'+x.gain+' XP'+(x.diff==='hard'?'（地獄雙倍）':'')+(x.up?'・升級了！':'')+(x.left == null ? '' : '<div style="font-weight:400;font-size:12px;color:#cfc8e6">今天還能打 '+x.left+' 場</div>')+'</div>';
   if(h)h.insertAdjacentHTML('afterend',box);else ov.insertAdjacentHTML('afterbegin',box)}
 var start=function(){if(!XPM)return startReal();askGo(function(ok,msg){if(ok){XPRES=null;G0=1;startReal()}else{alert(msg||'今天的場數已經用完了。');try{stopAll();title()}catch(e){}}})};
 var G0=0;
