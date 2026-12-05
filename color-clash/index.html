@@ -508,6 +508,7 @@ const $ = s => document.querySelector(s);
 /* 擋掉 iOS 連點放大與雙指縮放 */
 (() => { ['gesturestart', 'gesturechange', 'dblclick'].forEach(k => document.addEventListener(k, e => e.preventDefault(), { passive: false })); })();
 if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name + (CC_ME.from && CC_ME.left !== '' ? '　・　今天還能打 ' + CC_ME.left + ' 場' : '');
+if (CC_ME.from) { let _ta = 0; ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { const n = Date.now(); if (n - _ta > 5000) { _ta = n; try { parent.postMessage({ boss: 'act' }, location.origin); } catch (e) {} } }, { passive: true, capture: true })); }
 if (CC_ME.from) { const bl = $('.backlink'); bl.textContent = '✕ 關閉'; bl.addEventListener('click', e => { e.preventDefault(); parent.postMessage({ boss: 'close' }, location.origin); }); }
 /* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天 3 場，規則同大魔王），結束後回報勝負領經驗 */
 const CC_GATE = { busy: false, counted: false, id: 0, cb: null };

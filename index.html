@@ -1866,7 +1866,7 @@ window.addEventListener('message', function (e) {
 });
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { BEAT.last = Date.now(); }, { passive: true, capture: true }); });
 function whereNow() {
-  if (BOSS.frame) return '單機挑戰大魔王';
+  if (BOSS.frame) return /color-clash/.test(BOSS.frame.src) ? '色塊對決' : '單機挑戰大魔王';
   if (document.querySelector('.btframe')) { BEAT.last = Date.now(); return '對戰中'; }
   if (DU.me && DU.me.role === 'guest') { BEAT.last = Date.now(); return '同學對戰中'; }
   if (RCs.inField) { BEAT.last = Date.now(); return '白板作戰中'; }
