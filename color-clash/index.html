@@ -95,6 +95,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 #dock.quiz.sci{height:clamp(84px,27vh,124px)}
 #dock.sci #qBody{grid-template-columns:minmax(120px,40%) 1fr}
 @media (pointer:coarse){
+ #qText{color:#f8fafc!important;text-shadow:0 1px 3px #000}.opt{color:#f8fafc!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
  #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + 34px + env(safe-area-inset-right));width:auto;transform:none}
  #dock.quiz{height:clamp(70px,26vh,110px)}
  #dock.quiz.sci{height:clamp(96px,36vh,150px)}
@@ -169,9 +170,9 @@ body.tut #btnTac,body.tut .khint{display:none}
 #qBody.ok{animation:flashOk .45s}#qBody.bad{animation:flashBad .45s}
 .qleft{display:flex;flex-direction:column;justify-content:center;min-width:0}
 #qLabel{font-size:.74em;color:#a5b4fc;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#qText{font-weight:900;font-size:clamp(15px,6vh,32px);letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(165,180,252,.45)}
+#qText{color:#f8fafc;font-weight:900;font-size:clamp(15px,6vh,32px);letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(165,180,252,.45)}
 #qOpts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-height:0}
-.opt{position:relative;border-radius:10px;font-weight:900;font-size:clamp(15px,5.6vh,28px);font-variant-numeric:tabular-nums;
+.opt{color:#f8fafc;position:relative;border-radius:10px;font-weight:900;font-size:clamp(15px,5.6vh,28px);font-variant-numeric:tabular-nums;
   background:linear-gradient(180deg,#3a4f8f,#1f2c5c);border:1.5px solid rgba(165,180,252,.35);box-shadow:0 4px 0 #0d1530,0 6px 14px rgba(0,0,0,.4);transition:transform .06s}
 .opt:active{transform:translateY(3px);box-shadow:0 1px 0 #0d1530}
 .opt.right{background:linear-gradient(180deg,#10b981,#047857)}.opt.wrong{background:linear-gradient(180deg,#f43f5e,#9f1239)}
