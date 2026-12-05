@@ -130,10 +130,10 @@ body.tut #btnTac,body.tut .khint{display:none}
 .items{display:flex;gap:5px;pointer-events:auto}
 .ibtn{position:relative;width:calc(var(--mb)*1.05);height:calc(var(--mb)*1.05);border-radius:13px;background:rgba(8,12,30,.5);border:1.5px dashed rgba(148,163,184,.35);display:grid;place-items:center}
 .ibtn.has{border-style:solid;border-color:rgba(167,139,250,.75);background:linear-gradient(180deg,rgba(59,42,107,.92),rgba(28,21,56,.92));box-shadow:0 0 12px rgba(167,139,250,.35)}
-.ibtn svg{width:58%;height:58%;margin-top:-10%;filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}
+.ibtn svg{width:58%;height:58%;margin-top:-10%;filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}.ibtn img{width:68%;height:68%;margin-top:-12%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .ibtn .in{position:absolute;bottom:2px;font-size:max(11px,.74em);font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000}
 .ibtn[data-t=jam]{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.5)}.ibtn[data-t=shield]{border-color:#22d3ee;box-shadow:0 0 14px rgba(34,211,238,.5)}.ibtn[data-t=mine]{border-color:#f87171;box-shadow:0 0 14px rgba(248,113,113,.5)}.ibtn[data-t=oil]{border-color:#fb923c;box-shadow:0 0 14px rgba(251,146,60,.5)}.ibtn[data-t=paint]{border-color:#f472b6;box-shadow:0 0 14px rgba(244,114,182,.5)}.ibtn[data-t=wing]{border-color:#a5f3fc;box-shadow:0 0 14px rgba(165,243,252,.5)}
-.pas{display:flex;gap:5px;pointer-events:none}.pb{display:flex;align-items:center;gap:3px;height:calc(var(--mb)*.6);padding:0 8px 0 4px;border-radius:999px;border:1.5px solid;background:rgba(8,12,30,.72);color:#fff;font-weight:900;font-size:max(11px,.72em);white-space:nowrap}.pb svg{width:calc(var(--mb)*.46);height:calc(var(--mb)*.46)}
+.pas{display:flex;gap:5px;pointer-events:none}.pb{display:flex;align-items:center;gap:3px;height:calc(var(--mb)*.6);padding:0 8px 0 4px;border-radius:999px;border:1.5px solid;background:rgba(8,12,30,.72);color:#fff;font-weight:900;font-size:max(11px,.72em);white-space:nowrap}.pb svg,.pb img{width:calc(var(--mb)*.5);height:calc(var(--mb)*.5);object-fit:contain}
 
 /* ---------- 全螢幕地圖舞台 ---------- */
 #stage{position:absolute;inset:0;overflow:hidden}
@@ -1717,7 +1717,7 @@ const FX = {
 const Art = {
   im: {}, base: 'assets/',
   names: ['tiles','flip_br','robot_blue','robot_red','missile_blue','missile_red','boom_single','boom_cross','boom_nine','recolor_fx','tower_gold','tower_blue','tower_red',
-    'portal_purple','portal_cyan','item_mine','item_shield','warn','ice','auto','trap','spring','shield','item_jam','crown','reticle','launch_marks','go','bg_title','bg_arena','bg_win','bg_lose','logo'],
+    'portal_purple','portal_cyan','item_mine','item_shield','warn','ice','auto','trap','spring','shield','item_jam','crown','reticle','launch_marks','go','bg_title','bg_arena','bg_win','bg_lose','logo','item_oil','item_paint','item_wing','item_luck','item_coin','item_book'],
   load() {
     let left = this.names.length;
     for (const n of this.names) {
@@ -1990,7 +1990,7 @@ const R = {
     const gr = g.createRadialGradient(x - r * .3, y - r * .35, 0, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(.38, T.c); gr.addColorStop(1, T.d);
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     g.shadowBlur = 0; g.lineWidth = Math.max(2, cs * .055); g.strokeStyle = '#fff'; g.stroke();
-    const IA = it.type === 'jam' ? Art.get('item_jam') : it.type === 'shield' ? Art.get('item_shield') : null;
+    const IA = it.type === 'mine' ? null : Art.get('item_' + it.type);
     if (IA) { const k = r * 1.6, h = k * IA.naturalHeight / IA.naturalWidth; g.drawImage(IA, x - k / 2, y - h / 2, k, h); g.restore();
       g.save(); g.font = `900 ${Math.max(10, cs * .25)}px "PingFang TC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       const tw2 = g.measureText(T.s).width + 12, ly2 = y + r + cs * .13;
@@ -2293,12 +2293,12 @@ const ICON = {
   },
   jam: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#fde047" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   shield: '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#67e8f9" stroke-width="2.4"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#67e8f9" opacity=".6"/></svg>',
-  oil: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">⛽</text></svg>',
-  paint: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🎨</text></svg>',
-  wing: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🪽</text></svg>',
-  luck: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🍀</text></svg>',
-  coin: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🪙</text></svg>',
-  book: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">📖</text></svg>',
+  oil: '<img src="assets/item_oil.webp" alt="" draggable="false">',
+  paint: '<img src="assets/item_paint.webp" alt="" draggable="false">',
+  wing: '<img src="assets/item_wing.webp" alt="" draggable="false">',
+  luck: '<img src="assets/item_luck.webp" alt="" draggable="false">',
+  coin: '<img src="assets/item_coin.webp" alt="" draggable="false">',
+  book: '<img src="assets/item_book.webp" alt="" draggable="false">',
   mine: '<svg viewBox="0 0 24 24"><g stroke="#fca5a5" stroke-width="2.2"><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l3.5 3.5M16.5 16.5 20 20M20 4l-3.5 3.5M7.5 16.5 4 20"/></g><circle cx="12" cy="12" r="5.5" fill="#ef4444"/></svg>',
 };
 const UI = {
