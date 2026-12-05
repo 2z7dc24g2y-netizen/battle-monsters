@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js"></script><script src="fbstub.js?v=15"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=16"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -330,8 +330,10 @@ section.view{display:flex;flex-direction:column;gap:18px}
 @keyframes xblink{50%{opacity:.35}}
 .xtree{position:absolute;bottom:0;left:max(2px,2vw);width:clamp(46px,8vw,92px);pointer-events:none}.xtree.r{left:auto;right:max(2px,2vw);transform:scaleX(-1)}
 .xmsg{font-family:var(--f-display);color:#d6342c!important;font-size:clamp(18px,2vw,24px)!important}
+.xsanta{position:absolute;top:-6px;right:4px;width:clamp(76px,17vw,118px);pointer-events:none;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));animation:xfloat 4.2s ease-in-out infinite}
+@keyframes xfloat{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(-5px,-8px) rotate(2deg)}}
 .xhat{position:absolute;top:-4%;left:50%;width:34%;transform:translateX(-30%) rotate(-12deg);pointer-events:none}
-@media (prefers-reduced-motion:reduce){.xlights i{animation:none}}
+@media (prefers-reduced-motion:reduce){.xlights i,.xsanta{animation:none}}
 .hthrone{max-width:560px;margin:16px auto 0;position:relative;z-index:2}
 .hthrone .lgx-throne{margin:0;text-align:center}
 .hthrone .lgx-fig{position:relative}.hthrone .xhat{position:absolute;top:-6px;left:-4px;width:34%;rotate:-14deg;pointer-events:none;z-index:2}
@@ -1024,7 +1026,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261202e"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261205a"></script>
 <script></script>
 <script></script>
 <script>
@@ -1248,6 +1250,7 @@ function xmasHome() {
   var tree = '<svg id="xmas-tree" class="xtree" viewBox="0 0 80 110" aria-hidden="true"><path d="M40 4l6 10H34z" fill="#ffd166"/><path d="M40 12L14 50h14L8 80h20L4 100h72L52 80h20L52 50h14z" fill="#2f8a46"/><rect x="34" y="100" width="12" height="9" fill="#7a4b2a"/>' +
     '<circle cx="30" cy="44" r="3" fill="#ff5a4d"/><circle cx="48" cy="60" r="3" fill="#ffd166"/><circle cx="26" cy="76" r="3" fill="#64b5ff"/><circle cx="54" cy="88" r="3" fill="#ff5a4d"/><circle cx="40" cy="30" r="2.5" fill="#fff"/></svg>';
   hero.insertAdjacentHTML('beforeend', tree + tree.replace('id="xmas-tree" class="xtree"', 'class="xtree r"'));
+  hero.insertAdjacentHTML('beforeend', '<img class="xsanta" src="stand/xmas/santa.webp" alt="" aria-hidden="true" draggable="false">');
   var p = hero.querySelector('p'); if (p) p.insertAdjacentHTML('afterend', '<p class="xmsg">聖誕快樂！</p>');
   xmasSnow();
 }
@@ -1830,7 +1833,24 @@ function bossOpen(url) {
   document.body.appendChild(f); BOSS.frame = f; BEAT.last = Date.now(); beat();
 }
 function bossClose() { if (BOSS.frame) { BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; BEAT.last = Date.now(); beat(); } }
-window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || !e.data.boss) return; if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'act') BEAT.last = Date.now(); });
+window.addEventListener('message', function (e) {
+  if (e.origin !== location.origin || !e.data || !e.data.boss) return;
+  var fr = BOSS.frame, say = function (m) { try { fr && fr.contentWindow.postMessage(m, location.origin); } catch (x) {} };
+  if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'act') BEAT.last = Date.now();
+  else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 3 場，按開始就算 1 場 */
+    var id = e.data.id;
+    if (!S.auth) { say({ bossgo: { id: id, ok: false, msg: '請先登入。' } }); return; }
+    call('bossGo', Object.assign({ diff: e.data.diff }, S.auth)).then(function (r) { BOSS.tok = r.tok; S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left } }); })
+      .catch(function (err) { say({ bossgo: { id: id, ok: false, msg: err.message } }); });
+  } else if (e.data.boss === 'end') {   /* 打完領經驗 */
+    if (!S.auth || !BOSS.tok) return; var tok = BOSS.tok; BOSS.tok = '';
+    call('bossEnd', Object.assign({ tok: tok, win: !!e.data.win }, S.auth)).then(function (r) {
+      S.bossLeft = r.left; if (r.me) S.me = r.me;
+      say({ bossxp: { gain: r.gain, win: r.win, diff: r.diff, left: r.left, up: r.events && r.events[0] && r.events[0].levelUps > 0 } });
+      if (!$('#v-lab').hidden) renderLab();
+    }).catch(function () {});
+  }
+});
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { BEAT.last = Date.now(); }, { passive: true, capture: true }); });
 function whereNow() {
   if (BOSS.frame) return '單機挑戰大魔王';
@@ -2244,7 +2264,7 @@ $('#s-login').onclick = function () {
   call('studentLogin', auth).then(function (d) {
     S.auth = auth; store('code', auth.code); store('seat', String(auth.seat)); $('#s-pin').value = ''; setTimeout(startBeat, 800);
     if (window.SciSync) SciSync.setAuth(auth, d.me && d.me.name);
-    S.me = d.me; S.clsName = d.clsName; S.battlesLeft = d.battlesLeft; S.daily = null;
+    S.me = d.me; S.clsName = d.clsName; S.battlesLeft = d.battlesLeft; S.bossLeft = d.bossLeft; S.daily = null;
     if (window.SciSync && SciSync.setMission) SciSync.setMission(d.me && d.me.mission);
     openLab();
     var chain = Promise.resolve();
@@ -2302,11 +2322,10 @@ function renderLab(keepArena) {
   var tb = $('#l-train') || $('#l-review'); if (tb) tb.onclick = function () { startQuiz(); };
 
   var any = me.hatchedCount > 0;
-  $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">理化獸競技場</h2><span class="pill">今天還能挑戰 ' + S.battlesLeft + ' 次</span></div>' +
-    (any ? '<p class="small muted" style="margin:0">題目來自自然科學島題庫。出手前先答一題集氣，看準時機攻擊、球來了就防守。勝利每隻出戰的理化獸 +15 XP，輸了也有 +5 XP。</p>' +
-      '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
+  $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
+    (any ? '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button><button class="btn ghost" id="a-boss">👑 用我的理化獸挑戰大魔王（單機）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
+    '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button><button class="btn ghost" id="a-boss">👑 挑戰理化大魔王</button></div><p class="small muted" style="margin:0">單機挑戰，每天限 3 場（' + (S.bossLeft == null ? 3 : S.bossLeft) + '），按下開始就算 1 場。勝利 +15～60 XP；<b>地獄模式經驗值雙倍</b>（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
@@ -2767,7 +2786,7 @@ function renderLeagueCard() {
   var left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft, rk = lgRank(st, code), champ = st.flag && st.teams[st.flag.code] ? st.flag.code : '';
   var nameRow = me.name ? '<b>' + esc(me.name) + '</b>' : '<span class="muted">還沒有隊名</span>';
   if (me.pend) nameRow += '<span class="small muted">（「' + esc(me.pend) + '」等老師審核）</span>';
-  box.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">理化獸對戰聯盟</h2><span class="pill">今天還能打 ' + left + ' 場</span></div>' +
+  box.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">理化獸對戰聯盟</h2><span class="pill">場次不限</span></div>' +
     '<div class="lg-champ">' + (champ ? LG_FLAG + '<span>盟主：<b>' + esc(lgName(st, champ)) + '</b>' + (champ === code ? '（就是我們班！每天每人 +' + window.fbLeague.L.CHAMP_XP + ' 經驗）' : '') + '</span>' : '<span>還沒有盟主：本週積分第一名的班級，週日結算後成為第一任盟主。</span>') + '</div>' +
     '<div class="small">我們的隊名：' + nameRow + ' <button class="btn ghost sm" id="lg-nm">' + (me.name || me.pend ? '改隊名' : '取隊名') + '</button></div>' +
     '<div class="small muted">本週 ' + lgMD(st.w) + '～' + lgMD(window.fbLeague.addDays(st.w, 6)) + '・' + (rk ? '我們班第 ' + rk.n + ' 名（' + rk.o.score + ' 分）' : '還沒有成績') + '・開放 ' + lgHours(st.cfg) + '・題目：' + esc(lgSubj(st.cfg)) + '</div>' +
@@ -2790,7 +2809,7 @@ function lgNameOv() {
 function lgState(st, code, mine) {
   var t = st.teams[code] || {}, def = t.def || [], by = S.auth.code + '-' + S.auth.seat, down = mine ? [] : window.fbLeague.hits(st, code, S.auth.code);
   var foes = mine ? [] : window.fbLeague.foes(st, code, S.auth.code, by), left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft;
-  var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : left <= 0 ? '今天打完了' : !foes.length ? (foes.busy ? '挑戰中' : '已全部擊倒') : '';
+  var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : !foes.length ? (foes.busy ? '挑戰中' : '已全部擊倒') : '';
   var busy = function (i) { return !mine && down.indexOf(i) < 0 && window.fbLeague.lockedBy(st, code, i, by); };
   var who = function (m) { return (m.seat ? m.seat + ' 號' + (m.nm ? ' ' + m.nm : '') : '') ; };
   var imgs = function (big) {
@@ -2835,7 +2854,7 @@ function lgpRender() {
   if (LP.fail) { box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0">跨班 PK 還沒啟用（網管要先更新資料庫規則）。</p>'; return; }
   var mine = S.auth.code, can = S.me && S.me.hatchedCount > 0, busyNow = !!DU.me;
   var rooms = LP.rooms.filter(function (r) { return r.open === true && r.hc !== mine; });
-  box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0 0 6px">和其他班同時在線的同學一對一 PK，各用自己的手機、帶全部的理化獸。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +15 XP、輸了 +5 XP。<b>這 3 場和上面「挑戰防守獸」的場數分開算</b>，' + (LP.left != null ? '跨班 PK 今天還剩 ' + LP.left + ' 場。' : '跨班 PK 今天還有 3 場。') + '</p>' +
+  box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0 0 6px">和其他班同時在線的同學一對一 PK，各用自己的手機、帶全部的理化獸。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +15 XP、輸了 +5 XP。<b>上面「挑戰防守獸」不限場數，和這裡分開算</b>，' + (LP.left != null ? '跨班 PK 今天還剩 ' + LP.left + ' 場。' : '跨班 PK 今天還有 3 場。') + '</p>' +
     '<div class="row"><button class="btn orange" id="lgp-open"' + (can && !busyNow ? '' : ' disabled') + '>開一個房間等對手</button>' + (can ? '' : '<span class="small" style="color:#b9aee0">蛋孵化之後才能上場。</span>') + '</div>' +
     (rooms.length ? rooms.map(function (r) {
       return '<div class="ar-room"><div class="pinfo"><b>' + esc(r.hcn || r.hc) + '・' + r.host + ' 號 ' + esc(r.hn) + '</b><br><span class="small muted">' + (r.tm || []).length + ' 隻理化獸等你挑戰</span></div>' +
@@ -2893,7 +2912,7 @@ function openLeague() {
     var endT = new Date(st.end + 'T00:00:00+08:00').getTime(), rem = Math.max(0, endT - (window.fbNow ? window.fbNow() : Date.now()));
     var dd = Math.floor(rem / 864e5), hh = Math.floor(rem % 864e5 / 36e5);
     openOv('<div class="lgx-hero"><button class="x" aria-label="關閉">×</button><div class="lgx-sub">SEASON ' + lgMD(st.w) + '</div><h2>理化獸對戰聯盟</h2>' +
-      '<div class="lgx-stats"><div class="lgx-stat' + (left > 0 ? ' hot' : ' off') + '"><b>' + left + '</b><span>今天剩餘挑戰場數</span></div>' +
+      '<div class="lgx-stats"><div class="lgx-stat hot"><b>∞</b><span>挑戰場數不限</span></div>' +
       '<div class="lgx-stat"><b>' + (dd ? dd + '<small style="font-size:13px">天</small>' : '') + hh + '<small style="font-size:13px">時</small></b><span>距離本週結算</span></div>' +
       '<div class="lgx-stat' + (st.open ? ' hot' : ' off') + '"><b style="font-size:18px;line-height:1.45">' + (st.open ? '開戰中' : '休戰中') + '</b><span>' + lgHours(st.cfg) + '</span></div></div></div>' +
       (last && last.champ ? '<div class="lgx-last">上週盟主：' + esc(lgName(st, last.champ)) + '</div>' : '') +
@@ -2965,7 +2984,7 @@ function openLeagueT() {
     var t = st.teams[code] || {}, rk = lgRank(st, code), wk = st.wk[code] || {};
     var top = Object.keys(wk).map(function (s) { var o = wk[s] || {}; return { seat: Number(s), k: Number(o.k) || 0, a: Number(o.a) || 0, r: Number(o.r) || 0 }; }).sort(function (x, y) { return y.k - x.k || y.r - x.r; });
     openOv('<div class="ov-head"><h2>理化獸對戰聯盟</h2><button class="x" aria-label="關閉">×</button></div>' +
-      '<p class="small muted" style="margin:0">參賽後，學生可以在家用手機挑戰其他班級的防守隊（班上最強的 5 隻，每位學生最多 1 隻，每週選一次）。每人每天 ' + window.fbLeague.L.PER_DAY + ' 場，開放時間 ' + lgHours(st.cfg) + '，題目：' + esc(lgSubj(st.cfg)) + '（由網管設定）。其他班只看得到隊名和理化獸，看不到姓名和座號。</p>' +
+      '<p class="small muted" style="margin:0">參賽後，學生可以在家用手機挑戰其他班級的防守隊（班上最強的 5 隻，每位學生最多 1 隻，每週選一次）。場數不限（每天前 ' + window.fbLeague.L.PER_DAY + ' 場有經驗），開放時間 ' + lgHours(st.cfg) + '，題目：' + esc(lgSubj(st.cfg)) + '（由網管設定）。其他班只看得到隊名和理化獸，看不到姓名和座號。</p>' +
       '<div class="row"><button class="btn ' + (t.on ? 'ghost' : 'green') + '" id="lg-on">' + (t.on ? '退出聯盟' : '參加聯盟') + '</button><span class="small">' + (t.on ? '<b>參賽中</b>' : '目前沒有參賽') + '・隊名：' + esc(t.name || '未命名') + (st.flag && st.flag.code === code ? '・<b>本班是盟主</b>' : '') + '</span></div>' +
       lgApproveRow(st, code) +
       (t.on ? '<div class="small">本週' + (rk ? '第 ' + rk.n + ' 名・' + rk.o.score + ' 分・答對 ' + Math.round(rk.o.acc * 100) + '%' : '還沒有成績') + '</div>' +

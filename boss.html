@@ -143,7 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 
 <script src="xmas.js?v=4"></script>
 <script src="stand-img.js?v=5"></script>
-<script src="boss-q.js?v=3"></script>
+<script src="boss-q.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -166,7 +166,7 @@ var EL={
  elec:{n:'電',c:'#f2c522',st:['小雷獸','雷鬃獸','雷霆神獸'],pn:'雷速',pd:'連對 4 題就能放大招（一般是 5 題）'}
 };
 var EKEYS=['fire','water','wood','earth','elec'];
-var DIFF={easy:{n:'輕鬆',s:'魔王較慢・題目簡單',hp:850,k:.65,lv:[[1],[1,2],[2]]},norm:{n:'標準',s:'建議先選這個',hp:1250,k:1,lv:[[1,2],[2],[2,3]]},hard:{n:'地獄',s:'又快又痛・最難題',hp:1500,k:1.2,lv:[[2],[2,3],[3]]}};
+var DIFF={easy:{n:'輕鬆',s:'魔王較慢・題目簡單',hp:850,k:.65,lv:[[1],[1,2],[2]]},norm:{n:'標準',s:'建議先選這個',hp:1250,k:1,lv:[[1,2],[2],[2,3]]},hard:{n:'地獄',s:'又快又痛・最難題・經驗雙倍',hp:1500,k:1.2,lv:[[2],[2,3],[3]]}};
 var P={DMG:40,ULT:3,T:[8,6.5,5.2],HIT:[7,10,13],BULT:2.2,PEN:2,REL:1,P3:1.4,AFFIX:1.3,HP:200};
 var BOOK={1:['七上','生物'],2:['七下','生物'],3:['八上','理化'],4:['八下','理化'],5:['九上','理化・地科'],6:['九下','理化・地科']};
 var RAR={c:['普通',60],r:['稀有',30],e:['傳說',12]};
@@ -738,7 +738,7 @@ function applyUp(id){var u=G.up,m=G.me;
 function rankOf(win,acc,hp){if(!win)return 'C';if(acc>=.8&&hp>=.7)return 'S';if(acc>=.7)return 'A';return 'B'}
 function fxQuiet(){return new Promise(function(r){var t0=Date.now();(function chk(){var busy=PJ.length+RG.length+BM.length+BL.length+SL.length+OB.length+MC.length+(PT.length>40?1:0);if((!busy&&Date.now()-t0>350)||Date.now()-t0>3000)r();else setTimeout(chk,80)})()})}
 function end(win){
-  if(G.over)return;G.over=true;G.state='end';MU.stop();var s=G.stats,acc=s.ans?s.ok/s.ans:0,rk=rankOf(win,acc,G.me.hp/G.me.mx);
+  if(G.over)return;G.over=true;if(XPM&&G0){G0=0;parent.postMessage({boss:'end',win:!!win},location.origin)}G.state='end';MU.stop();var s=G.stats,acc=s.ans?s.ok/s.ans:0,rk=rankOf(win,acc,G.me.hp/G.me.mx);
   SV.plays++;if(win){SV.wins++;if(!SV.bestT||G.clock<SV.bestT)SV.bestT=Math.round(G.clock)}
   if(s.maxC>SV.maxCombo)SV.maxCombo=s.maxC;if(win&&('SABC'.indexOf(rk)<'SABC'.indexOf(SV.bestRank||'C')||!SV.bestRank))SV.bestRank=rk;save();
   (win?fxQuiet():Promise.resolve()).then(function(){
@@ -753,8 +753,9 @@ function showResult(win,rk,acc){
    '<div class="grid2"><div class="st">用時<b>'+mmss(G.clock)+'</b></div><div class="st">答對率<b>'+Math.round(acc*100)+'%（'+s.ok+'/'+s.ans+'）</b></div><div class="st">最高連對<b>'+s.maxC+'</b></div><div class="st">魔王剩餘血量<b>'+Math.round(G.boss.hp/G.boss.mx*100)+'%</b></div></div>'+
    '<div class="row"><button class="btn" id="again">再戰一場</button><button class="btn ghost" id="share">分享成績卡</button><button class="btn ghost" id="home">換隻理化獸</button></div>'+
    (G.wrong.length?'<h2>答錯的題目（'+G.wrong.length+'）</h2>'+G.wrong.map(function(w,i){return '<div class="wq"><div>'+(i+1)+'・'+esc(w.stem)+'</div><div class="a">✔ '+'ABCD'[w.ans]+'. '+esc(w.opts[w.ans])+'</div><div style="color:var(--bad)">✘ '+'ABCD'[w.pick]+'. '+esc(w.opts[w.pick])+'</div>'+(w.ex?'<div class="x">'+esc(w.ex)+'</div>':'')+'</div>'}).join(''):'<p>全部答對！你是理化小天才。</p>')+
-   '<div class="foot">辛巴王 製作・累計挑戰 '+SV.plays+' 次，打倒魔王 '+SV.wins+' 次</div>';
+   (XPM?'':'<p style="color:#a79fc2;font-size:12px">練習模式：從「對戰吧」進來挑戰才有經驗。</p>')+'<div class="foot">辛巴王 製作・累計挑戰 '+SV.plays+' 次，打倒魔王 '+SV.wins+' 次</div>';
   $('#again').onclick=function(){ov.hidden=true;start()};$('#home').onclick=function(){stopAll();title()};$('#share').onclick=function(){shareCard(win,rk,acc)};
+  showXp();
   if(win)for(var i=0;i<50;i++){var c=document.createElement('span');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#f2c14e','#ff7a3d','#47a3f0','#5fbf5a','#fff'][i%5];c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(function(){this.remove()}.bind(c),5000)}
 }
 function shareCard(win,rk,acc){
@@ -798,7 +799,18 @@ function title(){
   }
   draw();
 }
-function start(){
+/* 從對戰吧進來（from=lab）打的場次：每天限 3 場，開始前先向上一層報到，結束後領經驗；單獨開啟＝練習，不計場數也沒有經驗 */
+var XPM=EMB&&QS.from==='lab',XPRES=null,GOID=0,GOCB={};
+function askGo(cb){var id=++GOID;GOCB[id]=cb;parent.postMessage({boss:'go',id:id,diff:SV.df},location.origin);setTimeout(function(){if(GOCB[id]){delete GOCB[id];cb(false,'連線逾時，請再試一次。')}},12000)}
+window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;
+  if(e.data.bossgo){var r=e.data.bossgo,cb=GOCB[r.id];if(cb){delete GOCB[r.id];cb(r.ok,r.msg)}}
+  if(e.data.bossxp){XPRES=e.data.bossxp;showXp()}});
+function showXp(){var ov=$('#ov');if(!XPRES||!ov||ov.hidden||ov.querySelector('#xpbox'))return;var x=XPRES,h=ov.querySelector('.rk');
+  var box='<div id="xpbox" style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#2c2554;border:1px solid #f2c14e;color:#ffe083;font-weight:800;text-align:center">'+(x.win?'勝利':'挑戰')+' +'+x.gain+' XP'+(x.diff==='hard'?'（地獄雙倍）':'')+(x.up?'・升級了！':'')+'<div style="font-weight:400;font-size:12px;color:#cfc8e6">今天還能打 '+x.left+' 場</div></div>';
+  if(h)h.insertAdjacentHTML('afterend',box);else ov.insertAdjacentHTML('afterbegin',box)}
+var start=function(){if(!XPM)return startReal();askGo(function(ok,msg){if(ok){XPRES=null;G0=1;startReal()}else{alert(msg||'今天的場數已經用完了。');try{stopAll();title()}catch(e){}}})};
+var G0=0;
+function startReal(){
   stopAll();newGame();G.state='loading';
   [PT,RG,BM,BL,SL,PJ,OB,SP,MC,PL].forEach(function(L){L.length=0});DIM.style.opacity=VIG.style.opacity=0;CAM.zt=CAM.z=1;CAM.tr=0;FZ=0;
   document.querySelectorAll('.cutin,.float,.flash').forEach(function(e){e.remove()});$('#qa').classList.remove('lock');$('#qa').innerHTML='';

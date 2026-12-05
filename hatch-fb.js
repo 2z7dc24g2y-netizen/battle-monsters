@@ -13,6 +13,9 @@ var GAME = {
   HATCH_FINISH: 10,
   BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
   LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
+  BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每人每天最多場數（按下開始就算一場）
+  BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）
+  BOSS_LOSE: { easy: 5, norm: 5, hard: 10 },
   XP_WIN: 15,
   XP_LOSE: 5,
   REVIEW_PER_DAY: 3,    // 每天最多放幾題錯題複習
@@ -383,7 +386,7 @@ var API = {
     var ms = monsOf_(st), newEgg = mr && mr.newEgg >= 0 ? mr.newEgg : grantEgg_(st, ms);
     if (newEgg >= 0 && !(mr && mr.newEgg >= 0)) { setMons_(st, ms); S.saveStudent(st); }
     var unseen = ms.map(function (m, i) { return m.hatched && m.seenHatch === false ? i : -1; }).filter(function (i) { return i >= 0; });
-    return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0 };
+    return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0 };
   },
   setLead: function (S, p) {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
@@ -494,6 +497,30 @@ var API = {
     if (st.battleDate !== today) { st.battleDate = today; st.battleCount = 0; }
     st.battleCount++; pd.go = 1; S.saveStudent(st);
     return { battlesLeft: battlesLeft_(S, st) };
+  },
+  /* 單機挑戰理化大魔王：按開始扣一場（每天 3 場），結束時依難度給經驗給主力理化獸 */
+  bossGo: function (S, p) {
+    var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
+    if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
+    if (bossLeft_(S, st) <= 0) fail_('今天的 ' + GAME.BOSS_PER_DAY + ' 場大魔王挑戰已經打完，明天再來。');
+    var diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x.bs && x.bs.d === today ? x.bs : { d: today, n: 0 };
+    b.n = (Number(b.n) || 0) + 1; x.bs = b;
+    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now() };
+    S.saveStudent(st);
+    return { tok: x.bpend.tok, left: bossLeft_(S, st) };
+  },
+  bossEnd: function (S, p) {
+    var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.bpend;
+    if (!pd || String(p.tok) !== String(pd.tok)) return { gain: 0, left: bossLeft_(S, st), me: pub_(st, a.cls) };
+    delete x.bpend;
+    var win = p.win === true || p.win === 1, secs = (Date.now() - pd.t) / 1000;
+    if (win && secs < 40) win = false;   /* 太快打完不算勝利（防止直接送出結果） */
+    var gain = win ? GAME.BOSS_WIN[pd.diff] : GAME.BOSS_LOSE[pd.diff];
+    var ms = monsOf_(st), li = leadOf_(st, ms), pre = stageOf(ms[li].level), ups = applyXp_(ms[li], gain);
+    st.totalXp = (Number(st.totalXp) || 0) + gain;
+    var ev = [{ i: li, levelUps: ups, evolved: stageOf(ms[li].level) > pre }], newEgg = grantEgg_(st, ms);
+    setMons_(st, ms); S.saveStudent(st);
+    return { win: win, diff: pd.diff, gain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), left: bossLeft_(S, st) };
   },
   battleEnd: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.pend;
@@ -719,7 +746,7 @@ var API = {
     return board_(S, cls);
   },
   reward: function (S, p) {
-    var cls = myClass_(S, authStaff_(S, p), p.code), seats = (p.seats || []).map(Number), amt = Number(p.amount) || 0, events = [];
+    var who = authStaff_(S, p), cls = myClass_(S, who, p.code), seats = (p.seats || []).map(Number), amt = Number(p.amount) || 0, events = [];
     if (!seats.length) fail_('請先選擇學生。');
     if (['hatch', 'xp', 'hatchNow', 'egg', 'xpDown', 'xpZero'].indexOf(p.kind) < 0) fail_('獎勵種類不正確。');
     seats.forEach(function (seat) {
@@ -738,6 +765,7 @@ var API = {
       ev.mon = pub_(st, cls);
       events.push(ev);
     });
+    if (p.kind === 'xp' || p.kind === 'xpDown' || p.kind === 'xpZero') notifyXp_(S, who, cls, p, seats);   /* 經驗被加減就寄信給登入的老師，防止學生借帳號偷改 */
     var b = board_(S, cls); b.events = events;
     return b;
   },
@@ -781,6 +809,19 @@ var API = {
   }
 };
 
+/* 老師加減經驗通知信：寄到「登入這個老師帳號的 Google 信箱」，經由 config.js 的 MAIL_URL（Google Apps Script，見 mail-gas/Code.gs） */
+function notifyXp_(S, who, cls, p, seats) {
+  try {
+    var url = window.MAIL_URL, to = String(who.email || '').trim();
+    if (!url || !to) return;
+    var act = p.kind === 'xp' ? '加經驗 +' + (Number(p.amount) || 0) : p.kind === 'xpDown' ? '扣經驗 -' + (Number(p.amount) || 0) : '經驗條歸零';
+    var names = seats.map(function (n) { var st = S.getStudent(cls.code, n); return n + ' 號' + (st && st.name ? ' ' + st.name : ''); }).join('、');
+    var t = new Date(Date.now() + 288e5).toISOString().replace('T', ' ').slice(0, 16);
+    var body = '時間：' + t + '（台灣）\n登入帳號：' + (who.name || '') + '（' + to + '）\n班級：' + (cls.name || cls.code) + '（' + cls.code + '）\n動作：' + act + '\n學生：' + names + '\n\n如果這不是您本人操作，請立刻在網頁按「登出」，並請網管重設您的老師登入。';
+    fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: window.MAIL_KEY || '', to: to, subject: '【對戰吧】' + (cls.name || cls.code) + ' ' + act, body: body }) }).catch(function () {});
+  } catch (e) {}
+}
+function bossLeft_(S, st) { var b = ext_(st).bs; return b && b.d === S.today() ? Math.max(0, GAME.BOSS_PER_DAY - (Number(b.n) || 0)) : GAME.BOSS_PER_DAY; }
 function battlesLeft_(S, st) {
   return st.battleDate === S.today() ? Math.max(0, GAME.BATTLES_PER_DAY - st.battleCount) : GAME.BATTLES_PER_DAY;
 }
@@ -1363,7 +1404,7 @@ var FBX = (function () {
     var k = ekey(user.email);
     return dbS.ref('admin/ping').once('value').then(function () { return true; }, function () { return false; }).then(function (isAdmin) {
       if (isAdmin) {
-        ME = { role: 'admin', id: 'admin', name: '網管' };
+        ME = { role: 'admin', id: 'admin', name: '網管', email: user.email || '' };
         return Promise.all([
           watch(dbS, 'teachers', function (v) { C.teachers = v || {}; }),
           watch(dbS, 'apps', function (v) { C.apps = v || {}; }),
@@ -1374,7 +1415,7 @@ var FBX = (function () {
         var t = s.val();
         if (!t) throw new Error('這個 Google 帳號（' + user.email + '）還沒有核准。請先申請老師帳號，等網管核准後再登入。');
         if (t.active === false) throw new Error('這個老師帳號已停用，請洽網管。');
-        C.teachers[k] = t; ME = { role: 'teacher', id: k, name: t.name };
+        C.teachers[k] = t; ME = { role: 'teacher', id: k, name: t.name, email: user.email || t.email || '' };
         return watch(dbS, 'teachers/' + k, function (v) { if (v) C.teachers[k] = v; });
       }).then(function () {
         var own = new Promise(function (ok, no) {
@@ -1815,8 +1856,9 @@ window.fbLeague = (function () {
   /* 防守隊每週選一次（換旗、換週才換）；還沒有防守隊時立刻補上 */
   function publishDef(role, st, code, d) {
     var t = st.teams[code] || {};
-    if (t.def && t.def.length && t.defW === st.w && t.defV === 2 && t.def.length >= Math.min(L.DEF, d.def.length)) return Promise.resolve(false);
-    var o = { def: d.def, defW: st.w, defV: 2, n: d.n };
+    var day = tp(now()).toISOString().slice(0, 10);   /* 防守隊每天第一次進來更新一次，讓同學練起來的等級反映在防守隊上 */
+    if (t.def && t.def.length && t.defW === day && t.defV === 2 && t.def.length >= Math.min(L.DEF, d.def.length)) return Promise.resolve(false);
+    var o = { def: d.def, defW: day, defV: 2, n: d.n };
     return db(role).ref('league/teams/' + code).update(o).then(function () { st.teams[code] = Object.assign(t, o); return true; });
   }
   function setTeam(role, code, o) { return db(role).ref('league/teams/' + code).update(o); }
@@ -1962,7 +2004,8 @@ function lgLeft_(S, st) { var g = ext_(st).lg; return g && g.d === S.today() ? M
 function lgDef_(S, code, cls) {
   var list = S.listStudents(code), gm = cls && gearOn_(cls) ? gearMap_(S, list) : {}, all = [];
   list.forEach(function (st) { monsOf_(st).forEach(function (m) { if (m.hatched) all.push({ st: st, m: m }); }); });
-  all.sort(function (a, b) { return b.m.level - a.m.level || b.m.xp - a.m.xp || a.st.seat - b.st.seat; });
+  all.sort(function (a, b) { return b.m.level - a.m.level || b.m.xp - a.m.xp || (Number(b.st.totalXp) || 0) - (Number(a.st.totalXp) || 0) || a.st.seat - b.st.seat; });
+  var seen = {}; all = all.filter(function (x) { if (seen[x.st.seat]) return false; seen[x.st.seat] = 1; return true; });   /* 每位學生最多 1 隻（最強的那隻） */
   return all.slice(0, LEAGUE.DEF).map(function (x) {
     var stg = stageOf(x.m.level), g = gm[x.st.key || (x.st.code + '-' + x.st.seat)], o = { el: x.m.element, stage: stg, mon: ELEMENTS[x.m.element].stages[stg - 1], lv: x.m.level, seat: x.st.seat, nm: String(x.st.name || '').slice(0, 12) };
     if (g) { o.g = g.sum; o.gs = gearTxt_(g); }
@@ -1983,7 +2026,6 @@ API.leagueStart = function (S, p) {
   var mine = teamOf_(st);
   if (!mine.length) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
   if (p.open === false) fail_('現在不是聯盟開放時間。');
-  if (lgLeft_(S, st) <= 0) fail_('今天的 ' + LEAGUE.PER_DAY + ' 場聯盟戰已經打完，明天再來。');
   if (String(p.target || '') === String(a.cls.code)) fail_('不能挑戰自己的班級。');
   var cleanG = function (g) { var o = {}, n = 0; if (g && typeof g === 'object') Object.keys(g).forEach(function (k) { var v = Number(g[k]); if (n < 60 && /^[A-Za-z_]{1,24}$/.test(k) && isFinite(v)) { o[k] = Math.max(-100, Math.min(100, v)); n++; } }); return n ? o : null; };
   var foes = (Array.isArray(p.foes) ? p.foes : []).slice(0, LEAGUE.FOES).map(function (f) {
@@ -2008,8 +2050,8 @@ API.leagueGo = function (S, p) {
   var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.lpend;
   if (!pd || String(p.tok) !== String(pd.tok) || pd.go) return { left: lgLeft_(S, st) };
   var today = S.today(), g = x.lg && x.lg.d === today ? x.lg : { d: today, n: 0 };
-  g.n = (Number(g.n) || 0) + 1; x.lg = g; pd.go = 1; S.saveStudent(st);
-  return { left: lgLeft_(S, st) };
+  g.n = (Number(g.n) || 0) + 1; x.lg = g; pd.go = 1; pd.xp = g.n <= LEAGUE.PER_DAY ? 1 : 0; S.saveStudent(st);
+  return { left: lgLeft_(S, st), xpOk: !!pd.xp };
 };
 API.leagueEnd = function (S, p) {
   var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.lpend;
@@ -2018,7 +2060,7 @@ API.leagueEnd = function (S, p) {
   var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go;
   var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
   var ko = quit ? [] : (p.ko || []).map(Number).filter(function (i, k, arr) { return pd.slots.indexOf(i) >= 0 && arr.indexOf(i) === k; });
-  var gain = quit ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;
+  var gain = quit || (pd.go && !pd.xp) ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;   /* 聯盟戰場數不限；每天前 3 場有經驗，之後照打照計分但沒有經驗 */
   if (!quit) { if (win) st.wins++; else st.losses++; }
   var ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
   st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
