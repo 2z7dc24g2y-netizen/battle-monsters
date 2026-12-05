@@ -423,7 +423,7 @@ const CC_ME = (() => { const q = new URLSearchParams(location.search); return { 
 const CFG = {
   // 地圖
   MAP_W: 15,
-  MAP_H: { 1: 20, 2: 40, 3: 80, 4: 80, 5: 80 },   // 3 對 3 以上皆為 15 × 80
+  MAP_H: { 1: 20, 2: 40, 3: 60, 4: 80, 5: 80 },   // 3 對 3 為 15 × 60，4 對 4 以上為 15 × 80
   VIEW_ROWS: 9,                 // 規格：約 9 排（上限）
   VIEW_ROWS_MIN: 6.5,           // 地圖橫向鋪滿全螢幕，但畫面至少顯示這麼多排
   BASE_ROWS: 2,                 // 基地區（不可被改色）
@@ -708,7 +708,7 @@ const MapMod = {
       place(3, Math.round(H * 0.24), 'trap'); place(11, Math.round(H * 0.24), 'trap'); place(7, Math.round(H * 0.17), 'slow');
       const r = place(7, Math.round(H * 0.42), 'auto'); if (r) G.autos.push(...r);
     }
-    if (H >= 80) {
+    if (H >= 60) {
       const s2 = place(2, Math.round(H * 0.12), 'spring');
       if (s2) s2.forEach(c => { const s = { x: c.x, y: c.y, readyAt: 0, user: null, t0: 0 }; c.feat.spring = s; G.springs.push(s); });
       place(12, Math.round(H * 0.3), 'slow'); place(1, Math.round(H * 0.34), 'trap');
@@ -2859,7 +2859,7 @@ const Editor = {
     $('#edSym').addEventListener('click', () => { this.sym = !this.sym; $('#edSym').classList.toggle('on', this.sym); $('#edSym').textContent = '上下對稱：' + (this.sym ? '開' : '關（可能不公平）'); });
     $('#edClear').addEventListener('click', () => { this.walls.fill(0); this.draw(); $('#edMsg').textContent = ''; });
     $('#edRnd').addEventListener('click', () => {
-      const keep = G.seed; G.W = this.W; G.H = this.H; G.seed = Math.floor(Math.random() * 1e6); G.terrain = 'wall'; G.towerMode = this.H >= 80;
+      const keep = G.seed; G.W = this.W; G.H = this.H; G.seed = Math.floor(Math.random() * 1e6); G.terrain = 'wall'; G.towerMode = this.H >= 60;
       MapMod.build(); this.walls.fill(0); G.cells.forEach((c, i) => { if (c.wall) this.walls[i] = 1; }); G.seed = keep; G.hasWalls = false; this.draw(); $('#edMsg').textContent = '';
     });
     $('#edCopy').addEventListener('click', () => { this.clean(); const c = this.enc(); $('#edCode').value = c; const manual = () => { $('#edCode').select(); $('#edMsg').textContent = '請手動複製上方代碼'; }; try { navigator.clipboard.writeText(c).then(() => { $('#edMsg').textContent = '代碼已複製，傳給朋友貼上即可'; }, manual); } catch (e) { manual(); } });
