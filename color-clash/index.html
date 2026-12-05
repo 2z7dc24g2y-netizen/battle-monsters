@@ -2187,7 +2187,7 @@ const R = {
       g.save(); g.textAlign = 'center'; g.font = `800 ${Math.max(12, h * .055)}px "PingFang TC",sans-serif`; g.fillStyle = '#fde68a';
       g.fillText('開戰倒數 · 隊長可反覆選擇戰術（最後一次生效）', w / 2, h * .68);
       const T = G.teams[p.team]; g.fillStyle = '#cbd5e1';
-      g.fillText(`目前開場戰術：${CFG.TACTICS[T.pending || 'ambush'].name}${T.pending ? '' : '（預設）'}`, w / 2, h * .77); g.restore();
+      g.fillText(`目前開場戰術：${T.pending ? CFG.TACTICS[T.pending].name : '自由行動'}${T.pending ? '' : '（預設）'}`, w / 2, h * .77); g.restore();
     }
     if (G.phase === 'play' && G.now - G.playStart < 1 && !Art.get('go')) {
       const t = G.now - G.playStart; g.save(); g.globalAlpha = 1 - t; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -2323,7 +2323,7 @@ const UI = {
       [...e.items.children].forEach((b, i) => { const t = p.inv[i]; b.classList.toggle('has', !!t); b.dataset.t = t || ''; b.style.display = t ? '' : 'none'; b.innerHTML = `<span class="mk">${i + 5}</span>` + (t ? ICON[t] + `<span class="in">${Items.TYPES[t].name}</span>` : ''); if (G.aim && G.aim.slot === i) b.style.outline = '2px solid #fde047'; else b.style.outline = ''; });
     });
     // 戰術卡
-    const T = G.teams[p.team], tk = G.phase === 'prematch' ? (T.pending || 'ambush') : T.tactic ? T.tactic.key : null;
+    const T = G.teams[p.team], tk = G.phase === 'prematch' ? (T.pending || null) : T.tactic ? T.tactic.key : null;
     let sub;
     if (G.phase === 'prematch') sub = '點此更換開場戰術';
     else if (T.tactic) { const tl = T.tactic.until === Infinity ? '持續中' : `剩 ${Math.ceil(T.tactic.until - G.now)}s`; sub = `${tl}${T.lastRes && T.lastRes.n ? ` · 執行 ${T.lastRes.ok}/${T.lastRes.n}` : ''}`; }
@@ -2381,7 +2381,7 @@ const UI = {
   closeWheel() { this.el.wheel.classList.add('hidden'); },
   wheelOpen() { return !this.el.wheel.classList.contains('hidden'); },
   refreshWheel() {
-    const T = G.teams[G.player.team], cur = G.phase === 'prematch' ? (T.pending || 'ambush') : T.tactic && T.tactic.key;
+    const T = G.teams[G.player.team], cur = G.phase === 'prematch' ? (T.pending || null) : T.tactic && T.tactic.key;
     for (const b of this.el.wheel.querySelectorAll('.tc')) {
       const k = b.dataset.k, d = CFG.TACTICS[k], al = Tactics.allowed(k), cd = G.phase === 'play' ? Tactics.cdLeft(T.id, k) : 0, on = k === cur;
       b.classList.toggle('na', !al); b.classList.toggle('cur', on); b.classList.toggle('cool', al && cd > 0 && !on);
@@ -2579,7 +2579,7 @@ const Game = {
   },
   begin() {
     G.phase = 'play'; G.playStart = G.now; G.endAt = G.now + G.duration;
-    for (const T of G.teams) { const k = T.pending || 'ambush'; Tactics.issue(T.id, k, { free: true }); }
+    for (const T of G.teams) if (T.pending) Tactics.issue(T.id, T.pending, { free: true });   // 沒選開場戰術＝自由行動（隊友主動改色）
     for (const u of G.units) { u.arriveT = G.now; u.nextMoveT = G.now; }
     Snd.play('go'); UI.goFlash();
     if (G.tut) Tut.goto(0);
