@@ -182,14 +182,21 @@ body.tut #btnTac,body.tut .khint{display:none}
 .logo .lr{background:linear-gradient(180deg,#ffe4ea,#fb7185 45%,#be123c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(244,63,94,.75))}
 .sub{margin-top:1.6vh;font-weight:800;letter-spacing:6px;color:#cbd5e1;font-size:clamp(11px,3vh,18px)}
 .sub2{margin-top:.8vh;color:var(--dim);font-size:clamp(10px,2.5vh,14px);letter-spacing:2px}
-.logoimg{display:block;margin:0 auto;height:clamp(110px,40vh,260px);width:auto;max-width:100%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.logoimg{display:block;margin:0 auto;height:clamp(70px,30vh,200px);width:auto;max-width:100%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.logo-box .logo{font-size:clamp(34px,13vh,92px);margin-top:.6vh}
+.sub{margin-top:.6vh!important}
+.lbtns{display:flex;flex-direction:column;gap:1.2vh;margin:1.4vh auto 0;width:min(100%,260px)}
+.logo-box .credit{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 0;font-size:clamp(10px,2.8vh,13px)}
+.logo-box .backlink{padding:2px 10px;font-size:clamp(10px,2.8vh,13px)}
+.lbtns .cta{padding:1.6vh 0}
+.tut{padding:1.2vh 0;border-radius:12px;font-weight:900;font-size:clamp(12px,3vh,16px);background:linear-gradient(180deg,#facc15,#d97706);color:#1a1200;border:0}
 #goImg{position:absolute;left:50%;top:38%;width:min(52vw,320px);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;z-index:6}
 #goImg.go{animation:goPop 1.3s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes goPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.1)}}
 #result{background-size:cover;background-position:center}
-.credit{margin-top:2.4vh;color:#94a3b8;font-size:clamp(10px,2.4vh,13px);letter-spacing:2px}
+.credit{margin-top:1.4vh;color:#94a3b8;font-size:clamp(10px,2.4vh,13px);letter-spacing:2px}
 .credit b{color:#fde68a}
-.backlink{display:inline-block;margin-top:1.4vh;color:#cbd5e1;font-size:clamp(11px,2.6vh,14px);text-decoration:none;border:1px solid #475569;border-radius:999px;padding:4px 12px}
+.backlink{display:inline-block;margin:0 0 0 8px;color:#cbd5e1;font-size:clamp(11px,2.6vh,14px);text-decoration:none;border:1px solid #475569;border-radius:999px;padding:4px 12px}
 #ccWho{margin-left:10px;color:#a7f3d0}
 .panel{flex:1;background:linear-gradient(180deg,rgba(22,32,66,.88),rgba(10,15,34,.92));border:1px solid rgba(148,163,184,.25);border-radius:20px;padding:2.2vh 2.2vw;
   box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:1.4vh}
@@ -300,12 +307,12 @@ body.tut #btnTac,body.tut .khint{display:none}
   <canvas id="titleBg"></canvas>
   <div class="title-inner">
     <div class="logo-box">
-      <img id="logoImg" class="logoimg" alt="色塊對決 COLOR CLASH" hidden>
+      <img id="logoImg" class="logoimg" src="assets/mascot.webp" alt="色塊對決 COLOR CLASH">
       <div class="logo"><span class="lb">色塊</span><span class="lr">對決</span></div>
       <div class="sub">COLOR CLASH</div>
-      <div class="sub2">隱形 ‧ 鎖定 ‧ 答題 ‧ 改色</div>
-      <div class="credit">作者 <b>辛巴王</b><span id="ccWho"></span></div>
-      <a class="backlink" href="../">← 回對戰吧</a>
+      <div class="lbtns"><button class="cta" id="btnStart">開始對戰</button>
+        <button class="tut" id="btnTut">新手教學（7 關）</button></div>
+      <div class="credit">作者 <b>辛巴王</b><span id="ccWho"></span> <a class="backlink" href="../">← 回對戰吧</a></div>
     </div>
     <div class="panel">
       <div class="orow"><div class="opt-label">模式</div>
@@ -320,9 +327,7 @@ body.tut #btnTac,body.tut .khint{display:none}
       <div class="orow"><div class="opt-label">題目</div>
         <div class="seg" id="segSubj"><button data-v="sci" class="on">自然</button><button data-v="math">計算</button><button data-v="mix">混合</button></div></div>
       <div class="mode-desc" id="modeDesc"></div><div class="mode-desc" id="diffDesc" style="margin-top:-.6vh;color:#94a3b8"></div>
-      <button class="cta" id="btnStart">開始對戰</button>
       <div class="links"><button id="btnHelp">玩法說明</button><button id="btnFs">全螢幕</button><button id="btnTSnd">聲音：開</button></div>
-      <div class="links" style="margin-top:6px"><button id="btnTut" style="background:linear-gradient(180deg,#facc15,#d97706);color:#1a1200;border:0">新手教學（7 關）</button></div>
     </div>
   </div>
 </div>
@@ -2139,7 +2144,6 @@ const UI = {
   el: {}, mb: {}, last: {}, mini: null, mg: null, ms: 2, miniT: 0, toastN: 0,
   artReady() {
     const lg = Art.get('logo');
-    if (lg && !$('#logoImg').src) { const im = $('#logoImg'); im.src = lg.src; im.hidden = false; document.querySelector('.logo-box .logo').style.display = 'none'; document.querySelector('.logo-box .sub').style.display = 'none'; }
     if (Art.get('go') && !$('#goImg').src) $('#goImg').src = Art.get('go').src;
   },
   goFlash() { const e = $('#goImg'); if (!e.src) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
