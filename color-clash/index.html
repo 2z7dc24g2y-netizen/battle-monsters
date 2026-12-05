@@ -95,7 +95,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 #dock.quiz.sci{height:clamp(84px,27vh,124px)}
 #dock.sci #qBody{grid-template-columns:minmax(120px,40%) 1fr}
 @media (pointer:coarse){
- #dock,#dock.sci{left:calc(var(--pad) + 22px);right:calc(var(--mb)*2 + 30px);width:auto;transform:none}
+ #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + 34px + env(safe-area-inset-right));width:auto;transform:none}
  #dock.quiz{height:clamp(70px,26vh,110px)}
  #dock.quiz.sci{height:clamp(96px,36vh,150px)}
  #dock.sci #qBody{grid-template-columns:minmax(0,44%) 1fr}
@@ -2870,7 +2870,7 @@ const Editor = {
     if (on && !Music.kind) Music.start('title');
   });
   const fs = () => { const el = document.documentElement; const rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) { const r = rq.call(el); if (r && r.then) r.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } };
-  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { const b = $('#btnFs'); b.textContent = '提示：加入主畫面可全螢幕'; b.onclick = e => { e.stopImmediatePropagation(); alert('iPhone 的 Safari 不支援網頁全螢幕。\n請按分享鈕 →「加入主畫面」，從主畫面開啟即可全螢幕；或橫向後上滑隱藏網址列。'); }; }
+  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { const b = $('#btnFs'); b.textContent = '加入主畫面可全螢幕'; b.onclick = e => { e.stopImmediatePropagation(); alert('iPhone 的 Safari 不支援網頁全螢幕。\n請按分享鈕 →「加入主畫面」，從主畫面開啟即可全螢幕；或橫向後上滑隱藏網址列。'); }; }
   $('#btnFs').addEventListener('click', () => { Snd.init(); fs(); });
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('pointerdown', () => { if (!Snd.ctx) { Snd.init(); if (G.phase === 'title') Music.start('title'); } }, { once: true });
