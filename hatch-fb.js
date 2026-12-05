@@ -812,7 +812,7 @@ var API = {
 /* 老師加減經驗通知信：寄到「登入這個老師帳號的 Google 信箱」，經由 config.js 的 MAIL_URL（Google Apps Script，見 mail-gas/Code.gs） */
 function notifyXp_(S, who, cls, p, seats) {
   try {
-    var url = window.MAIL_URL, to = String(who.email || '').trim();
+    var tr = who.role === 'teacher' ? S.getTeacher(who.id) : null, url = window.MAIL_URL, to = String((tr && tr.email) || who.email || '').trim();
     if (!url || !to) return;
     var act = p.kind === 'xp' ? '加經驗 +' + (Number(p.amount) || 0) : p.kind === 'xpDown' ? '扣經驗 -' + (Number(p.amount) || 0) : '經驗條歸零';
     var names = seats.map(function (n) { var st = S.getStudent(cls.code, n); return n + ' 號' + (st && st.name ? ' ' + st.name : ''); }).join('、');
