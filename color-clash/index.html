@@ -307,7 +307,7 @@ body.tut #btnTac,body.tut .khint{display:none}
   <canvas id="titleBg"></canvas>
   <div class="title-inner">
     <div class="logo-box">
-      <img id="logoImg" class="logoimg" src="assets/mascot.webp" alt="色塊對決 COLOR CLASH">
+      <img id="logoImg" class="logoimg" alt="色塊對決 COLOR CLASH" hidden>
       <div class="logo"><span class="lb">色塊</span><span class="lr">對決</span></div>
       <div class="sub">COLOR CLASH</div>
       <div class="lbtns"><button class="cta" id="btnStart">開始對戰</button>
@@ -2144,6 +2144,7 @@ const UI = {
   el: {}, mb: {}, last: {}, mini: null, mg: null, ms: 2, miniT: 0, toastN: 0,
   artReady() {
     const lg = Art.get('logo');
+    if (lg && !$('#logoImg').src) { const im = $('#logoImg'); im.src = lg.src; im.hidden = false; document.querySelector('.logo-box .logo').style.display = 'none'; document.querySelector('.logo-box .sub').style.display = 'none'; }
     if (Art.get('go') && !$('#goImg').src) $('#goImg').src = Art.get('go').src;
   },
   goFlash() { const e = $('#goImg'); if (!e.src) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
