@@ -2339,7 +2339,6 @@ function renderLab(keepArena) {
     (any ? '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
     '<div class="row"><button class="btn big" id="a-boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" style="margin-left:8px">色塊對決</button></div><p class="small muted" style="margin:0">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
-    '<p class="small muted" style="margin:0">色塊對決：場數不限，經驗規則同大魔王：簡單 +15、普通與困難 +30、地獄 +60 XP；輸了 +5 XP（地獄 +10）。</p>' +
     '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
