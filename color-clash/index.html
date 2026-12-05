@@ -1651,7 +1651,7 @@ const R = {
   // 玩家置於「上方列與答題框之間」的中央；上下邊界讓第一排／最後一排剛好貼齊可視範圍
   targetCam(py) {
     const cs = this.cs, c = (this.topH + this.h - this.inset) / 2;
-    return U.clamp(py + .5 - c / cs, -this.topH / cs, G.H - (this.h - this.inset) / cs);
+    return U.clamp(py + .5 - c / cs, -this.topH / cs, G.H - (this.h - this.inset) / cs + Math.min(2.5, 150 / cs));
   },
   sx(x) { return this.ox + x * this.cs; },
   sy(y) { return this.oy + (y - this.camY) * this.cs; },
