@@ -177,6 +177,23 @@
   .song.hot{background:linear-gradient(100deg,#8a1f3d,#3a2878 70%); box-shadow:0 3px 0 var(--ink), 0 0 0 2px #ffc93c inset, 0 0 18px rgba(255,201,60,.35);}
   #speedBtn.hot{background:linear-gradient(#ffe07a,#ffb21f); color:var(--ink);}
   #menu .row{gap:6px;} #menu .row .btn.small{padding:5px 10px;}
+  #keyStrip{position:absolute; left:0; right:0; bottom:7px; z-index:7; display:flex; justify-content:center; gap:5px; pointer-events:none;}
+  #keyStrip span{min-width:38px; padding:2px 0 3px; border-radius:10px; text-align:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12.5px; line-height:1.1;
+    background:rgba(18,10,42,.78); border:2.5px solid var(--c); color:var(--c); transition:transform .08s, background .12s; position:relative;}
+  #keyStrip span.lit{background:var(--c); color:var(--ink); transform:translateY(-4px) scale(1.12); box-shadow:0 0 14px var(--c);}
+  #keyStrip span.lit[data-acc]::after{content:attr(data-acc); position:absolute; top:-9px; right:-4px; font-size:13px; color:#fff; text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink);}
+  .overlay{padding-bottom:46px;}
+  #tutBar{position:absolute; left:10px; right:10px; top:10px; z-index:8; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 12px 12px; text-align:center;
+    background:linear-gradient(rgba(43,29,92,.94),rgba(26,16,60,.94)); border:3px solid var(--ink); border-radius:18px; box-shadow:0 4px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.14);}
+  #tutBar .tutHead{width:100%; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--accent);}
+  #tutBar .tutMain{display:flex; align-items:center; gap:12px; justify-content:center;}
+  #tutNote{font-size:40px; line-height:1; padding:2px 14px 5px; border-radius:14px; border:3px solid var(--ink); background:var(--c,#fff); color:var(--ink); box-shadow:0 3px 0 var(--ink); min-width:76px;}
+  #tutText{font-size:15px; line-height:1.5; text-align:left; color:var(--text);}
+  #tutText b{color:var(--accent);}
+  #tutHint{min-height:20px; font-size:13px; color:var(--text-dim); font-weight:700;}
+  #tutHint.bad{color:#ff9aa7; animation:shake .3s;} #tutHint.ok{color:var(--good);}
+  @keyframes shake{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  #tutBar .ldots{display:flex; gap:5px;} #tutBar .ldots i{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid var(--ink);} #tutBar .ldots i.d{background:var(--c);}
   #resultScreen{isolation:isolate}
   #resVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:-1;pointer-events:none;display:none}
   #resVid.on{display:block}
@@ -204,6 +221,13 @@
   </div>
 
   <div id="canvas-frame">
+    <div id="tutBar" class="hidden">
+      <div class="tutHead"><span id="tutStep" class="mono">新手教學 1/7</span><button class="btn small secondary" id="tutSkip">跳過</button></div>
+      <div class="tutMain"><div id="tutNote" class="mono">Do</div><div id="tutText"></div></div>
+      <div id="tutHint"></div>
+      <div class="row" id="tutBtns"><button class="btn small secondary" id="tutReplay">再聽一次</button></div>
+    </div>
+    <div id="keyStrip"></div>
     <div id="introWrap"><video id="introVid" muted playsinline preload="none" src="assets/intro.mp4"></video><span>輕觸跳過</span></div>
     <canvas id="game" width="480" height="680"></canvas>
     <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
@@ -219,7 +243,7 @@
       <div class="tabs" id="styleTabs"></div>
       <div id="songList"></div>
       <div class="row">
-        <button class="btn secondary small" id="howBtn">玩法</button>
+        <button class="btn secondary small" id="howBtn">玩法・教學</button>
         <button class="btn secondary small" id="lbBtn">榮譽榜</button>
         <button class="btn secondary small" id="speedBtn">速度 <span id="speedVal" class="mono">1x</span></button>
         <button class="btn secondary small" id="calBtn">&lsaquo; 延遲 <span id="calVal" class="mono">0</span>ms &rsaquo;</button>
@@ -237,6 +261,7 @@
         電腦鍵盤有多組按法，可依手勢自選：<br>紅 <b>R / Z / F / J / 1</b>　綠 <b>G / X / H / K / 2</b>　藍 <b>B / C / V / L / 3</b><br>升音 <b>S / W / → / ; / 4</b>　降音 <b>A / Q / ← / ' / 5</b>　暫停 <b>Esc</b>。<br>建議左手 Z X C、右手 J K L 都能打，雙手交替更輕鬆；數字鍵盤的 1 2 3 4 5 也可用。
       </div>
       <div class="legend" id="legend"></div>
+      <button class="btn secondary" id="tutBtn">新手教學：試彈七個音</button>
       <button class="btn" id="howClose">了解</button>
     </div>
 
@@ -567,6 +592,7 @@ function playMelody(style,f,t,dur,g){
   if(!AC) return;
   dur=clamp(dur,.18,1.4);
   switch(style){
+    case 'piano': tone(sfxBus,'triangle',f,t,dur+.9,g,{a:.002}); tone(sfxBus,'sine',f*2,t,dur*.7,g*.38,{a:.002}); tone(sfxBus,'sine',f*3.01,t,.45,g*.14,{a:.001}); tone(sfxBus,'sine',f*5.02,t,.12,g*.05,{a:.001}); noise(sfxBus,t,.025,g*.16,{f:2600}); break;
     case 'xmas': tone(sfxBus,'sine',f,t,dur+.6,g*.9,{a:.002}); tone(sfxBus,'sine',f*4.0,t,.35,g*.22,{a:.001}); tone(sfxBus,'triangle',f*2,t,.6,g*.25); break;
     case 'nursery': tone(sfxBus,'sine',f,t,dur+.4,g,{a:.003}); tone(sfxBus,'sine',f*2,t,.5,g*.35); tone(sfxBus,'sine',f*3.01,t,.25,g*.12); break;
     case 'classical': tone(sfxBus,'triangle',f,t,dur+.5,g,{a:.003}); tone(sfxBus,'sine',f*2,t,dur,g*.3); tone(sfxBus,'sine',f*3,t,.3,g*.1); noise(sfxBus,t,.02,g*.2,{f:3000}); break;
@@ -786,8 +812,51 @@ setInterval(scheduler,25);
 
 /* ---------- input / judgement ---------- */
 function consume(mask){ for(const k of [1,2,4,8,16]) if(mask&k) delete pressT[k]; }
+/* ---------- free piano (menu / tutorial / result / pause): every key makes its note ---------- */
+const hooks={onFreeNote:null};
+const FREE={bits:0,timer:0};
+function freeDown(bit){
+  C.ensureAudio();
+  if(bit&7){
+    FREE.bits|=bit&7;
+    if(!FREE.timer) FREE.timer=setTimeout(()=>{
+      const m=FREE.bits; FREE.bits=0; FREE.timer=0;
+      const acc=(heldMask&BIT.SHARP)?1:(heldMask&BIT.FLAT)?-1:0;
+      freePlay(m,acc);
+    },36);
+  }
+}
+function lightKey(deg,acc){
+  const el=document.querySelector('#keyStrip [data-d="'+deg+'"]'); if(!el) return;
+  el.classList.add('lit'); el.dataset.acc=acc?(acc>0?'\u266F':'\u266D'):'';
+  clearTimeout(el._t); el._t=setTimeout(()=>{ el.classList.remove('lit'); },320);
+}
+function freePlay(colorMask,acc){
+  const deg=DEG_MASK.indexOf(colorMask); if(deg<1) return;
+  const f=midiFreq(60+SEMI[deg]+acc), ac=C.getAC();
+  if(ac&&!S.paused) C.playMelody('piano',f,ac.currentTime+.003,1.2,.34);
+  const col=DEG_COLOR[deg], x=CX, y=BEAM_Y-6;
+  burst(x,y,col,16); confetti(x,y,col,9);
+  S.rings.push({x,y,r:8,maxR:70,life:.45,age:0,color:col});
+  S.notesFx.push({x:CX+(Math.random()-.5)*60,y:y-20,age:0,life:1,color:col,ch:Math.random()<.5?'\u266A':'\u266B'});
+  S.shoot={t:S.gt}; S.recoil=1;
+  lightKey(deg,acc);
+  if(hooks.onFreeNote) hooks.onFreeNote(deg,acc,colorMask);
+}
+function setCue(mask){ S.cueMask=mask; for(const k in BTN) BTN[k].classList.toggle('cue',!!(mask&BTNBIT[k])); }
+function setTutorial(deg){
+  if(!deg){ S.tutAlien=null; setCue(0); return; }
+  const a=newAlien(deg,'dive',null); a.note={deg,acc:0,mask:DEG_MASK[deg]}; a.x=CX; a.y=320; a.scale=1.35; a.flash=0; S.tutAlien=a;
+  setCue(DEG_MASK[deg]);
+}
+function tutorialHit(){
+  const a=S.tutAlien; if(!a) return;
+  const col=a.color; burst(a.x,a.y,col,30); confetti(a.x,a.y,col,18);
+  S.rings.push({x:a.x,y:a.y,r:10,maxR:110,life:.55,age:0,color:col}); S.tutAlien=null; setCue(0);
+  C.sfxSpark('perfect');
+}
 function chDown(bit,evTs){
-  if(S.screen!=='play'||S.paused) return;
+  if(S.screen!=='play'||S.paused){ heldMask|=bit; refreshButtons(); freeDown(bit); return; }
   heldMask|=bit; refreshButtons();
   const t=songTimeFromEvent(evTs);
   pressT[bit]=t;
@@ -1335,8 +1404,10 @@ function draw(){
     drawHud();
   } else {
     // menu backdrop: idle formation showcase
-    for(const a of S.aliens) drawAlien(a);
+    if(S.screen!=='tutorial') for(const a of S.aliens) drawAlien(a);
+    if(S.screen==='tutorial'){ drawTarget(); if(S.tutAlien){ S.tutAlien.y=318+Math.sin(S.bgT*3)*6; drawAlien(S.tutAlien); } }
     drawCannon();
+    drawFx();
   }
   if(S.flash>0){ ctx.globalAlpha=S.flash*.45; ctx.fillStyle=S.flashColor; ctx.fillRect(0,0,LW,LH); ctx.globalAlpha=1; }
   // vignette
@@ -1361,7 +1432,10 @@ function loop(ts){
   else if(S.screen!=='play'){
     S.gt+=dt; S.beatPhase=(S.gt*1.6)%1;
     for(const a of S.aliens){ if(a.state==='idle'&&a.slot){ const p=slotXY(a.slot); a.x=p.x; a.y=p.y; } }
-    for(let i=S.parts.length-1;i>=0;i--){ const p=S.parts[i]; p.age+=dt; if(p.age>p.life) S.parts.splice(i,1); }
+    for(let i=S.parts.length-1;i>=0;i--){ const p=S.parts[i]; p.age+=dt; if(p.age>p.life){ S.parts.splice(i,1); continue; } p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.96; p.vy=p.vy*.96+(p.rect?260:120)*dt; if(p.rect) p.rot+=p.vr*dt; }
+    for(let i=S.rings.length-1;i>=0;i--){ const r=S.rings[i]; r.age+=dt; if(r.age>r.life) S.rings.splice(i,1); }
+    for(let i=S.notesFx.length-1;i>=0;i--){ const f=S.notesFx[i]; f.age+=dt; f.y-=48*dt; if(f.age>f.life) S.notesFx.splice(i,1); }
+    S.recoil=Math.max(0,(S.recoil||0)-dt*5);
     S.flash=Math.max(0,S.flash-dt*1.6); S.shake=Math.max(0,S.shake-dt*1.5);
   }
   draw();
@@ -1370,7 +1444,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 /* ---------- API for the UI layer ---------- */
-window.__GAME={S,startSong,updateHud,seedMenuAliens,refreshButtons,
+window.__GAME={S,hooks,setTutorial,tutorialHit,setCue,freePlay,startSong,updateHud,seedMenuAliens,refreshButtons,
   releaseAll(){ for(const k in pressT) delete pressT[k]; heldMask=0; refreshButtons(); S.pending=null; },
   setUserOffset(ms){ S.userOffset=ms; lsSet('chromaOffset',String(ms)); },
   resumeFix(pausedAt){ /* audio clock freezes while suspended; only the fallback clock needs shifting */ if(!C.getAC()) S.T0+=(C.clockNow()-pausedAt); }
@@ -1400,7 +1474,7 @@ let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','normal');
 if(!lsGet('chromaXmas26','')){ curStyle='xmas'; lsSet('chromaXmas26','1'); lsSet('chromaStyle','xmas'); }
 let curSpeed=parseFloat(lsGet('chromaSpeed','1')); if(!C.SPEEDS.includes(curSpeed)) curSpeed=1;
 C.getSpeed=()=>curSpeed;
-function renderSpeed(){ $('speedVal').textContent=curSpeed.toFixed(curSpeed%1?2:1).replace(/0$/,'')+'x'; $('speedBtn').classList.toggle('hot',curSpeed!==1); }
+function renderSpeed(){ $('speedVal').textContent=String(curSpeed)+'x'; $('speedBtn').classList.toggle('hot',curSpeed!==1); }
 if(!DIFFS[curDiff]) curDiff='normal';
 function bestKey(id,d){ return 'chromaBest_'+id+'_'+d; }
 const STYLE_COL={xmas:'#ff4d5e',nursery:'#ff6fb1',classical:'#b48cff',folk:'#45e0a8',pop:'#ffc93c',edm:'#5ce1ff',rock:'#ff6a4d',custom:'#c3b6ea'};
@@ -1446,8 +1520,69 @@ $('speedBtn').onclick=()=>{ C.sfxClick(); const i=C.SPEEDS.indexOf(curSpeed); cu
   const names=['R','R+G','G','G+B','B','R+B','R+G+B'];
   $('legend').innerHTML=[1,2,3,4,5,6,7].map(d=>`<div><i style="background:${DEG_COLOR[d]}"></i>${SOLFEGE[d]}<br><span style="color:var(--text-dim);font-size:9.5px">${names[d-1]}</span></div>`).join('');
 })();
+/* ---------- piano key strip + 7-note tutorial ---------- */
+{ const ks=$('keyStrip'); for(let d=1;d<=7;d++){ const s=document.createElement('span'); s.dataset.d=d; s.style.setProperty('--c',C.DEG_COLOR[d]); s.textContent=C.SOLFEGE[d]; ks.appendChild(s); } }
+const TUT_ORDER=[1,3,5,2,4,6,7];
+const TUT_TEXT={1:'只按 <b>紅 (R)</b>',3:'只按 <b>綠 (G)</b>',5:'只按 <b>藍 (B)</b>',2:'<b>紅 + 綠</b> 同時按<br>混成黃光',4:'<b>綠 + 藍</b> 同時按<br>混成青光',6:'<b>紅 + 藍</b> 同時按<br>混成紫光',7:'<b>紅 + 綠 + 藍</b> 三個一起按<br>混成白光'};
+const TUT_NAME={1:'紅',2:'黃',3:'綠',4:'青',5:'藍',6:'紫',7:'白'};
+let tut=null;
+function tutFreq(d){ return C.midiFreq(60+C.SEMI[d]); }
+function tutPlay(d){ const ac=C.getAC(); if(ac) C.playMelody('piano',tutFreq(d),ac.currentTime+.05,1.2,.3); }
+function tutSetNote(d){ const n=$('tutNote'); n.textContent=C.SOLFEGE[d]; n.style.setProperty('--c',C.DEG_COLOR[d]); }
+function tutStep(){
+  const bar=$('tutBar'); $('tutHint').className=''; $('tutHint').textContent='';
+  $('tutReplay').classList.remove('hidden');
+  if(tut.i<7){
+    const d=TUT_ORDER[tut.i]; tut.target=d; G.setTutorial(d); tutSetNote(d);
+    $('tutStep').textContent='新手教學 '+(tut.i+1)+' / 7';
+    $('tutText').innerHTML=TUT_TEXT[d]+'<br><span style="color:var(--text-dim);font-weight:500;font-size:12px">'+C.SOLFEGE[d]+' = '+TUT_NAME[d]+'光　(下方按鈕閃爍處)</span>';
+    setTimeout(()=>{ if(tut&&tut.target===d) tutPlay(d); },380);
+  } else if(tut.i===7){
+    tut.target=0; tut.seq=1; G.setTutorial(0);
+    $('tutStep').textContent='畢業小測驗';
+    $('tutNote').textContent='Do→Si'; $('tutNote').style.setProperty('--c','#ffc93c');
+    $('tutText').innerHTML='把七個音<b>由低到高</b>彈一遍<br>Do Re Mi Fa Sol La Si';
+    $('tutReplay').classList.add('hidden'); tut.next=1; tutKeyHint();
+  } else {
+    G.setTutorial(0); tut.target=0;
+    $('tutStep').textContent='完成！';
+    $('tutNote').textContent='★'; $('tutNote').style.setProperty('--c','#ffc93c');
+    $('tutText').innerHTML='你已經學會七個音！<br>按住 <b>♯ / ♭</b> 可以升降半音<br>(標準、極限難度會用到)';
+    $('tutReplay').classList.add('hidden'); lsSet('chromaTutDone','1');
+    $('tutHint').className='ok'; $('tutHint').textContent='隨時都能回到這裡自由彈奏';
+    $('tutSkip').textContent='選歌去';
+    C.sfxFanfare(true);
+  }
+}
+function tutKeyHint(){ if(tut&&tut.i===7){ $('tutHint').className=''; $('tutHint').textContent='下一個：'+C.SOLFEGE[tut.next]+'（'+TUT_NAME[tut.next]+'光）'; } }
+function startTutorial(){
+  C.ensureAudio(); hideAll(); S.screen='tutorial'; S.paused=false; G.releaseAll();
+  tut={i:0,target:0,next:1,busy:false}; $('tutSkip').textContent='跳過'; $('tutBar').classList.remove('hidden'); tutStep();
+}
+function endTutorial(){
+  if(!tut) return; tut=null; G.setTutorial(0); $('tutBar').classList.add('hidden'); showMenu();
+}
+G.hooks.onFreeNote=(deg,acc)=>{
+  if(!tut||tut.busy||S.screen!=='tutorial') return;
+  const hint=$('tutHint');
+  if(tut.i<7){
+    if(acc!==0){ hint.className='bad'; hint.textContent='先不用升降音，鬆開 ♯ / ♭ 再試一次'; void hint.offsetWidth; return; }
+    if(deg===tut.target){
+      tut.busy=true; G.tutorialHit(); hint.className='ok'; hint.textContent='答對了！ '+C.SOLFEGE[deg]+' = '+TUT_NAME[deg]+'光';
+      setTimeout(()=>{ if(!tut) return; tut.i++; tut.busy=false; tutStep(); },750);
+    } else { hint.className='bad'; hint.textContent='這是 '+C.SOLFEGE[deg]+'（'+TUT_NAME[deg]+'光），要找的是 '+C.SOLFEGE[tut.target]+'，看閃爍的按鈕'; void hint.offsetWidth; }
+  } else if(tut.i===7){
+    if(acc!==0) return;
+    if(deg===tut.next){ tut.next++; if(tut.next>7){ tut.busy=true; G.tutorialHit(); setTimeout(()=>{ if(!tut) return; tut.i++; tut.busy=false; tutStep(); },600); } else tutKeyHint(); }
+    else { hint.className='bad'; hint.textContent='下一個是 '+C.SOLFEGE[tut.next]+'（'+TUT_NAME[tut.next]+'光），從頭再來也可以'; if(deg===1) tut.next=2; }
+  }
+};
+$('tutReplay').onclick=()=>{ if(tut&&tut.target) tutPlay(tut.target); };
+$('tutSkip').onclick=()=>{ C.sfxClick(); lsSet('chromaTutDone','1'); endTutorial(); };
+document.addEventListener('chroma:togglepause',()=>{ if(tut) endTutorial(); });
+$('tutBtn').onclick=()=>{ C.sfxClick(); startTutorial(); };
 $('howBtn').onclick=()=>{ C.sfxClick(); show('howScreen'); };
-$('howClose').onclick=()=>{ C.sfxClick(); lsSet('chromaSeen','1'); show('menu'); };
+$('howClose').onclick=()=>{ C.sfxClick(); lsSet('chromaSeen','1'); if(!lsGet('chromaTutDone','')) startTutorial(); else show('menu'); };
 if(!lsGet('chromaSeen','')) show('howScreen');
 
 /* latency calibration */

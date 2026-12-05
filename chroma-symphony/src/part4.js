@@ -21,7 +21,7 @@ let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','normal');
 if(!lsGet('chromaXmas26','')){ curStyle='xmas'; lsSet('chromaXmas26','1'); lsSet('chromaStyle','xmas'); }
 let curSpeed=parseFloat(lsGet('chromaSpeed','1')); if(!C.SPEEDS.includes(curSpeed)) curSpeed=1;
 C.getSpeed=()=>curSpeed;
-function renderSpeed(){ $('speedVal').textContent=curSpeed.toFixed(curSpeed%1?2:1).replace(/0$/,'')+'x'; $('speedBtn').classList.toggle('hot',curSpeed!==1); }
+function renderSpeed(){ $('speedVal').textContent=String(curSpeed)+'x'; $('speedBtn').classList.toggle('hot',curSpeed!==1); }
 if(!DIFFS[curDiff]) curDiff='normal';
 function bestKey(id,d){ return 'chromaBest_'+id+'_'+d; }
 const STYLE_COL={xmas:'#ff4d5e',nursery:'#ff6fb1',classical:'#b48cff',folk:'#45e0a8',pop:'#ffc93c',edm:'#5ce1ff',rock:'#ff6a4d',custom:'#c3b6ea'};
@@ -67,8 +67,69 @@ $('speedBtn').onclick=()=>{ C.sfxClick(); const i=C.SPEEDS.indexOf(curSpeed); cu
   const names=['R','R+G','G','G+B','B','R+B','R+G+B'];
   $('legend').innerHTML=[1,2,3,4,5,6,7].map(d=>`<div><i style="background:${DEG_COLOR[d]}"></i>${SOLFEGE[d]}<br><span style="color:var(--text-dim);font-size:9.5px">${names[d-1]}</span></div>`).join('');
 })();
+/* ---------- piano key strip + 7-note tutorial ---------- */
+{ const ks=$('keyStrip'); for(let d=1;d<=7;d++){ const s=document.createElement('span'); s.dataset.d=d; s.style.setProperty('--c',C.DEG_COLOR[d]); s.textContent=C.SOLFEGE[d]; ks.appendChild(s); } }
+const TUT_ORDER=[1,3,5,2,4,6,7];
+const TUT_TEXT={1:'只按 <b>紅 (R)</b>',3:'只按 <b>綠 (G)</b>',5:'只按 <b>藍 (B)</b>',2:'<b>紅 + 綠</b> 同時按<br>混成黃光',4:'<b>綠 + 藍</b> 同時按<br>混成青光',6:'<b>紅 + 藍</b> 同時按<br>混成紫光',7:'<b>紅 + 綠 + 藍</b> 三個一起按<br>混成白光'};
+const TUT_NAME={1:'紅',2:'黃',3:'綠',4:'青',5:'藍',6:'紫',7:'白'};
+let tut=null;
+function tutFreq(d){ return C.midiFreq(60+C.SEMI[d]); }
+function tutPlay(d){ const ac=C.getAC(); if(ac) C.playMelody('piano',tutFreq(d),ac.currentTime+.05,1.2,.3); }
+function tutSetNote(d){ const n=$('tutNote'); n.textContent=C.SOLFEGE[d]; n.style.setProperty('--c',C.DEG_COLOR[d]); }
+function tutStep(){
+  const bar=$('tutBar'); $('tutHint').className=''; $('tutHint').textContent='';
+  $('tutReplay').classList.remove('hidden');
+  if(tut.i<7){
+    const d=TUT_ORDER[tut.i]; tut.target=d; G.setTutorial(d); tutSetNote(d);
+    $('tutStep').textContent='新手教學 '+(tut.i+1)+' / 7';
+    $('tutText').innerHTML=TUT_TEXT[d]+'<br><span style="color:var(--text-dim);font-weight:500;font-size:12px">'+C.SOLFEGE[d]+' = '+TUT_NAME[d]+'光　(下方按鈕閃爍處)</span>';
+    setTimeout(()=>{ if(tut&&tut.target===d) tutPlay(d); },380);
+  } else if(tut.i===7){
+    tut.target=0; tut.seq=1; G.setTutorial(0);
+    $('tutStep').textContent='畢業小測驗';
+    $('tutNote').textContent='Do→Si'; $('tutNote').style.setProperty('--c','#ffc93c');
+    $('tutText').innerHTML='把七個音<b>由低到高</b>彈一遍<br>Do Re Mi Fa Sol La Si';
+    $('tutReplay').classList.add('hidden'); tut.next=1; tutKeyHint();
+  } else {
+    G.setTutorial(0); tut.target=0;
+    $('tutStep').textContent='完成！';
+    $('tutNote').textContent='★'; $('tutNote').style.setProperty('--c','#ffc93c');
+    $('tutText').innerHTML='你已經學會七個音！<br>按住 <b>♯ / ♭</b> 可以升降半音<br>(標準、極限難度會用到)';
+    $('tutReplay').classList.add('hidden'); lsSet('chromaTutDone','1');
+    $('tutHint').className='ok'; $('tutHint').textContent='隨時都能回到這裡自由彈奏';
+    $('tutSkip').textContent='選歌去';
+    C.sfxFanfare(true);
+  }
+}
+function tutKeyHint(){ if(tut&&tut.i===7){ $('tutHint').className=''; $('tutHint').textContent='下一個：'+C.SOLFEGE[tut.next]+'（'+TUT_NAME[tut.next]+'光）'; } }
+function startTutorial(){
+  C.ensureAudio(); hideAll(); S.screen='tutorial'; S.paused=false; G.releaseAll();
+  tut={i:0,target:0,next:1,busy:false}; $('tutSkip').textContent='跳過'; $('tutBar').classList.remove('hidden'); tutStep();
+}
+function endTutorial(){
+  if(!tut) return; tut=null; G.setTutorial(0); $('tutBar').classList.add('hidden'); showMenu();
+}
+G.hooks.onFreeNote=(deg,acc)=>{
+  if(!tut||tut.busy||S.screen!=='tutorial') return;
+  const hint=$('tutHint');
+  if(tut.i<7){
+    if(acc!==0){ hint.className='bad'; hint.textContent='先不用升降音，鬆開 ♯ / ♭ 再試一次'; void hint.offsetWidth; return; }
+    if(deg===tut.target){
+      tut.busy=true; G.tutorialHit(); hint.className='ok'; hint.textContent='答對了！ '+C.SOLFEGE[deg]+' = '+TUT_NAME[deg]+'光';
+      setTimeout(()=>{ if(!tut) return; tut.i++; tut.busy=false; tutStep(); },750);
+    } else { hint.className='bad'; hint.textContent='這是 '+C.SOLFEGE[deg]+'（'+TUT_NAME[deg]+'光），要找的是 '+C.SOLFEGE[tut.target]+'，看閃爍的按鈕'; void hint.offsetWidth; }
+  } else if(tut.i===7){
+    if(acc!==0) return;
+    if(deg===tut.next){ tut.next++; if(tut.next>7){ tut.busy=true; G.tutorialHit(); setTimeout(()=>{ if(!tut) return; tut.i++; tut.busy=false; tutStep(); },600); } else tutKeyHint(); }
+    else { hint.className='bad'; hint.textContent='下一個是 '+C.SOLFEGE[tut.next]+'（'+TUT_NAME[tut.next]+'光），從頭再來也可以'; if(deg===1) tut.next=2; }
+  }
+};
+$('tutReplay').onclick=()=>{ if(tut&&tut.target) tutPlay(tut.target); };
+$('tutSkip').onclick=()=>{ C.sfxClick(); lsSet('chromaTutDone','1'); endTutorial(); };
+document.addEventListener('chroma:togglepause',()=>{ if(tut) endTutorial(); });
+$('tutBtn').onclick=()=>{ C.sfxClick(); startTutorial(); };
 $('howBtn').onclick=()=>{ C.sfxClick(); show('howScreen'); };
-$('howClose').onclick=()=>{ C.sfxClick(); lsSet('chromaSeen','1'); show('menu'); };
+$('howClose').onclick=()=>{ C.sfxClick(); lsSet('chromaSeen','1'); if(!lsGet('chromaTutDone','')) startTutorial(); else show('menu'); };
 if(!lsGet('chromaSeen','')) show('howScreen');
 
 /* latency calibration */

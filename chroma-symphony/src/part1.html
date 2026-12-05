@@ -177,6 +177,23 @@
   .song.hot{background:linear-gradient(100deg,#8a1f3d,#3a2878 70%); box-shadow:0 3px 0 var(--ink), 0 0 0 2px #ffc93c inset, 0 0 18px rgba(255,201,60,.35);}
   #speedBtn.hot{background:linear-gradient(#ffe07a,#ffb21f); color:var(--ink);}
   #menu .row{gap:6px;} #menu .row .btn.small{padding:5px 10px;}
+  #keyStrip{position:absolute; left:0; right:0; bottom:7px; z-index:7; display:flex; justify-content:center; gap:5px; pointer-events:none;}
+  #keyStrip span{min-width:38px; padding:2px 0 3px; border-radius:10px; text-align:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12.5px; line-height:1.1;
+    background:rgba(18,10,42,.78); border:2.5px solid var(--c); color:var(--c); transition:transform .08s, background .12s; position:relative;}
+  #keyStrip span.lit{background:var(--c); color:var(--ink); transform:translateY(-4px) scale(1.12); box-shadow:0 0 14px var(--c);}
+  #keyStrip span.lit[data-acc]::after{content:attr(data-acc); position:absolute; top:-9px; right:-4px; font-size:13px; color:#fff; text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink);}
+  .overlay{padding-bottom:46px;}
+  #tutBar{position:absolute; left:10px; right:10px; top:10px; z-index:8; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 12px 12px; text-align:center;
+    background:linear-gradient(rgba(43,29,92,.94),rgba(26,16,60,.94)); border:3px solid var(--ink); border-radius:18px; box-shadow:0 4px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.14);}
+  #tutBar .tutHead{width:100%; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--accent);}
+  #tutBar .tutMain{display:flex; align-items:center; gap:12px; justify-content:center;}
+  #tutNote{font-size:40px; line-height:1; padding:2px 14px 5px; border-radius:14px; border:3px solid var(--ink); background:var(--c,#fff); color:var(--ink); box-shadow:0 3px 0 var(--ink); min-width:76px;}
+  #tutText{font-size:15px; line-height:1.5; text-align:left; color:var(--text);}
+  #tutText b{color:var(--accent);}
+  #tutHint{min-height:20px; font-size:13px; color:var(--text-dim); font-weight:700;}
+  #tutHint.bad{color:#ff9aa7; animation:shake .3s;} #tutHint.ok{color:var(--good);}
+  @keyframes shake{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  #tutBar .ldots{display:flex; gap:5px;} #tutBar .ldots i{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid var(--ink);} #tutBar .ldots i.d{background:var(--c);}
   #resultScreen{isolation:isolate}
   #resVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:-1;pointer-events:none;display:none}
   #resVid.on{display:block}
@@ -204,6 +221,13 @@
   </div>
 
   <div id="canvas-frame">
+    <div id="tutBar" class="hidden">
+      <div class="tutHead"><span id="tutStep" class="mono">新手教學 1/7</span><button class="btn small secondary" id="tutSkip">跳過</button></div>
+      <div class="tutMain"><div id="tutNote" class="mono">Do</div><div id="tutText"></div></div>
+      <div id="tutHint"></div>
+      <div class="row" id="tutBtns"><button class="btn small secondary" id="tutReplay">再聽一次</button></div>
+    </div>
+    <div id="keyStrip"></div>
     <div id="introWrap"><video id="introVid" muted playsinline preload="none" src="assets/intro.mp4"></video><span>輕觸跳過</span></div>
     <canvas id="game" width="480" height="680"></canvas>
     <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
@@ -219,7 +243,7 @@
       <div class="tabs" id="styleTabs"></div>
       <div id="songList"></div>
       <div class="row">
-        <button class="btn secondary small" id="howBtn">玩法</button>
+        <button class="btn secondary small" id="howBtn">玩法・教學</button>
         <button class="btn secondary small" id="lbBtn">榮譽榜</button>
         <button class="btn secondary small" id="speedBtn">速度 <span id="speedVal" class="mono">1x</span></button>
         <button class="btn secondary small" id="calBtn">&lsaquo; 延遲 <span id="calVal" class="mono">0</span>ms &rsaquo;</button>
@@ -237,6 +261,7 @@
         電腦鍵盤有多組按法，可依手勢自選：<br>紅 <b>R / Z / F / J / 1</b>　綠 <b>G / X / H / K / 2</b>　藍 <b>B / C / V / L / 3</b><br>升音 <b>S / W / → / ; / 4</b>　降音 <b>A / Q / ← / ' / 5</b>　暫停 <b>Esc</b>。<br>建議左手 Z X C、右手 J K L 都能打，雙手交替更輕鬆；數字鍵盤的 1 2 3 4 5 也可用。
       </div>
       <div class="legend" id="legend"></div>
+      <button class="btn secondary" id="tutBtn">新手教學：試彈七個音</button>
       <button class="btn" id="howClose">了解</button>
     </div>
 

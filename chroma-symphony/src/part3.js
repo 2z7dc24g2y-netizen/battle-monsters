@@ -122,8 +122,51 @@ setInterval(scheduler,25);
 
 /* ---------- input / judgement ---------- */
 function consume(mask){ for(const k of [1,2,4,8,16]) if(mask&k) delete pressT[k]; }
+/* ---------- free piano (menu / tutorial / result / pause): every key makes its note ---------- */
+const hooks={onFreeNote:null};
+const FREE={bits:0,timer:0};
+function freeDown(bit){
+  C.ensureAudio();
+  if(bit&7){
+    FREE.bits|=bit&7;
+    if(!FREE.timer) FREE.timer=setTimeout(()=>{
+      const m=FREE.bits; FREE.bits=0; FREE.timer=0;
+      const acc=(heldMask&BIT.SHARP)?1:(heldMask&BIT.FLAT)?-1:0;
+      freePlay(m,acc);
+    },36);
+  }
+}
+function lightKey(deg,acc){
+  const el=document.querySelector('#keyStrip [data-d="'+deg+'"]'); if(!el) return;
+  el.classList.add('lit'); el.dataset.acc=acc?(acc>0?'\u266F':'\u266D'):'';
+  clearTimeout(el._t); el._t=setTimeout(()=>{ el.classList.remove('lit'); },320);
+}
+function freePlay(colorMask,acc){
+  const deg=DEG_MASK.indexOf(colorMask); if(deg<1) return;
+  const f=midiFreq(60+SEMI[deg]+acc), ac=C.getAC();
+  if(ac&&!S.paused) C.playMelody('piano',f,ac.currentTime+.003,1.2,.34);
+  const col=DEG_COLOR[deg], x=CX, y=BEAM_Y-6;
+  burst(x,y,col,16); confetti(x,y,col,9);
+  S.rings.push({x,y,r:8,maxR:70,life:.45,age:0,color:col});
+  S.notesFx.push({x:CX+(Math.random()-.5)*60,y:y-20,age:0,life:1,color:col,ch:Math.random()<.5?'\u266A':'\u266B'});
+  S.shoot={t:S.gt}; S.recoil=1;
+  lightKey(deg,acc);
+  if(hooks.onFreeNote) hooks.onFreeNote(deg,acc,colorMask);
+}
+function setCue(mask){ S.cueMask=mask; for(const k in BTN) BTN[k].classList.toggle('cue',!!(mask&BTNBIT[k])); }
+function setTutorial(deg){
+  if(!deg){ S.tutAlien=null; setCue(0); return; }
+  const a=newAlien(deg,'dive',null); a.note={deg,acc:0,mask:DEG_MASK[deg]}; a.x=CX; a.y=320; a.scale=1.35; a.flash=0; S.tutAlien=a;
+  setCue(DEG_MASK[deg]);
+}
+function tutorialHit(){
+  const a=S.tutAlien; if(!a) return;
+  const col=a.color; burst(a.x,a.y,col,30); confetti(a.x,a.y,col,18);
+  S.rings.push({x:a.x,y:a.y,r:10,maxR:110,life:.55,age:0,color:col}); S.tutAlien=null; setCue(0);
+  C.sfxSpark('perfect');
+}
 function chDown(bit,evTs){
-  if(S.screen!=='play'||S.paused) return;
+  if(S.screen!=='play'||S.paused){ heldMask|=bit; refreshButtons(); freeDown(bit); return; }
   heldMask|=bit; refreshButtons();
   const t=songTimeFromEvent(evTs);
   pressT[bit]=t;
@@ -671,8 +714,10 @@ function draw(){
     drawHud();
   } else {
     // menu backdrop: idle formation showcase
-    for(const a of S.aliens) drawAlien(a);
+    if(S.screen!=='tutorial') for(const a of S.aliens) drawAlien(a);
+    if(S.screen==='tutorial'){ drawTarget(); if(S.tutAlien){ S.tutAlien.y=318+Math.sin(S.bgT*3)*6; drawAlien(S.tutAlien); } }
     drawCannon();
+    drawFx();
   }
   if(S.flash>0){ ctx.globalAlpha=S.flash*.45; ctx.fillStyle=S.flashColor; ctx.fillRect(0,0,LW,LH); ctx.globalAlpha=1; }
   // vignette
@@ -697,7 +742,10 @@ function loop(ts){
   else if(S.screen!=='play'){
     S.gt+=dt; S.beatPhase=(S.gt*1.6)%1;
     for(const a of S.aliens){ if(a.state==='idle'&&a.slot){ const p=slotXY(a.slot); a.x=p.x; a.y=p.y; } }
-    for(let i=S.parts.length-1;i>=0;i--){ const p=S.parts[i]; p.age+=dt; if(p.age>p.life) S.parts.splice(i,1); }
+    for(let i=S.parts.length-1;i>=0;i--){ const p=S.parts[i]; p.age+=dt; if(p.age>p.life){ S.parts.splice(i,1); continue; } p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.96; p.vy=p.vy*.96+(p.rect?260:120)*dt; if(p.rect) p.rot+=p.vr*dt; }
+    for(let i=S.rings.length-1;i>=0;i--){ const r=S.rings[i]; r.age+=dt; if(r.age>r.life) S.rings.splice(i,1); }
+    for(let i=S.notesFx.length-1;i>=0;i--){ const f=S.notesFx[i]; f.age+=dt; f.y-=48*dt; if(f.age>f.life) S.notesFx.splice(i,1); }
+    S.recoil=Math.max(0,(S.recoil||0)-dt*5);
     S.flash=Math.max(0,S.flash-dt*1.6); S.shake=Math.max(0,S.shake-dt*1.5);
   }
   draw();
@@ -706,7 +754,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 /* ---------- API for the UI layer ---------- */
-window.__GAME={S,startSong,updateHud,seedMenuAliens,refreshButtons,
+window.__GAME={S,hooks,setTutorial,tutorialHit,setCue,freePlay,startSong,updateHud,seedMenuAliens,refreshButtons,
   releaseAll(){ for(const k in pressT) delete pressT[k]; heldMask=0; refreshButtons(); S.pending=null; },
   setUserOffset(ms){ S.userOffset=ms; lsSet('chromaOffset',String(ms)); },
   resumeFix(pausedAt){ /* audio clock freezes while suspended; only the fallback clock needs shifting */ if(!C.getAC()) S.T0+=(C.clockNow()-pausedAt); }

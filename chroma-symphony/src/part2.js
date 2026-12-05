@@ -258,6 +258,7 @@ function playMelody(style,f,t,dur,g){
   if(!AC) return;
   dur=clamp(dur,.18,1.4);
   switch(style){
+    case 'piano': tone(sfxBus,'triangle',f,t,dur+.9,g,{a:.002}); tone(sfxBus,'sine',f*2,t,dur*.7,g*.38,{a:.002}); tone(sfxBus,'sine',f*3.01,t,.45,g*.14,{a:.001}); tone(sfxBus,'sine',f*5.02,t,.12,g*.05,{a:.001}); noise(sfxBus,t,.025,g*.16,{f:2600}); break;
     case 'xmas': tone(sfxBus,'sine',f,t,dur+.6,g*.9,{a:.002}); tone(sfxBus,'sine',f*4.0,t,.35,g*.22,{a:.001}); tone(sfxBus,'triangle',f*2,t,.6,g*.25); break;
     case 'nursery': tone(sfxBus,'sine',f,t,dur+.4,g,{a:.003}); tone(sfxBus,'sine',f*2,t,.5,g*.35); tone(sfxBus,'sine',f*3.01,t,.25,g*.12); break;
     case 'classical': tone(sfxBus,'triangle',f,t,dur+.5,g,{a:.003}); tone(sfxBus,'sine',f*2,t,dur,g*.3); tone(sfxBus,'sine',f*3,t,.3,g*.1); noise(sfxBus,t,.02,g*.2,{f:3000}); break;
