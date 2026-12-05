@@ -132,7 +132,8 @@ body.tut #btnTac,body.tut .khint{display:none}
 .ibtn.has{border-style:solid;border-color:rgba(167,139,250,.75);background:linear-gradient(180deg,rgba(59,42,107,.92),rgba(28,21,56,.92));box-shadow:0 0 12px rgba(167,139,250,.35)}
 .ibtn svg{width:58%;height:58%;margin-top:-10%;filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}
 .ibtn .in{position:absolute;bottom:2px;font-size:max(11px,.74em);font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000}
-.ibtn[data-t=jam]{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.5)}.ibtn[data-t=shield]{border-color:#22d3ee;box-shadow:0 0 14px rgba(34,211,238,.5)}.ibtn[data-t=mine]{border-color:#f87171;box-shadow:0 0 14px rgba(248,113,113,.5)}
+.ibtn[data-t=jam]{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.5)}.ibtn[data-t=shield]{border-color:#22d3ee;box-shadow:0 0 14px rgba(34,211,238,.5)}.ibtn[data-t=mine]{border-color:#f87171;box-shadow:0 0 14px rgba(248,113,113,.5)}.ibtn[data-t=oil]{border-color:#fb923c;box-shadow:0 0 14px rgba(251,146,60,.5)}.ibtn[data-t=paint]{border-color:#f472b6;box-shadow:0 0 14px rgba(244,114,182,.5)}.ibtn[data-t=wing]{border-color:#a5f3fc;box-shadow:0 0 14px rgba(165,243,252,.5)}
+.pas{display:flex;gap:5px;pointer-events:none}.pb{display:flex;align-items:center;gap:3px;height:calc(var(--mb)*.6);padding:0 8px 0 4px;border-radius:999px;border:1.5px solid;background:rgba(8,12,30,.72);color:#fff;font-weight:900;font-size:max(11px,.72em);white-space:nowrap}.pb svg{width:calc(var(--mb)*.46);height:calc(var(--mb)*.46)}
 
 /* ---------- 全螢幕地圖舞台 ---------- */
 #stage{position:absolute;inset:0;overflow:hidden}
@@ -337,7 +338,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 
   <div id="right">
     <div id="miniWrap"><canvas id="mini"></canvas></div>
-    <div class="rbot"><div class="items" id="items"></div><div class="rrow"><button id="btnDash" aria-label="起飛"><img class="dimg" src="assets/dash.webp" alt="" draggable="false"><span id="dashCd"></span></button><div class="mgrid" id="mgrid"></div></div></div>
+    <div class="rbot"><div class="pas" id="pas"></div><div class="items" id="items"></div><div class="rrow"><button id="btnDash" aria-label="起飛"><img class="dimg" src="assets/dash.webp" alt="" draggable="false"><span id="dashCd"></span></button><div class="mgrid" id="mgrid"></div></div></div>
   </div>
 </div>
 
@@ -397,7 +398,7 @@ body.tut #btnTac,body.tut .khint{display:none}
     <div><h3>戰術（隊長）</h3><p>按「戰術」或 T 開啟輪盤。隊友會依「默契值」決定是否執行。開戰前 10 秒可以反覆選擇，以最後一次為準。</p></div>
     <div><h3>障礙物</h3><p>灰色牆壁無法通過、也不能改色，起飛會在牆前停下。地圖上下鏡像對稱，雙方公平，且保證所有格子都走得到。牆會擋住單點彈（直射）與視線：只有隊友看得到的敵人才看得見；十字、九宮是弧線，可飛越牆壁。可在標題選「開闊」關閉。</p></div>
     <div><h3>機關</h3><p>🌀傳送門　❄減速格　🎲自動變色格（每 60 秒）　👁隱形陷阱（現形 3 秒）　⛲能量泉（站 2 秒重置導彈冷卻）　🏰中央塔（3v3）</p></div>
-    <div><h3>道具（踩上即拾取）</h3><p>⚡干擾彈：指定 3×3 敵人 3 秒無法隱形　⬡護盾彈：周圍 5×5 擋導彈與地雷 5 秒　✸陷阱地雷：放在己方格，敵人踩到即倒。</p></div>
+    <div><h3>道具（踩上即拾取）</h3><p>⚡干擾彈：指定 3×3 敵人 3 秒無法隱形　⬡護盾彈：周圍 5×5 擋導彈與地雷 5 秒　✸陷阱地雷：放在己方格，敵人踩到即倒。　⛽機油：起飛冷卻 −10 秒。　🎨染色彈：指定 3×3（最遠 6 格）直接染成己方色。　🪽隱形翅膀：10 秒內走在敵方格也隱形。</p><p><b>被動卡</b>（最多帶 2 張，自動生效）：🍀幸運符：答對題目送一張隨機道具，共 3 次。　🪙復活幣：被擊倒時馬上重生，不用答題。　📖智慧書：60 秒內鎖定敵人時，對方解鎖題時間縮短（12→8 秒）。</p></div>
     <div><h3>鍵盤</h3><p>WASD／方向鍵移動、1–4 導彈、空白鍵 起飛、Z X C V 作答、F／上方「鎖定最近」鍵 鎖定、5–7 道具、T 戰術（輪盤中按 1–8）、Esc 取消、P 暫停、M 音樂。</p></div>
   </div>
 </div></div>
@@ -481,8 +482,9 @@ const CFG = {
   // 機關
   PORTAL_STAY: 1, AUTO_COLOR_INTERVAL: 60, TRAP_REVEAL: 3, SPRING_STAND: 2, SPRING_RECHARGE: 30,
   // 道具
-  ITEM_SPAWN_INTERVAL: 20, ITEM_MAX_PER_TEAM: 2, ITEM_SPAWN_RADIUS: 4, INV_MAX: 3,
+  ITEM_SPAWN_INTERVAL: 18, ITEM_MAX_PER_TEAM: 3, ITEM_SPAWN_RADIUS: 4, INV_MAX: 3,
   JAM_DURATION: 3, SHIELD_DURATION: 5, SHIELD_RADIUS: 2,
+  OIL_CUT: 10, WING_DURATION: 10, PAINT_RANGE: 6, LUCK_USES: 3, BOOK_DURATION: 60, BOOK_ESC: 8, PAS_MAX: 2,
   // 中央塔
   TOWER_STAND: 5, TOWER_BAR: 3, TOWER_BUILD: 15, TOWER_CONVERT_INTERVAL: 15, TOWER_VIEW: 10, TOWER_CD_CUT: 0.10,
   // 戰術與默契
@@ -815,7 +817,7 @@ const Units = {
       x: 0, y: 0, rx: 0, ry: 0, fx: 0, fy: 0, mStart: -9, mDur: 0.22, face: { x: 0, y: team === BLUE ? -1 : 1 },
       nextMoveT: 0, arriveT: 0, slowUntil: 0, revealUntil: 0, jamUntil: 0, trailUntil: 0, trailX: -1, trailY: -1,
       lock: null, cd: { single: 0, cross: 0, nine: 0, line: 0 }, free: {}, streak: 0,
-      respawn: null, portalLock: false, portalReadyT: 0, inv: [], comply: true, lockBonus: false, goal: -1, aiMoveAt: 0,
+      respawn: null, portalLock: false, portalReadyT: 0, inv: [], pas: [], wingUntil: 0, comply: true, lockBonus: false, goal: -1, aiMoveAt: 0,
       stats: { kills: 0, deaths: 0, converts: 0, correct: 0, wrong: 0, best: 0 },
     };
   },
@@ -842,6 +844,7 @@ const Units = {
     if (u.respawn) return false;
     const n = G.now;
     if (u.revealUntil > n || u.jamUntil > n) return true;
+    if (u.wingUntil > n) return false;
     const c = MapMod.cell(u.x, u.y);
     if (c.color !== u.team) return true;
     if (u.trailUntil > n && u.trailX === u.x && u.trailY === u.y) return true;
@@ -938,7 +941,8 @@ const Locks = {
   lockersOf(t) { return G.units.filter(o => o.lock && o.lock.target === t).sort((a, b) => a.lock.start - b.lock.start); },
   start(u, t, extra = {}) {
     u.lock = Object.assign({ target: t, start: G.now }, extra);
-    if (!t.isPlayer) { const P = AIP(t.team); u.lock.escAt = G.now + U.rand(P.fireMin, P.fireMax) * .9; u.lock.escOk = Math.random() < P.success * .45; }
+    const bk = Items.has(u, 'book'); u.lock.book = bk;
+    if (!t.isPlayer) { const P = AIP(t.team); u.lock.escAt = G.now + U.rand(P.fireMin, P.fireMax) * (bk ? .6 : .9); u.lock.escOk = Math.random() < P.success * .45 * (bk ? .6 : 1); }
     if (u.team === G.player.team || t.isPlayer) Snd.play('lock', u.isPlayer ? 1 : .5);
     if (t.isPlayer) { Snd.play('alarm'); UI.toast('⚠ 你被鎖定了！答對題目即可解除', 'r'); }
     // 默契：執行戰術造成鎖定
@@ -1146,7 +1150,7 @@ const Quiz = {
   },
   answer(i) {
     const c = this.cur; if (!c || c.busy) return;
-    const ok = c.q.opts[i] === c.q.ans; if (!ok) Quiz.noteWrong(c.q);
+    const ok = c.q.opts[i] === c.q.ans; if (!ok) Quiz.noteWrong(c.q); else if (c.kind !== 'respawn' && !G.tut) Items.luck(G.player);
     UI.flashAnswer(i, c.q.opts.indexOf(c.q.ans), ok);
     if (c.kind === 'fire') { if (ok) Game.playerFireSuccess(); else Game.playerFireFail('答錯'); }
     else if (c.kind === 'escape') Game.playerEscapeAnswer(ok, false);
@@ -1187,8 +1191,18 @@ const Combat = {
     Locks.release(u);
     for (const o of Locks.lockersOf(u)) Locks.release(o);   // 目標被擊倒：鎖定與作答取消，不計懲罰
     for (const T of G.teams) if (T.focus === u) T.focus = null;
+    if (killer && !killer.isPlayer && killer.team !== u.team) Items.luck(killer);
     const sp = Units.baseCell(u.team);
     Units.place(u, sp.x, sp.y);
+    u.wingUntil = 0;
+    const ci = u.pas.findIndex(x => x.t === 'coin');
+    if (ci >= 0) {   // 復活幣：原地重生，不用答題
+      u.pas.splice(ci, 1); u.arriveT = G.now; u.nextMoveT = G.now; u.trailUntil = 0; u.revealUntil = 0; u.slowUntil = 0; u.jamUntil = 0; u.goal = -1;
+      FX.ring(sp.x + .5, sp.y + .5, '#fbbf24', 2, .6); FX.burst(sp.x + .5, sp.y + .5, '#fde68a', 16, 5, .1, .7);
+      if (u.team === G.player.team) { FX.text(sp.x + .5, sp.y - .2, '🪙 復活幣！', '#fde68a'); Snd.play('respawn', u.isPlayer ? 1 : .4); }
+      if (u.isPlayer) { UI.toast('復活幣發動！馬上重生，不用答題', 'g'); Input.held = []; Input.touchDir = null; Input.queued = null; G.aim = null; R.shake = 8; }
+      return;
+    }
     u.respawn = { count: 0, nextQ: G.now + U.rand(...AIP(u.team).respawnQ) };
     u.trailUntil = 0; u.revealUntil = 0; u.slowUntil = 0; u.jamUntil = 0; u.goal = -1;
     FX.ring(sp.x + .5, sp.y + .5, col, 1.4, .6);
@@ -1250,6 +1264,20 @@ const Items = {
     jam: { name: '干擾彈', s: '干擾', g: '⚡', c: '#facc15', d: '#a16207' },
     shield: { name: '護盾彈', s: '護盾', g: '⬡', c: '#22d3ee', d: '#0e7490' },
     mine: { name: '陷阱地雷', s: '地雷', g: '✸', c: '#f87171', d: '#991b1b' },
+    oil: { name: '機油', s: '機油', g: '⛽', c: '#fb923c', d: '#9a3412' },
+    paint: { name: '染色彈', s: '染色', g: '🎨', c: '#f472b6', d: '#9d174d' },
+    wing: { name: '隱形翅膀', s: '翅膀', g: '🪽', c: '#a5f3fc', d: '#155e75' },
+    luck: { name: '幸運符', s: '幸運', g: '🍀', c: '#4ade80', d: '#166534', p: 1 },
+    coin: { name: '復活幣', s: '復活', g: '🪙', c: '#fbbf24', d: '#92400e', p: 1 },
+    book: { name: '智慧書', s: '智慧', g: '📖', c: '#c4b5fd', d: '#5b21b6', p: 1 },
+  },
+  POOL: ['jam', 'shield', 'mine', 'oil', 'paint', 'wing', 'luck', 'coin', 'book'],
+  has(u, t) { return u.pas.some(x => x.t === t); },
+  luck(u) {   // 幸運符：答對／擊倒時送一張隨機主動卡
+    const x = u.pas.find(y => y.t === 'luck'); if (!x || u.inv.length >= CFG.INV_MAX) return;
+    const t = U.pick(this.POOL.filter(k => !this.TYPES[k].p)); u.inv.push(t);
+    if (--x.n <= 0) u.pas.splice(u.pas.indexOf(x), 1);
+    if (u.team === G.player.team) { FX.text(u.x + .5, u.y - .3, '🍀 +' + this.TYPES[t].name, '#86efac'); Snd.play('pickup', u.isPlayer ? 1 : .35); }
   },
   tick() {
     if (G.tut) return;
@@ -1258,6 +1286,7 @@ const Items = {
       if (T.itemT >= CFG.ITEM_SPAWN_INTERVAL) { T.itemT = 0; if (G.items.filter(i => i.team === T.id).length < CFG.ITEM_MAX_PER_TEAM) this.spawn(T.id); }
     }
     G.shields = G.shields.filter(s => s.until > G.now);
+    for (const u of G.units) if (u.pas.length) u.pas = u.pas.filter(x => x.until > G.now);
   },
   spawn(tid) {
     const mem = G.units.filter(u => u.team === tid && !u.respawn); if (!mem.length) return;
@@ -1269,12 +1298,15 @@ const Items = {
     }
     if (!cands.length) return;
     const c = U.pick(cands);
-    G.items.push({ x: c.x, y: c.y, team: tid, type: U.pick(['jam', 'shield', 'mine']), born: G.now });
+    G.items.push({ x: c.x, y: c.y, team: tid, type: U.pick(this.POOL), born: G.now });
   },
   pickup(u) {
     const i = G.items.findIndex(it => it.x === u.x && it.y === u.y && it.team === u.team);
-    if (i < 0 || u.inv.length >= CFG.INV_MAX) return;
-    const it = G.items.splice(i, 1)[0]; u.inv.push(it.type);
+    if (i < 0) return;
+    const ty = G.items[i].type, pas = !!this.TYPES[ty].p;
+    if (pas ? (u.pas.length >= CFG.PAS_MAX || this.has(u, ty)) : u.inv.length >= CFG.INV_MAX) return;
+    const it = G.items.splice(i, 1)[0];
+    if (pas) u.pas.push({ t: ty, n: ty === 'luck' ? CFG.LUCK_USES : 1, until: ty === 'book' ? G.now + CFG.BOOK_DURATION : Infinity }); else u.inv.push(ty);
     if (u.team === G.player.team) { FX.text(u.x + .5, u.y - .1, '+' + this.TYPES[it.type].name, '#ddd6fe'); Snd.play('pickup', u.isPlayer ? 1 : .35); }
   },
   shielded(x, y, team) { const r = CFG.SHIELD_RADIUS; return G.shields.some(s => s.team === team && s.until > G.now && Math.abs(x - s.x) <= r && Math.abs(y - s.y) <= r); },
@@ -1293,6 +1325,20 @@ const Items = {
       for (const e of G.units) if (e.team !== u.team && !e.respawn && Math.abs(e.x - tx) <= 1 && Math.abs(e.y - ty) <= 1) { e.jamUntil = G.now + CFG.JAM_DURATION; FX.text(e.x + .5, e.y - .2, '干擾！', '#fde047'); }
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (MapMod.inb(tx + dx, ty + dy)) FX.burst(tx + dx + .5, ty + dy + .5, '#fde047', 4, 3, .06, .5);
       FX.ring(tx + .5, ty + .5, '#fde047', 2.2, .5); Snd.play('jam', Game.nearVol(tx, ty));
+    } else if (type === 'oil') {
+      if (Units.dashReady(u)) { if (u.isPlayer) { UI.toast('起飛已就緒，不需要機油', 'r'); Snd.play('deny'); } return false; }
+      u.dashAt = Math.max(G.now, u.dashAt - CFG.OIL_CUT);
+      FX.ring(u.x + .5, u.y + .5, '#fb923c', 2, .5); if (u.team === G.player.team) FX.text(u.x + .5, u.y - .2, '機油！起飛 -' + CFG.OIL_CUT + 's', '#fdba74');
+      Snd.play('spring', u.isPlayer ? 1 : .35);
+    } else if (type === 'paint') {
+      if (tx == null || Math.max(Math.abs(tx - u.x), Math.abs(ty - u.y)) > CFG.PAINT_RANGE) { if (u.isPlayer) { UI.toast(`太遠了，最遠 ${CFG.PAINT_RANGE} 格`, 'r'); Snd.play('deny'); } return false; }
+      const col = u.team === BLUE ? '#60a5fa' : '#fb7185';
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const c = MapMod.cell(tx + dx, ty + dy); if (c && !c.wall && !c.base && !c.tower) MapMod.setColor(c, u.team, u); }
+      FX.ring(tx + .5, ty + .5, col, 2.4, .55); FX.burst(tx + .5, ty + .5, col, 18, 5, .1, .7); Snd.play('convert', Game.nearVol(tx, ty));
+    } else if (type === 'wing') {
+      u.wingUntil = G.now + CFG.WING_DURATION;
+      FX.ring(u.x + .5, u.y + .5, '#a5f3fc', 2, .5); if (u.team === G.player.team) FX.text(u.x + .5, u.y - .2, '隱形 ' + CFG.WING_DURATION + 's', '#a5f3fc');
+      Snd.play('shield', u.isPlayer ? 1 : .3);
     }
     u.inv.splice(slot, 1);
     return true;
@@ -1503,6 +1549,19 @@ const AI = {
     if (i >= 0 && (Units.frozen(u) || Missiles.dz[u.team].has(here)) && !Items.shielded(u.x, u.y, u.team)) { Items.use(u, i); return; }
     i = has('mine');
     if (i >= 0 && Math.random() < .3 && MapMod.cell(u.x, u.y).color === u.team && this.frontier(u.team, MapMod.cell(u.x, u.y))) { Items.use(u, i); return; }
+    i = has('oil');
+    if (i >= 0 && u.dashAt - G.now > CFG.OIL_CUT + 2 && Math.random() < .15) { Items.use(u, i); return; }
+    i = has('wing');
+    if (i >= 0 && MapMod.cell(u.x, u.y).color !== u.team && Math.random() < .12) { Items.use(u, i); return; }
+    i = has('paint');
+    if (i >= 0 && Math.random() < .25) {
+      let best = null, bn = 4;
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        let n = 0; for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) { const c = MapMod.cell(u.x + dx + xx, u.y + dy + yy); if (c && !c.wall && !c.base && !c.tower && c.color !== u.team) n++; }
+        if (n > bn) { bn = n; best = [u.x + dx, u.y + dy]; }
+      }
+      if (best) { Items.use(u, i, best[0], best[1]); return; }
+    }
     i = has('jam');
     if (i >= 0 && Math.random() < .5) {
       const T = G.teams[u.team];
@@ -1940,6 +1999,7 @@ const R = {
     g.translate(x, y); const k = r * .62; g.fillStyle = '#fff'; g.strokeStyle = T.d; g.lineWidth = Math.max(1.5, cs * .04); g.lineJoin = 'round';
     if (it.type === 'jam') { g.beginPath(); g.moveTo(.25 * k, -1.15 * k); g.lineTo(-.75 * k, .15 * k); g.lineTo(-.05 * k, .15 * k); g.lineTo(-.3 * k, 1.15 * k); g.lineTo(.75 * k, -.25 * k); g.lineTo(.05 * k, -.25 * k); g.closePath(); g.fill(); g.stroke(); }
     else if (it.type === 'shield') { g.beginPath(); g.moveTo(0, -1.1 * k); g.lineTo(.95 * k, -.6 * k); g.lineTo(.85 * k, .35 * k); g.quadraticCurveTo(.6 * k, .9 * k, 0, 1.2 * k); g.quadraticCurveTo(-.6 * k, .9 * k, -.85 * k, .35 * k); g.lineTo(-.95 * k, -.6 * k); g.closePath(); g.fill(); g.stroke(); }
+    else if (it.type !== 'mine') { g.font = `${r * 1.25}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.g, 0, r * .05); }
     else {
       g.lineWidth = Math.max(2, cs * .05);
       for (let q = 0; q < 8; q++) { const an = q * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(an) * .6 * k, Math.sin(an) * .6 * k); g.lineTo(Math.cos(an) * 1.15 * k, Math.sin(an) * 1.15 * k); g.stroke(); }
@@ -2081,6 +2141,7 @@ const R = {
     const col = u.team === BLUE ? ['#c7ddff', '#3b82f6', '#1e3a8a'] : ['#ffd1d9', '#f43f5e', '#7f1236'];
     g.save(); g.globalAlpha = alpha;
     if (u.respawn) g.globalAlpha = alpha * .55;
+    if (u.wingUntil > G.now) { g.globalAlpha = alpha * (u.team === p.team ? .5 : 1); g.save(); g.strokeStyle = '#a5f3fc'; g.lineWidth = Math.max(2, cs * .05); g.setLineDash([cs * .1, cs * .1]); g.lineDashOffset = this.vt * 14; g.beginPath(); g.arc(cx, by, r * 1.5, 0, Math.PI * 2); g.stroke(); g.restore(); }
     g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(cx, cy + r * .92, r * .85, r * .28, 0, 0, Math.PI * 2); g.fill();
     if (u.isPlayer) { // 玩家光環
       g.save(); g.strokeStyle = '#fde047'; g.lineWidth = Math.max(2, cs * .05); g.setLineDash([cs * .12, cs * .08]); g.lineDashOffset = -this.vt * 20;
@@ -2175,7 +2236,8 @@ const R = {
   },
   drawAim(x, y) {
     const g = this.g, cs = this.cs;
-    g.save(); g.fillStyle = 'rgba(253,224,71,.22)'; g.strokeStyle = '#fde047'; g.lineWidth = 2; g.setLineDash([6, 4]);
+    const pt = G.aim && G.aim.t === 'paint', pc = G.player.team === BLUE ? '96,165,250' : '251,113,133';
+    g.save(); g.fillStyle = pt ? `rgba(${pc},.3)` : 'rgba(253,224,71,.22)'; g.strokeStyle = pt ? `rgb(${pc})` : '#fde047'; g.lineWidth = 2; g.setLineDash([6, 4]);
     g.fillRect(this.sx(x - 1), this.sy(y - 1), cs * 3, cs * 3); g.strokeRect(this.sx(x - 1), this.sy(y - 1), cs * 3, cs * 3); g.restore();
   },
   drawOverlay() {
@@ -2231,6 +2293,12 @@ const ICON = {
   },
   jam: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#fde047" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   shield: '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#67e8f9" stroke-width="2.4"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#67e8f9" opacity=".6"/></svg>',
+  oil: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">⛽</text></svg>',
+  paint: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🎨</text></svg>',
+  wing: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🪽</text></svg>',
+  luck: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🍀</text></svg>',
+  coin: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">🪙</text></svg>',
+  book: '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="18" text-anchor="middle">📖</text></svg>',
   mine: '<svg viewBox="0 0 24 24"><g stroke="#fca5a5" stroke-width="2.2"><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l3.5 3.5M16.5 16.5 20 20M20 4l-3.5 3.5M7.5 16.5 4 20"/></g><circle cx="12" cy="12" r="5.5" fill="#ef4444"/></svg>',
 };
 const UI = {
@@ -2243,7 +2311,7 @@ const UI = {
   goFlash() { const e = $('#goImg'); if (!e.src) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
   init() {
     const e = this.el;
-    ['scB', 'scR', 'pcB', 'pcR', 'tugB', 'timer', 'chStreak', 'chLock', 'tacName', 'tacG', 'tacSub', 'tacCap', 'rapFill', 'rapVal', 'qbar', 'qfill', 'qBody', 'qLabel', 'qText', 'qOpts', 'dockIdle', 'toasts', 'wheel', 'items', 'btnTac']
+    ['scB', 'scR', 'pcB', 'pcR', 'tugB', 'timer', 'chStreak', 'chLock', 'tacName', 'tacG', 'tacSub', 'tacCap', 'rapFill', 'rapVal', 'qbar', 'qfill', 'qBody', 'qLabel', 'qText', 'qOpts', 'dockIdle', 'toasts', 'wheel', 'items', 'pas', 'btnTac']
       .forEach(id => e[id] = document.getElementById(id));
     const mg = $('#mgrid');
     W_LIST.forEach((w, i) => {
@@ -2339,6 +2407,9 @@ const UI = {
     this.set('inv', p.inv.join(',') + G.aim, () => {
       [...e.items.children].forEach((b, i) => { const t = p.inv[i]; b.classList.toggle('has', !!t); b.dataset.t = t || ''; b.style.display = t ? '' : 'none'; b.innerHTML = `<span class="mk">${i + 5}</span>` + (t ? ICON[t] + `<span class="in">${Items.TYPES[t].name}</span>` : ''); if (G.aim && G.aim.slot === i) b.style.outline = '2px solid #fde047'; else b.style.outline = ''; });
     });
+    this.set('pas', p.pas.map(x => x.t + (x.until === Infinity ? x.n : Math.ceil(x.until - G.now))).join(','), () => {
+      e.pas.innerHTML = p.pas.map(x => { const T = Items.TYPES[x.t], n = x.t === 'luck' ? '×' + x.n : x.t === 'book' ? Math.ceil(x.until - G.now) + 's' : ''; return `<span class="pb" style="border-color:${T.c}">${ICON[x.t]}${T.name}${n}</span>`; }).join('');
+    });
     // 戰術卡
     const T = G.teams[p.team], tk = G.phase === 'prematch' ? (T.pending || null) : T.tactic ? T.tactic.key : null;
     let sub;
@@ -2355,7 +2426,7 @@ const UI = {
       const vis = Units.visible(p, 1 - p.team);
       let html;
       if (G.phase === 'prematch') html = '⏳ 開戰倒數中 · 點左側<b>「戰術」</b>選開場戰術';
-      else if (G.aim) html = '⚡ <b>點擊地圖</b>選擇干擾彈的 3×3 區域（Esc 取消）';
+      else if (G.aim) html = G.aim.t === 'paint' ? '🎨 <b>點擊地圖</b>選擇染色彈的 3×3 區域（最遠 6 格・Esc 取消）' : '⚡ <b>點擊地圖</b>選擇干擾彈的 3×3 區域（Esc 取消）';
       else if (p.respawn) html = '重生中…';
       else html = `<span class="st ${vis ? 'exp' : 'hid'}">${vis ? '◉ 你目前暴露中' : '◌ 你目前隱形'}</span><span>點擊<b>看得到的敵人</b>鎖定出題</span>`;
       this.set('idle', html, v => e.dockIdle.innerHTML = v);
@@ -2659,7 +2730,7 @@ const Game = {
     if (G.phase !== 'play') return;
     const p = G.player;
     if (G.aim) {
-      if (MapMod.inb(c.x, c.y)) { Items.use(p, G.aim.slot, c.x, c.y); G.aim = null; }
+      if (MapMod.inb(c.x, c.y) && Items.use(p, G.aim.slot, c.x, c.y) !== false) G.aim = null;
       return;
     }
     let best = null, bd = 1.1;
@@ -2727,7 +2798,7 @@ const Game = {
   escapeCheck() {
     const p = G.player; if (!p || p.respawn || Quiz.cur || G.phase !== 'play') return;
     const L = Locks.lockersOf(p).filter(o => o.team !== p.team && G.now - o.lock.start >= CFG.ESCAPE_DELAY);
-    if (L.length) Quiz.open('escape', CFG.ESCAPE_TIME);
+    if (L.length) Quiz.open('escape', L.some(o => o.lock.book) ? CFG.BOOK_ESC : CFG.ESCAPE_TIME);
   },
   playerEscapeAnswer(ok, timeout) {
     const p = G.player, L = Locks.lockersOf(p).filter(o => o.team !== p.team), a = L[0];
@@ -2756,7 +2827,7 @@ const Game = {
   useItem(i) {
     const p = G.player; if (G.phase !== 'play' || p.respawn) return;
     const t = p.inv[i]; if (!t) return;
-    if (t === 'jam') { G.aim = G.aim && G.aim.slot === i ? null : { slot: i }; Snd.play('click'); return; }
+    if (t === 'jam' || t === 'paint') { G.aim = G.aim && G.aim.slot === i ? null : { slot: i, t }; Snd.play('click'); return; }
     Items.use(p, i);
   },
   chooseTactic(k) {
