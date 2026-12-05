@@ -63,7 +63,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
 .card-h{display:none}
 .tac-now{font-weight:900;font-size:1.08em;display:flex;align-items:center;gap:6px}
-.tac-now .g{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:7px;background:linear-gradient(180deg,#facc15,#d97706);color:#1a1200;font-size:.85em}
+.tac-now .g{display:inline-grid;place-items:center;width:2em;height:2em}
 .tac-sub{font-size:max(11px,.72em);color:var(--dim);min-height:1.1em}
 .rap{display:flex;align-items:center;gap:6px;font-size:max(11px,.72em);color:var(--dim)}
 .rap-bar{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -75,7 +75,12 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #dpad .ar{pointer-events:auto;position:absolute;width:35%;height:35%;display:grid;place-items:center;border-radius:14px;font-size:1.5em;color:rgba(255,255,255,.85);
   background:linear-gradient(180deg,rgba(52,76,140,.78),rgba(22,34,76,.78));border:2px solid rgba(165,190,255,.45);
   box-shadow:0 5px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .06s,background .06s}
-#dpad .ar.on{transform:scale(.93);color:#fff;background:linear-gradient(180deg,#60a5fa,#2563eb);border-color:#dbeafe;box-shadow:0 0 18px rgba(96,165,250,.8),inset 0 1px 0 rgba(255,255,255,.4)}
+#dpad .ar::before{content:'';position:absolute;inset:-6%;background:url(assets/dpad_u.webp) center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:filter .06s}
+#dpad .d::before{transform:rotate(180deg)}#dpad .l::before{transform:rotate(-90deg)}#dpad .rr::before{transform:rotate(90deg)}
+#dpad .ar{font-size:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+#dpad .ar.on::before{filter:brightness(1.4) saturate(1.2) drop-shadow(0 0 10px rgba(96,165,250,.95))}
+#dpad .ar.on{transform:scale(.93)}
+#dpad .ar.on__{transform:scale(.93);color:#fff;background:linear-gradient(180deg,#60a5fa,#2563eb);border-color:#dbeafe;box-shadow:0 0 18px rgba(96,165,250,.8),inset 0 1px 0 rgba(255,255,255,.4)}
 #dpad .u{left:32.5%;top:0}#dpad .d{left:32.5%;bottom:0}#dpad .l{left:0;top:32.5%}#dpad .rr{right:0;top:32.5%}
 #knob{display:none}
 #tutBox{position:absolute;left:50%;top:calc(var(--topH) + 4px);transform:translateX(-50%);width:clamp(260px,44vw,500px);z-index:7;padding:6px 10px 8px;border-radius:12px;pointer-events:auto;
@@ -90,18 +95,14 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #tutEnd{display:none;gap:8px;margin-top:6px}#tutEnd button{flex:1;padding:6px 0;border-radius:9px;font-weight:900;background:rgba(255,255,255,.12)}#tutEnd .pri{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
 body.tut #toasts{top:calc(var(--topH) + 100px)}
 body.tut #btnTac,body.tut .khint{display:none}
-#btnDash{pointer-events:auto;position:relative;align-self:flex-end;width:calc(var(--pad) * .5);height:calc(var(--pad) * .5);min-width:62px;min-height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  color:#fff;font-weight:900;touch-action:none;border:0;
-  background:radial-gradient(circle at 50% 28%,#38bdf8 0,#0369a1 58%,#082f49 100%);
-  box-shadow:0 0 0 3px rgba(224,242,254,.9),0 0 0 6px rgba(14,116,144,.55),0 8px 18px rgba(0,0,0,.55),inset 0 3px 6px rgba(255,255,255,.35),inset 0 -6px 10px rgba(3,30,60,.5);animation:dashReady 1.6s ease-in-out infinite}
-@keyframes dashReady{50%{box-shadow:0 0 0 3px rgba(224,242,254,.95),0 0 0 6px rgba(56,189,248,.8),0 0 22px rgba(56,189,248,.7),0 8px 18px rgba(0,0,0,.55),inset 0 3px 6px rgba(255,255,255,.35),inset 0 -6px 10px rgba(3,30,60,.5)}}
-#btnDash:active{transform:translateY(2px) scale(.96)}
-#btnDash .dsv{width:46%;height:auto;margin-top:6%;color:#f0f9ff;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-#btnDash b{font-size:max(12px,.82em);line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-#btnDash span{font-size:max(11px,.7em);font-variant-numeric:tabular-nums;line-height:1.1;color:#bae6fd;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-#btnDash.cd{animation:none;background:radial-gradient(circle at 50% 28%,#64748b,#334155 60%,#0f172a);box-shadow:0 0 0 3px rgba(148,163,184,.7),0 0 0 6px rgba(51,65,85,.6),0 6px 12px rgba(0,0,0,.5),inset 0 -6px 10px rgba(0,0,0,.4);color:#cbd5e1}
-#btnDash.cd::after{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#38bdf8 calc(var(--dp,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);pointer-events:none}
-#btnDash.cd .dsv{opacity:.45}
+#btnDash{pointer-events:auto;position:relative;align-self:flex-end;width:calc(var(--pad) * .56);height:calc(var(--pad) * .56);min-width:66px;min-height:66px;border-radius:50%;padding:0;border:0;background:none;touch-action:none;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));transition:transform .06s}
+#btnDash .dimg{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;animation:dashReady 1.6s ease-in-out infinite}
+@keyframes dashReady{50%{filter:brightness(1.18) drop-shadow(0 0 8px rgba(34,211,238,.9))}}
+#btnDash:active{transform:translateY(2px) scale(.95)}
+#btnDash span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:max(18px,1.5em);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 4px #000,0 2px 6px #000,0 0 10px #000;pointer-events:none}
+#btnDash.cd .dimg{animation:none;filter:grayscale(.85) brightness(.55)}
+#btnDash.cd::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#22d3ee calc(var(--dp,0)*360deg),rgba(15,23,42,.55) 0);-webkit-mask:radial-gradient(circle,transparent 66%,#000 68%);mask:radial-gradient(circle,transparent 66%,#000 68%);pointer-events:none}
 #dock.sci{width:clamp(300px,66vw,700px)}
 #dock.quiz.sci{height:clamp(84px,27vh,124px)}
 #dock.sci #qBody{grid-template-columns:minmax(120px,40%) 1fr}
@@ -159,8 +160,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 .tc{position:relative;display:flex;align-items:center;gap:.6em;min-height:max(64px,4.4em);padding:.55em .65em;border-radius:14px;text-align:left;overflow:hidden;
   background:linear-gradient(180deg,#2a3b72,#18234b);border:1.5px solid rgba(148,163,184,.3);box-shadow:0 4px 0 #0b1230,0 6px 14px rgba(0,0,0,.35);transition:transform .06s,border-color .15s}
 .tc:active{transform:translateY(3px);box-shadow:0 1px 0 #0b1230}
-.tc-g{flex:none;width:2.3em;height:2.3em;border-radius:11px;display:grid;place-items:center;font-size:1.25em;font-weight:900;color:#1a1200;
-  background:linear-gradient(180deg,#fde047,#f59e0b);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.35)}
+.tc-g{flex:none;width:2.7em;height:2.7em;display:grid;place-items:center}.tc-g img,.tac-now .g img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .tc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15em}
 .tc-t b{font-size:1.15em;font-weight:900;line-height:1.15;color:#fff}
 .tc-t small{font-size:max(12px,.8em);color:#c3cde0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -318,7 +318,7 @@ body.tut #btnTac,body.tut .khint{display:none}
     </div>
     <div class="pad-wrap">
       <div id="dpad"><div class="ar u">▲</div><div class="ar d">▼</div><div class="ar l">◀</div><div class="ar rr">▶</div><div id="knob"></div></div>
-      <button id="btnDash" aria-label="起飛"><svg viewBox="0 0 48 48" class="dsv"><path d="M24 4c6 7 9 15 8 24l5 6-1 4-6-2-3 4h-6l-3-4-6 2-1-4 5-6c-1-9 2-17 8-24z" fill="currentColor"/><circle cx="24" cy="18" r="3.6" fill="#0b3a5c"/><path d="M20 38h8l-4 8z" fill="#fbbf24"/></svg><b>起飛</b><span id="dashCd"></span></button>
+      <button id="btnDash" aria-label="起飛"><img class="dimg" src="assets/dash.webp" alt="" draggable="false"><span id="dashCd"></span></button>
     </div>
     <div class="khint">WASD/方向鍵 移動 · 空白鍵 起飛 · T／點戰術卡 換戰術 · F／上方「鎖定最近」鍵 鎖定<br>Z X C 作答 · Esc 取消 · P 暫停</div>
   </div>
@@ -910,6 +910,7 @@ const Units = {
 /* =====================================================================
    鎖定 Locks（含互相鎖定競速）
    ===================================================================== */
+const tacImg = k => `<img src="assets/tac_${CFG.TACTIC_ORDER.indexOf(k) + 1}.webp" alt="" draggable="false">`;
 const Locks = {
   lockersOf(t) { return G.units.filter(o => o.lock && o.lock.target === t).sort((a, b) => a.lock.start - b.lock.start); },
   start(u, t, extra = {}) {
@@ -2268,7 +2269,7 @@ const UI = {
   },
   update() {
     const p = G.player; if (!p) return; const e = this.el;
-    { const left = Math.max(0, (p.dashAt || 0) - G.now); this.set('dash', Math.ceil(left * 6), v => { const b = $('#btnDash'); b.classList.toggle('cd', v > 0); b.style.setProperty('--dp', v > 0 ? 1 - left / CFG.DASH_CD : 1); $('#dashCd').textContent = v > 0 ? Math.ceil(left) + 's' : (matchMedia('(pointer:coarse)').matches ? '就緒' : 'SPACE'); }); }
+    { const left = Math.max(0, (p.dashAt || 0) - G.now); this.set('dash', Math.ceil(left * 6), v => { const b = $('#btnDash'); b.classList.toggle('cd', v > 0); b.style.setProperty('--dp', v > 0 ? 1 - left / CFG.DASH_CD : 1); $('#dashCd').textContent = v > 0 ? Math.ceil(left) : ''; }); }
     const cnt = MapMod.count(), tot = cnt[0] + cnt[1] || 1;
     this.set('scB', cnt[0], v => e.scB.textContent = v); this.set('scR', cnt[1], v => e.scR.textContent = v);
     const pb = Math.round(cnt[0] / tot * 100);
@@ -2307,7 +2308,7 @@ const UI = {
     if (G.phase === 'prematch') sub = '點此更換開場戰術';
     else if (T.tactic) { const tl = T.tactic.until === Infinity ? '持續中' : `剩 ${Math.ceil(T.tactic.until - G.now)}s`; sub = `${tl}${T.lastRes && T.lastRes.n ? ` · 執行 ${T.lastRes.ok}/${T.lastRes.n}` : ''}`; }
     else sub = '自由行動 · 點此下達戰術';
-    this.set('tac', tk + sub, () => { e.tacName.textContent = tk ? CFG.TACTICS[tk].name : '自由行動'; e.tacG.textContent = tk ? CFG.TACTICS[tk].g : '✦'; e.tacSub.textContent = sub; });
+    this.set('tac', tk + sub, () => { e.tacName.textContent = tk ? CFG.TACTICS[tk].name : '自由行動'; e.tacG.innerHTML = tk ? tacImg(tk) : '✦'; e.tacSub.textContent = sub; });
     this.set('rap', T.rapport, v => { e.rapFill.style.width = ((v - CFG.RAPPORT_MIN) / (CFG.RAPPORT_MAX - CFG.RAPPORT_MIN) * 100) + '%'; e.rapVal.textContent = v; });
     e.btnTac.classList.toggle('pulse', G.phase === 'prematch');
     // 答題計時
@@ -2350,7 +2351,7 @@ const UI = {
     CFG.TACTIC_ORDER.forEach((k, i) => {
       const d = CFG.TACTICS[k], b = document.createElement('button');
       b.className = 'tc'; b.dataset.k = k;
-      b.innerHTML = `<span class="mk">${i + 1}</span><span class="tc-g">${d.g}</span><span class="tc-t"><b>${d.name}</b><small>${d.desc}</small><i>${d.dur ? '持續 ' + d.dur + 's' : '立即'} · 冷卻 ${d.cd}s</i></span><em class="tc-badge hidden">執行中</em><span class="tc-cd hidden"></span>`;
+      b.innerHTML = `<span class="mk">${i + 1}</span><span class="tc-g">${tacImg(k)}</span><span class="tc-t"><b>${d.name}</b><small>${d.desc}</small><i>${d.dur ? '持續 ' + d.dur + 's' : '立即'} · 冷卻 ${d.cd}s</i></span><em class="tc-badge hidden">執行中</em><span class="tc-cd hidden"></span>`;
       b.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); if (b.classList.contains('na') || b.classList.contains('cool')) { Snd.play('click'); return; } Game.chooseTactic(k); });
       grid.appendChild(b);
     });
