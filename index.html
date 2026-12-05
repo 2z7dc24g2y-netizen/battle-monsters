@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=16"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=17"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -876,6 +876,24 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 .lvn{display:inline-block;margin:4px 0 0 4px;padding:2px 8px;border-radius:10px;background:#fff3df;border:1px solid #e0a526;color:#7a4b00;font-size:12px;font-weight:800;cursor:pointer}
 .tools .btn{max-width:100%;white-space:normal;text-align:left;line-height:1.3}
 html,body{overflow-x:hidden}
+/* ---- 班級配電盤 ---- */
+.pn-off{display:none!important}
+.pn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pn-game{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(127,127,140,.14);border:2px solid rgba(127,127,140,.3);color:inherit;text-decoration:none}
+.pn-game:active{transform:scale(.97)}.pn-ico{font-size:28px;line-height:1}
+.pn-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.pn-sum{font-weight:900}.pn-sum b{font-size:1.4em;color:#16a34a}
+.pn-presets{display:flex;flex-wrap:wrap;gap:8px}
+.pn-grp{margin:0;font-size:.95em;letter-spacing:.08em;color:#64748b;border-bottom:2px solid rgba(127,127,140,.25);padding-bottom:4px}
+.pn-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pn-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid rgba(127,127,140,.35);background:rgba(127,127,140,.12);transition:border-color .2s,background .2s}
+.pn-row.on{border-color:#30d158;background:linear-gradient(180deg,rgba(48,209,88,.14),rgba(48,209,88,.04))}
+.pn-row .pn-i{font-size:28px;width:36px;text-align:center;flex:none}
+.pn-row .pn-t{flex:1;min-width:120px;display:flex;flex-direction:column;gap:1px}
+.pn-row .pn-act{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pn-lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8;margin-right:6px;vertical-align:middle}
+.pn-row.on .pn-lamp{background:#30d158;box-shadow:0 0 8px #30d158}
+.pn-row.auto .pn-lamp{background:#f59e0b}
 </style>
 
 
@@ -962,6 +980,7 @@ html,body{overflow-x:hidden}
         <button class="btn red" id="b-battle">白板對戰</button>
         <button class="btn" id="b-select">選取多位加分</button>
         <button class="btn orange" id="b-mis">本節任務</button>
+        <button class="btn" id="b-panel" title="所有學生可以用的遊戲與作戰的總開關：老師打開，學生介面才會出現">⚡ 配電盤</button>
         <button class="btn" id="b-live" aria-pressed="false" title="學生切走畫面 10 秒沒回來會通知你；綠燈在操作、黃燈沒動或切走、紅燈離開中、灰燈沒上線">課堂監控</button>
         <button class="btn green" id="b-rank">排行榜</button>
         </div>
@@ -1012,10 +1031,11 @@ html,body{overflow-x:hidden}
       <div class="card labmon" id="lab-mon"></div>
       <div class="stack">
         <div class="card stack mis-card" id="lab-mis" hidden></div>
-        <div class="card stack" id="lab-train"></div>
-        <div class="card stack isle-card" id="lab-isle" hidden></div>
+        <div class="card stack" id="lab-train" data-pn="train"></div>
+        <div class="card stack isle-card" id="lab-isle" data-pn="isle" hidden></div>
         <div class="card stack" id="lab-arena"></div>
-        <div class="card stack" id="lab-league" hidden></div>
+        <div class="card stack" id="lab-league" data-pn="league" hidden></div>
+        <div class="card stack" id="lab-more" hidden></div>
       </div>
     </div>
   </section>
@@ -1439,7 +1459,7 @@ $('#c-create').onclick = function () {
 };
 
 /* ---- 白板按鈕分組＋可拖曳排版 ---- */
-var BL = { def: { main: ['b-q','b-battle','b-select','b-mis','b-live','b-rank'], cls: ['b-pins','b-co','b-scope','b-league','b-duel'], set: ['b-subj','b-gear'] },
+var BL = { def: { main: ['b-q','b-battle','b-select','b-mis','b-panel','b-live','b-rank'], cls: ['b-pins','b-co','b-scope','b-league','b-duel'], set: ['b-subj','b-gear'] },
   keep: ['b-q','b-battle','b-select'], edit: false, loaded: false, cur: null };
 function blLoad() {
   var o = null; try { o = JSON.parse(localStorage.getItem('bm.boardLayout') || 'null'); } catch (e) {}
@@ -1531,7 +1551,7 @@ function refreshBoard(btn) {
 function renderBoard() {
   var d = S.board, n = d.students.length;
   var hl = d.students.filter(function (s) { return s.hatched; }), avg = hl.length ? hl.reduce(function (a, s) { return a + s.level; }, 0) / hl.length : 0;
-  $('#b-title').textContent = d.cls.name; renderGearBtn(); renderSubjBtn();
+  $('#b-title').textContent = d.cls.name; renderGearBtn(); renderSubjBtn(); pnBtnLabel();
   $('#b-stats').innerHTML = '<span class="stat">代碼<b>' + esc(d.cls.code) + '</b></span><span class="stat">已孵化<b>' + d.hatched + '</b>／' + n + '</span>' +
     '<span class="stat">今日完成訓練<b>' + d.doneToday + '</b>人</span><span class="stat">夥伴平均<b>Lv' + (hl.length ? avg.toFixed(1) : '–') + '</b></span>';
   $('#b-select').textContent = S.select ? '結束選取' : '選取多位加分';
@@ -1607,6 +1627,70 @@ function duelEditor() {
   $('#ov-box').querySelectorAll('[data-dm]').forEach(function (b) { b.onclick = function () { duelSet(Number(b.dataset.dm), b); }; });
 }
 $('#b-duel').onclick = duelEditor;
+
+/* ---------- 班級配電盤：所有學生可用的遊戲與作戰，老師開了學生才看得到 ---------- */
+function pnOn(r) {
+  var c = S.board.cls;
+  if (r.kind === 'duel') return duelLive(c.duel);
+  if (r.kind === 'auto') return null;
+  return PANEL.on(r.id, c.panel || {});
+}
+function pnCount() { var sw = PANEL.REG.filter(function (r) { return r.kind !== 'auto'; }); return { on: sw.filter(pnOn).length, all: sw.length }; }
+function pnBtnLabel() { var b = $('#b-panel'); if (!b || !S.board || !window.PANEL) return; var c = pnCount(); b.textContent = '⚡ 配電盤 ' + c.on + '/' + c.all; }
+function pnRow(r) {
+  var on = pnOn(r), d = S.board.cls.duel, act = '', sw = '';
+  if (r.kind === 'auto') act = '<button class="btn sm" data-pn-go="' + r.go + '">' + r.goTxt + '</button>';
+  else {
+    sw = '<button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-pn-sw="' + r.id + '" aria-label="' + esc(r.name) + '"><i></i></button>';
+    if (r.kind === 'duel') act = on && !d.always ? '<span class="small">限時開放中，剩 <b class="misclock" data-ends="' + d.until + '">' + mmss(d.until) + '</b></span>' : '';
+    act += r.kind === 'duel' ? '<button class="btn ghost sm" data-pn-go="duel">限時開放…</button>' : (r.go ? '<button class="btn ghost sm" data-pn-go="' + r.go + '">' + r.goTxt + '</button>' : '');
+  }
+  return '<div class="pn-row' + (on ? ' on' : '') + (r.kind === 'auto' ? ' auto' : '') + '"><span class="pn-i">' + r.ico + '</span><div class="pn-t"><b><span class="pn-lamp"></span>' + esc(r.name) + '</b><span class="small muted">' + esc(r.desc) + '</span></div>' + sw + (act ? '<div class="pn-act">' + act + '</div>' : '') + '</div>';
+}
+function pnPaint() {
+  var box = $('#pn-body'); if (!box || !S.board) return; var c = pnCount();
+  box.innerHTML = '<div class="pn-head"><span class="pn-sum">學生端開放中 <b>' + c.on + '</b> / ' + c.all + ' 項</span><span class="small muted">按開關，學生手機幾秒內就會出現或消失。</span></div>' +
+    '<div class="pn-presets"><button class="btn orange" data-pp="focus" title="只留每日訓練、科學島、錯題本，其他全部關掉">🔒 專心上課</button><button class="btn green" data-pp="all">🔓 全部開啟</button><button class="btn ghost" data-pp="def">↺ 還原預設</button></div>' +
+    PANEL.GROUPS.map(function (g) {
+      var rs = PANEL.REG.filter(function (r) { return r.grp === g; }); if (!rs.length) return '';
+      return '<h3 class="pn-grp">' + g + '</h3><div class="pn-rows">' + rs.map(pnRow).join('') + '</div>';
+    }).join('') +
+    '<p class="small muted" style="margin:0">新遊戲做好之後會自動出現在這裡。連結型遊戲（更多遊戲）預設是關的，打開之後學生研究室會多一張「更多遊戲」卡片。關掉的功能只是從學生介面隱藏，不會刪除學生的資料。</p>';
+  pnBtnLabel();
+  box.querySelectorAll('[data-pn-sw]').forEach(function (b) { b.onclick = function () { pnToggle(b.dataset.pnSw, !b.classList.contains('on'), b); }; });
+  box.querySelectorAll('[data-pn-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.pnGo; if (g === 'duel') { duelEditor(); return; } closeOv(); var t = document.getElementById(g); if (t) t.click(); }; });
+  box.querySelectorAll('[data-pp]').forEach(function (b) { b.onclick = function () { pnPreset(b.dataset.pp, b); }; });
+}
+function pnSave(o, after) {
+  var cls = S.board.cls, old = JSON.parse(JSON.stringify(cls.panel || {}));
+  cls.panel = Object.assign({}, cls.panel || {}, o); pnPaint();
+  return call('updateClass', { tok: S.tok, code: cls.code, panel: o }).then(function (d) { S.board = d; pnPaint(); if (after) after(); }).catch(function (e) { S.board.cls.panel = old; pnPaint(); toast(e.message); });
+}
+function pnToggle(id, on, btn) {
+  var r = PANEL.get(id); if (!r) return; btn.disabled = true;
+  if (r.kind === 'duel') {
+    call('duelSet', { tok: S.tok, code: S.board.cls.code, minutes: 0, always: !!on }).then(function (d) { S.board = d; renderBoard(); pnPaint(); toast(on ? '私人組隊對戰：一直開放' : '私人組隊對戰已關閉'); }).catch(function (e) { toast(e.message); pnPaint(); });
+    return;
+  }
+  var o = {}; o[id] = on ? 1 : 0; pnSave(o, function () { toast(r.name + (on ? '：已開放' : '：已關閉')); });
+}
+function pnPreset(kind, btn) {
+  var o = {}, duelOff = false;
+  PANEL.REG.forEach(function (r) {
+    if (r.kind === 'auto' || r.kind === 'duel') return;
+    o[r.id] = kind === 'all' ? 1 : kind === 'def' ? (r.def ? 1 : 0) : (r.study ? 1 : 0);
+  });
+  if (kind !== 'all') duelOff = duelLive(S.board.cls.duel);
+  busy(btn, true, '');
+  pnSave(o, function () { toast(kind === 'focus' ? '已切換成專心上課' : kind === 'all' ? '已全部開放' : '已還原預設'); }).then(function () {
+    if (!duelOff) return;
+    return call('duelSet', { tok: S.tok, code: S.board.cls.code, minutes: 0, always: false }).then(function (d) { S.board = d; renderBoard(); pnPaint(); }).catch(function (e) { toast(e.message); });
+  }).then(function () { busy(btn, false); });
+}
+$('#b-panel').onclick = function () {
+  openOv('<div class="ov-head"><h2>⚡ 班級配電盤・' + esc(S.board.cls.name) + '</h2><button class="x" aria-label="關閉">×</button></div><div class="stack" id="pn-body" style="gap:12px"></div>', 'wide');
+  pnPaint();
+};
 /* 參觀任務：目標清單（舊版只有單一目標也轉成清單）與顯示文字 */
 function misTgts(m) { return m.targets || (m.isle ? [{ isle: m.isle, unit: m.unit || 0, need: m.unit ? 1 : m.goal }] : []); }
 function tgtName(t) { var c = (window.ISLE_CAT || {})[t.isle]; if (t.name) return t.name; if (!c) return t.isle; return c.n + (t.unit ? '・' + c.u[t.unit - 1] : t.need >= c.u.length ? '（全島 ' + c.u.length + ' 枚章）' : '（' + t.need + ' 枚章）'); }
@@ -2280,6 +2364,7 @@ $('#s-login').onclick = function () {
     if (window.SciSync) SciSync.setAuth(auth, d.me && d.me.name);
     S.me = d.me; S.clsName = d.clsName; S.battlesLeft = d.battlesLeft; S.bossLeft = d.bossLeft; S.ccLeft = d.ccLeft; S.daily = null;
     if (window.SciSync && SciSync.setMission) SciSync.setMission(d.me && d.me.mission);
+    if (window.PANEL) { PANEL.set(d.panel || {}); PANEL.start(); }
     openLab();
     var chain = Promise.resolve();
     (d.unseen || []).forEach(function (i) { chain = chain.then(function () { return revealHatch(d.me.mons[i]); }); });
@@ -2337,16 +2422,17 @@ function renderLab(keepArena) {
 
   var any = me.hatchedCount > 0;
   $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
-    (any ? '<div class="row"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
+    (any ? '<div class="row" data-pn="mates"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="row"><button class="btn big" id="a-boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" style="margin-left:8px">色塊對決</button></div><p class="small muted" style="margin:0">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
-    '<div class="row"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
+    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
+    '<div class="row" data-pn="wbook"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft }).toString()); };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();
+  if (window.PANEL) { PANEL.force = true; PANEL.apply(); }
 
   /* 學校網站版：到自然科學島練功 */
   var ic = $('#lab-isle');

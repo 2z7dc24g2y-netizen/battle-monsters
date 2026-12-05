@@ -1,0 +1,76 @@
+/* ============================================================
+ *  班級配電盤 — 功能註冊表與學生端開關（作者：辛巴王）
+ *
+ *  老師在「配電盤」開關功能，開關狀態存在班級資料 cls.panel = { 功能代號: 1|0 }。
+ *  沒設定過的功能用 def（1 開、0 關）。學生端即時讀取，幾秒內就會出現或消失。
+ *
+ *  ★ 以後新增遊戲／功能，只要在下面 REG 加一行：
+ *    { id:'代號', grp:'分組', ico:'🎮', name:'名稱', desc:'一句話說明', def:1 }
+ *  - 連結型遊戲（學生端會自動出現在「更多遊戲」卡片）：多一個 url:'xxx.html'
+ *  - 學生端要隱藏／顯示的區塊：在那個元素加 data-pn="代號" 就好，不用另外寫程式。
+ *  - 程式裡判斷用 PANEL.on('代號')。
+ * ============================================================ */
+(function () {
+  var REG = [
+    /* ---- 練功 ---- */
+    { id: 'train', study: 1, grp: '練功', ico: '📘', name: '每日訓練', desc: '每天 10 題歷屆會考題', def: 1 },
+    { id: 'isle', study: 1, grp: '練功', ico: '🏝️', name: '自然科學島練功', desc: '15 座島散步、做實驗拿經驗', def: 1 },
+    { id: 'wbook', study: 1, grp: '練功', ico: '📕', name: '錯題本', desc: '答錯的題目自動收進來複習', def: 1 },
+    /* ---- 對戰（即時）---- */
+    { id: 'wb', grp: '對戰', ico: '📺', name: '白板作戰', kind: 'auto', desc: '老師按「白板對戰」才開放，結束自動關閉', go: 'b-battle', goTxt: '開始白板對戰' },
+    { id: 'duel', grp: '對戰', ico: '🤝', name: '私人組隊對戰', kind: 'duel', desc: '學生用自己的手機開房間，分藍紅隊對打' },
+    { id: 'mates', grp: '對戰', ico: '⚔️', name: '挑戰同學', desc: '和同學 PK，或由電腦代打（每天 3 次）', def: 1 },
+    { id: 'league', grp: '對戰', ico: '🚩', name: '對戰聯盟', desc: '和其他班級比賽、搶盟主旗', def: 1, go: 'b-league', goTxt: '聯盟設定' },
+    /* ---- 單機挑戰 ---- */
+    { id: 'boss', grp: '單機挑戰', ico: '👑', name: '理化大魔王', desc: '選一隻理化獸，用題目打倒魔王', def: 1 },
+    { id: 'cc', grp: '單機挑戰', ico: '🟦', name: '色塊對決', desc: '隊友與電腦對戰的色塊爭奪戰', def: 1 },
+    /* ---- 更多遊戲（連結型，預設關閉，老師要玩才開）---- */
+    { id: 'tactics', grp: '更多遊戲', ico: '♟️', name: '理化獸戰棋', desc: '試玩版・戰棋', url: 'tactics.html', def: 0 },
+    { id: 'td', grp: '更多遊戲', ico: '🏰', name: '理化獸塔防自走棋', desc: '試玩版・塔防', url: 'td.html', def: 0 },
+    { id: 'wuxia', grp: '更多遊戲', ico: '🥋', name: '武俠火柴人', desc: '試玩版・火柴人對打', url: 'wuxia.html', def: 0 },
+    { id: 'simba', grp: '更多遊戲', ico: '🐕', name: '辛巴的後院', desc: '養小狗的像素遊戲', url: 'simba/index.html', def: 0 },
+    { id: 'chroma', grp: '更多遊戲', ico: '🌈', name: '光譜交響戰', desc: '光的混色遊戲', url: 'chroma-symphony/index.html', def: 0 },
+    { id: 'hub', grp: '更多遊戲', ico: '🎮', name: '辛巴王遊戲大廳', desc: '所有作品的入口', url: 'hub/index.html', def: 0 }
+  ];
+  var GROUPS = ['練功', '對戰', '單機挑戰', '更多遊戲'];
+  var P = { REG: REG, GROUPS: GROUPS, state: {}, timer: 0 };
+  P.get = function (id) { for (var i = 0; i < REG.length; i++) if (REG[i].id === id) return REG[i]; return null; };
+  P.on = function (id, st) {
+    var r = P.get(id); if (!r) return true;
+    var v = (st || P.state)[id];
+    return v == null ? !!r.def : !!Number(v);
+  };
+  /* 學生端：套用開關（切換 data-pn 區塊、重畫「更多遊戲」卡片） */
+  P.set = function (st) {
+    var s = {}; st = st || {}; Object.keys(st).forEach(function (k) { s[k] = Number(st[k]) ? 1 : 0; });
+    var key = JSON.stringify(s), ch = key !== P.key; P.key = key; P.state = s;
+    if (ch || P.force) { P.force = false; P.apply(); }
+  };
+  P.apply = function () {
+    var d = document, i, els = d.querySelectorAll('[data-pn]');
+    for (i = 0; i < els.length; i++) els[i].classList.toggle('pn-off', !P.on(els[i].getAttribute('data-pn')));
+    P.more();
+    var ar = d.getElementById('lab-arena');
+    if (ar) {
+      var any = ['mates', 'boss', 'cc', 'wbook'].some(P.on) || (d.getElementById('a-wb') && !d.getElementById('a-wb').hidden) || (d.getElementById('a-duel') && !d.getElementById('a-duel').hidden);
+      ar.classList.toggle('pn-off', !any);   // 對戰區一個都沒開時，整張卡片收起來
+    }
+  };
+  P.more = function () {
+    var box = document.getElementById('lab-more'); if (!box) return;
+    var list = REG.filter(function (r) { return r.url && P.on(r.id); });
+    box.hidden = !list.length; if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<h2 style="margin:0">更多遊戲</h2><p class="small muted" style="margin:0">老師開放的遊戲，玩了不計經驗。</p><div class="pn-grid">' +
+      list.map(function (r) { return '<a class="pn-game" href="' + r.url + '"><span class="pn-ico">' + r.ico + '</span><b>' + r.name + '</b><span class="small muted">' + r.desc + '</span></a>'; }).join('') + '</div>';
+  };
+  /* 學生端：每 3 秒從班級資料讀一次最新開關（老師一按就會更新） */
+  P.start = function () {
+    if (P.timer) return;
+    P.timer = setInterval(function () {
+      var lab = document.getElementById('v-lab'); if (!lab || lab.hidden) return;
+      var v = window.fbRoom && window.fbRoom.D && window.fbRoom.D.panelOf ? window.fbRoom.D.panelOf() : null;
+      if (v) P.set(v); else P.apply();
+    }, 3000);
+  };
+  window.PANEL = P;
+})();

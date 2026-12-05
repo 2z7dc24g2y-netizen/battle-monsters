@@ -347,7 +347,7 @@ function board_(S, cls) {
   var hatched = students.filter(function (s) { return s.hatchedCount > 0; }).length;
   var doneToday = students.filter(function (s) { return s.todayCount >= s.todayTotal && s.todayCount > 0; }).length;
   return {
-    cls: { code: cls.code, name: cls.name, count: cls.count, scope: cls.scope || [], qsubj: cls.qsubj || [], qnat: cls.qnat !== false, qpick: cls.qpick || {}, gear: gearOn_(cls), mission: misOn_(cls) ? cls.mission : null, duel: duelOn_(cls) ? cls.duel : null },
+    cls: { code: cls.code, name: cls.name, count: cls.count, scope: cls.scope || [], qsubj: cls.qsubj || [], qnat: cls.qnat !== false, qpick: cls.qpick || {}, gear: gearOn_(cls), mission: misOn_(cls) ? cls.mission : null, duel: duelOn_(cls) ? cls.duel : null, panel: cls.panel || {} },
     students: students, hatched: hatched, doneToday: doneToday, today: S.today()
   };
 }
@@ -387,7 +387,7 @@ var API = {
     var ms = monsOf_(st), newEgg = mr && mr.newEgg >= 0 ? mr.newEgg : grantEgg_(st, ms);
     if (newEgg >= 0 && !(mr && mr.newEgg >= 0)) { setMons_(st, ms); S.saveStudent(st); }
     var unseen = ms.map(function (m, i) { return m.hatched && m.seenHatch === false ? i : -1; }).filter(function (i) { return i >= 0; });
-    return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), ccLeft: gLeft_(S, st, 'cc'), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0 };
+    return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), ccLeft: gLeft_(S, st, 'cc'), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0, panel: a.cls.panel || {} };
   },
   setLead: function (S, p) {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
@@ -697,6 +697,12 @@ var API = {
     }
     if (cls.qnat === false && !(cls.qsubj || []).length) fail_('自然科學島和其他科目至少要勾選一個。');
     if (p.gear != null) cls.gear = p.gear ? '1' : '0';
+    /* 配電盤：{ 功能代號: 1|0 }，只收英數字代號，最多 40 個 */
+    if (p.panel && typeof p.panel === 'object') {
+      var pn = {}; Object.keys(cls.panel || {}).forEach(function (k) { pn[k] = cls.panel[k]; });
+      Object.keys(p.panel).forEach(function (k) { if (/^[a-z0-9_]{1,16}$/.test(k)) pn[k] = Number(p.panel[k]) ? 1 : 0; });
+      cls.panel = {}; Object.keys(pn).slice(0, 40).forEach(function (k) { cls.panel[k] = pn[k]; });
+    }
     /* 課堂監控：on 開始、pause 暫停、off 結束（學生頁面依這個決定要不要記錄離開） */
     /* 老師按「通知」：to 是座號，0 代表全班；學生端只在 3 分鐘內、還沒看過的通知才跳出 */
     if (p.nudge) { var nt = Math.round(Number(p.nudge.to) || 0); cls.nudge = { id: 'N' + Date.now().toString(36) + Math.floor(Math.random() * 100), to: nt >= 0 && nt <= 99 ? nt : 0, msg: String(p.nudge.msg || '請回到課堂畫面，專心上課。').slice(0, 40), at: window.fbNow ? window.fbNow() : Date.now() }; }
@@ -1614,6 +1620,8 @@ var FBX = (function () {
       now: function () { return Date.now() + Room.D.skew; },
       until: function () { if (!STU) return 0; var c = C.classes[STU.code]; return c && c.duel ? (c.duel.always ? 9e15 : Number(c.duel.until) || 0) : 0; },
       always: function () { if (!STU) return false; var c = C.classes[STU.code]; return !!(c && c.duel && c.duel.always); },
+      /* 配電盤開關（老師設定；沒設定過回傳 {}，還沒讀到班級資料回傳 null） */
+      panelOf: function () { if (!STU) return null; var c = C.classes[STU.code]; return c ? (c.panel || {}) : null; },
       lobby: function (h) {
         if (!STU) return function () {};
         var code = STU.code, me = STU.seat, base = dbT.ref('duels/' + code), offs = [], mine = base.child('on/' + me), timer = 0;
