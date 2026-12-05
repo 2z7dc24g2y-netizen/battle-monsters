@@ -97,18 +97,6 @@ body.tut #btnTac,body.tut .khint{display:none}
 #dock.sci{width:clamp(300px,66vw,700px)}
 #dock.quiz.sci{height:clamp(84px,27vh,124px)}
 #dock.sci #qBody{grid-template-columns:minmax(120px,40%) 1fr}
-@media (pointer:coarse){
- #qText{color:#f8fafc!important;text-shadow:0 1px 3px #000}.opt{color:#f8fafc!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
- #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + 34px + env(safe-area-inset-right));width:auto;transform:none}
- #dock.quiz{height:clamp(66px,24vh,100px);background:rgba(10,16,38,.78)}
- #dock.quiz.sci{height:clamp(84px,30vh,124px)}
- #qBody,#dock.sci #qBody{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:3px}
- .qleft{flex-direction:row;align-items:center;gap:8px}#qLabel{flex:none}#qText{white-space:normal}
- #dock.sci #qText{font-size:clamp(15px,5.6vh,24px)}
- #dock.sci .opt{font-size:clamp(14px,5.2vh,22px)}
- #qText{font-size:clamp(17px,7vh,34px)}.opt{font-size:clamp(17px,6.4vh,30px)}
- #qLabel{font-size:.9em}
-}
 #dock.sci #qText{white-space:normal;font-size:clamp(15px,3.2vh,26px);line-height:1.25;letter-spacing:0}
 #dock.sci #qOpts{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}
 #dock.sci .opt{font-size:clamp(14px,3vh,24px);padding:0 4px;line-height:1.1}
@@ -183,7 +171,10 @@ body.tut #btnTac,body.tut .khint{display:none}
 #dock{position:absolute;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);width:clamp(260px,54vw,600px);z-index:6;display:flex;flex-direction:column;gap:3px;pointer-events:none}
 #dock.quiz{height:clamp(62px,19vh,96px);padding:4px 5px 5px;background:linear-gradient(180deg,rgba(14,22,50,.93),rgba(8,12,30,.95));border:1px solid rgba(165,180,252,.35);border-radius:14px;
   box-shadow:0 8px 24px rgba(0,0,0,.55);backdrop-filter:blur(4px);pointer-events:auto}
-#dock:not(.quiz) #qbar{display:none}
+#dock:not(.quiz) .qhead{display:none}
+.qhead{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+.qhead #qLabel{flex:none;max-width:62%}
+.qhead #qbar{flex:1}
 #qbar{height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;flex:none}
 #qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
 #qbar.warn i{background:linear-gradient(90deg,#f97316,#ef4444)}
@@ -277,6 +268,25 @@ body.tut #btnTac,body.tut .khint{display:none}
 #edCv{display:block;touch-action:none}
 #edMsg{font-size:.85em;color:#fbbf24;min-height:1.2em;text-align:center}
 #edCode{width:min(560px,90vw);height:3.2em;background:#0b1328;color:#cbd5e1;border:1px solid var(--line);border-radius:8px;font-size:max(11px,.75em);padding:4px}
+
+/* ===== 答題框：觸控裝置（手機／平板）——放在最後，覆蓋上面的桌機版 ===== */
+@media (pointer:coarse){
+ #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + 34px + env(safe-area-inset-right));width:auto;transform:none}
+ #dock.quiz,#dock.quiz.sci{height:auto;max-height:44vh;padding:6px 8px 8px;gap:5px;border-radius:16px;
+   background:linear-gradient(180deg,rgba(16,24,54,.86),rgba(8,12,30,.9));border:1px solid rgba(165,180,252,.4)}
+ #qBody,#dock.sci #qBody{display:flex;flex-direction:column;gap:6px}
+ .qleft{align-items:center;text-align:center}
+ #qLabel{font-size:12px;line-height:1.2}
+ #qText,#dock.sci #qText{color:#fff;text-shadow:0 1px 3px #000;white-space:normal;letter-spacing:0;line-height:1.25;
+   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #qText{font-size:clamp(20px,6.5vh,30px)}
+ #dock.sci #qText{font-size:clamp(15px,4.6vh,20px)}
+ #qOpts,#dock.sci #qOpts{grid-template-columns:repeat(3,1fr);grid-template-rows:none;gap:6px}
+ .opt,#dock.sci .opt{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);min-height:44px;padding:4px 6px;line-height:1.2;border-radius:12px}
+ .opt{font-size:clamp(18px,6vh,26px);height:clamp(44px,13vh,60px)}
+ #dock.sci .opt{font-size:clamp(13px,4.2vh,18px);height:clamp(50px,15vh,68px)}
+ .opt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -310,9 +320,9 @@ body.tut #btnTac,body.tut .khint{display:none}
   <div id="tutBox" class="hidden"><div class="tt"><em id="tutStep">教學</em><b id="tutTitle"></b><button id="tutExit">離開</button></div><div id="tutDesc"></div><div id="tutBar"><i id="tutFill"></i></div><div id="tutEnd"><button id="tutAgain">再練一次</button><button class="pri" id="tutBattle">去對戰</button></div></div>
 
   <div id="dock">
-    <div id="qbar"><i id="qfill"></i></div>
+    <div class="qhead"><div id="qLabel">發射</div><div id="qbar"><i id="qfill"></i></div></div>
     <div id="qBody" class="hidden">
-      <div class="qleft"><div id="qLabel">發射</div><div id="qText">—</div></div>
+      <div class="qleft"><div id="qText">—</div></div>
       <div id="qOpts"></div>
     </div>
     <div id="dockIdle"></div>
