@@ -994,8 +994,6 @@ html,body{overflow-x:hidden}
         <button class="btn ghost" id="b-pins">名單與 PIN</button>
         <button class="btn ghost" id="b-co" title="讓其他老師也能管理這個班級">導師</button>
         <button class="btn ghost" id="b-scope">出題範圍</button>
-        <button class="btn" id="b-league" title="和其他班級的理化獸比賽，打下盟主班就換旗">對戰聯盟</button>
-        <button class="btn" id="b-duel" title="開放一段時間，讓學生用自己的手機私下組隊對戰（不會出現在白板上）">私人對戰</button>
         </div>
         <div class="tools tgrp" id="tg-set" data-g="set" hidden>
         <button class="btn ghost" id="b-subj" title="對戰時除了自然科學島，還可以加入哪些科目的題目">對戰題目：自然科</button>
@@ -1006,7 +1004,6 @@ html,body{overflow-x:hidden}
       </div>
     </div>
     <div class="misbar" id="b-misbar" hidden></div>
-    <div class="misbar" id="b-duelbar" hidden></div>
     <div class="livebar" id="b-livebar" hidden></div>
     <div class="mons" id="b-grid"></div>
   </section>
@@ -1459,7 +1456,7 @@ $('#c-create').onclick = function () {
 };
 
 /* ---- 白板按鈕分組＋可拖曳排版 ---- */
-var BL = { def: { main: ['b-q','b-battle','b-select','b-mis','b-panel','b-live','b-rank'], cls: ['b-pins','b-co','b-scope','b-league','b-duel'], set: ['b-subj','b-gear'] },
+var BL = { def: { main: ['b-q','b-battle','b-select','b-mis','b-panel','b-live','b-rank'], cls: ['b-pins','b-co','b-scope'], set: ['b-subj','b-gear'] },
   keep: ['b-q','b-battle','b-select'], edit: false, loaded: false, cur: null };
 function blLoad() {
   var o = null; try { o = JSON.parse(localStorage.getItem('bm.boardLayout') || 'null'); } catch (e) {}
@@ -1571,7 +1568,7 @@ function renderBoard() {
       else studentDetail(seat);
     };
   });
-  renderSelbar(); renderMisBar(); renderDuelBar();
+  renderSelbar(); renderMisBar();
 }
 $('#b-refresh').onclick = function () { refreshBoard(this); };
 /* ---------- 課堂任務 ---------- */
@@ -1597,17 +1594,6 @@ function renderMisBar() {
 }
 /* ---------- 私人對戰：老師開放一段時間，學生用自己的手機組隊對打 ---------- */
 function duelLive(d) { return !!(d && (d.always || d.until > Date.now())); }
-function renderDuelBar() {
-  var bar = $('#b-duelbar'), d = S.board && S.board.cls.duel;
-  if (!duelLive(d)) { bar.hidden = true; $('#b-duel').textContent = '私人對戰'; return; }
-  bar.hidden = false; $('#b-duel').textContent = d.always ? '私人對戰 一直開放' : '私人對戰 開放中';
-  bar.innerHTML = '<div><b>私人組隊對戰' + (d.always ? '一直開放' : '開放中') + '</b><span class="small muted">　學生可以用自己的手機開房間找同學對打，不算每天 3 次挑戰，每場都有經驗</span></div>' +
-    (d.always ? '<button class="sw on" role="switch" aria-checked="true" id="duel-sw" aria-label="一直開放"><i></i></button><span class="small">一直開放</span>'
-      : '<span class="misclock" data-ends="' + d.until + '">' + mmss(d.until) + '</span><button class="btn ghost sm" id="duel-more">延長</button><button class="btn ghost sm" id="duel-end">結束開放</button>');
-  var x = $('#duel-more'); if (x) x.onclick = duelEditor;
-  x = $('#duel-end'); if (x) x.onclick = function () { duelSet(0, this); };
-  x = $('#duel-sw'); if (x) x.onclick = function () { duelSet(0, this); };
-}
 function duelSet(min, btn, always) {
   var sw = btn && btn.classList.contains('sw');
   if (sw) { btn.disabled = true; btn.classList.toggle('on'); } else busy(btn, true, '');
@@ -1626,7 +1612,6 @@ function duelEditor() {
   $('#dm-sw').onclick = function () { duelSet(0, this, !on); };
   $('#ov-box').querySelectorAll('[data-dm]').forEach(function (b) { b.onclick = function () { duelSet(Number(b.dataset.dm), b); }; });
 }
-$('#b-duel').onclick = duelEditor;
 
 /* ---------- 班級配電盤：所有學生可用的遊戲與作戰，老師開了學生才看得到 ---------- */
 function pnOn(r) {
@@ -1658,7 +1643,7 @@ function pnPaint() {
     '<p class="small muted" style="margin:0">新遊戲做好之後會自動出現在這裡。連結型遊戲（更多遊戲）預設是關的，打開之後學生研究室會多一張「更多遊戲」卡片。關掉的功能只是從學生介面隱藏，不會刪除學生的資料。</p>';
   pnBtnLabel();
   box.querySelectorAll('[data-pn-sw]').forEach(function (b) { b.onclick = function () { pnToggle(b.dataset.pnSw, !b.classList.contains('on'), b); }; });
-  box.querySelectorAll('[data-pn-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.pnGo; if (g === 'duel') { duelEditor(); return; } closeOv(); var t = document.getElementById(g); if (t) t.click(); }; });
+  box.querySelectorAll('[data-pn-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.pnGo; if (g === 'duel') { duelEditor(); return; } closeOv(); if (g === 'league') { openLeagueT(); return; } var t = document.getElementById(g); if (t) t.click(); }; });
   box.querySelectorAll('[data-pp]').forEach(function (b) { b.onclick = function () { pnPreset(b.dataset.pp, b); }; });
 }
 function pnSave(o, after) {
@@ -3135,7 +3120,6 @@ function openLeagueA() {
   if (!window.fbLeague) { toast('對戰聯盟要在連線版使用。'); return; }
   go();
 }
-$('#b-league').onclick = function () { openLeagueT(); };
 $('#a-league').onclick = function () { openLeagueA(); };
 
 /* ---------- 同學對戰：線上燈號、PK 邀請、私人組隊房間 ---------- */

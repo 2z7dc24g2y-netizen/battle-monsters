@@ -20,7 +20,7 @@
     { id: 'wb', grp: '對戰', ico: '📺', name: '白板作戰', kind: 'auto', desc: '老師按「白板對戰」才開放，結束自動關閉', go: 'b-battle', goTxt: '開始白板對戰' },
     { id: 'duel', grp: '對戰', ico: '🤝', name: '私人組隊對戰', kind: 'duel', desc: '學生用自己的手機開房間，分藍紅隊對打' },
     { id: 'mates', grp: '對戰', ico: '⚔️', name: '挑戰同學', desc: '和同學 PK，或由電腦代打（每天 3 次）', def: 1 },
-    { id: 'league', grp: '對戰', ico: '🚩', name: '對戰聯盟', desc: '和其他班級比賽、搶盟主旗', def: 1, go: 'b-league', goTxt: '聯盟設定' },
+    { id: 'league', grp: '對戰', ico: '🚩', name: '對戰聯盟', desc: '和其他班級比賽、搶盟主旗', def: 1, go: 'league', goTxt: '聯盟設定' },
     /* ---- 單機挑戰 ---- */
     { id: 'boss', grp: '單機挑戰', ico: '👑', name: '理化大魔王', desc: '選一隻理化獸，用題目打倒魔王', def: 1 },
     { id: 'cc', grp: '單機挑戰', ico: '🟦', name: '色塊對決', desc: '隊友與電腦對戰的色塊爭奪戰', def: 1 },
