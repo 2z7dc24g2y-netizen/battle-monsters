@@ -1846,6 +1846,7 @@ function bossOpen(url) {
 }
 function bossClose() { if (BOSS.frame) { BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; vpLock(false); BEAT.last = Date.now(); beat(); } }
 window.addEventListener('message', function (e) {
+  if (e.origin === location.origin && e.data && e.data.t === 'cb-wrong' && BOSS.frame && e.source === BOSS.frame.contentWindow) { wbAdd(e.data.list); return; }
   if (e.origin !== location.origin || !e.data || !e.data.boss) return;
   var fr = BOSS.frame, say = function (m) { try { fr && fr.contentWindow.postMessage(m, location.origin); } catch (x) {} };
   if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'act') BEAT.last = Date.now();

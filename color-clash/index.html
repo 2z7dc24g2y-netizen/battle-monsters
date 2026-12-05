@@ -1084,7 +1084,7 @@ const Quiz = {
   gen() {
     const sub = G.subj === 'mix' ? (Math.random() < .5 ? 'sci' : 'math') : (G.subj || 'sci');
     const q = sub === 'sci' ? this.genSci() : this.genMath();
-    const wr = q.opts.filter(o => o !== q.ans); q.opts = U.shuffle([q.ans, ...U.shuffle(wr).slice(0, 2)]);
+    const wr = q.opts.filter(o => o !== q.ans); // 錯題本用的原始題列在 q.row q.opts = U.shuffle([q.ans, ...U.shuffle(wr).slice(0, 2)]);
     return q;
   },
   bqRows() {
@@ -1099,7 +1099,7 @@ const Quiz = {
       let i, n = 0; do { i = U.ri(0, bq.length - 1); n++; } while (this.recentB.includes(i) && n < 60);
       this.recentB.push(i); if (this.recentB.length > 60) this.recentB.shift();
       const r = bq[i];
-      return { text: r[3], ans: r[4 + r[8]], opts: U.shuffle(r.slice(4, 8)), sci: true };
+      return { text: r[3], ans: r[4 + r[8]], opts: U.shuffle(r.slice(4, 8)), sci: true, row: r };
     }
     let i, n = 0; do { i = U.ri(0, SCI_BANK.length - 1); n++; } while (this.recent.includes(i) && n < 40);
     this.recent.push(i); if (this.recent.length > 40) this.recent.shift();
@@ -1126,9 +1126,16 @@ const Quiz = {
     this.open('fire', Math.min(CFG.QUIZ_FIRE_TIME, CFG.LOCK_MAX - (G.now - p.lock.start)));
   },
   close() { this.cur = null; UI.showQuiz(); },
+  noteWrong(q) {   // 答錯的題目送回對戰吧的錯題本（只限從對戰吧開啟、且是自然題庫的題）
+    try {
+      if (!CC_ME.from || !q || !q.row || window.parent === window) return; const r = q.row, i = (window.BQ || []).indexOf(r); if (i < 0) return;
+      const BK = ['', '七上・生物', '七下・生物', '八上・理化', '八下・理化', '九上・理化・地科', '九下・理化・地科'];
+      parent.postMessage({ t: 'cb-wrong', list: [{ id: 'bq' + i, stem: r[3], A: r[4], B: r[5], C: r[6], D: r[7], answer: 'ABCD'[r[8]], explanation: r[9] || '', isl: BK[r[0]] || '' }] }, location.origin);
+    } catch (e) {}
+  },
   answer(i) {
     const c = this.cur; if (!c || c.busy) return;
-    const ok = c.q.opts[i] === c.q.ans;
+    const ok = c.q.opts[i] === c.q.ans; if (!ok) Quiz.noteWrong(c.q);
     UI.flashAnswer(i, c.q.opts.indexOf(c.q.ans), ok);
     if (c.kind === 'fire') { if (ok) Game.playerFireSuccess(); else Game.playerFireFail('答錯'); }
     else if (c.kind === 'escape') Game.playerEscapeAnswer(ok, false);
@@ -1137,6 +1144,7 @@ const Quiz = {
   update() {
     const c = this.cur; if (!c) return;
     if (G.now - c.start >= c.limit) {
+      this.noteWrong(c.q);
       if (c.kind === 'fire') Game.playerFireFail('逾時');
       else if (c.kind === 'escape') Game.playerEscapeAnswer(false, true);
       else Game.playerRespawnAnswer(false, true);

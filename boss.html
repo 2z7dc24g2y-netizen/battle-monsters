@@ -359,7 +359,7 @@ function nextQ(){
   var n=pool[rnd(pool.length)],q=BQ[n];G.used[n]=1;
   var idx=[0,1,2,3],txt=q.slice(4,8),sh=!/以上|皆|上述|[ABCD]\s*[和與及、]/.test(txt.join('|'));
   if(sh)for(var i=3;i>0;i--){var j=rnd(i+1),t=idx[i];idx[i]=idx[j];idx[j]=t}
-  G.q={stem:q[3],opts:idx.map(function(k){return txt[k]}),ans:idx.indexOf(q[8]),ex:q[9],isl:BOOK[q[0]][0]+'・'+BQC[q[1]]};
+  G.q={stem:q[3],opts:idx.map(function(k){return txt[k]}),ans:idx.indexOf(q[8]),ex:q[9],isl:BOOK[q[0]][0]+'・'+BQC[q[1]],row:n};
   G.locked=false;renderQ();
 }
 function renderQ(fb){
@@ -389,6 +389,7 @@ function answer(i){
   }else{
     G.me.streak=0;G.combo3=0;if(G.el!=='water'&&!G.up.calm)G.ch.t+=P.PEN;
     G.wrong.push({stem:q.stem,opts:q.opts,ans:q.ans,pick:i,ex:q.ex,isl:q.isl});
+    try{if(QS.from==='lab'&&q.row!=null&&window.parent!==window){var r=BQ[q.row];parent.postMessage({t:'cb-wrong',list:[{id:'bq'+q.row,stem:r[3],A:r[4],B:r[5],C:r[6],D:r[7],answer:'ABCD'[r[8]],explanation:r[9]||'',isl:q.isl}]},location.origin)}}catch(e){}
     fx('no');buzz(120);say(pick(TAUNT.wrong));G.paused=true;renderQ({pick:i,ok:0});updMe();
   }
 }
