@@ -12,7 +12,7 @@
   --b1:#7cb6ff;--b2:#3b82f6;--b3:#1d4ed8;--r1:#ff8a9e;--r2:#f43f5e;--r3:#be123c;--gold:#fbbf24;
   --bg:#060a18;--txt:#e6edf7;--dim:#8b9bb8;--line:rgba(148,163,184,.18);
   --topH:clamp(28px,8.5vh,44px);--pad:clamp(112px,43vh,170px);--mb:clamp(42px,13vh,60px);
-  --fs:clamp(13px,calc(.55vw + 1vh),17px);
+  --dash:max(66px,calc(var(--pad) * .56));--fs:clamp(13px,calc(.55vw + 1vh),17px);
 }
 /* 字級：手機橫向 14px、平板 16px 起、電腦依視窗；任何字都不小於 11px（參考 Apple HIG 最小 11pt / 主要 16–17pt） */
 @media (pointer:coarse) and (max-height:520px){:root{--fs:14px;--topH:clamp(34px,10vh,42px)}}
@@ -95,7 +95,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #tutEnd{display:none;gap:8px;margin-top:6px}#tutEnd button{flex:1;padding:6px 0;border-radius:9px;font-weight:900;background:rgba(255,255,255,.12)}#tutEnd .pri{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
 body.tut #toasts{top:calc(var(--topH) + 100px)}
 body.tut #btnTac,body.tut .khint{display:none}
-#btnDash{pointer-events:auto;position:relative;align-self:flex-end;width:calc(var(--pad) * .56);height:calc(var(--pad) * .56);min-width:66px;min-height:66px;border-radius:50%;padding:0;border:0;background:none;touch-action:none;
+#btnDash{pointer-events:auto;position:relative;align-self:flex-end;width:var(--dash);height:var(--dash);flex:none;border-radius:50%;padding:0;border:0;background:none;touch-action:none;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));transition:transform .06s}
 #btnDash .dimg{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;animation:dashReady 1.6s ease-in-out infinite}
 @keyframes dashReady{50%{filter:brightness(1.18) drop-shadow(0 0 8px rgba(34,211,238,.9))}}
@@ -121,6 +121,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 #miniWrap{width:64px;height:min(32vh,140px);flex:none;display:flex;align-items:flex-start;justify-content:flex-end}
 #mini{border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.5);image-rendering:pixelated;opacity:.92}
 .rbot{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rrow{display:flex;align-items:flex-end;gap:10px}
 .mgrid{display:grid;grid-template-columns:repeat(2,var(--mb));grid-auto-rows:var(--mb);gap:6px;pointer-events:auto}
 .mbtn{position:relative;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   background:linear-gradient(180deg,rgba(38,54,100,.9),rgba(19,29,60,.9));border:1.5px solid rgba(148,163,184,.3);box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);min-height:0}
@@ -279,7 +280,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 
 /* ===== 答題框：觸控裝置（手機／平板）——放在最後，覆蓋上面的桌機版 ===== */
 @media (pointer:coarse){
- #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + 34px + env(safe-area-inset-right));width:auto;transform:none}
+ #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + var(--dash) + 52px + env(safe-area-inset-right));width:auto;transform:none}
  #dock.quiz,#dock.quiz.sci{height:auto;max-height:44vh;padding:6px 8px 8px;gap:5px;border-radius:16px;
    background:linear-gradient(180deg,rgba(16,24,54,.86),rgba(8,12,30,.9));border:1px solid rgba(165,180,252,.4)}
  #qBody,#dock.sci #qBody{display:flex;flex-direction:column;gap:6px}
@@ -318,7 +319,6 @@ body.tut #btnTac,body.tut .khint{display:none}
     </div>
     <div class="pad-wrap">
       <div id="dpad"><div class="ar u">▲</div><div class="ar d">▼</div><div class="ar l">◀</div><div class="ar rr">▶</div><div id="knob"></div></div>
-      <button id="btnDash" aria-label="起飛"><img class="dimg" src="assets/dash.webp" alt="" draggable="false"><span id="dashCd"></span></button>
     </div>
     <div class="khint">WASD/方向鍵 移動 · 空白鍵 起飛 · T／點戰術卡 換戰術 · F／上方「鎖定最近」鍵 鎖定<br>Z X C 作答 · Esc 取消 · P 暫停</div>
   </div>
@@ -338,7 +338,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 
   <div id="right">
     <div id="miniWrap"><canvas id="mini"></canvas></div>
-    <div class="rbot"><div class="items" id="items"></div><div class="mgrid" id="mgrid"></div></div>
+    <div class="rbot"><div class="items" id="items"></div><div class="rrow"><button id="btnDash" aria-label="起飛"><img class="dimg" src="assets/dash.webp" alt="" draggable="false"><span id="dashCd"></span></button><div class="mgrid" id="mgrid"></div></div></div>
   </div>
 </div>
 
@@ -634,13 +634,25 @@ const Music = {
   m2f: m => 440 * Math.pow(2, (m - 69) / 12),
   PROG: [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [55, 60, 64]], [43, [55, 59, 62]]],
   LEAD: [76, null, 74, 72, null, 71, 72, null, 69, null, 72, 74, null, 76, 79, null],
+  // ---- 音檔模式：assets/music/title|battle|final.mp3；載入失敗就退回程式合成 ----
+  files: { title: 'assets/music/title.mp3', battle: 'assets/music/battle.mp3', final: 'assets/music/final.mp3' }, auds: {}, cur: null, bad: {},
+  aud(n) { if (this.auds[n]) return this.auds[n]; const a = new Audio(this.files[n]); a.loop = true; a.preload = 'auto'; a.volume = .55; a.addEventListener('error', () => { this.bad[n] = 1; }); return this.auds[n] = a; },
+  fstart(kind) {
+    const n = kind === 'battle' && this.int ? 'final' : kind; if (this.bad[n]) return false;
+    if (this.cur === n && this.fileTimer) return true;
+    this.fstop(); const a = this.aud(n); this.cur = n; try { a.currentTime = 0; } catch (e) {}
+    this.fileTimer = setInterval(() => { const on = Snd.musicOn && !G.paused; if (on && a.paused) { const r = a.play(); if (r && r.catch) r.catch(() => {}); } else if (!on && !a.paused) a.pause(); }, 150);
+    const r = a.play(); if (r && r.catch) r.catch(() => {}); return true;
+  },
+  fstop() { if (this.fileTimer) clearInterval(this.fileTimer); this.fileTimer = null; if (this.cur && this.auds[this.cur]) this.auds[this.cur].pause(); this.cur = null; },
   start(kind) {
-    if (!Snd.ctx) return; this.stop(); this.kind = kind; this.int = 0;
+    this.stop(); this.kind = kind; this.int = 0; if (this.fstart(kind)) return;
+    if (!Snd.ctx) return;
     this.bpm = kind === 'title' ? 96 : 118; this.step = 0; this.nt = Snd.ctx.currentTime + 0.08;
     this.timer = setInterval(() => this.sched(), 25);
   },
-  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; this.kind = null; },
-  setInt(i) { if (i === this.int) return; this.int = i; this.bpm = i ? 132 : 118; },
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; this.kind = null; this.fstop(); },
+  setInt(i) { if (i === this.int) return; this.int = i; this.bpm = i ? 132 : 118; if (this.fileTimer && this.kind === 'battle') this.fstart('battle'); },
   sched() {
     const c = Snd.ctx; if (!c) return;
     while (this.nt < c.currentTime + 0.12) {
