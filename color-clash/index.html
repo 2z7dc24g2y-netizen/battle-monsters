@@ -381,7 +381,7 @@ body.tut #btnTac,body.tut .khint{display:none}
       <div class="orow" id="rowBk"><div class="opt-label">冊次</div>
         <div class="seg" id="segBk"><button data-b="1">1冊</button><button data-b="2">2冊</button><button data-b="3">3冊</button><button data-b="4">4冊</button><button data-b="5">5冊</button><button data-b="6">6冊</button></div></div>
       <div class="mode-desc" id="modeDesc"></div><div class="mode-desc" id="diffDesc" style="margin-top:-.6vh;color:#94a3b8"></div>
-      <div class="links"><button id="btnHelp">玩法說明</button><button id="btnFs">全螢幕</button><button id="btnTSnd">聲音：開</button></div>
+      <div class="links"><button id="btnHelp">玩法說明</button><button id="btnFs">全螢幕</button><button id="btnTSnd">聲音：開</button><button id="btnCb">色盲友善：關</button></div>
     </div>
   </div>
 </div>
@@ -1770,7 +1770,7 @@ const Art = {
    渲染 Render
    ===================================================================== */
 const R = {
-  cv: null, g: null, dpr: 1, w: 0, h: 0, cs: 32, ox: 0, oy: 0, camY: 0, viewRows: 9, fullRows: 9, band: null, shake: 0, spr: null, hover: null, vt: 0, topH: 0, inset: 0, dockH: 0,
+  cv: null, g: null, dpr: 1, w: 0, h: 0, cs: 32, ox: 0, oy: 0, camY: 0, viewRows: 9, fullRows: 9, band: null, cb: false, _rbc: {}, shake: 0, spr: null, hover: null, vt: 0, topH: 0, inset: 0, dockH: 0,
   init() { this.cv = $('#cv'); this.g = this.cv.getContext('2d'); },
   resize() {
     const st = $('#stage').getBoundingClientRect(); if (!st.width) return;
@@ -1830,6 +1830,32 @@ const R = {
       }
       return c;
     }));
+    this._rbc = {};
+    if (this.cb) this.cbDecorate(S, d);
+  },
+  // 色盲友善：不靠顏色也分得出隊伍——紅隊偏橘＋斜紋、藍隊加圓點、中立不加
+  cbDecorate(S, d) {
+    const cs = this.cs;
+    [0, 1].forEach(pi => [0, 1].forEach(base => {
+      const c = this.spr[pi][base], g = c.getContext('2d');
+      g.save(); g.setTransform(d, 0, 0, d, 0, 0);
+      if (pi === 1) {
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,140,0,.5)'; g.fillRect(0, 0, cs, cs);
+        g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = Math.max(1.5, cs * .075);
+        g.beginPath(); g.rect(cs * .1, cs * .1, cs * .8, cs * .8); g.clip();
+        for (let k = -cs; k < cs * 2; k += cs * .3) { g.beginPath(); g.moveTo(k, cs); g.lineTo(k + cs, 0); g.stroke(); }
+      } else {
+        g.fillStyle = 'rgba(255,255,255,.55)';
+        for (const [x, y] of [[.28, .28], [.72, .28], [.28, .72], [.72, .72], [.5, .5]]) { g.beginPath(); g.arc(cs * x, cs * y, Math.max(1.6, cs * .06), 0, 6.3); g.fill(); }
+      }
+      g.restore();
+    }));
+  },
+  // 機器人圖：色盲模式下把紅隊染成橘色
+  robotImg(team) {
+    const im = Art.get(team === BLUE ? 'robot_blue' : 'robot_red'); if (!im || !this.cb || team === BLUE) return im;
+    if (!this._rbc.r) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,140,0,.5)'; q.fillRect(0, 0, c.width, c.height); this._rbc.r = c; }
+    return this._rbc.r;
   },
   draw(dt) {
     const g = this.g, cs = this.cs, p = G.player; if (!g || !this.spr || !p) return;
@@ -2078,8 +2104,16 @@ const R = {
     g.save();
     for (const c of m.cells) {
       const x = this.sx(c.x), y = this.sy(c.y);
-      const WN = Art.get('warn');
+      const WN = this.cb ? null : Art.get('warn');
       if (WN) { g.save(); g.globalAlpha = .55 + .3 * pul; g.drawImage(WN, x, y, cs, cs); g.restore(); if (!enemy) { g.fillStyle = 'rgba(56,189,248,.35)'; g.fillRect(x + 1, y + 1, cs - 2, cs - 2); } continue; }
+      if (this.cb) { // 色盲友善預警：敵方＝黃底黑框＋大叉；友方＝青底＋圓圈，且一律粗框閃爍
+        g.fillStyle = enemy ? `rgba(255,224,0,${.45 + .3 * pul})` : `rgba(34,211,238,${.3 + .25 * pul})`; g.fillRect(x + 1, y + 1, cs - 2, cs - 2);
+        g.strokeStyle = '#000'; g.lineWidth = Math.max(3, cs * .12); g.strokeRect(x + 2, y + 2, cs - 4, cs - 4);
+        g.strokeStyle = enemy ? '#fff' : '#fff'; g.lineWidth = Math.max(1.5, cs * .05); g.strokeRect(x + 2 + cs * .06, y + 2 + cs * .06, cs - 4 - cs * .12, cs - 4 - cs * .12);
+        g.strokeStyle = '#000'; g.lineWidth = Math.max(2, cs * .09); g.beginPath();
+        if (enemy) { g.moveTo(x + cs * .25, y + cs * .25); g.lineTo(x + cs * .75, y + cs * .75); g.moveTo(x + cs * .75, y + cs * .25); g.lineTo(x + cs * .25, y + cs * .75); } else { g.arc(x + cs / 2, y + cs / 2, cs * .22, 0, 6.3); }
+        g.stroke(); continue;
+      }
       g.fillStyle = `rgba(${col},${.22 + .22 * pul})`; g.fillRect(x + 1, y + 1, cs - 2, cs - 2);
       g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, cs - 4, cs - 4);
       g.save(); g.beginPath(); g.rect(x, y, cs, cs); g.clip(); g.strokeStyle = `rgba(${col},.35)`; g.lineWidth = cs * .08;
@@ -2196,7 +2230,7 @@ const R = {
       g.save(); g.strokeStyle = '#fde047'; g.lineWidth = Math.max(2, cs * .05); g.setLineDash([cs * .12, cs * .08]); g.lineDashOffset = -this.vt * 20;
       g.beginPath(); g.arc(cx, by, r * 1.32, 0, Math.PI * 2); g.stroke(); g.restore();
     }
-    const RB = Art.get(u.team === BLUE ? 'robot_blue' : 'robot_red');
+    const RB = this.robotImg(u.team);
     if (RB) {
       const fx0 = u.face.x, fy0 = u.face.y, row = Math.abs(fy0) >= Math.abs(fx0) ? (fy0 > 0 ? 0 : fy0 < 0 ? 3 : 0) : (fx0 < 0 ? 1 : 2);
       const fr = (mt >= 0 && mt < 1) ? 1 + Math.min(2, Math.floor(mt * 3)) : 0;
@@ -2230,7 +2264,7 @@ const R = {
     // 名牌與狀態
     g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
     const fs = Math.max(9, cs * .22); g.font = `800 ${fs}px sans-serif`;
-    const tag = u.isPlayer ? '你' : u.name;
+    const tag = (this.cb ? (u.team === BLUE ? '● ' : '▲ ') : '') + (u.isPlayer ? '你' : u.name);
     g.fillStyle = 'rgba(0,0,0,.55)'; const tw = g.measureText(tag).width + 8; rr(g, cx - tw / 2, cy + r * 1.05, tw, fs + 3, 4); g.fill();
     g.fillStyle = u.isPlayer ? '#fde047' : u.team === BLUE ? '#bfdbfe' : '#fecdd3'; g.fillText(tag, cx, cy + r * 1.05 + 1.5);
     if (u.team === p.team && !u.respawn) {
@@ -2531,7 +2565,7 @@ const UI = {
   drawMini() {
     const g = this.mg, s = this.ms, p = G.player; if (!g) return;
     g.clearRect(0, 0, G.W * s, G.H * s);
-    for (const c of G.cells) { if (c.wall) { g.fillStyle = '#334155'; g.fillRect(c.x * s, c.y * s, s + .3, s + .3); continue; } g.fillStyle = c.color === BLUE ? (c.base ? '#1e40af' : '#3b82f6') : c.color === RED ? (c.base ? '#9f1239' : '#f43f5e') : '#fbbf24'; g.fillRect(c.x * s, c.y * s, s + .3, s + .3); }
+    for (const c of G.cells) { if (c.wall) { g.fillStyle = '#334155'; g.fillRect(c.x * s, c.y * s, s + .3, s + .3); continue; } g.fillStyle = c.color === BLUE ? (c.base ? '#1e40af' : '#3b82f6') : c.color === RED ? (R.cb ? (c.base ? '#9a3412' : '#ea580c') : c.base ? '#9f1239' : '#f43f5e') : '#fbbf24'; g.fillRect(c.x * s, c.y * s, s + .3, s + .3); }
     for (const it of G.items) if (it.team === p.team) { g.fillStyle = Items.TYPES[it.type].c; g.fillRect((it.x - .5) * s, (it.y - .5) * s, Math.max(2.5, s * 1.4), Math.max(2.5, s * 1.4)); }
     for (const u of G.units) {
       if (u.team !== p.team && !Units.visible(u, p.team)) continue;
@@ -3142,6 +3176,10 @@ const Editor = {
   $('#btnPause').addEventListener('click', () => Game.togglePause());
   $('#btnMus').addEventListener('click', () => { Snd.init(); Game.toggleMusic(); });
   $('#btnSfx').addEventListener('click', () => { Snd.init(); Snd.sfxOn = !Snd.sfxOn; $('#btnSfx').classList.toggle('off', !Snd.sfxOn); });
+  { const setCb = on => { R.cb = on; try { localStorage.setItem('cc_cb', on ? '1' : '0'); } catch (e) {} $('#btnCb').textContent = '色盲友善：' + (on ? '開' : '關'); $('#btnCb').classList.toggle('on', on); if (R.spr) R.buildSprites(); };
+    let v = null; try { v = localStorage.getItem('cc_cb'); } catch (e) {} const q = new URLSearchParams(location.search).get('cb');
+    R.cb = q === '1' || (q !== '0' && v === '1'); $('#btnCb').textContent = '色盲友善：' + (R.cb ? '開' : '關');
+    $('#btnCb').addEventListener('click', () => setCb(!R.cb)); }
   $('#btnTSnd').addEventListener('click', () => {
     Snd.init(); const on = !(Snd.musicOn && Snd.sfxOn); Snd.musicOn = Snd.sfxOn = on;
     $('#btnTSnd').textContent = '聲音：' + (on ? '開' : '關'); $('#btnMus').classList.toggle('off', !on); $('#btnSfx').classList.toggle('off', !on);
