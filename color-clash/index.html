@@ -374,7 +374,9 @@ body.tut #btnTac,body.tut .khint{display:none}
       <div class="orow"><div class="opt-label">地形</div>
         <div class="seg" id="segTerr"><button data-v="wall" class="on">障礙物</button><button data-v="open">開闊</button><button data-v="custom">自訂</button></div></div>
       <div class="orow hidden" id="rowEdit"><div class="opt-label">地圖</div><div class="links"><button id="btnEdit">編輯自訂地圖</button></div></div>
-      <div class="orow"><div class="opt-label">題目</div>
+      <div class="orow"><div class="opt-label">玩法</div>
+        <div class="seg" id="segFun"><button data-v="0" class="on">答題對戰</button><button data-v="1">娛樂爆破（免答題）</button></div></div>
+      <div class="orow" id="rowSubj"><div class="opt-label">題目</div>
         <div class="seg" id="segSubj"><button data-v="sci" class="on">自然</button><button data-v="math">計算</button><button data-v="mix">混合</button></div></div>
       <div class="orow" id="rowBk"><div class="opt-label">冊次</div>
         <div class="seg" id="segBk"><button data-b="1">1冊</button><button data-b="2">2冊</button><button data-b="3">3冊</button><button data-b="4">4冊</button><button data-b="5">5冊</button><button data-b="6">6冊</button></div></div>
@@ -393,6 +395,7 @@ body.tut #btnTac,body.tut .khint{display:none}
     <div><h3>鎖定與答題</h3><p>點擊看得見的敵人即鎖定（對方無法移動），並立即出題。答對發射導彈，目標會被釘住直到導彈落地（可用護盾擋）；答錯或逾時則連對歸零並暴露 3 秒。誰先發射，誰就會打斷所有鎖定他的敵人。</p></div>
     <div><h3>被鎖定時</h3><p>只會收到警告，看不到是誰、在哪裡鎖定你。畫面下方會出題：答對解除一個鎖定，答錯對方立即開火。被多人鎖定時依序逐一作答。你也可以直接點敵人反鎖，搶先發射。電腦被你鎖定時同樣可能答對解鎖。</p></div>
     <div><h3>起飛</h3><p>按「起飛」或空白鍵，朝目前方向（或按住的方向）瞬間衝 3 格，冷卻 20 秒。不會無敵，被鎖定時不能起飛，碰到邊界或其他人會提早停下。</p></div>
+    <div><h3>娛樂爆破（免答題）</h3><p>標題選「娛樂爆破」：完全不用答題。點敵人鎖定約 1 秒後，飛彈會落在他<b>當時的位置</b>，並先畫出紅色預警格倒數。被鎖定的人只要<b>走出預警格</b>或按<b>起飛</b>就能躲開；被炸到會鎖在基地 10 秒，重生後 1.5 秒無敵。武器：普攻 2×2、九宮格、大十字、一字爆（橫或直）。此模式不計入每日場數與經驗。</p></div>
     <div><h3>導彈</h3><p>① 單點：1 格、無預警、冷卻 3 秒　② 十字：5 格、預警 1 秒、冷卻 6 秒　③ 九宮：3×3、預警 3 秒、冷卻 10 秒　④ 直線：佔塔限定。沒打中人會額外冷卻。連對每次減冷卻 10%，最多減半。</p></div>
     <div><h3>陣亡與重生</h3><p>被導彈或地雷擊倒會回到基地，連續答對 3 題（每題 10 秒）才能離開。</p></div>
     <div><h3>戰術（隊長）</h3><p>按「戰術」或 T 開啟輪盤。隊友會依「默契值」決定是否執行。開戰前 10 秒可以反覆選擇，以最後一次為準。</p></div>
@@ -462,6 +465,14 @@ const CFG = {
     nine:   { name: '九宮彈', short: '九宮', warn: 3, cd: 10, miss: 8, shape: [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]] },
     line:   { name: '直線彈', short: '直線', warn: 2, cd: 8,  miss: 6, shape: [[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0]], towerOnly: true },
   },
+  // 娛樂爆破（不答題）：鎖定後飛彈固定落點，預警格倒數，走位或起飛閃躲
+  FUN_MISSILES: {
+    single: { name: '普攻', short: '2×2', warn: 1.0, cd: 3,  miss: 1, shape: [[0,0],[1,0],[0,1],[1,1]] },
+    nine:   { name: '九宮格', short: '九宮', warn: 1.6, cd: 9,  miss: 2, shape: [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]] },
+    cross:  { name: '大十字', short: '十字', warn: 1.4, cd: 7,  miss: 2, shape: [[0,0],[1,0],[2,0],[-1,0],[-2,0],[0,1],[0,2],[0,-1],[0,-2]] },
+    line:   { name: '一字爆', short: '一字', warn: 1.2, cd: 8,  miss: 2, shape: [[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0]] },
+  },
+  FUN_LOCK: 1.0, FUN_RESPAWN: 10, FUN_INVULN: 1.5, FUN_RANGE: 12, FUN_AI_DODGE: 0.75,
   SINGLE_FLIGHT: [0.25, 0.03, 0.5],      // 單點彈直射飛行時間：基礎、每格增加、上限（無預警）
   MISSILE_RISE: 0.45, MISSILE_DROP: 0.5,  // 有預警導彈：升空秒數、俯衝秒數
   LAUNCH_MARK: 2.2,
@@ -513,8 +524,8 @@ if (CC_ME.from) { const bl = $('.backlink'); bl.textContent = '✕ 關閉'; bl.a
 /* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天 3 場，規則同大魔王），結束後回報勝負領經驗 */
 const CC_GATE = { busy: false, counted: false, id: 0, cb: null };
 const CC_SRV = { easy: 'easy', normal: 'norm', hard: 'norm', hell: 'hard' };
-function ccGate(run) {
-  if (!CC_ME.from) { CC_GATE.counted = false; run(); return; }
+function ccGate(run, skip) {
+  if (skip || !CC_ME.from) { CC_GATE.counted = false; run(); return; }
   if (CC_GATE.busy) return;
   const id = ++CC_GATE.id; CC_GATE.busy = true;
   CC_GATE.cb = (ok, msg) => { CC_GATE.busy = false; if (!ok) { UI.toast(msg || '今天的場數已經用完了。', 'r'); return; } CC_GATE.counted = true; run(); };
@@ -530,6 +541,7 @@ window.addEventListener('message', e => {
 const BLUE = 0, RED = 1, NEUTRAL = 2;
 const TEAM = ['藍', '紅'];
 const W_LIST = ['single', 'cross', 'nine', 'line'];
+const MD = w => (G.fun ? CFG.FUN_MISSILES : CFG.MISSILES)[w];
 const U = {
   rand: (a, b) => a + Math.random() * (b - a),
   ri: (a, b) => Math.floor(a + Math.random() * (b - a + 1)),
@@ -850,7 +862,7 @@ const Units = {
     if (u.trailUntil > n && u.trailX === u.x && u.trailY === u.y) return true;
     return false;
   },
-  frozen(u) { for (const o of G.units) if (o.lock && o.lock.target === u) return true; return Missiles.pinned(u); },
+  frozen(u) { if (G.fun) return Missiles.pinned(u); for (const o of G.units) if (o.lock && o.lock.target === u) return true; return Missiles.pinned(u); },
   dashReady(u) { return G.now >= (u.dashAt || 0); },
   dash(u, dx, dy) {
     if (G.phase !== 'play' || u.respawn || this.frozen(u) || !this.dashReady(u)) return false;
@@ -913,7 +925,7 @@ const Units = {
     Items.stepMine(u);
   },
   leaveBase(u) {
-    u.respawn = null; u.arriveT = G.now; u.nextMoveT = G.now;
+    u.respawn = null; u.arriveT = G.now; u.nextMoveT = G.now; if (G.fun) u.invUntil = G.now + CFG.FUN_INVULN;
     FX.ring(u.x + .5, u.y + .5, u.team === BLUE ? '#60a5fa' : '#fb7185', 1.6, .6);
     if (u.team === G.player.team) Snd.play('respawn', u.isPlayer ? 1 : .4);
     if (u.isPlayer) { UI.toast('重生完成！重返戰場', 'b'); Input.held = []; Input.touchDir = null; Input.queued = null; G.aim = null; }
@@ -942,6 +954,13 @@ const Locks = {
   start(u, t, extra = {}) {
     u.lock = Object.assign({ target: t, start: G.now }, extra);
     const bk = Items.has(u, 'book'); u.lock.book = bk;
+    if (G.fun) {
+      let lt = CFG.FUN_LOCK; if (!u.isPlayer) lt = Math.max(.6, U.rand(AIP(u.team).fireMin, AIP(u.team).fireMax) * .25);
+      u.lock.fun = 1; u.lock.fireAt = G.now + lt * (bk ? .6 : 1);
+      if (u.team === G.player.team || t.isPlayer) Snd.play('lock', u.isPlayer ? 1 : .5);
+      if (t.isPlayer) { Snd.play('alarm'); UI.toast('⚠ 你被鎖定了！看紅色預警格，移動或按起飛逃開', 'r'); if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} }
+      return;
+    }
     if (!t.isPlayer) { const P = AIP(t.team); u.lock.escAt = G.now + U.rand(P.fireMin, P.fireMax) * (bk ? .6 : .9); u.lock.escOk = Math.random() < P.success * .45 * (bk ? .6 : 1); }
     if (u.team === G.player.team || t.isPlayer) Snd.play('lock', u.isPlayer ? 1 : .5);
     if (t.isPlayer) { Snd.play('alarm'); UI.toast('⚠ 你被鎖定了！答對題目即可解除', 'r'); }
@@ -969,6 +988,15 @@ const Locks = {
       const L = u.lock; if (!L) continue;
       const t = L.target;
       if (!t || t.respawn) { this.release(u); continue; }
+      if (L.fun) {
+        if (!Units.visible(t, u.team) || U.man(t, u) > CFG.FUN_RANGE) { this.release(u); if (u.isPlayer) UI.toast('目標脫離，鎖定中斷'); continue; }
+        if (G.now >= L.fireAt) {
+          const w = u.isPlayer ? (Missiles.ready(u, G.selW) ? G.selW : W_LIST.find(x => Missiles.ready(u, x))) : (L.w && Missiles.ready(u, L.w) ? L.w : W_LIST.find(x => Missiles.ready(u, x)));
+          this.release(u);
+          if (w) Missiles.fire(u, w, t.x, t.y); else if (u.isPlayer) UI.toast('導彈冷卻中');
+        }
+        continue;
+      }
       if (L.escOk && G.now >= L.escAt) {   // 目標答題解鎖
         this.release(u);
         if (Units.visible(t, G.player.team) || t.team === G.player.team) FX.text(t.x + .5, t.y - .2, '答對解鎖！', '#86efac');
@@ -989,7 +1017,8 @@ const Locks = {
 const Missiles = {
   dz: [new Set(), new Set()],
   available(u, w) {
-    const d = CFG.MISSILES[w];
+    if (G.fun) return true;
+    const d = MD(w);
     if (d.towerOnly && !Tower.holds(u.team)) return false;
     if (w === 'nine' && G.towerMode && CFG.NINE_TOWER_ONLY_IN_TOWER_MODE && !Tower.holds(u.team)) return false;
     return true;
@@ -999,17 +1028,18 @@ const Missiles = {
   pinned(u) { for (const m of G.missiles) if (!m.landed && m.pin === u) return true; return false; },
   cdMult(u) { return (1 - CFG.STREAK_CD_CUT * Math.min(u.streak, CFG.STREAK_MAX)) * (Tower.holds(u.team) ? 1 - CFG.TOWER_CD_CUT : 1); },
   fire(u, w, tx, ty) {
-    Locks.interruptLockersOf(u);   // 先發射者打斷所有鎖定它的敵人
+    if (!G.fun) Locks.interruptLockersOf(u);   // 先發射者打斷所有鎖定它的敵人
     if (G.tut && u.isPlayer) G.tut.fired = w;
-    const d = CFG.MISSILES[w];
+    const d = MD(w);
     if (u.free[w]) { u.free[w] = false; u.cd[w] = G.now; } else u.cd[w] = G.now + d.cd * this.cdMult(u);
     Units.reveal(u, CFG.ATTACK_REVEAL);
     let blocked = false;
-    if (w === 'single') { const hw = MapMod.firstWall(u.x, u.y, tx, ty); if (hw) { tx = hw.px; ty = hw.py; blocked = true; } }
-    const cells = d.shape.map(([dx, dy]) => MapMod.cell(tx + dx, ty + dy)).filter(Boolean);
+    if (w === 'single' && !G.fun) { const hw = MapMod.firstWall(u.x, u.y, tx, ty); if (hw) { tx = hw.px; ty = hw.py; blocked = true; } }
+    const vert = G.fun && w === 'line' && Math.random() < .5;
+    const cells = d.shape.map(([dx, dy]) => vert ? MapMod.cell(tx + dy, ty + dx) : MapMod.cell(tx + dx, ty + dy)).filter(Boolean);
     const dist = Math.hypot(tx - u.x, ty - u.y), SF = CFG.SINGLE_FLIGHT;
     const flight = d.warn || Math.min(SF[2], SF[0] + dist * SF[1]);
-    const tgt = blocked ? null : Units.at(tx, ty), pin = CFG.PIN_TARGET_UNTIL_LAND && tgt && tgt.team !== u.team ? tgt : null;
+    const tgt = blocked ? null : Units.at(tx, ty), pin = !G.fun && CFG.PIN_TARGET_UNTIL_LAND && tgt && tgt.team !== u.team ? tgt : null;
     const m = { team: u.team, owner: u, w, cells, tx, ty, sx: u.x, sy: u.y, pin, fireAt: G.now, landAt: G.now + flight, smokeT: 0 };
     G.missiles.push(m);
     if (blocked && (u.isPlayer || Units.visible(u, G.player.team))) { FX.text(tx + .5, ty - .1, '被牆擋下！', '#cbd5e1'); if (u.isPlayer) UI.toast('單點彈是直射，被牆擋住了。牆後的敵人請用十字／九宮（弧線）', 'r'); }
@@ -1034,12 +1064,12 @@ const Missiles = {
       if (pp.vis) { m.smokeT -= 1 / 60; if (m.smokeT <= 0) { m.smokeT = .025; FX.smoke(pp.x - Math.cos(pp.ang) * .25, pp.y - Math.sin(pp.ang) * .25); if (Math.random() < .5) FX.burst(pp.x - Math.cos(pp.ang) * .3, pp.y - Math.sin(pp.ang) * .3, '#ffb648', 1, 1, .05, .25); } }
       const total = m.landAt - m.fireAt;
       if (total > .8 && !m.whistled && left <= CFG.MISSILE_DROP) { m.whistled = true; Snd.play('whistle', Game.nearVol(m.tx, m.ty)); }
-      if (CFG.MISSILES[m.w].warn > 0 && left > 0 && Math.floor(left * 2) !== m.lastB) { m.lastB = Math.floor(left * 2); Snd.play('warn', Game.nearVol(m.tx, m.ty) * .6); }
+      if (MD(m.w).warn > 0 && left > 0 && Math.floor(left * 2) !== m.lastB) { m.lastB = Math.floor(left * 2); Snd.play('warn', Game.nearVol(m.tx, m.ty) * .6); }
       if (G.now >= m.landAt) this.land(m);
     }
     G.missiles = G.missiles.filter(m => !m.landed);
     this.dz = [new Set(), new Set()];
-    for (const m of G.missiles) if (CFG.MISSILES[m.w].warn > 0) for (const c of m.cells) this.dz[1 - m.team].add(c.y * G.W + c.x);
+    for (const m of G.missiles) if (MD(m.w).warn > 0) for (const c of m.cells) this.dz[1 - m.team].add(c.y * G.W + c.x);
   },
   // 飛彈在世界座標中的位置（格為單位，含飛行高度）
   pos(m) {
@@ -1059,13 +1089,13 @@ const Missiles = {
   },
   land(m) {
     m.landed = true;
-    const d = CFG.MISSILES[m.w]; let hit = 0, blocked = 0;
+    const d = MD(m.w); let hit = 0, blocked = 0;
     const col = m.team === BLUE ? '#60a5fa' : '#fb7185';
     const victims = [];
     for (const c of m.cells) {
       if (Items.shielded(c.x, c.y, 1 - m.team)) { blocked++; FX.ring(c.x + .5, c.y + .5, '#a5f3fc', .8, .4); continue; }
       const v = Units.at(c.x, c.y);
-      if (v && v.team !== m.team && !v.respawn) victims.push(v);
+      if (v && v.team !== m.team && !v.respawn) { if (v.invUntil > G.now) FX.text(v.x + .5, v.y - .1, '無敵', '#a5f3fc'); else victims.push(v); }
       if (!c.base && !c.tower && (CFG.MISS_STILL_RECOLORS || victims.length)) {
         if (MapMod.setColor(c, m.team, m.owner)) {}
       }
@@ -1191,7 +1221,7 @@ const Combat = {
     Locks.release(u);
     for (const o of Locks.lockersOf(u)) Locks.release(o);   // 目標被擊倒：鎖定與作答取消，不計懲罰
     for (const T of G.teams) if (T.focus === u) T.focus = null;
-    if (killer && !killer.isPlayer && killer.team !== u.team) Items.luck(killer);
+    if (killer && (!killer.isPlayer || G.fun) && killer.team !== u.team) Items.luck(killer);
     const sp = Units.baseCell(u.team);
     Units.place(u, sp.x, sp.y);
     u.wingUntil = 0;
@@ -1203,11 +1233,12 @@ const Combat = {
       if (u.isPlayer) { UI.toast('復活幣發動！馬上重生，不用答題', 'g'); Input.held = []; Input.touchDir = null; Input.queued = null; G.aim = null; R.shake = 8; }
       return;
     }
-    u.respawn = { count: 0, nextQ: G.now + U.rand(...AIP(u.team).respawnQ) };
+    u.respawn = G.fun ? { count: 0, fun: 1, until: G.now + CFG.FUN_RESPAWN } : { count: 0, nextQ: G.now + U.rand(...AIP(u.team).respawnQ) };
     u.trailUntil = 0; u.revealUntil = 0; u.slowUntil = 0; u.jamUntil = 0; u.goal = -1;
     FX.ring(sp.x + .5, sp.y + .5, col, 1.4, .6);
     if (u.isPlayer) {
       Snd.play('death'); R.shake = 14;
+      if (G.fun) { UI.toast(`你被炸到了！鎖在基地 ${CFG.FUN_RESPAWN} 秒`, 'r'); if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} return; }
       UI.toast(`你被擊倒了（${cause}）！答對 ${CFG.RESPAWN_NEED} 題即可重生`, 'r');
       Quiz.open('respawn', CFG.QUIZ_RESPAWN_TIME);
     }
@@ -1248,8 +1279,8 @@ const Mechs = {
     if (u.isPlayer && u.cd[G.selW] > G.now) pick = G.selW;
     if (!pick) { let bt = 0; for (const w of avail) if (u.cd[w] - G.now > bt) { bt = u.cd[w] - G.now; pick = w; } }
     let msg;
-    if (pick) { u.cd[pick] = G.now; msg = `${CFG.MISSILES[pick].name} 冷卻重置`; }
-    else { const w = u.isPlayer ? G.selW : U.pick(avail); u.free[w] = true; msg = `${CFG.MISSILES[w].name} 下一發免冷卻`; }
+    if (pick) { u.cd[pick] = G.now; msg = `${MD(pick).name} 冷卻重置`; }
+    else { const w = u.isPlayer ? G.selW : U.pick(avail); u.free[w] = true; msg = `${MD(w).name} 下一發免冷卻`; }
     FX.ring(s.x + .5, s.y + .5, '#4ade80', 1.8, .7); FX.burst(s.x + .5, s.y + .5, '#86efac', 18, 3, .08, .9);
     if (u.team === G.player.team) { FX.text(s.x + .5, s.y - .1, '能量補充！', '#86efac'); Snd.play('spring', u.isPlayer ? 1 : .4); }
     if (u.isPlayer) UI.toast('⛲ ' + msg, 'g');
@@ -1578,6 +1609,7 @@ const AI = {
     for (const u of G.units) {
       if (u.isPlayer) continue;
       if (u.respawn) {
+        if (u.respawn.fun) { if (G.now >= u.respawn.until) Units.leaveBase(u); continue; }
         if (G.now >= u.respawn.nextQ) {
           if (Math.random() < AIP(u.team).respawnSuccess) u.respawn.count++;
           u.respawn.nextQ = G.now + U.rand(...AIP(u.team).respawnQ);
@@ -1585,8 +1617,8 @@ const AI = {
         }
         continue;
       }
-      if (u.lock && G.now >= u.lock.fireAt) this.resolveFire(u);
-      if (Units.dashReady(u) && !Units.frozen(u) && Missiles.dz[u.team].has(u.y * G.W + u.x) && Math.random() < AIP(u.team).dodge) {
+      if (u.lock && !u.lock.fun && G.now >= u.lock.fireAt) this.resolveFire(u);
+      if (Units.dashReady(u) && !Units.frozen(u) && Missiles.dz[u.team].has(u.y * G.W + u.x) && Math.random() < AIP(u.team).dodge * (G.fun ? CFG.FUN_AI_DODGE * .5 : 1)) {
         const dirs = U.shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]);
         for (const [dx, dy] of dirs) { const tx = u.x + dx * CFG.DASH_CELLS, ty = u.y + dy * CFG.DASH_CELLS; if (MapMod.inb(tx, ty) && !MapMod.cell(tx, ty).wall && !Missiles.dz[u.team].has(ty * G.W + tx) && Units.dash(u, dx, dy)) break; }
       }
@@ -1621,7 +1653,7 @@ const AI = {
   },
   step(u) {
     const danger = Missiles.dz[u.team], here = u.y * G.W + u.x, cur = G.cells[here];
-    if (danger.has(here) && Math.random() < AIP(u.team).dodge) return this.bfs(u, c => !danger.has(c.y * G.W + c.x), { allowHaz: true });
+    if (danger.has(here) && Math.random() < AIP(u.team).dodge * (G.fun ? CFG.FUN_AI_DODGE : 1)) return this.bfs(u, c => !danger.has(c.y * G.W + c.x), { allowHaz: true });
     if (u.lock) return null;
     const T = G.teams[u.team], tac = Tactics.activeFor(u), ed = u.team === BLUE ? -1 : 1, avoid = danger;
     const own = c => c.color === u.team;
@@ -2023,7 +2055,7 @@ const R = {
     g.restore();
   },
   drawWarn(m) {
-    const g = this.g, cs = this.cs, left = m.landAt - G.now; if (left <= 0 || CFG.MISSILES[m.w].warn === 0) return;
+    const g = this.g, cs = this.cs, left = m.landAt - G.now; if (left <= 0 || MD(m.w).warn === 0) return;
     const enemy = m.team !== G.player.team, col = enemy ? '255,72,48' : '56,189,248';
     const pul = .5 + .5 * Math.sin(this.vt * (left < 1 ? 22 : 12));
     g.save();
@@ -2038,7 +2070,7 @@ const R = {
       for (let k = -cs; k < cs * 2; k += cs * .35) { g.beginPath(); g.moveTo(x + k + off, y); g.lineTo(x + k + off - cs, y + cs); g.stroke(); }
       g.restore();
     }
-    const cx = this.sx(m.tx) + cs / 2, cy = this.sy(m.ty) + cs / 2, tot = CFG.MISSILES[m.w].warn;
+    const cx = this.sx(m.tx) + cs / 2, cy = this.sy(m.ty) + cs / 2, tot = MD(m.w).warn;
     g.strokeStyle = `rgba(${col},1)`; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, cs * (.3 + 1.2 * left / tot), 0, Math.PI * 2); g.stroke();
     g.font = `900 ${cs * .55}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#fff'; g.shadowColor = `rgb(${col})`; g.shadowBlur = 10; g.fillText(left.toFixed(1), cx, cy);
@@ -2191,8 +2223,8 @@ const R = {
       g.fillText(vis ? '◉暴露' : '◌隱形', cx, by - r * 1.4);
     }
     if (u.respawn && u.team === p.team) {
-      g.strokeStyle = '#fde047'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r * 1.25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u.respawn.count / CFG.RESPAWN_NEED); g.stroke();
-      g.fillStyle = '#fde047'; g.font = `900 ${Math.max(9, cs * .22)}px sans-serif`; g.textBaseline = 'bottom'; g.fillText(`重生 ${u.respawn.count}/${CFG.RESPAWN_NEED}`, cx, by - r * 1.4);
+      g.strokeStyle = '#fde047'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r * 1.25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (u.respawn.fun ? 1 - Math.max(0, u.respawn.until - G.now) / CFG.FUN_RESPAWN : u.respawn.count / CFG.RESPAWN_NEED)); g.stroke();
+      g.fillStyle = '#fde047'; g.font = `900 ${Math.max(9, cs * .22)}px sans-serif`; g.textBaseline = 'bottom'; g.fillText(u.respawn.fun ? `重生 ${Math.ceil(Math.max(0, u.respawn.until - G.now))}s` : `重生 ${u.respawn.count}/${CFG.RESPAWN_NEED}`, cx, by - r * 1.4);
     }
     if (u.slowUntil > G.now && (u.team === p.team || Units.visible(u, p.team))) { g.fillStyle = '#a5f3fc'; g.font = `900 ${cs * .26}px sans-serif`; g.textBaseline = 'middle'; g.fillText('❄', cx + r * 1.1, by - r * .6); }
     g.restore();
@@ -2309,14 +2341,15 @@ const UI = {
     if (Art.get('go') && !$('#goImg').src) $('#goImg').src = Art.get('go').src;
   },
   goFlash() { const e = $('#goImg'); if (!e.src) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
+  mbHtml(b, i, d) { b.innerHTML = `<span class="mk">${i + 1}</span>${ICON.pat(d.shape)}<span class="mn">${d.short}</span><span class="tw hidden">需佔塔</span><span class="free hidden">免冷卻</span><span class="cdv"></span>`; },
   init() {
     const e = this.el;
     ['scB', 'scR', 'pcB', 'pcR', 'tugB', 'timer', 'chStreak', 'chLock', 'tacName', 'tacG', 'tacSub', 'tacCap', 'rapFill', 'rapVal', 'qbar', 'qfill', 'qBody', 'qLabel', 'qText', 'qOpts', 'dockIdle', 'toasts', 'wheel', 'items', 'pas', 'btnTac']
       .forEach(id => e[id] = document.getElementById(id));
     const mg = $('#mgrid');
     W_LIST.forEach((w, i) => {
-      const d = CFG.MISSILES[w], b = document.createElement('button');
-      b.className = 'mbtn'; b.innerHTML = `<span class="mk">${i + 1}</span>${ICON.pat(d.shape)}<span class="mn">${d.short}</span><span class="tw hidden">需佔塔</span><span class="free hidden">免冷卻</span><span class="cdv"></span>`;
+      const d = MD(w), b = document.createElement('button');
+      b.className = 'mbtn'; this.mbHtml(b, i, d);
       b.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); Game.selectWeapon(w); });
       mg.appendChild(b); this.mb[w] = b;
     });
@@ -2334,7 +2367,8 @@ const UI = {
     e.chLock.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); Game.lockNearest(); });
   },
   setup() {
-    this.mb.line.style.display = G.towerMode ? '' : 'none';
+    W_LIST.forEach((w, i) => this.mbHtml(this.mb[w], i, MD(w)));
+    this.mb.line.style.display = (G.towerMode || G.fun) ? '' : 'none';
     this.el.tacCap.textContent = G.teamSize > 1 ? '隊長：你' : '1v1 無隊友';
     this.last = {}; this.showQuiz(); this.el.toasts.innerHTML = '';
   },
@@ -2364,7 +2398,7 @@ const UI = {
   },
   quizLabel() {
     const q = Quiz.cur; if (!q) return;
-    if (q.kind === 'fire') { const t = G.player.lock && G.player.lock.target; this.el.qLabel.textContent = `🎯 ${t ? t.name : ''} · 發射 ${CFG.MISSILES[G.selW].name}`; }
+    if (q.kind === 'fire') { const t = G.player.lock && G.player.lock.target; this.el.qLabel.textContent = `🎯 ${t ? t.name : ''} · 發射 ${MD(G.selW).name}`; }
     else if (q.kind === 'escape') { const n = Locks.lockersOf(G.player).length; this.el.qLabel.textContent = `🛡 被鎖定！答對解除（${n} 個鎖定）`; }
     else this.el.qLabel.textContent = `💀 重生測驗 ${G.player.respawn ? G.player.respawn.count : 0}/${CFG.RESPAWN_NEED}`;
   },
@@ -2393,7 +2427,7 @@ const UI = {
     this.set('lk', lt + lc, () => { e.chLock.textContent = lt; e.chLock.className = 'chip ' + lc; });
     // 導彈按鈕
     for (const w of W_LIST) {
-      const b = this.mb[w], av = Missiles.available(p, w), cdl = Math.max(0, p.cd[w] - G.now), d = CFG.MISSILES[w];
+      const b = this.mb[w], av = Missiles.available(p, w), cdl = Math.max(0, p.cd[w] - G.now), d = MD(w);
       const key = `${av}|${Math.ceil(cdl * 10)}|${G.selW === w}|${!!p.free[w]}`;
       if (this.last['m' + w] === key) continue; this.last['m' + w] = key;
       b.classList.toggle('na', !av); b.classList.toggle('ready', av && cdl <= 0); b.classList.toggle('sel', G.selW === w);
@@ -2427,8 +2461,8 @@ const UI = {
       let html;
       if (G.phase === 'prematch') html = '⏳ 開戰倒數中 · 點左側<b>「戰術」</b>選開場戰術';
       else if (G.aim) html = G.aim.t === 'paint' ? '🎨 <b>點擊地圖</b>選擇染色彈的 3×3 區域（最遠 6 格・Esc 取消）' : '⚡ <b>點擊地圖</b>選擇干擾彈的 3×3 區域（Esc 取消）';
-      else if (p.respawn) html = '重生中…';
-      else html = `<span class="st ${vis ? 'exp' : 'hid'}">${vis ? '◉ 你目前暴露中' : '◌ 你目前隱形'}</span><span>點擊<b>看得到的敵人</b>鎖定出題</span>`;
+      else if (p.respawn) html = p.respawn.fun ? `💀 基地鎖定中 <b>${Math.ceil(Math.max(0, p.respawn.until - G.now))}</b> 秒` : '重生中…';
+      else html = `<span class="st ${vis ? 'exp' : 'hid'}">${vis ? '◉ 你目前暴露中' : '◌ 你目前隱形'}</span><span>${G.fun ? '點擊<b>看得到的敵人</b>鎖定・飛彈落點會預警' : '點擊<b>看得到的敵人</b>鎖定出題'}</span>`;
       this.set('idle', html, v => e.dockIdle.innerHTML = v);
     }
     // 小地圖
@@ -2525,7 +2559,7 @@ const Tut = {
   wOk(w) {
     const T = G.tut, p = G.player; if (p.stats.kills <= T.k0) return false;
     if (T.fired === w) return true;
-    UI.toast(`這關要用${CFG.MISSILES[w].name}才算過關，再來一次`, 'r');
+    UI.toast(`這關要用${MD(w).name}才算過關，再來一次`, 'r');
     for (const k in p.cd) p.cd[k] = 0; T.fired = null; T.k0 = p.stats.kills; this.putFoe(3, true); return false;
   },
   goto(i) {
@@ -2647,10 +2681,10 @@ const Input = {
 const Game = {
   lastTs: 0,
   nearVol(x, y) { const p = G.player; if (!p) return 1; const d = Math.abs(p.y - y) + Math.abs(p.x - x) * .5; return U.clamp(1 - d / 9, .08, 1); },
-  start(mode, dur, diff = 'normal', subj = 'sci', tut = false, terrain = 'wall') {
+  start(mode, dur, diff = 'normal', subj = 'sci', tut = false, terrain = 'wall', fun = false) {
     Snd.init(); G.subj = subj; G.bks = CC_BKS.slice(); Quiz._bq = null; Quiz.recentB = []; Quiz.recent = []; Quiz.pend = null; Quiz.cur = null; G.tut = tut ? { step: -1, moves: 0 } : null; document.body.classList.toggle('tut', !!tut); $('#tutBox').classList.toggle('hidden', !tut);
     Object.assign(G, { mode, teamSize: mode, duration: dur, diff, W: CFG.MAP_W, H: CFG.MAP_H[mode], towerMode: mode >= 3, terrain: tut ? 'open' : terrain, seed: 100000 + Math.floor(Math.random() * 900000), now: 0, phase: 'prematch', paused: false,
-      missiles: [], mines: [], items: [], shields: [], tickAcc: 0, lastBeep: -1, aim: null, selW: 'single' });
+      missiles: [], mines: [], items: [], shields: [], tickAcc: 0, lastBeep: -1, aim: null, selW: 'single', fun: !!fun && !tut });
     G.prematchEnd = tut ? 1.2 : CFG.PREMATCH;
     FX.clear(); MapMod.build(); Tower.reset(); Mechs.reset();
     G.teams = [0, 1].map(id => ({ id, rapport: CFG.RAPPORT_INIT, tactic: null, pending: null, tacticCd: {}, focus: null, ignore: 0, itemT: 0, thinkAt: U.rand(2, 7), seen: {}, lastRes: null }));
@@ -2663,7 +2697,8 @@ const Game = {
     ['title', 'result', 'pauseOv', 'help'].forEach(id => $('#' + id).classList.add('hidden'));
     UI.setup(); R.resize(); R.inset = 0; R.camY = R.targetCam(G.player.y);
     Music.start('battle');
-    if (!tut) UI.toast(`開戰前 10 秒：可選擇戰術${G.cells.some(c => c.wall) ? '　·　地圖種子 ' + G.seed : ''}`, 'g');
+    if (!tut && G.fun) UI.toast('💥 娛樂爆破：不用答題！被鎖定後看紅色預警格，走位或按起飛逃開', 'g');
+    else if (!tut) UI.toast(`開戰前 10 秒：可選擇戰術${G.cells.some(c => c.wall) ? '　·　地圖種子 ' + G.seed : ''}`, 'g');
   },
   begin() {
     G.phase = 'play'; G.playStart = G.now; G.endAt = G.now + G.duration;
@@ -2754,6 +2789,12 @@ const Game = {
   lockTarget(t) {
     const p = G.player;
     if (p.respawn) { UI.toast('重生中，無法鎖定'); return; }
+    if (G.fun) {
+      if (p.lock) { if (p.lock.target === t) return; Locks.release(p); }
+      if (!Missiles.anyReady(p)) { UI.toast('所有導彈冷卻中'); Snd.play('deny'); return; }
+      if (!Missiles.ready(p, G.selW)) G.selW = W_LIST.find(w => Missiles.ready(p, w));
+      Locks.start(p, t); G.teams[p.team].focus = t; FX.ring(t.x + .5, t.y + .5, '#ff2d4a', 1.2, .4); return;
+    }
     if (Quiz.cur && Quiz.cur.kind === 'escape') Quiz.close();
     if (p.lock) { if (p.lock.target === t) return; if (Quiz.cur && Quiz.cur.kind === 'fire') { UI.toast('作答中無法切換目標（Esc 放棄＝答錯）'); Snd.play('deny'); return; } Locks.release(p); }
     if (!Missiles.anyReady(p)) { UI.toast('所有導彈冷卻中'); Snd.play('deny'); return; }
@@ -2767,9 +2808,9 @@ const Game = {
     const p = G.player; if (!p || !['play', 'prematch'].includes(G.phase)) return;
     if (UI.wheelOpen()) return;
     if (!Missiles.available(p, w)) { UI.toast(G.towerMode ? '需佔領中央塔才能使用' : '此模式無法使用'); Snd.play('deny'); return; }
-    if (p.cd[w] > G.now) { UI.toast(`${CFG.MISSILES[w].name}冷卻中，請改用其他導彈`); Snd.play('deny'); return; }
+    if (p.cd[w] > G.now) { UI.toast(`${MD(w).name}冷卻中，請改用其他導彈`); Snd.play('deny'); return; }
     G.selW = w; Snd.play('click');
-    if (p.lock && !Quiz.cur) Quiz.openFire();
+    if (p.lock && !Quiz.cur && !G.fun) Quiz.openFire();
   },
   playerFireSuccess() {
     const p = G.player, L = p.lock; if (!L) { Quiz.close(); return; }
@@ -2790,13 +2831,13 @@ const Game = {
   playerDash() {
     const p = G.player; if (!p || G.phase !== 'play') return;
     if (p.respawn) return;
-    if (Units.frozen(p)) { UI.toast('被鎖定中無法起飛，先答題解鎖'); Snd.play('deny'); return; }
+    if (Units.frozen(p)) { UI.toast(G.fun ? '被飛彈釘住無法起飛' : '被鎖定中無法起飛，先答題解鎖'); Snd.play('deny'); return; }
     if (!Units.dashReady(p)) { UI.toast(`起飛冷卻中（${Math.ceil(p.dashAt - G.now)} 秒）`); Snd.play('deny'); return; }
     const d = Input.dir(); const v = d ? { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d] : null;
     if (!Units.dash(p, v && v[0], v && v[1])) { UI.toast('前方沒有空間起飛'); Snd.play('deny'); }
   },
   escapeCheck() {
-    const p = G.player; if (!p || p.respawn || Quiz.cur || G.phase !== 'play') return;
+    const p = G.player; if (!p || p.respawn || Quiz.cur || G.phase !== 'play' || G.fun) return;
     const L = Locks.lockersOf(p).filter(o => o.team !== p.team && G.now - o.lock.start >= CFG.ESCAPE_DELAY);
     if (L.length) Quiz.open('escape', L.some(o => o.lock.book) ? CFG.BOOK_ESC : CFG.ESCAPE_TIME);
   },
@@ -2995,9 +3036,9 @@ const Editor = {
 (function boot() {
   R.init(); UI.init(); Input.init(); Art.load(); Editor.init();
   try { const d = Editor.dec(localStorage.getItem('cc_custom')); if (d) { const l = []; d.w.forEach((v, i) => { if (v) l.push(i); }); G.custom = { H: d.H, walls: l }; } } catch (e) {}
-  let mode = 3, dur = 300, diff = 'normal', subj = 'sci', terr = 'wall';
+  let mode = 3, dur = 300, diff = 'normal', subj = 'sci', terr = 'wall', fun = false;
   window.CC_BKS = (() => { try { const a = JSON.parse(localStorage.getItem('cc_bks')); if (Array.isArray(a) && a.length) return a.filter(n => n >= 1 && n <= 6); } catch (e) {} return [1,2,3,4,5,6]; })();
-  const bkUI = () => { $('#segBk').querySelectorAll('button').forEach(b => b.classList.toggle('on', CC_BKS.includes(+b.dataset.b))); $('#rowBk').style.display = subj === 'math' ? 'none' : ''; };
+  const bkUI = () => { $('#segBk').querySelectorAll('button').forEach(b => b.classList.toggle('on', CC_BKS.includes(+b.dataset.b))); $('#rowBk').style.display = (subj === 'math' || fun) ? 'none' : ''; $('#rowSubj').style.display = fun ? 'none' : ''; };
   $('#segBk').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     Snd.init(); Snd.play('click'); const n = +b.dataset.b, i = CC_BKS.indexOf(n);
     if (i >= 0) { if (CC_BKS.length > 1) CC_BKS.splice(i, 1); } else { CC_BKS.push(n); CC_BKS.sort(); }
@@ -3008,15 +3049,15 @@ const Editor = {
     Snd.init(); if (!Music.kind) Music.start('title'); Snd.play('click');
     $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); desc();
   }));
-  seg('#segMode', v => mode = +v); seg('#segDur', v => dur = +v); seg('#segDiff', v => diff = v); seg('#segSubj', v => subj = v); seg('#segTerr', v => { terr = v; $('#rowEdit').classList.toggle('hidden', v !== 'custom'); }); desc();
-  const playCustom = () => { Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, 'custom')); checkRotate(); };
+  seg('#segMode', v => mode = +v); seg('#segDur', v => dur = +v); seg('#segDiff', v => diff = v); seg('#segSubj', v => subj = v); seg('#segFun', v => fun = v === '1'); seg('#segTerr', v => { terr = v; $('#rowEdit').classList.toggle('hidden', v !== 'custom'); }); desc();
+  const playCustom = () => { Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, 'custom', fun), fun); checkRotate(); };
   $('#btnEdit').addEventListener('click', () => { Snd.init(); Snd.play('click'); Editor.open(CFG.MAP_H[mode], playCustom); });
-  $('#btnStart').addEventListener('click', () => { if (terr === 'custom' && !(G.custom && G.custom.H === CFG.MAP_H[mode])) { Editor.open(CFG.MAP_H[mode], playCustom); return; } Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr)); checkRotate(); });
+  $('#btnStart').addEventListener('click', () => { if (terr === 'custom' && !(G.custom && G.custom.H === CFG.MAP_H[mode])) { Editor.open(CFG.MAP_H[mode], playCustom); return; } Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun), fun); checkRotate(); });
   $('#btnTut').addEventListener('click', () => { Snd.init(); Snd.play('go'); Game.start(1, 3600, 'easy', 'sci', true); checkRotate(); });
   $('#tutExit').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#tutAgain').addEventListener('click', () => { Snd.play('click'); Game.start(1, 3600, 'easy', 'sci', true); });
   $('#tutBattle').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
-  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr)); });
+  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun), fun); });
   $('#btnMenu').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#btnHelp').addEventListener('click', () => { Snd.init(); Snd.play('click'); $('#help').classList.remove('hidden'); });
   $('#btnPHelp').addEventListener('click', () => $('#help').classList.remove('hidden'));
