@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=17"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=3"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=17"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -2413,7 +2413,7 @@ function renderLab(keepArena) {
     '<div class="row" data-pn="wbook"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
-  $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft }).toString()); };
+  $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft, fun: PANEL.on('ccfun') ? 1 : 0 }).toString()); };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();

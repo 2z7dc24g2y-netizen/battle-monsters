@@ -3079,9 +3079,10 @@ const Editor = {
 (function boot() {
   R.init(); UI.init(); Input.init(); Art.load(); Editor.init();
   try { const d = Editor.dec(localStorage.getItem('cc_custom')); if (d) { const l = []; d.w.forEach((v, i) => { if (v) l.push(i); }); G.custom = { H: d.H, walls: l }; } } catch (e) {}
+  const funOK = () => { let v = null; try { v = localStorage.getItem('pn_ccfun'); } catch (e) {} return v !== '0' && new URLSearchParams(location.search).get('fun') !== '0'; };
   let mode = 3, dur = 300, diff = 'normal', subj = 'sci', terr = 'wall', fun = false;
   window.CC_BKS = (() => { try { const a = JSON.parse(localStorage.getItem('cc_bks')); if (Array.isArray(a) && a.length) return a.filter(n => n >= 1 && n <= 6); } catch (e) {} return [1,2,3,4,5,6]; })();
-  const bkUI = () => { $('#segBk').querySelectorAll('button').forEach(b => b.classList.toggle('on', CC_BKS.includes(+b.dataset.b))); $('#rowBk').style.display = (subj === 'math' || fun) ? 'none' : ''; $('#rowSubj').style.display = fun ? 'none' : ''; };
+  const bkUI = () => { $('#segBk').querySelectorAll('button').forEach(b => b.classList.toggle('on', CC_BKS.includes(+b.dataset.b))); $('#rowBk').style.display = (subj === 'math' || fun) ? 'none' : ''; $('#rowSubj').style.display = fun ? 'none' : ''; const ok = funOK(); if (!ok && fun) { fun = false; $('#segFun').querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i === 0)); } $('#segFun').parentNode.style.display = ok ? '' : 'none'; };
   $('#segBk').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     Snd.init(); Snd.play('click'); const n = +b.dataset.b, i = CC_BKS.indexOf(n);
     if (i >= 0) { if (CC_BKS.length > 1) CC_BKS.splice(i, 1); } else { CC_BKS.push(n); CC_BKS.sort(); }
@@ -3093,14 +3094,14 @@ const Editor = {
     $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); desc();
   }));
   seg('#segMode', v => mode = +v); seg('#segDur', v => dur = +v); seg('#segDiff', v => diff = v); seg('#segSubj', v => subj = v); seg('#segFun', v => fun = v === '1'); seg('#segTerr', v => { terr = v; $('#rowEdit').classList.toggle('hidden', v !== 'custom'); }); desc();
-  const playCustom = () => { Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, 'custom', fun), fun); checkRotate(); };
+  const playCustom = () => { Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, 'custom', fun && funOK()), fun && funOK()); checkRotate(); };
   $('#btnEdit').addEventListener('click', () => { Snd.init(); Snd.play('click'); Editor.open(CFG.MAP_H[mode], playCustom); });
-  $('#btnStart').addEventListener('click', () => { if (terr === 'custom' && !(G.custom && G.custom.H === CFG.MAP_H[mode])) { Editor.open(CFG.MAP_H[mode], playCustom); return; } Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun), fun); checkRotate(); });
+  $('#btnStart').addEventListener('click', () => { if (terr === 'custom' && !(G.custom && G.custom.H === CFG.MAP_H[mode])) { Editor.open(CFG.MAP_H[mode], playCustom); return; } Snd.init(); Snd.play('go'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun && funOK()), fun && funOK()); checkRotate(); });
   $('#btnTut').addEventListener('click', () => { Snd.init(); Snd.play('go'); Game.start(1, 3600, 'easy', 'sci', true); checkRotate(); });
   $('#tutExit').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#tutAgain').addEventListener('click', () => { Snd.play('click'); Game.start(1, 3600, 'easy', 'sci', true); });
   $('#tutBattle').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
-  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun), fun); });
+  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun && funOK()), fun && funOK()); });
   $('#btnMenu').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#btnHelp').addEventListener('click', () => { Snd.init(); Snd.play('click'); $('#help').classList.remove('hidden'); });
   $('#btnPHelp').addEventListener('click', () => $('#help').classList.remove('hidden'));

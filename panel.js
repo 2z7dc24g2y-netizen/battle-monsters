@@ -24,6 +24,7 @@
     /* ---- 單機挑戰 ---- */
     { id: 'boss', grp: '單機挑戰', ico: '👑', name: '理化大魔王', desc: '選一隻理化獸，用題目打倒魔王', def: 1 },
     { id: 'cc', grp: '單機挑戰', ico: '🟦', name: '色塊對決', desc: '隊友與電腦對戰的色塊爭奪戰', def: 1 },
+    { id: 'ccfun', grp: '單機挑戰', ico: '💥', name: '色塊對決・娛樂爆破', desc: '免答題的爆破玩法；關閉時，免登入版本的娛樂爆破也一起關', def: 1 },
     /* ---- 更多遊戲（連結型，預設關閉，老師要玩才開）---- */
     { id: 'tactics', grp: '更多遊戲', ico: '♟️', name: '理化獸戰棋', desc: '試玩版・戰棋', url: 'tactics.html', def: 0 },
     { id: 'td', grp: '更多遊戲', ico: '🏰', name: '理化獸塔防自走棋', desc: '試玩版・塔防', url: 'td.html', def: 0 },
@@ -50,6 +51,7 @@
     var d = document, i, els = d.querySelectorAll('[data-pn]');
     for (i = 0; i < els.length; i++) els[i].classList.toggle('pn-off', !P.on(els[i].getAttribute('data-pn')));
     P.more();
+    try { localStorage.setItem('pn_ccfun', P.on('ccfun') ? '1' : '0'); } catch (e) {}   // 色塊對決（含免登入版）開局時讀這個
     var ar = d.getElementById('lab-arena');
     if (ar) {
       var any = ['mates', 'boss', 'cc', 'wbook'].some(P.on) || (d.getElementById('a-wb') && !d.getElementById('a-wb').hidden) || (d.getElementById('a-duel') && !d.getElementById('a-duel').hidden);
