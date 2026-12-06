@@ -468,10 +468,10 @@ const CFG = {
   },
   // 娛樂爆破（不答題）：鎖定後飛彈固定落點，預警格倒數，走位或起飛閃躲
   FUN_MISSILES: {
-    single: { name: '普攻', short: '2×2', warn: 1.0, cd: 3,  miss: 1, shape: [[0,0],[1,0],[0,1],[1,1]] },
-    nine:   { name: '九宮格', short: '九宮', warn: 1.6, cd: 9,  miss: 2, shape: [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]] },
-    cross:  { name: '大十字', short: '十字', warn: 1.4, cd: 7,  miss: 2, shape: [[0,0],[1,0],[2,0],[-1,0],[-2,0],[0,1],[0,2],[0,-1],[0,-2]] },
-    line:   { name: '一字爆', short: '一字', warn: 1.2, cd: 8,  miss: 2, shape: [[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0]] },
+    single: { name: '普攻', short: '2×2', warn: 0.95, cd: 3,  miss: 1, shape: [[0,0],[1,0],[0,1],[1,1]] },
+    nine:   { name: '九宮格', short: '九宮', warn: 1.3, cd: 9,  miss: 2, shape: [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]] },
+    cross:  { name: '大十字', short: '十字', warn: 1.1, cd: 7,  miss: 2, shape: [[0,0],[1,0],[2,0],[-1,0],[-2,0],[0,1],[0,2],[0,-1],[0,-2]] },
+    line:   { name: '一字爆', short: '一字', warn: 1.0, cd: 8,  miss: 2, shape: [[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0]] },
   },
   FUN_LOCK: 1.0, FUN_RESPAWN: 10, FUN_INVULN: 1.5, FUN_RANGE: 12, FUN_AI_DODGE: 0.75,
   SINGLE_FLIGHT: [0.25, 0.03, 0.5],      // 單點彈直射飛行時間：基礎、每格增加、上限（無預警）
@@ -2782,6 +2782,7 @@ const Game = {
       Mechs.frame();
       Missiles.update();
       Locks.update();
+      { const pp = G.player; if (pp.respawn && pp.respawn.fun && G.now >= pp.respawn.until) Units.leaveBase(pp); }   // 娛樂版：玩家倒數完離開基地
       Quiz.update(); Game.escapeCheck();
       Tactics.frame();
       if (G.tut) Tut.update();
