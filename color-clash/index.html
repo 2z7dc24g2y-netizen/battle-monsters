@@ -410,10 +410,11 @@ body.tut #btnTac,body.tut .khint{display:none}
   <h2>暫停</h2><div class="row-btns" style="margin-top:2vh"><button class="pri" id="btnResume">繼續</button><button id="btnPHelp">說明</button><button id="btnQuit">回主選單</button></div>
 </div></div>
 
-<div id="result" class="ov dim-ov hidden"><div class="box" style="min-width:min(560px,92vw)">
+<div id="result" class="ov dim-ov hidden"><div class="box" style="min-width:min(560px,92vw);max-height:96vh;overflow-y:auto">
   <div class="res-title" id="resTitle">勝利</div>
   <div class="res-sub" id="resSub">VICTORY</div>
   <div class="res-scores"><span class="b" id="resB">0</span><span class="vs">VS</span><span class="r" id="resR">0</span></div>
+  <div id="resBadge" style="margin:8px auto 4px;text-align:center"><div id="resBadgeT" style="font-size:clamp(20px,5vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fde047,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent"></div><div id="resBadgeD" style="font-size:13px;color:#cbd5e1;margin-top:2px"></div></div>
   <div class="stats" id="resStats"></div>
   <div class="row-btns"><button class="pri" id="btnAgain">再來一場</button><button id="btnMenu">回主選單</button></div>
 </div></div>
@@ -2333,6 +2334,47 @@ const ICON = {
   book: '<img src="assets/item_book.webp" alt="" draggable="false">',
   mine: '<svg viewBox="0 0 24 24"><g stroke="#fca5a5" stroke-width="2.2"><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l3.5 3.5M16.5 16.5 20 20M20 4l-3.5 3.5M7.5 16.5 4 20"/></g><circle cx="12" cy="12" r="5.5" fill="#ef4444"/></svg>',
 };
+/* 結算稱號：贏家 10 級、輸家 10 級，依戰績由上而下第一個符合者 */
+const TITLES = {
+  win: [
+    ['透明人冠軍', '全場零擊倒零陣亡還贏了——隊友打完仗才發現你有來', s => s.k === 0 && s.d === 0],
+    ['人形自走炮台', '擊倒一堆、自己一次沒死，敵人：我只是想走個路', s => s.k >= 8 && s.d === 0],
+    ['油鍋裡的泥鰍', '全場沒被炸過，敵人只摸到你的殘影', s => s.d === 0],
+    ['敵軍重生中心 VIP', '你讓對面基地的重生鍵快被按壞了', s => s.k >= 8],
+    ['人形油漆工', '改色改到對面懷疑這是裝潢比賽', s => s.cv >= 90],
+    ['出題老師的惡夢', '連對連到老師想把題庫藏起來', s => s.best >= 5 && !G.fun],
+    ['對面家長會長', '碾壓得太徹底，對面家長已經在寫投訴信', s => s.m >= .35],
+    ['靠最後一格續命的男人', '贏得驚險，連心跳都在計算格子數', s => s.m <= .05],
+    ['被隊友背著走的贏家', '你的陣亡比擊倒多，但勝利還是自己黏上來', s => s.d > s.k],
+    ['剛好有贏的人', '不浮誇、不丟臉，平凡得很有說服力', () => true],
+  ],
+  lose: [
+    ['專業觀光客', '零擊倒零陣亡還輸了——你是來逛街的嗎', s => s.k === 0 && s.d === 0],
+    ['地表最強雷包', '被炸到敵人都不好意思了', s => s.d >= 8],
+    () => 0,
+    ['基地盆栽', '改色只有' + '幾格，大部分時間在基地賞花', s => s.cv <= 15],
+    ['帶不動的孤獨王者', '個人戰績漂亮，可惜隊友全在睡午覺', s => s.k >= 6],
+    ['自然老師的眼淚', '答錯比答對還多，老師默默收起了講義', s => s.w >= 5 && s.w >= s.c && !G.fun],
+    ['對面的專屬畫布', '整張地圖都變成別人的顏色，連基地都想改名', s => s.m >= .35],
+    ['差一格就贏的傷心人', '輸得很有誠意，下次一定', s => s.m <= .05],
+    ['敵人的練習用沙包', '陣亡比擊倒多，對面拿你練手感', s => s.d > s.k],
+    ['勇敢的陪玩員', '輸了，但笑著輸完，這也是一種才華', () => true],
+  ],
+  draw: ['和平大使', '雙方一樣多，宇宙都在鼓掌'],
+};
+TITLES.lose[2] = [null, null, s => s.d >= 5 && s.k <= 1];
+function ccTitle(win, cnt) {
+  const p = G.player, st = p.stats, tot = cnt[0] + cnt[1] || 1;
+  const s = { k: st.kills, d: st.deaths, cv: st.converts, best: st.best, c: st.correct, w: st.wrong, m: Math.abs(cnt[0] - cnt[1]) / tot };
+  if (win < 0) return TITLES.draw;
+  const L = win === p.team ? TITLES.win : TITLES.lose;
+  for (let i = 0; i < L.length; i++) {
+    const t = L[i]; if (!t[2](s)) continue;
+    if (win !== p.team && i === 2) return [`敵方最佳${G.mode * 2}人隊友`, '你的每次陣亡，都是敵人的 KPI'];
+    return [t[0], t[1]];
+  }
+  return ['路人甲', ''];
+}
 const UI = {
   el: {}, mb: {}, last: {}, mini: null, mg: null, ms: 2, miniT: 0, toastN: 0,
   artReady() {
@@ -2517,6 +2559,7 @@ const UI = {
     tt.textContent = win === p.team ? '勝利' : win < 0 ? '平手' : '敗北';
     tt.className = 'res-title ' + (win === p.team ? 'win' : 'lose');
     $('#resSub').textContent = (win === p.team ? 'VICTORY' : win < 0 ? 'DRAW' : 'DEFEAT') + ' · ' + CFG.DIFFICULTY[G.diff].name;
+    { const t = ccTitle(win, cnt); $('#resBadgeT').textContent = '🏅 ' + t[0]; $('#resBadgeD').textContent = t[1]; }
     $('#resB').textContent = cnt[0]; $('#resR').textContent = cnt[1];
     const acc = s.correct + s.wrong ? Math.round(s.correct / (s.correct + s.wrong) * 100) + '%' : '—';
     $('#resStats').innerHTML = [['擊倒', s.kills], ['陣亡', s.deaths], ['改色格數', s.converts], ['最高連對', s.best], ['答題正確率', acc], ['最終默契', G.teams[p.team].rapport]]
