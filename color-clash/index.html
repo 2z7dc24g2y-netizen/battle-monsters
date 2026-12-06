@@ -71,17 +71,17 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .rap b{color:#fde047;font-variant-numeric:tabular-nums}
 .khint{order:1;font-size:max(11px,.62em);color:#a9b6cf;line-height:1.4;opacity:.8;text-shadow:0 1px 3px #000}
 .pad-wrap{order:2;margin-top:auto;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
-#dpad{position:relative;flex:none;width:var(--pad);height:var(--pad);touch-action:none;pointer-events:none}
-#dpad .ar{pointer-events:auto;position:absolute;width:35%;height:35%;display:grid;place-items:center;border-radius:14px;font-size:1.5em;color:rgba(255,255,255,.85);
-  background:linear-gradient(180deg,rgba(52,76,140,.78),rgba(22,34,76,.78));border:2px solid rgba(165,190,255,.45);
-  box-shadow:0 5px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .06s,background .06s}
-#dpad .ar::before{content:'';position:absolute;inset:-6%;background:url(assets/dpad_u.webp) center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:filter .06s}
-#dpad .d::before{transform:rotate(180deg)}#dpad .l::before{transform:rotate(-90deg)}#dpad .rr::before{transform:rotate(90deg)}
-#dpad .ar{font-size:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
-#dpad .ar.on::before{filter:brightness(1.4) saturate(1.2) drop-shadow(0 0 10px rgba(96,165,250,.95))}
-#dpad .ar.on{transform:scale(.93)}
-#dpad .u{left:32.5%;top:0}#dpad .d{left:32.5%;bottom:0}#dpad .l{left:0;top:32.5%}#dpad .rr{right:0;top:32.5%}
-#knob{display:none}
+#dpad{position:relative;flex:none;width:var(--pad);height:var(--pad);touch-action:none;pointer-events:auto;--ox:0px;--oy:0px;-webkit-user-select:none;user-select:none}
+#dpad::after{content:'';position:absolute;inset:-16%;border-radius:50%}
+#dpad::before{content:'';position:absolute;inset:6%;border-radius:50%;pointer-events:none;transform:translate(var(--ox),var(--oy));opacity:.8;transition:opacity .15s;
+  background:radial-gradient(circle,rgba(30,50,110,.28) 0 38%,rgba(52,76,140,.42) 39% 41%,rgba(22,34,76,.3) 42% 100%);border:2px solid rgba(165,190,255,.5);box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 0 18px rgba(96,165,250,.25)}
+#dpad.act::before{opacity:1}
+#dpad .ar{pointer-events:none;position:absolute;width:22%;height:22%;display:grid;place-items:center;font-size:max(11px,1em);color:rgba(220,232,255,.6);transform:translate(var(--ox),var(--oy));transition:color .06s,text-shadow .06s}
+#dpad .ar.on{color:#fff;text-shadow:0 0 10px rgba(96,165,250,1)}
+#dpad .u{left:39%;top:9%}#dpad .d{left:39%;bottom:9%}#dpad .l{left:9%;top:39%}#dpad .rr{right:9%;top:39%}
+#knob{display:block;position:absolute;left:50%;top:50%;width:38%;height:38%;margin:-19% 0 0 -19%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#8fb4ff,#3b63d6 55%,#1e3a8a);border:2px solid rgba(220,232,255,.7);box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.4);
+  transform:translate(var(--ox),var(--oy))}
 #tutBox{position:absolute;left:50%;top:calc(var(--topH) + 4px);transform:translateX(-50%);width:clamp(260px,44vw,500px);z-index:7;padding:6px 10px 8px;border-radius:12px;pointer-events:auto;
   background:linear-gradient(180deg,rgba(20,32,70,.94),rgba(10,16,40,.94));border:1.5px solid rgba(250,204,21,.7);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #tutBox .tt{display:flex;align-items:center;gap:8px;font-size:.82em}
@@ -2647,16 +2647,30 @@ const Input = {
     window.addEventListener('keyup', e => this.key(e, false));
     window.addEventListener('blur', () => { this.held = []; this.touchDir = null; });
     const pad = $('#dpad'), knob = $('#knob');
-    const upd = ev => {
-      const r = pad.getBoundingClientRect(), dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2), dist = Math.hypot(dx, dy), max = r.width * .3;
-      const k = Math.min(1, max / (dist || 1)); knob.style.transform = `translate(${dx * k}px,${dy * k}px)`;
-      let d = null; if (dist > r.width * .1) d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    // 浮動搖桿：拇指按下的位置就是中心，推出去後吸附成上下左右四向
+    let ox = 0, oy = 0;
+    const setO = (x, y) => { pad.style.setProperty('--ox', x + 'px'); pad.style.setProperty('--oy', y + 'px'); };
+    const upd = (ev, first) => {
+      const r = pad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, lim = r.width * .16;
+      if (first) { ox = U.clamp(ev.clientX - cx, -lim, lim); oy = U.clamp(ev.clientY - cy, -lim, lim); setO(ox, oy); pad.classList.add('act'); }
+      const dx = ev.clientX - (cx + ox), dy = ev.clientY - (cy + oy), dist = Math.hypot(dx, dy), max = r.width * .3;
+      const k = Math.min(1, max / (dist || 1)); knob.style.transform = `translate(${ox + dx * k}px,${oy + dy * k}px)`;
+      let d = this.touchDir;
+      if (dist < r.width * .09) d = null;
+      else {
+        const ax = Math.abs(dx), ay = Math.abs(dy);
+        const hx = dx > 0 ? 'right' : 'left', hy = dy > 0 ? 'down' : 'up';
+        const cur = d === 'left' || d === 'right' ? 'h' : d === 'up' || d === 'down' ? 'v' : null;
+        // 斜推時保留原方向，需明顯偏向另一軸(1.25倍)才換向，避免抖動誤踏
+        const want = cur === 'h' ? (ay > ax * 1.25 ? 'v' : 'h') : cur === 'v' ? (ax > ay * 1.25 ? 'h' : 'v') : (ax > ay ? 'h' : 'v');
+        d = want === 'h' ? hx : hy;
+      }
       if (d && d !== this.touchDir) { this.queued = d; this.qT = performance.now(); }
       this.touchDir = d; this.padVis();
     };
-    pad.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); pad.setPointerCapture(ev.pointerId); upd(ev); });
+    pad.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); pad.setPointerCapture(ev.pointerId); this.touchDir = null; upd(ev, true); });
     pad.addEventListener('pointermove', ev => { if (pad.hasPointerCapture(ev.pointerId)) upd(ev); });
-    const end = ev => { this.touchDir = null; knob.style.transform = ''; this.padVis(); };
+    const end = ev => { this.touchDir = null; ox = oy = 0; setO(0, 0); knob.style.transform = ''; pad.classList.remove('act'); this.padVis(); };
     pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
     const cv = $('#cv');
     cv.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); const c = this.cellAt(ev); Game.tap(c); });
