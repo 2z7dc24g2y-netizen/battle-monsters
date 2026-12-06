@@ -437,6 +437,7 @@ const CFG = {
   MAP_W: 15,
   MAP_H: { 1: 20, 2: 40, 3: 60, 4: 80, 5: 80 },   // 3 對 3 為 15 × 60，4 對 4 以上為 15 × 80
   VIEW_ROWS: 9,                 // 規格：約 9 排（上限）
+  VIEW_ROWS_MAX: 7.5,           // 公平視野：不論橫放或直放，上下最多看到這麼多排（超出的畫面以迷霧遮住）
   VIEW_ROWS_MIN: 6.5,           // 地圖橫向鋪滿全螢幕，但畫面至少顯示這麼多排
   BASE_ROWS: 2,                 // 基地區（不可被改色）
   // 移動、改色、隱形
@@ -1769,7 +1770,7 @@ const Art = {
    渲染 Render
    ===================================================================== */
 const R = {
-  cv: null, g: null, dpr: 1, w: 0, h: 0, cs: 32, ox: 0, oy: 0, camY: 0, viewRows: 9, shake: 0, spr: null, hover: null, vt: 0, topH: 0, inset: 0, dockH: 0,
+  cv: null, g: null, dpr: 1, w: 0, h: 0, cs: 32, ox: 0, oy: 0, camY: 0, viewRows: 9, fullRows: 9, band: null, shake: 0, spr: null, hover: null, vt: 0, topH: 0, inset: 0, dockH: 0,
   init() { this.cv = $('#cv'); this.g = this.cv.getContext('2d'); },
   resize() {
     const st = $('#stage').getBoundingClientRect(); if (!st.width) return;
@@ -1779,7 +1780,7 @@ const R = {
     this.cv.style.width = st.width + 'px'; this.cv.style.height = st.height + 'px';
     this.topH = $('#top').getBoundingClientRect().height;
     this.cs = Math.max(10, Math.floor(Math.min(st.width / G.W, st.height / CFG.VIEW_ROWS_MIN)));
-    this.viewRows = st.height / this.cs;
+    this.fullRows = st.height / this.cs; this.viewRows = Math.min(this.fullRows, CFG.VIEW_ROWS_MAX);
     this.ox = Math.floor((st.width - this.cs * G.W) / 2);
     this.oy = 0;
     this.buildSprites();
@@ -1851,8 +1852,12 @@ const R = {
     g.strokeStyle = 'rgba(96,165,250,.05)'; g.lineWidth = 1;
     const go = (-this.camY * cs) % (cs / 2);
     if (needBg) { g.beginPath(); for (let y = go; y < this.h; y += cs / 2) { g.moveTo(0, y); g.lineTo(this.w, y); } g.stroke(); }
+    // 公平視野：直放時螢幕能看到的排數遠多於橫放，這裡把可見範圍限制在與橫放相同的上下排數
+    this.band = null;
+    if (this.fullRows > CFG.VIEW_ROWS_MAX + .01) { const c = (this.topH + this.h - this.inset) / 2, bh = CFG.VIEW_ROWS_MAX * cs; this.band = { t: c - bh / 2, b: c + bh / 2 }; }
     g.setTransform(this.dpr, 0, 0, this.dpr, shx * this.dpr, shy * this.dpr);
-    const y0 = Math.max(0, Math.floor(this.camY) - 1), y1 = Math.min(G.H - 1, Math.ceil(this.camY + this.viewRows) + 1);
+    if (this.band) { g.save(); g.beginPath(); g.rect(0, this.band.t, this.w, this.band.b - this.band.t); g.clip(); }
+    const y0 = Math.max(0, Math.floor(this.camY) - 1), y1 = Math.min(G.H - 1, Math.ceil(this.camY + this.fullRows) + 1);
     // 地圖外框光暈
     if (needBg) { g.save(); g.shadowColor = 'rgba(96,165,250,.35)'; g.shadowBlur = 24; g.fillStyle = '#050816'; g.fillRect(this.ox - 3, this.sy(y0) - 3, G.W * cs + 6, (y1 - y0 + 1) * cs + 6); g.restore(); }
     else { g.fillStyle = '#050816'; g.fillRect(this.ox, this.sy(y0), G.W * cs, (y1 - y0 + 1) * cs); }
@@ -1893,8 +1898,18 @@ const R = {
     this.drawFX();
     // 瞄準（干擾彈）
     if (G.aim && this.hover) this.drawAim(this.hover.x, this.hover.y);
+    if (this.band) g.restore();
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (this.band) this.drawFog();
     this.drawOverlay();
+  },
+  // 視野外的迷霧（直放時用來對齊橫放的視野）
+  drawFog() {
+    const g = this.g, b = this.band, w = this.w, h = this.h;
+    g.fillStyle = 'rgba(5,8,22,.97)'; g.fillRect(0, 0, w, Math.max(0, b.t)); g.fillRect(0, b.b, w, Math.max(0, h - b.b));
+    g.strokeStyle = 'rgba(96,165,250,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, b.t); g.lineTo(w, b.t); g.moveTo(0, b.b); g.lineTo(w, b.b); g.stroke();
+    g.fillStyle = 'rgba(147,197,253,.55)'; g.font = '700 ' + Math.max(10, this.cs * .4) + 'px sans-serif'; g.textAlign = 'center';
+    g.fillText('視野範圍（與橫放相同）', w / 2, b.t - 6); g.textAlign = 'left';
   },
   drawCell(c) {
     const g = this.g, cs = this.cs, sx = this.sx(c.x), sy = this.sy(c.y);
@@ -2524,7 +2539,7 @@ const UI = {
       const r = Math.max(1.6, s * .8); g.beginPath(); g.arc((u.x + .5) * s, (u.y + .5) * s, r, 0, Math.PI * 2); g.fill();
       if (u.team !== p.team) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); }
     }
-    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1; g.strokeRect(.5, R.camY * s, G.W * s - 1, R.viewRows * s);
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1; { const bt = R.band ? R.band.t / R.cs : 0; g.strokeRect(.5, (R.camY + bt) * s, G.W * s - 1, R.viewRows * s); }
   },
   // ---- 戰術輪盤 ----
   openWheel() {
@@ -2673,7 +2688,7 @@ const Input = {
     const end = ev => { this.touchDir = null; ox = oy = 0; setO(0, 0); knob.style.transform = ''; pad.classList.remove('act'); this.padVis(); };
     pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
     const cv = $('#cv');
-    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); const c = this.cellAt(ev); Game.tap(c); });
+    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); if (R.band) { const py = ev.clientY - R.cv.getBoundingClientRect().top; if (py < R.band.t || py > R.band.b) return; } const c = this.cellAt(ev); Game.tap(c); });
     cv.addEventListener('pointermove', ev => { R.hover = this.cellAt(ev); });
     $('#btnDash').addEventListener('pointerdown', ev => { ev.preventDefault(); Snd.init(); Game.playerDash(); });
     $('#btnTac').addEventListener('pointerdown', ev => { ev.preventDefault(); UI.wheelOpen() ? UI.closeWheel() : UI.openWheel(); });
@@ -2837,7 +2852,7 @@ const Game = {
   // 畫面內、看得到的敵人（不管有沒有被按鍵蓋住都算）
   targets() {
     const p = G.player; if (!p) return [];
-    return G.units.filter(e => { if (e.team === p.team || e.respawn || !Units.visible(e, p.team)) return false; const y = R.sy(e.ry); return y > R.topH - R.cs * .4 && y < R.h + R.cs * .2; });
+    return G.units.filter(e => { if (e.team === p.team || e.respawn || !Units.visible(e, p.team)) return false; const y = R.sy(e.ry); return y > Math.max(R.topH - R.cs * .4, R.band ? R.band.t : -1e9) && y < Math.min(R.h + R.cs * .2, R.band ? R.band.b : 1e9); });
   },
   lockNearest() {
     if (G.phase !== 'play') return; const p = G.player;
