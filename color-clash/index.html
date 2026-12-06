@@ -473,7 +473,7 @@ const CFG = {
     cross:  { name: '大十字', short: '十字', warn: 1.1, cd: 7,  miss: 2, shape: [[0,0],[1,0],[2,0],[-1,0],[-2,0],[0,1],[0,2],[0,-1],[0,-2]] },
     line:   { name: '一字爆', short: '一字', warn: 1.0, cd: 8,  miss: 2, shape: [[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0]] },
   },
-  FUN_LOCK: 1.0, FUN_RESPAWN: 10, FUN_INVULN: 1.5, FUN_RANGE: 12, FUN_AI_DODGE: 0.75,
+  FUN_NEAR_BASE: 0.5, FUN_NEAR_PER: 0.11, FUN_LOCK: 1.0, FUN_RESPAWN: 10, FUN_INVULN: 1.5, FUN_RANGE: 12, FUN_AI_DODGE: 0.75,
   SINGLE_FLIGHT: [0.25, 0.03, 0.5],      // 單點彈直射飛行時間：基礎、每格增加、上限（無預警）
   MISSILE_RISE: 0.45, MISSILE_DROP: 0.5,  // 有預警導彈：升空秒數、俯衝秒數
   LAUNCH_MARK: 2.2,
@@ -1039,9 +1039,10 @@ const Missiles = {
     const vert = G.fun && w === 'line' && Math.random() < .5;
     const cells = d.shape.map(([dx, dy]) => vert ? MapMod.cell(tx + dy, ty + dx) : MapMod.cell(tx + dx, ty + dy)).filter(Boolean);
     const dist = Math.hypot(tx - u.x, ty - u.y), SF = CFG.SINGLE_FLIGHT;
-    const flight = d.warn || Math.min(SF[2], SF[0] + dist * SF[1]);
+    const warnT = G.fun ? d.warn * U.clamp(CFG.FUN_NEAR_BASE + dist * CFG.FUN_NEAR_PER, CFG.FUN_NEAR_BASE, 1.15) : d.warn;   // 娛樂版：越近預警越短
+    const flight = warnT || Math.min(SF[2], SF[0] + dist * SF[1]);
     const tgt = blocked ? null : Units.at(tx, ty), pin = !G.fun && CFG.PIN_TARGET_UNTIL_LAND && tgt && tgt.team !== u.team ? tgt : null;
-    const m = { team: u.team, owner: u, w, cells, tx, ty, sx: u.x, sy: u.y, pin, fireAt: G.now, landAt: G.now + flight, smokeT: 0 };
+    const m = { team: u.team, owner: u, w, cells, tx, ty, sx: u.x, sy: u.y, pin, warnT, fireAt: G.now, landAt: G.now + flight, smokeT: 0 };
     G.missiles.push(m);
     if (blocked && (u.isPlayer || Units.visible(u, G.player.team))) { FX.text(tx + .5, ty - .1, '被牆擋下！', '#cbd5e1'); if (u.isPlayer) UI.toast('單點彈是直射，被牆擋住了。牆後的敵人請用十字／九宮（弧線）', 'r'); }
     // 發射特效：砲口閃光、煙霧、發射點標記（暴露位置）
@@ -1054,7 +1055,7 @@ const Missiles = {
     if (d.warn > 0 && (m.team !== G.player.team)) {
       const pc = MapMod.cell(G.player.x, G.player.y);
       if (pin === G.player) { UI.toast(`⚠ ${d.name}來襲！你被釘住無法移動（可用護盾）`, 'r'); Snd.play('alarm', .8); }
-      else if (cells.includes(pc) && !G.player.respawn) { UI.toast(`⚠ ${d.name}將在 ${d.warn} 秒後落下！快離開！`, 'r'); Snd.play('alarm', .8); }
+      else if (cells.includes(pc) && !G.player.respawn) { UI.toast(`⚠ ${d.name}將在 ${warnT.toFixed(1)} 秒後落下！快離開！`, 'r'); Snd.play('alarm', .8); }
     }
   },
   update() {
@@ -2071,7 +2072,7 @@ const R = {
       for (let k = -cs; k < cs * 2; k += cs * .35) { g.beginPath(); g.moveTo(x + k + off, y); g.lineTo(x + k + off - cs, y + cs); g.stroke(); }
       g.restore();
     }
-    const cx = this.sx(m.tx) + cs / 2, cy = this.sy(m.ty) + cs / 2, tot = MD(m.w).warn;
+    const cx = this.sx(m.tx) + cs / 2, cy = this.sy(m.ty) + cs / 2, tot = m.warnT || MD(m.w).warn;
     g.strokeStyle = `rgba(${col},1)`; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, cs * (.3 + 1.2 * left / tot), 0, Math.PI * 2); g.stroke();
     g.font = `900 ${cs * .55}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#fff'; g.shadowColor = `rgb(${col})`; g.shadowBlur = 10; g.fillText(left.toFixed(1), cx, cy);
