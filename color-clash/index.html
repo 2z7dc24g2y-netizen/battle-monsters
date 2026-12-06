@@ -71,7 +71,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .rap b{color:#fde047;font-variant-numeric:tabular-nums}
 .khint{order:1;font-size:max(11px,.62em);color:#a9b6cf;line-height:1.4;opacity:.8;text-shadow:0 1px 3px #000}
 .pad-wrap{order:2;margin-top:auto;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
-#dpad{position:relative;flex:none;width:var(--pad);height:var(--pad);touch-action:none;pointer-events:auto;--ox:0px;--oy:0px;-webkit-user-select:none;user-select:none}
+#dpad{position:relative;flex:none;width:calc(var(--pad)*.78);height:calc(var(--pad)*.78);touch-action:none;pointer-events:auto;--ox:0px;--oy:0px;-webkit-user-select:none;user-select:none}
 #dpad::after{content:'';position:absolute;inset:-16%;border-radius:50%}
 #dpad::before{content:'';position:absolute;inset:6%;border-radius:50%;pointer-events:none;transform:translate(var(--ox),var(--oy));opacity:.8;transition:opacity .15s;
   background:radial-gradient(circle,rgba(30,50,110,.28) 0 38%,rgba(52,76,140,.42) 39% 41%,rgba(22,34,76,.3) 42% 100%);border:2px solid rgba(165,190,255,.5);box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 0 18px rgba(96,165,250,.25)}
@@ -293,7 +293,7 @@ body.tut #btnTac,body.tut .khint{display:none}
  #dock.sci #qText{font-size:14px}
 }
 @media (pointer:coarse){
- #dock,#dock.sci{left:calc(var(--pad) + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + var(--dash) + 52px + env(safe-area-inset-right));width:auto;transform:none}
+ #dock,#dock.sci{left:calc(var(--pad)*.78 + 40px + env(safe-area-inset-left));right:calc(var(--mb)*2 + var(--dash) + 52px + env(safe-area-inset-right));width:auto;transform:none}
  .opt .mk{display:none!important}
 }
 </style>
