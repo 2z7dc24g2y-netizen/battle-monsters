@@ -680,7 +680,13 @@ const Snd = {
       case 'wrong': T(220, t, .28, .18, 'sawtooth', 100); T(233, t, .28, .08, 'square', 110); break;
       case 'launch': N(t, .45, .22, 'bandpass', 500, 3200, 1.4); T(260, t, .35, .1, 'sawtooth', 1100); break;
       case 'warn': T(1000, t, .07, .08, 'square'); break;
-      case 'explode': N(t, .9, .7, 'lowpass', 2600, 70); T(130, t, .55, .5, 'sine', 32); N(t, .12, .25, 'highpass', 3000); break;
+      case 'explode': {   // 手機喇叭聽不到 100Hz 以下，主體放在 200～1500Hz：爆裂聲＋中頻轟聲＋低頻撞擊＋碎片劈啪
+        N(t, .07, .75, 'highpass', 1600);                                   // 爆開瞬間的「啪」
+        N(t, .65, 1.0, 'bandpass', 1400, 220, .6);                          // 中頻轟聲（手機最聽得到）
+        N(t, 1.1, .55, 'lowpass', 1800, 90);                                // 尾巴的悶響
+        T(190, t, .45, .75, 'sine', 48); T(95, t, .4, .35, 'triangle', 40); // 低頻撞擊
+        for (let i = 0; i < 6; i++) N(t + .06 + Math.random() * .45, .05, .18 + Math.random() * .1, 'bandpass', 2200 + Math.random() * 1800, null, 2);   // 碎片
+        break; }
       case 'kill': T(523, t, .1, .14, 'square', 1046); T(1046, t + .09, .2, .12, 'square', 2093); break;
       case 'death': T(440, t, .7, .2, 'sawtooth', 50); N(t, .6, .18, 'lowpass', 900, 90); break;
       case 'respawn': [523, 659, 784, 1046].forEach((f, i) => T(f, t + i * .07, .18, .12, 'triangle')); break;
@@ -1177,7 +1183,7 @@ const Missiles = {
     FX.ring(m.tx + .5, m.ty + .5, col, m.cells.length > 1 ? 2.6 : 1.4, .55, .18);
     FX.ring(m.tx + .5, m.ty + .5, '#fff', m.cells.length > 1 ? 1.8 : 1, .3, .1);
     const nv = Game.nearVol(m.tx, m.ty);
-    Snd.play('explode', nv);
+    Snd.play('explode', Math.max(.35, nv));   // 遠處的爆炸也要聽得到
     R.shake = Math.max(R.shake, (m.cells.length > 1 ? 10 : 6) * Math.max(.2, nv));
     FX.sparks(m.tx + .5, m.ty + .5, m.team === BLUE ? '#bfdbfe' : '#fecdd3', m.cells.length > 1 ? 22 : 12, 8); if (nv > .8) FX.flash('255,240,220', .18 * nv);
     if (blocked) FX.text(m.tx + .5, m.ty - .2, '護盾擋下！', '#a5f3fc');
