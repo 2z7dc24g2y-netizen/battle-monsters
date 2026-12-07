@@ -397,7 +397,7 @@ body.tut #btnTac,body.tut .khint{display:none}
     <div><h3>起飛</h3><p>按「起飛」或空白鍵，朝目前方向（或按住的方向）瞬間衝 3 格，冷卻 20 秒。不會無敵，被鎖定時不能起飛，碰到邊界或其他人會提早停下。</p></div>
     <div><h3>娛樂爆破（免答題）</h3><p>標題選「娛樂爆破」：完全不用答題。點敵人鎖定約 1 秒後，飛彈會落在他<b>當時的位置</b>，並先畫出紅色預警格倒數。被鎖定的人只要<b>走出預警格</b>或按<b>起飛</b>就能躲開；被炸到會鎖在基地 10 秒，重生後 1.5 秒無敵。武器：普攻 2×2、九宮格、大十字、一字爆（橫或直）。此模式不計入每日場數與經驗。</p></div>
     <div><h3>導彈</h3><p>① 單點：1 格、無預警、冷卻 3 秒　② 十字：5 格、預警 1 秒、冷卻 6 秒　③ 九宮：3×3、預警 3 秒、冷卻 10 秒　④ 直線：佔塔限定。沒打中人會額外冷卻。連對每次減冷卻 10%，最多減半。</p></div>
-    <div><h3>陣亡與重生</h3><p>被導彈或地雷擊倒會回到基地，連續答對 3 題（每題 10 秒）才能離開。</p></div>
+    <div><h3>陣亡與重生</h3><p>被導彈或地雷擊倒會回到基地，連續答對 3 題（重生題不限時）才能離開。</p></div>
     <div><h3>戰術（隊長）</h3><p>按「戰術」或 T 開啟輪盤。隊友會依「默契值」決定是否執行。開戰前 10 秒可以反覆選擇，以最後一次為準。</p></div>
     <div><h3>障礙物</h3><p>灰色牆壁無法通過、也不能改色，起飛會在牆前停下。地圖上下鏡像對稱，雙方公平，且保證所有格子都走得到。牆會擋住單點彈（直射）與視線：只有隊友看得到的敵人才看得見；十字、九宮是弧線，可飛越牆壁。可在標題選「開闊」關閉。</p></div>
     <div><h3>機關</h3><p>🌀傳送門　❄減速格　🎲自動變色格（每 60 秒）　👁隱形陷阱（現形 3 秒）　⛲能量泉（站 2 秒重置導彈冷卻）　🏰中央塔（3v3）</p></div>
@@ -450,14 +450,15 @@ const CFG = {
   ATTACK_REVEAL: 3,             // 攻擊後現形
   WRONG_EXPOSE: 3,              // 答錯/逾時暴露
   // 鎖定與答題
-  LOCK_MAX: 30,
-  QUIZ_FIRE_TIME: 30,
-  QUIZ_RESPAWN_TIME: 10,
+  LOCK_MAX: 40,                  // 基準值（普通難度）；實際依難度乘上 QS()
+  QUIZ_FIRE_TIME: 40,            // 發射題作答秒數（普通）
+  QUIZ_RESPAWN_TIME: Infinity,   // 重生題不限時（所有難度）
+  QUIZ_SCALE: { easy: 1.5, normal: 1, hard: .75, hell: .5 },   // 發射題／解鎖題時間倍率：簡單長、地獄短
   RESPAWN_NEED: 3,
   WALL_DENSITY: 0.08,            // 障礙物佔可放置區域的比例
   DASH_CELLS: 3, DASH_CD: 20,      // 起飛：一次衝 3 格、冷卻 20 秒
   ESCAPE_DELAY: 1.5,             // 被鎖定後先給攻擊方這麼多秒的先手，才出解鎖題
-  ESCAPE_TIME: 12,               // 被鎖定時解鎖題的作答秒數
+  ESCAPE_TIME: 20,               // 被鎖定時解鎖題的作答秒數
   STREAK_MAX: 5,
   STREAK_CD_CUT: 0.10,
   // 導彈
@@ -497,7 +498,7 @@ const CFG = {
   // 道具
   ITEM_SPAWN_INTERVAL: 18, ITEM_MAX_PER_TEAM: 3, ITEM_SPAWN_RADIUS: 4, INV_MAX: 3,
   JAM_DURATION: 3, SHIELD_DURATION: 5, SHIELD_RADIUS: 2,
-  OIL_CUT: 10, WING_DURATION: 10, PAINT_RANGE: 6, LUCK_USES: 3, BOOK_DURATION: 60, BOOK_ESC: 8, PAS_MAX: 2,
+  OIL_CUT: 10, WING_DURATION: 10, PAINT_RANGE: 6, LUCK_USES: 3, BOOK_DURATION: 60, BOOK_ESC: 13, PAS_MAX: 2,
   // 中央塔
   TOWER_STAND: 5, TOWER_BAR: 3, TOWER_BUILD: 15, TOWER_CONVERT_INTERVAL: 15, TOWER_VIEW: 10, TOWER_CD_CUT: 0.10,
   // 戰術與默契
@@ -569,6 +570,7 @@ const G = {
 /* =====================================================================
    音效 SFX（WebAudio 即時合成）
    ===================================================================== */
+const QS = () => CFG.QUIZ_SCALE[G.diff || 'normal'] || 1, LM = () => CFG.LOCK_MAX * QS();
 const AIP = tid => (G.player && tid === G.player.team) ? CFG.DIFFICULTY.normal : CFG.DIFFICULTY[G.diff || 'normal'];
 const Snd = {
   ctx: null, out: null, mus: null, musBus: null, pad: null, fx: null, nb: null, musicOn: true, sfxOn: true, last: {},
@@ -1005,7 +1007,7 @@ const Locks = {
         if (u.isPlayer) { UI.toast(`${t.name} 答對題目，解除了你的鎖定`, 'r'); Snd.play('interrupt'); }
         continue;
       }
-      if (G.now - L.start >= CFG.LOCK_MAX && !L.tut) {   // 教學中的鎖定不會逾時
+      if (G.now - L.start >= LM() && !L.tut) {   // 教學中的鎖定不會逾時
         if (u.isPlayer && Quiz.cur && Quiz.cur.kind === 'fire') Game.playerFireFail('逾時');
         else this.release(u);
       }
@@ -1171,7 +1173,7 @@ const Quiz = {
   },
   openFire() {
     const p = G.player; if (!p.lock) return;
-    this.open('fire', Math.min(CFG.QUIZ_FIRE_TIME, CFG.LOCK_MAX - (G.now - p.lock.start)));
+    this.open('fire', Math.min(CFG.QUIZ_FIRE_TIME * QS(), LM() - (G.now - p.lock.start)));
   },
   close() { this.cur = null; UI.showQuiz(); },
   noteWrong(q) {   // 答錯的題目送回對戰吧的錯題本（只限從對戰吧開啟、且是自然題庫的題）
@@ -2492,7 +2494,7 @@ const UI = {
     const q = Quiz.cur; if (!q) return;
     if (q.kind === 'fire') { const t = G.player.lock && G.player.lock.target; this.el.qLabel.textContent = `🎯 ${t ? t.name : ''} · 發射 ${MD(G.selW).name}`; }
     else if (q.kind === 'escape') { const n = Locks.lockersOf(G.player).length; this.el.qLabel.textContent = `🛡 被鎖定！答對解除（${n} 個鎖定）`; }
-    else this.el.qLabel.textContent = `💀 重生測驗 ${G.player.respawn ? G.player.respawn.count : 0}/${CFG.RESPAWN_NEED}`;
+    else this.el.qLabel.textContent = `💀 重生測驗 ${G.player.respawn ? G.player.respawn.count : 0}/${CFG.RESPAWN_NEED}（不限時）`;
   },
   flashAnswer(i, ci, ok) {
     const bs = this.el.qOpts.children; bs[i].classList.add(ok ? 'right' : 'wrong'); if (!ok && bs[ci]) bs[ci].classList.add('right');
@@ -2514,7 +2516,7 @@ const UI = {
     let lt, lc = '';
     if (lockers.length) { lt = `⚠ 被鎖定 ×${lockers.length}`; lc = 'danger'; }
     else if (Missiles.pinned(p)) { lt = '⚠ 導彈來襲・被釘住'; lc = 'danger'; }
-    else if (p.lock) { lt = `🎯 ${p.lock.target.name} · ${Math.max(0, Math.ceil(CFG.LOCK_MAX - (G.now - p.lock.start)))}s`; lc = 'lk'; }
+    else if (p.lock) { lt = `🎯 ${p.lock.target.name} · ${Math.max(0, Math.ceil(LM() - (G.now - p.lock.start)))}s`; lc = 'lk'; }
     else { const nv = Game.targets().length; lt = nv ? `🎯 鎖定最近（${nv}）` : '🎯 無可見敵人'; lc = nv ? 'act' : ''; }
     this.set('lk', lt + lc, () => { e.chLock.textContent = lt; e.chLock.className = 'chip ' + lc; });
     // 導彈按鈕
@@ -2547,7 +2549,7 @@ const UI = {
     e.btnTac.classList.toggle('pulse', G.phase === 'prematch');
     // 答題計時
     const q = Quiz.cur;
-    if (q) { const r = Math.max(0, 1 - (G.now - q.start) / q.limit); e.qfill.style.width = (r * 100) + '%'; e.qbar.classList.toggle('warn', q.limit - (G.now - q.start) < 5); this.quizLabel(); }
+    if (q) { const r = Math.max(0, 1 - (G.now - q.start) / q.limit); e.qfill.style.width = (r * 100) + '%'; e.qbar.classList.toggle('warn', isFinite(q.limit) && q.limit - (G.now - q.start) < 5); this.quizLabel(); }
     else {
       const vis = Units.visible(p, 1 - p.team);
       let html;
@@ -2947,7 +2949,7 @@ const Game = {
   escapeCheck() {
     const p = G.player; if (!p || p.respawn || Quiz.cur || G.phase !== 'play' || G.fun) return;
     const L = Locks.lockersOf(p).filter(o => o.team !== p.team && G.now - o.lock.start >= CFG.ESCAPE_DELAY);
-    if (L.length) Quiz.open('escape', L.some(o => o.lock.book) ? CFG.BOOK_ESC : CFG.ESCAPE_TIME);
+    if (L.length) Quiz.open('escape', (L.some(o => o.lock.book) ? CFG.BOOK_ESC : CFG.ESCAPE_TIME) * QS());
   },
   playerEscapeAnswer(ok, timeout) {
     const p = G.player, L = Locks.lockersOf(p).filter(o => o.team !== p.team), a = L[0];
