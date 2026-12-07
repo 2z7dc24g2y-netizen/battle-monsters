@@ -244,6 +244,37 @@ body.tut #btnTac,body.tut .khint{display:none}
 .help-grid p{color:#cbd5e1}
 .close{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);font-size:1.2em}
 .dim-ov{background:rgba(3,5,14,.72);backdrop-filter:blur(4px)}
+/* ---------- 故事模式 ---------- */
+#story .box{width:min(880px,94vw)}
+#story h2{text-align:center;margin-bottom:.4vh}
+#story .sub{text-align:center;color:#94a3b8;font-size:.82em;margin-bottom:1.4vh}
+.lv-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.lv{position:relative;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.lv:not(.lock):hover{background:rgba(96,165,250,.16);border-color:#60a5fa}
+.lv .no{font-size:.75em;color:#93c5fd;font-weight:900;letter-spacing:1px}
+.lv b{font-size:1.05em}.lv .un{font-size:.78em;color:#a5b4fc}
+.lv .gl{font-size:.82em;color:#e2e8f0}.lv .st3{font-size:1.2em;letter-spacing:2px;color:#fbbf24}
+.lv .st3 i{font-style:normal;color:#475569}
+.lv .hint{font-size:.72em;color:#94a3b8;line-height:1.4}
+.lv.lock{opacity:.45;filter:grayscale(.6)}
+.lv.lock::after{content:'🔒 先通關上一關';position:absolute;right:10px;top:10px;font-size:.72em;color:#cbd5e1}
+#dlg{background:radial-gradient(circle at 50% 35%,#1b2a5c,#050816 70%);align-items:flex-end;z-index:30}
+#dlg .db{width:min(860px,94vw);margin:0 auto 4vh;padding:14px 16px;border-radius:18px;display:flex;gap:14px;align-items:center;cursor:pointer;
+  background:linear-gradient(180deg,rgba(22,32,66,.97),rgba(10,15,34,.98));border:2px solid rgba(250,204,21,.6);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pop .25s}
+#dlg .av{flex:none;width:clamp(54px,11vh,86px);height:clamp(54px,11vh,86px);border-radius:50%;display:grid;place-items:center;font-size:clamp(30px,6.5vh,50px);background:radial-gradient(circle,#334155,#0f172a);border:3px solid #fde047}
+#dlg .nm{color:#fde047;font-weight:900;font-size:.95em;margin-bottom:3px}
+#dlg .tx{font-size:1.02em;line-height:1.6;color:#f1f5f9;min-height:3.2em}
+#dlg .nx{text-align:right;color:#93c5fd;font-size:.78em;margin-top:4px}
+#dlg .skip{position:absolute;right:3vw;top:3vh;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.12);font-weight:800;font-size:.85em}
+#goalChip{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH) + 6px);z-index:9;pointer-events:none;padding:4px 14px;border-radius:99px;font-weight:900;font-size:.85em;
+  background:rgba(250,204,21,.92);color:#1a1200;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
+#goalChip.ok{background:#4ade80}
+#resStory{margin:8px 0 6px;text-align:center}
+#resStory .big{font-size:clamp(28px,7vw,44px);letter-spacing:6px;color:#fbbf24;text-shadow:0 0 14px rgba(251,191,36,.6)}
+#resStory .big i{font-style:normal;color:#475569;text-shadow:none}
+#resStory .ln{color:#cbd5e1;font-size:.9em;line-height:1.55;margin-top:4px}
+#resStory .cond{display:flex;flex-direction:column;gap:2px;margin:6px auto 0;width:fit-content;text-align:left;font-size:.85em}
+#resStory .cond .y{color:#86efac}#resStory .cond .n{color:#94a3b8}
 .res-title{font-size:clamp(40px,15vh,96px);font-weight:900;text-align:center;letter-spacing:8px;line-height:1.05}
 .res-title.win{background:linear-gradient(180deg,#fff7cc,#fbbf24,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(251,191,36,.6))}
 .res-title.lose{background:linear-gradient(180deg,#e2e8f0,#64748b);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -361,6 +392,7 @@ body.tut #btnTac,body.tut .khint{display:none}
       <div class="logo"><span class="lb">色塊</span><span class="lr">對決</span></div>
       <div class="sub">COLOR CLASH</div>
       <div class="lbtns"><button class="cta" id="btnStart">開始對戰</button>
+        <button class="tut" id="btnStory">故事模式（5 關）</button>
         <button class="tut" id="btnTut">新手教學（7 關）</button></div>
       <div class="credit">作者 <b>辛巴王</b><span id="ccWho"></span> <a class="backlink" href="../">← 回對戰吧</a></div>
     </div>
@@ -415,10 +447,18 @@ body.tut #btnTac,body.tut .khint{display:none}
   <div class="res-sub" id="resSub">VICTORY</div>
   <div class="res-scores"><span class="b" id="resB">0</span><span class="vs">VS</span><span class="r" id="resR">0</span></div>
   <div id="resBadge" style="margin:8px auto 4px;text-align:center"><div id="resBadgeT" style="font-size:clamp(20px,5vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fde047,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent"></div><div id="resBadgeD" style="font-size:13px;color:#cbd5e1;margin-top:2px"></div></div>
+  <div id="resStory" hidden></div>
   <div class="stats" id="resStats"></div>
-  <div class="row-btns"><button class="pri" id="btnAgain">再來一場</button><button id="btnMenu">回主選單</button></div>
+  <div class="row-btns"><button class="pri" id="btnNext" hidden>下一關</button><button class="pri" id="btnAgain">再來一場</button><button id="btnMenu">回主選單</button></div>
 </div></div>
 
+<div id="story" class="ov dim-ov hidden"><div class="box">
+  <button class="close" id="stClose" aria-label="關閉">✕</button>
+  <h2>科學探索・色彩星系</h2><div class="sub">無光博士偷走了星系的色彩！闖過 5 個關卡，把色塊搶回來。通關要先過上一關；進度存在這台裝置上。</div>
+  <div class="lv-list" id="lvList"></div>
+</div></div>
+<div id="dlg" class="ov hidden"><button class="skip" id="dlgSkip">略過 ▸▸</button><div class="db" id="dlgBox"><div class="av" id="dlgAv"></div><div style="flex:1"><div class="nm" id="dlgNm"></div><div class="tx" id="dlgTx"></div><div class="nx">點一下繼續 ▸</div></div></div></div>
+<div id="goalChip" class="hidden"></div>
 <div id="rotate" class="ov hidden"><div class="ph"></div><div style="font-weight:900;font-size:20px">請將手機轉為橫向</div>
   <div style="color:#94a3b8">《色塊對決》為橫向全螢幕設計</div><button class="links" id="btnRotOk" style="padding:10px 20px;border-radius:10px;background:rgba(255,255,255,.1)">仍要繼續</button></div>
 
@@ -527,12 +567,12 @@ if (CC_ME.from) { const bl = $('.backlink'); bl.textContent = '✕ 關閉'; bl.a
 /* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天 3 場，規則同大魔王），結束後回報勝負領經驗 */
 const CC_GATE = { busy: false, counted: false, id: 0, cb: null };
 const CC_SRV = { easy: 'easy', normal: 'norm', hard: 'norm', hell: 'hard' };
-function ccGate(run, skip) {
+function ccGate(run, skip, dOv) {
   if (skip || !CC_ME.from) { CC_GATE.counted = false; run(); return; }
   if (CC_GATE.busy) return;
   const id = ++CC_GATE.id; CC_GATE.busy = true;
   CC_GATE.cb = (ok, msg) => { CC_GATE.busy = false; if (!ok) { UI.toast(msg || '今天的場數已經用完了。', 'r'); return; } CC_GATE.counted = true; run(); };
-  const sel = document.querySelector('#segDiff .on'), d = sel ? sel.dataset.v : 'normal';
+  const sel = document.querySelector('#segDiff .on'), d = dOv || (sel ? sel.dataset.v : 'normal');
   parent.postMessage({ boss: 'go', g: 'cc', id, diff: CC_SRV[d] || 'norm' }, location.origin);
   setTimeout(() => { if (CC_GATE.busy && CC_GATE.id === id) { CC_GATE.busy = false; CC_GATE.cb = null; UI.toast('連線逾時，請再試一次。', 'r'); } }, 12000);
 }
@@ -834,7 +874,7 @@ const Units = {
       nextMoveT: 0, arriveT: 0, slowUntil: 0, revealUntil: 0, jamUntil: 0, trailUntil: 0, trailX: -1, trailY: -1,
       lock: null, cd: { single: 0, cross: 0, nine: 0, line: 0 }, free: {}, streak: 0,
       respawn: null, portalLock: false, portalReadyT: 0, inv: [], pas: [], wingUntil: 0, comply: true, lockBonus: false, goal: -1, aiMoveAt: 0,
-      stats: { kills: 0, deaths: 0, converts: 0, correct: 0, wrong: 0, best: 0 },
+      stats: { kills: 0, deaths: 0, converts: 0, correct: 0, wrong: 0, best: 0, escapes: 0 },
     };
   },
   baseCell(team, prefer) {
@@ -2509,6 +2549,7 @@ const UI = {
     this.set('pc', pb, v => { e.pcB.textContent = v + '%'; e.pcR.textContent = (100 - v) + '%'; e.tugB.style.width = (cnt[0] / tot * 100) + '%'; });
     const left = G.phase === 'prematch' ? G.duration : G.phase === 'play' ? G.endAt - G.now : 0;
     this.set('tm', Math.ceil(left), () => { e.timer.textContent = U.fmt(left); e.timer.classList.toggle('low', G.phase === 'play' && left <= 30); });
+    { const gc = $('#goalChip'); if (G.story != null && G.phase !== 'title') { const g = Story.state(); gc.textContent = '🎯 ' + g.text; gc.classList.toggle('ok', g.met); gc.classList.remove('hidden'); } else gc.classList.add('hidden'); }
     const mult = Math.round((1 - Missiles.cdMult(p)) * 100);
     this.set('st', p.streak + '|' + mult, () => { e.chStreak.textContent = `🔥 連對 ${p.streak}${mult ? `（冷卻-${mult}%）` : ''}`; e.chStreak.classList.toggle('hot', p.streak > 0); });
     // 鎖定狀態
@@ -2617,7 +2658,81 @@ const UI = {
     $('#resStats').innerHTML = [['擊倒', s.kills], ['陣亡', s.deaths], ['改色格數', s.converts], ['最高連對', s.best], ['答題正確率', acc], ['最終默契', G.teams[p.team].rapport]]
       .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
     { const rb = Art.get(win === p.team ? 'bg_win' : 'bg_lose'), rs = $('#result').style; rs.backgroundImage = rb ? `linear-gradient(rgba(3,5,14,.55),rgba(3,5,14,.7)),url(${rb.src})` : ''; }
+    Story.result(win, cnt);
     $('#result').classList.remove('hidden');
+  },
+};
+
+/* =====================================================================
+   故事模式（科學探索・5 關）：每關有劇情對話、專屬目標、三星評價
+   ===================================================================== */
+const STORY = [
+  { name: '生物森林', unit: '七上・生物', bks: [1], mode: 1, dur: 150, diff: 'easy', goal: { t: 'cells', n: 55 },
+    intro: [['小芽精靈', '🌱', '我是小芽精靈！色彩星系的顏色被「無光博士」偷走了，整片星系都變得灰撲撲的……'], ['小芽精靈', '🌱', '只有會解題的探險家，才能把色彩搶回來。第一站是生物森林：在時間內讓藍色佔到 55% 的格子！'], ['小芽精靈', '🌱', '提醒你：點敵人鎖定、答對題目，才能發射導彈。加油！']],
+    win: '森林亮起來了！你答題的樣子，連樹都忍不住鼓掌。', lose: '森林還是灰灰的……沒關係，再來一次，這次先站穩自己的顏色。' },
+  { name: '細胞河谷', unit: '七下・生物', bks: [2], mode: 1, dur: 150, diff: 'normal', goal: { t: 'kills', n: 3 },
+    intro: [['小芽精靈', '🌱', '河谷的守衛是無光博士派來的巡邏機器人，專挑落單的探險家下手。'], ['小芽精靈', '🌱', '這關的任務：把他擊倒 3 次！小秘訣：站在自己顏色的格子上，他就看不到你。']],
+    win: '擊倒 3 次！河谷裡的細胞們都在歡呼：「這位是誰？」', lose: '他有點硬……下次先改色藏好，等他靠近再出手。' },
+  { name: '光與力學高原', unit: '八上・理化', bks: [3], mode: 2, dur: 180, diff: 'normal', goal: { t: 'cells', n: 55 },
+    intro: [['小芽精靈', '🌱', '高原上有隊友了！這次是 2 對 2，要靠合作才贏得了。'], ['小芽精靈', '🌱', '提醒你：牆會擋住單點彈，要繞過牆就用十字或九宮彈。讓藍色佔到 55% 吧！']],
+    win: '高原的力量恢復平衡了！作用力與反作用力，今天都站在你這邊。', lose: '被壓制了……換個戰術試試，點左邊的「戰術」卡看看。' },
+  { name: '電與化學要塞', unit: '八下・理化', bks: [4], mode: 2, dur: 180, diff: 'hard', goal: { t: 'escapes', n: 3 },
+    intro: [['小芽精靈', '🌱', '要塞的警報系統會不停鎖定你！別怕，答對下方的題目就能解除鎖定。'], ['小芽精靈', '🌱', '這關的任務：成功解除鎖定 3 次。學會化解危機，比躲開更重要！']],
+    win: '電路接通了！要塞的燈全亮，你化解危機的速度比電流還快。', lose: '鎖定來得太快了……先保持隱形，別讓他們看到你。' },
+  { name: '無光博士', unit: '九上・九下 理化地科', bks: [5, 6], mode: 3, dur: 300, diff: 'hard', goal: { t: 'cells', n: 55 },
+    intro: [['無光博士', '🕶️', '哼……又來了一個會解題的小傢伙。'], ['小芽精靈', '🌱', '就是他！把星系的色彩全部拿回來！'], ['無光博士', '🕶️', '我的 3 人小隊會把這裡染成黑白。想搶回色彩？先佔下 55% 的格子再說！'], ['小芽精靈', '🌱', '隊友、戰術、道具，全是你的武器。上吧！']],
+    win: '無光博士：「不可能……色彩怎麼會……」小芽精靈：「你做到了！星系的色彩全部回來了！」', lose: '無光博士：「哈哈，色彩歸我！」小芽精靈：「別灰心，整隊再挑戰一次！」' },
+];
+const Story = {
+  KEY: 'cc_story',
+  stars() { try { const a = JSON.parse(localStorage.getItem(this.KEY)); if (Array.isArray(a)) return STORY.map((_, i) => Math.max(0, Math.min(3, a[i] | 0))); } catch (e) {} return STORY.map(() => 0); },
+  save(i, n) { const a = this.stars(); if (n > a[i]) a[i] = n; try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
+  goalText(i) { const g = STORY[i].goal; return g.t === 'cells' ? `時間內佔領 ${g.n}% 的格子` : g.t === 'kills' ? `擊倒敵人 ${g.n} 次` : `成功解除鎖定 ${g.n} 次`; },
+  // 目前進度：{ met, text }
+  state() {
+    const L = STORY[G.story], g = L.goal, s = G.player.stats;
+    if (g.t === 'cells') { const cnt = MapMod.count(), tot = G.cells.filter(c => !c.wall).length || 1, pc = Math.round(cnt[G.player.team] / tot * 100); return { met: pc >= g.n, text: `佔領 ${g.n}%　現在 ${pc}%` }; }
+    const v = g.t === 'kills' ? s.kills : s.escapes;
+    return { met: v >= g.n, text: `${g.t === 'kills' ? '擊倒' : '解除鎖定'} ${Math.min(v, g.n)}/${g.n}` };
+  },
+  met() { if (G.phase !== 'play') return false; const g = STORY[G.story].goal; return g.t !== 'cells' && this.state().met; },   // 擊倒／解鎖型：達標立刻結束
+  pass() { return this.state().met; },
+  openMap() {
+    const st = this.stars(), list = $('#lvList');
+    list.innerHTML = STORY.map((L, i) => {
+      const lock = i > 0 && st[i - 1] < 1, n = st[i];
+      return `<button class="lv${lock ? ' lock' : ''}" data-i="${i}"><span class="no">第 ${i + 1} 關</span><b>${L.name}</b><span class="un">${L.unit}・${L.mode} v ${L.mode}・${CFG.DIFFICULTY[L.diff].name}</span>` +
+        `<span class="gl">🎯 ${this.goalText(i)}</span><span class="st3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>` +
+        `<span class="hint">三個條件各得一顆★：達成目標／答題正確率 70% 以上／全程不陣亡</span></button>`;
+    }).join('');
+    list.querySelectorAll('.lv').forEach(b => b.addEventListener('click', () => this.select(+b.dataset.i)));
+    $('#title').classList.add('hidden'); $('#story').classList.remove('hidden');
+  },
+  select(i) {
+    const st = this.stars(); if (i > 0 && st[i - 1] < 1) { Snd.play('deny'); return; }
+    Snd.init(); Snd.play('click'); $('#story').classList.add('hidden');
+    this.dialog(STORY[i].intro, () => this.play(i));
+  },
+  play(i) { const L = STORY[i]; ccGate(() => Game.start(L.mode, L.dur, L.diff, 'sci', false, 'wall', false, i), false, L.diff); },
+  dialog(lines, done) {
+    let k = 0; const ov = $('#dlg'); ov.classList.remove('hidden');
+    const show = () => { const [nm, av, tx] = lines[k]; $('#dlgNm').textContent = nm; $('#dlgAv').textContent = av; $('#dlgTx').textContent = tx; };
+    const fin = () => { ov.classList.add('hidden'); ov.onclick = null; done(); };
+    ov.onclick = e => { if (e.target.id === 'dlgSkip') { Snd.play('click'); fin(); return; } Snd.play('click'); if (++k >= lines.length) fin(); else show(); };
+    show();
+  },
+  result(win, cnt) {
+    const box = $('#resStory'), nx = $('#btnNext'), ag = $('#btnAgain'), mn = $('#btnMenu');
+    if (G.story == null) { box.hidden = true; nx.hidden = true; ag.textContent = '再來一場'; mn.textContent = '回主選單'; return; }
+    const i = G.story, L = STORY[i], s = G.player.stats, ok = this.pass(), tot = s.correct + s.wrong, acc = tot ? s.correct / tot : 0;
+    const c2 = ok && tot >= 5 && acc >= .7, c3 = ok && s.deaths === 0, n = ok ? 1 + (c2 ? 1 : 0) + (c3 ? 1 : 0) : 0;
+    if (ok) this.save(i, n);
+    $('#resTitle').textContent = ok ? '任務完成' : '任務失敗'; $('#resTitle').className = 'res-title ' + (ok ? 'win' : 'lose'); $('#resSub').textContent = `第 ${i + 1} 關・${L.name}`;
+    box.hidden = false;
+    box.innerHTML = `<div class="big">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></div>` +
+      `<div class="cond"><span class="${ok ? 'y' : 'n'}">${ok ? '✔' : '✘'} ★ ${this.goalText(i)}</span><span class="${c2 ? 'y' : 'n'}">${c2 ? '✔' : '✘'} ★ 答題正確率 70% 以上（目前 ${tot ? Math.round(acc * 100) + '%' : '—'}，至少答 5 題）</span><span class="${c3 ? 'y' : 'n'}">${c3 ? '✔' : '✘'} ★ 全程不陣亡（陣亡 ${s.deaths} 次）</span></div>` +
+      `<div class="ln">${ok ? L.win : L.lose}${ok && i === STORY.length - 1 ? '<br><b style="color:#fde047">🎉 恭喜全破！色彩星系回到你手上了！</b>' : ''}</div>`;
+    nx.hidden = !(ok && i < STORY.length - 1); ag.textContent = '重打這關'; mn.textContent = '回關卡地圖';
   },
 };
 
@@ -2790,8 +2905,8 @@ const Input = {
 const Game = {
   lastTs: 0,
   nearVol(x, y) { const p = G.player; if (!p) return 1; const d = Math.abs(p.y - y) + Math.abs(p.x - x) * .5; return U.clamp(1 - d / 9, .08, 1); },
-  start(mode, dur, diff = 'normal', subj = 'sci', tut = false, terrain = 'wall', fun = false) {
-    Snd.init(); G.subj = subj; G.bks = CC_BKS.slice(); Quiz._bq = null; Quiz.recentB = []; Quiz.recent = []; Quiz.pend = null; Quiz.cur = null; G.tut = tut ? { step: -1, moves: 0 } : null; document.body.classList.toggle('tut', !!tut); $('#tutBox').classList.toggle('hidden', !tut);
+  start(mode, dur, diff = 'normal', subj = 'sci', tut = false, terrain = 'wall', fun = false, story = null) {
+    Snd.init(); G.subj = subj; G.bks = CC_BKS.slice(); Quiz._bq = null; Quiz.recentB = []; Quiz.recent = []; Quiz.pend = null; Quiz.cur = null; G.tut = tut ? { step: -1, moves: 0 } : null; G.story = story; if (story != null) G.bks = STORY[story].bks.slice(); document.body.classList.toggle('tut', !!tut); $('#tutBox').classList.toggle('hidden', !tut);
     Object.assign(G, { mode, teamSize: mode, duration: dur, diff, W: CFG.MAP_W, H: CFG.MAP_H[mode], towerMode: mode >= 3, terrain: tut ? 'open' : terrain, seed: 100000 + Math.floor(Math.random() * 900000), now: 0, phase: 'prematch', paused: false,
       missiles: [], mines: [], items: [], shields: [], tickAcc: 0, lastBeep: -1, aim: null, selW: 'single', fun: !!fun && !tut });
     G.prematchEnd = tut ? 1.2 : CFG.PREMATCH;
@@ -2803,10 +2918,11 @@ const Game = {
       const sp = Units.baseCell(team); Units.place(u, sp.x, sp.y);
     }
     G.player = G.units[0]; Quiz.cur = null;
-    ['title', 'result', 'pauseOv', 'help'].forEach(id => $('#' + id).classList.add('hidden'));
+    ['title', 'result', 'pauseOv', 'help', 'story', 'dlg'].forEach(id => $('#' + id).classList.add('hidden'));
     UI.setup(); R.resize(); R.inset = 0; R.camY = R.targetCam(G.player.y);
     Music.start('battle');
-    if (!tut && G.fun) UI.toast('💥 娛樂爆破：不用答題！被鎖定後看紅色預警格，走位或按起飛逃開', 'g');
+    if (story != null) UI.toast('📖 ' + STORY[story].name + '：' + Story.goalText(story), 'g');
+    else if (!tut && G.fun) UI.toast('💥 娛樂爆破：不用答題！被鎖定後看紅色預警格，走位或按起飛逃開', 'g');
     else if (!tut) UI.toast(`開戰前 10 秒：可選擇戰術${G.cells.some(c => c.wall) ? '　·　地圖種子 ' + G.seed : ''}`, 'g');
   },
   begin() {
@@ -2820,15 +2936,17 @@ const Game = {
     G.phase = 'over'; G.overAt = G.now; Quiz.close(); UI.closeWheel(); G.aim = null;
     for (const u of G.units) u.lock = null;
     const cnt = MapMod.count(), win = cnt[0] > cnt[1] ? BLUE : cnt[1] > cnt[0] ? RED : -1;
-    if (CC_GATE.counted) { CC_GATE.counted = false; parent.postMessage({ boss: 'end', g: 'cc', win: win === G.player.team }, location.origin); }
+    const passed = G.story != null ? Story.pass(cnt) : win === G.player.team;
+    if (CC_GATE.counted) { CC_GATE.counted = false; parent.postMessage({ boss: 'end', g: 'cc', win: passed }, location.origin); }
     Music.stop(); Snd.play('beep');
     setTimeout(() => { Snd.play(win === G.player.team ? 'victory' : win < 0 ? 'tactic' : 'defeat'); UI.showResult(win, cnt); }, 1500);
   },
   toMenu() {
-    CC_GATE.counted = false;
+    CC_GATE.counted = false; const wasStory = G.story != null; G.story = null; $('#goalChip').classList.add('hidden');
     G.phase = 'title'; G.paused = false; Quiz.cur = null; G.tut = null; document.body.classList.remove('tut'); $('#tutBox').classList.add('hidden');
     ['result', 'pauseOv', 'help'].forEach(id => $('#' + id).classList.add('hidden'));
     $('#title').classList.remove('hidden'); Music.start('title'); TitleBg.start();
+    if (wasStory) Story.openMap();
   },
   tick() { AI.tick(); Tower.tick(); Mechs.tick(); Items.tick(); },
   update(dt) {
@@ -2855,7 +2973,7 @@ const Game = {
       const left = G.endAt - G.now;
       Music.setInt(left <= 60 ? 1 : 0);
       if (left <= 10) { const n = Math.ceil(left); if (n !== G.lastBeep) { G.lastBeep = n; Snd.play('beep'); } }
-      if (left <= 0) this.end();
+      if (left <= 0 || (G.story != null && Story.met())) this.end();
     }
     if (G.phase !== 'play') Units.frame();
     FX.update(dt);
@@ -2955,7 +3073,7 @@ const Game = {
     const p = G.player, L = Locks.lockersOf(p).filter(o => o.team !== p.team), a = L[0];
     if (!a) { Quiz.close(); return; }
     if (ok) {
-      p.stats.correct++; p.streak = Math.min(CFG.STREAK_MAX, p.streak + 1);
+      p.stats.correct++; p.stats.escapes++; p.streak = Math.min(CFG.STREAK_MAX, p.streak + 1);
       Locks.release(a); Snd.play('correct');
       FX.text(p.x + .5, p.y - .2, '解鎖成功！', '#86efac'); FX.ring(p.x + .5, p.y + .5, '#86efac', 1.4, .45);
       UI.toast(L.length > 1 ? `解除 1 個鎖定，還有 ${L.length - 1} 個` : '鎖定解除！快移動或起飛脫離', 'b');
@@ -3168,7 +3286,10 @@ const Editor = {
   $('#tutExit').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#tutAgain').addEventListener('click', () => { Snd.play('click'); Game.start(1, 3600, 'easy', 'sci', true); });
   $('#tutBattle').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
-  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun && funOK()), fun && funOK()); });
+  $('#btnStory').addEventListener('click', () => { Snd.init(); Snd.play('click'); Story.openMap(); });
+  $('#stClose').addEventListener('click', () => { Snd.play('click'); $('#story').classList.add('hidden'); $('#title').classList.remove('hidden'); });
+  $('#btnNext').addEventListener('click', () => { if (G.story != null && G.story < STORY.length - 1) { const n = G.story + 1; Snd.play('click'); G.story = null; $('#result').classList.add('hidden'); Story.select(n); } });
+  $('#btnAgain').addEventListener('click', () => { Snd.play('click'); if (G.story != null) { const i = G.story; $('#result').classList.add('hidden'); Story.play(i); return; } ccGate(() => Game.start(mode, dur, diff, subj, false, terr, fun && funOK()), fun && funOK()); });
   $('#btnMenu').addEventListener('click', () => { Snd.play('click'); Game.toMenu(); });
   $('#btnHelp').addEventListener('click', () => { Snd.init(); Snd.play('click'); $('#help').classList.remove('hidden'); });
   $('#btnPHelp').addEventListener('click', () => $('#help').classList.remove('hidden'));
