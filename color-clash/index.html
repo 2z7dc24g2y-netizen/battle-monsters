@@ -264,7 +264,8 @@ body.tut #btnTac,body.tut .khint{display:none}
 .lv .hint{font-size:.72em;color:#94a3b8;line-height:1.4}
 .lv.lock{opacity:.45;filter:grayscale(.6)}
 .lv.lock::after{content:'🔒 先通關上一關';position:absolute;right:10px;top:10px;font-size:.72em;color:#cbd5e1}
-#dlg{background:radial-gradient(circle at 50% 35%,#1b2a5c,#050816 70%);align-items:flex-end;z-index:30}
+#dlg{background:radial-gradient(circle at 50% 35%,#1b2a5c,#050816 70%) center/cover;align-items:flex-end;z-index:30}
+#story{background-size:cover;background-position:center}
 #dlg .db{width:min(860px,94vw);margin:0 auto 4vh;padding:14px 16px;border-radius:18px;display:flex;gap:14px;align-items:center;cursor:pointer;
   background:linear-gradient(180deg,rgba(22,32,66,.97),rgba(10,15,34,.98));border:2px solid rgba(250,204,21,.6);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pop .25s}
 #dlgPt{position:absolute;left:calc(50% - min(420px,46vw));bottom:9vh;height:min(76vh,620px);max-width:70vw;object-fit:cover;object-position:top;border-radius:18px;border:3px solid #fde047;box-shadow:0 14px 44px rgba(0,0,0,.65);animation:pop .3s;pointer-events:none}
@@ -2728,7 +2729,7 @@ const UI = {
    ===================================================================== */
 const CHR = {
   sp: { n: '小芽精靈', img: 1 }, fi: { n: '炎鷹獸', img: 1 }, wa: { n: '潮汐龍王', img: 1 }, ea: { n: '晶甲狼王', img: 1 }, th: { n: '雷霆神獸', img: 1 },
-  dr: { n: '無光博士', emoji: '🕶️' },
+  dr: { n: '無光博士', img: 1 },
 };
 const BOOKNAME = ['', '七上・生物', '七下・生物', '八上・理化', '八下・理化', '九上・理化地科', '九下・理化地科'];
 // 每關：[關名, 模式(幾v幾), 秒數, 難度, 目標類型, 目標數, 開場對話[], 過關台詞[誰,話], 失敗台詞[誰,話]]
@@ -2804,7 +2805,7 @@ const Story = {
     const tot = st.reduce((a, b) => a + b, 0);
     $('#stTot').textContent = `★ ${tot} / ${STORY.length * 3}`;
     $('#chTabs').innerHTML = CH.map((c, ci) => { const n = st.slice(ci * 5, ci * 5 + 5).reduce((a, b) => a + b, 0), lock = ci > 0 && st[ci * 5 - 1] < 1;
-      return `<button class="ct${ci === ch ? ' on' : ''}${lock ? ' lock' : ''}" data-c="${ci}"><img src="assets/story/a_${c.boss === 'dr' ? 'sp' : c.boss}.webp" alt="" ${c.boss === 'dr' ? 'style="filter:grayscale(1) brightness(.5)"' : ''}><span>第 ${ci + 1} 章</span><b>${c.name}</b><i>★${n}/15</i></button>`; }).join('');
+      return `<button class="ct${ci === ch ? ' on' : ''}${lock ? ' lock' : ''}" data-c="${ci}"><img src="assets/story/a_${c.boss}.webp" alt=""><span>第 ${ci + 1} 章</span><b>${c.name}</b><i>★${n}/15</i></button>`; }).join('');
     $('#chTabs').querySelectorAll('.ct').forEach(b => b.addEventListener('click', () => { Snd.play('click'); this.openMap(+b.dataset.c); }));
     const c = CH[ch], list = $('#lvList');
     $('#chInfo').textContent = `${BOOKNAME[c.bk]} 題庫　・　守關王：${CHR[c.boss].n}`;
@@ -2814,16 +2815,18 @@ const Story = {
         `<span class="gl">🎯 ${this.goalText(i)}</span><span class="st3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span></button>`;
     }).join('') + '<div class="lvhint">三個條件各得一顆★：達成目標／答題正確率 70% 以上（至少答 5 題）／全程不陣亡</div>';
     list.querySelectorAll('.lv').forEach(b => b.addEventListener('click', () => this.select(+b.dataset.i)));
+    $('#story').style.backgroundImage = `linear-gradient(rgba(3,5,14,.55),rgba(3,5,14,.8)),url(assets/story/bg_${ch + 1}.webp)`;
     $('#title').classList.add('hidden'); $('#story').classList.remove('hidden');
   },
   select(i) {
     const st = this.stars(); if (i > 0 && st[i - 1] < 1) { Snd.play('deny'); UI.toast && 0; return; }
     Snd.init(); Snd.play('click'); $('#story').classList.add('hidden');
-    this.dialog(STORY[i].intro, () => this.play(i));
+    this.dialog(STORY[i].intro, () => this.play(i), STORY[i].ch);
   },
   play(i) { const L = STORY[i]; ccGate(() => Game.start(L.mode, L.dur, L.diff, 'sci', false, 'wall', false, i), false, L.diff); },
-  dialog(lines, done) {
+  dialog(lines, done, ch) {
     let k = 0; const ov = $('#dlg'); ov.classList.remove('hidden');
+    ov.style.backgroundImage = ch == null ? '' : `linear-gradient(180deg,rgba(5,8,22,.15),rgba(5,8,22,.7)),url(assets/story/bg_${ch + 1}.webp)`;
     const show = () => {
       const [who, tx] = lines[k], c = CHR[who] || CHR.sp, pt = $('#dlgPt'), em = $('#dlgEm');
       $('#dlgNm').textContent = c.n; $('#dlgTx').textContent = tx;
