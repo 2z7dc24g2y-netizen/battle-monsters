@@ -1005,7 +1005,7 @@ const Locks = {
         if (u.isPlayer) { UI.toast(`${t.name} 答對題目，解除了你的鎖定`, 'r'); Snd.play('interrupt'); }
         continue;
       }
-      if (G.now - L.start >= CFG.LOCK_MAX) {
+      if (G.now - L.start >= CFG.LOCK_MAX && !L.tut) {   // 教學中的鎖定不會逾時
         if (u.isPlayer && Quiz.cur && Quiz.cur.kind === 'fire') Game.playerFireFail('逾時');
         else this.release(u);
       }
@@ -2668,8 +2668,8 @@ const Tut = {
     const st = this.steps[T.step]; if (!st) return;
     if (p.respawn) { UI.toast('教學中不會陣亡，已為你復活'); Units.leaveBase(p); Quiz.close(); }
     if (T.step === 3) {
-      const L = Locks.lockersOf(p); if (L.length) { T.had = true; for (const o of L) o.lock.start = G.now; }
-      else if (!T.had && G.now >= T.lockAt) { Locks.start(this.foe(), p, { fireAt: G.now + 1e6, w: 'single' }); }
+      const L = Locks.lockersOf(p); if (L.length) T.had = true;   // 不能重設 lock.start，否則「被鎖定 1.5 秒後才出題」永遠等不到
+      else if (!T.had && G.now >= T.lockAt) { Locks.start(this.foe(), p, { fireAt: G.now + 1e6, w: 'single', tut: 1 }); }
     }
     $('#tutFill').style.width = Math.round(st.prog() * 100) + '%';
     if (st.ok()) {
