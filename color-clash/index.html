@@ -245,7 +245,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 .close{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);font-size:1.2em}
 .dim-ov{background:rgba(3,5,14,.72);backdrop-filter:blur(4px)}
 /* ---------- 故事模式 ---------- */
-#story .box{width:min(880px,94vw)}
+#story .box{width:min(900px,95vw)}
 #story h2{text-align:center;margin-bottom:.4vh}
 #story .sub{text-align:center;color:#94a3b8;font-size:.82em;margin-bottom:1.4vh}
 .lv-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
@@ -261,7 +261,22 @@ body.tut #btnTac,body.tut .khint{display:none}
 #dlg{background:radial-gradient(circle at 50% 35%,#1b2a5c,#050816 70%);align-items:flex-end;z-index:30}
 #dlg .db{width:min(860px,94vw);margin:0 auto 4vh;padding:14px 16px;border-radius:18px;display:flex;gap:14px;align-items:center;cursor:pointer;
   background:linear-gradient(180deg,rgba(22,32,66,.97),rgba(10,15,34,.98));border:2px solid rgba(250,204,21,.6);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pop .25s}
-#dlg .av{flex:none;width:clamp(54px,11vh,86px);height:clamp(54px,11vh,86px);border-radius:50%;display:grid;place-items:center;font-size:clamp(30px,6.5vh,50px);background:radial-gradient(circle,#334155,#0f172a);border:3px solid #fde047}
+#dlgPt{position:absolute;left:calc(50% - min(420px,46vw));bottom:9vh;height:min(76vh,620px);max-width:70vw;object-fit:cover;object-position:top;border-radius:18px;border:3px solid #fde047;box-shadow:0 14px 44px rgba(0,0,0,.65);animation:pop .3s;pointer-events:none}
+#dlgEm{position:absolute;left:calc(50% - min(300px,40vw));bottom:18vh;font-size:min(34vh,240px);filter:drop-shadow(0 8px 24px rgba(0,0,0,.7));pointer-events:none}
+#dlg .db{position:relative;z-index:2}
+#chTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:.72em;color:#cbd5e1}
+.ct img{width:clamp(34px,7vh,52px);height:clamp(34px,7vh,52px);border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.3)}
+.ct b{font-size:1.05em;color:#f1f5f9}.ct i{font-style:normal;color:#fbbf24}
+.ct.on{background:rgba(96,165,250,.22);border-color:#60a5fa}.ct.on img{border-color:#fde047}
+.ct.lock{opacity:.5}
+#chInfo{text-align:center;color:#a5b4fc;font-size:.82em;margin-bottom:8px}
+.lv.boss{border-color:rgba(250,204,21,.6);background:linear-gradient(180deg,rgba(250,204,21,.12),rgba(255,255,255,.05))}
+.lvhint{grid-column:1/-1;text-align:center;color:#94a3b8;font-size:.76em;margin-top:2px}
+#resStory .say{display:flex;gap:10px;align-items:center;text-align:left;margin:8px auto 0;max-width:420px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07)}
+#resStory .say img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fde047;flex:none}
+#resStory .say .em{font-size:40px;flex:none}
+#resStory .say b{color:#fde047;font-size:.85em}#resStory .say p{font-size:.9em;color:#e2e8f0;line-height:1.5}
 #dlg .nm{color:#fde047;font-weight:900;font-size:.95em;margin-bottom:3px}
 #dlg .tx{font-size:1.02em;line-height:1.6;color:#f1f5f9;min-height:3.2em}
 #dlg .nx{text-align:right;color:#93c5fd;font-size:.78em;margin-top:4px}
@@ -392,7 +407,7 @@ body.tut #btnTac,body.tut .khint{display:none}
       <div class="logo"><span class="lb">色塊</span><span class="lr">對決</span></div>
       <div class="sub">COLOR CLASH</div>
       <div class="lbtns"><button class="cta" id="btnStart">開始對戰</button>
-        <button class="tut" id="btnStory">故事模式（5 關）</button>
+        <button class="tut" id="btnStory">故事模式（30 關）</button>
         <button class="tut" id="btnTut">新手教學（7 關）</button></div>
       <div class="credit">作者 <b>辛巴王</b><span id="ccWho"></span> <a class="backlink" href="../">← 回對戰吧</a></div>
     </div>
@@ -454,10 +469,11 @@ body.tut #btnTac,body.tut .khint{display:none}
 
 <div id="story" class="ov dim-ov hidden"><div class="box">
   <button class="close" id="stClose" aria-label="關閉">✕</button>
-  <h2>科學探索・色彩星系</h2><div class="sub">無光博士偷走了星系的色彩！闖過 5 個關卡，把色塊搶回來。通關要先過上一關；進度存在這台裝置上。</div>
+  <h2>科學探索・色彩星系 <span id="stTot" style="font-size:.7em;color:#fbbf24;margin-left:8px"></span></h2><div class="sub">無光博士偷走了星系的色彩！闖過 6 章 30 個關卡，把色塊搶回來。要通關上一關才能挑戰下一關；進度存在這台裝置上。</div>
+  <div id="chTabs"></div><div id="chInfo"></div>
   <div class="lv-list" id="lvList"></div>
 </div></div>
-<div id="dlg" class="ov hidden"><button class="skip" id="dlgSkip">略過 ▸▸</button><div class="db" id="dlgBox"><div class="av" id="dlgAv"></div><div style="flex:1"><div class="nm" id="dlgNm"></div><div class="tx" id="dlgTx"></div><div class="nx">點一下繼續 ▸</div></div></div></div>
+<div id="dlg" class="ov hidden"><button class="skip" id="dlgSkip">略過 ▸▸</button><img id="dlgPt" alt=""><div id="dlgEm"></div><div class="db" id="dlgBox"><div style="flex:1"><div class="nm" id="dlgNm"></div><div class="tx" id="dlgTx"></div><div class="nx">點一下繼續 ▸</div></div></div></div>
 <div id="goalChip" class="hidden"></div>
 <div id="rotate" class="ov hidden"><div class="ph"></div><div style="font-weight:900;font-size:20px">請將手機轉為橫向</div>
   <div style="color:#94a3b8">《色塊對決》為橫向全螢幕設計</div><button class="links" id="btnRotOk" style="padding:10px 20px;border-radius:10px;background:rgba(255,255,255,.1)">仍要繼續</button></div>
@@ -1225,19 +1241,20 @@ const Quiz = {
   },
   answer(i) {
     const c = this.cur; if (!c || c.busy) return;
-    const ok = c.q.opts[i] === c.q.ans; if (!ok) Quiz.noteWrong(c.q); else if (c.kind !== 'respawn' && !G.tut) Items.luck(G.player);
+    const ok = c.q.opts[i] === c.q.ans; this.noteRun(ok); if (!ok) Quiz.noteWrong(c.q); else if (c.kind !== 'respawn' && !G.tut) Items.luck(G.player);
     UI.flashAnswer(i, c.q.opts.indexOf(c.q.ans), ok);
     if (c.kind === 'fire') { if (ok) Game.playerFireSuccess(); else Game.playerFireFail('答錯'); }
     else if (c.kind === 'escape') Game.playerEscapeAnswer(ok, false);
     else Game.playerRespawnAnswer(ok, false);
   },
+  noteRun(ok) { const st = G.player.stats; st.run = ok ? (st.run || 0) + 1 : 0; st.runBest = Math.max(st.runBest || 0, st.run); },   // 連續答對題數（不受 STREAK_MAX 上限限制，故事模式用）
   // 用遊戲時間排程（暫停時不走、不會因為逾時在等待期間重複判錯）
   after(sec, fn) { this.pend = { at: G.now + sec, fn }; },
   update() {
     if (this.pend && G.now >= this.pend.at) { const f = this.pend.fn; this.pend = null; f(); }
     const c = this.cur; if (!c || c.busy) return;
     if (G.now - c.start >= c.limit) {
-      this.noteWrong(c.q);
+      this.noteRun(false); this.noteWrong(c.q);
       if (c.kind === 'fire') Game.playerFireFail('逾時');
       else if (c.kind === 'escape') Game.playerEscapeAnswer(false, true);
       else Game.playerRespawnAnswer(false, true);
@@ -2664,61 +2681,115 @@ const UI = {
 };
 
 /* =====================================================================
-   故事模式（科學探索・5 關）：每關有劇情對話、專屬目標、三星評價
+   故事模式（科學探索・6 章 30 關）：每關有劇情對話、專屬目標、三星評價
+   章節對應六冊題庫（七上～九下）；每章第 5 關是守關王
    ===================================================================== */
-const STORY = [
-  { name: '生物森林', unit: '七上・生物', bks: [1], mode: 1, dur: 150, diff: 'easy', goal: { t: 'cells', n: 55 },
-    intro: [['小芽精靈', '🌱', '我是小芽精靈！色彩星系的顏色被「無光博士」偷走了，整片星系都變得灰撲撲的……'], ['小芽精靈', '🌱', '只有會解題的探險家，才能把色彩搶回來。第一站是生物森林：在時間內讓藍色佔到 55% 的格子！'], ['小芽精靈', '🌱', '提醒你：點敵人鎖定、答對題目，才能發射導彈。加油！']],
-    win: '森林亮起來了！你答題的樣子，連樹都忍不住鼓掌。', lose: '森林還是灰灰的……沒關係，再來一次，這次先站穩自己的顏色。' },
-  { name: '細胞河谷', unit: '七下・生物', bks: [2], mode: 1, dur: 150, diff: 'normal', goal: { t: 'kills', n: 3 },
-    intro: [['小芽精靈', '🌱', '河谷的守衛是無光博士派來的巡邏機器人，專挑落單的探險家下手。'], ['小芽精靈', '🌱', '這關的任務：把他擊倒 3 次！小秘訣：站在自己顏色的格子上，他就看不到你。']],
-    win: '擊倒 3 次！河谷裡的細胞們都在歡呼：「這位是誰？」', lose: '他有點硬……下次先改色藏好，等他靠近再出手。' },
-  { name: '光與力學高原', unit: '八上・理化', bks: [3], mode: 2, dur: 180, diff: 'normal', goal: { t: 'cells', n: 55 },
-    intro: [['小芽精靈', '🌱', '高原上有隊友了！這次是 2 對 2，要靠合作才贏得了。'], ['小芽精靈', '🌱', '提醒你：牆會擋住單點彈，要繞過牆就用十字或九宮彈。讓藍色佔到 55% 吧！']],
-    win: '高原的力量恢復平衡了！作用力與反作用力，今天都站在你這邊。', lose: '被壓制了……換個戰術試試，點左邊的「戰術」卡看看。' },
-  { name: '電與化學要塞', unit: '八下・理化', bks: [4], mode: 2, dur: 180, diff: 'hard', goal: { t: 'escapes', n: 3 },
-    intro: [['小芽精靈', '🌱', '要塞的警報系統會不停鎖定你！別怕，答對下方的題目就能解除鎖定。'], ['小芽精靈', '🌱', '這關的任務：成功解除鎖定 3 次。學會化解危機，比躲開更重要！']],
-    win: '電路接通了！要塞的燈全亮，你化解危機的速度比電流還快。', lose: '鎖定來得太快了……先保持隱形，別讓他們看到你。' },
-  { name: '無光博士', unit: '九上・九下 理化地科', bks: [5, 6], mode: 3, dur: 300, diff: 'hard', goal: { t: 'cells', n: 55 },
-    intro: [['無光博士', '🕶️', '哼……又來了一個會解題的小傢伙。'], ['小芽精靈', '🌱', '就是他！把星系的色彩全部拿回來！'], ['無光博士', '🕶️', '我的 3 人小隊會把這裡染成黑白。想搶回色彩？先佔下 55% 的格子再說！'], ['小芽精靈', '🌱', '隊友、戰術、道具，全是你的武器。上吧！']],
-    win: '無光博士：「不可能……色彩怎麼會……」小芽精靈：「你做到了！星系的色彩全部回來了！」', lose: '無光博士：「哈哈，色彩歸我！」小芽精靈：「別灰心，整隊再挑戰一次！」' },
+const CHR = {
+  sp: { n: '小芽精靈', img: 1 }, fi: { n: '炎鷹獸', img: 1 }, wa: { n: '潮汐龍王', img: 1 }, ea: { n: '晶甲狼王', img: 1 }, th: { n: '雷霆神獸', img: 1 },
+  dr: { n: '無光博士', emoji: '🕶️' },
+};
+const BOOKNAME = ['', '七上・生物', '七下・生物', '八上・理化', '八下・理化', '九上・理化地科', '九下・理化地科'];
+// 每關：[關名, 模式(幾v幾), 秒數, 難度, 目標類型, 目標數, 開場對話[], 過關台詞[誰,話], 失敗台詞[誰,話]]
+const CH = [
+  { name: '生物森林', bk: 1, boss: 'ea', lv: [
+    ['初入森林', 1, 120, 'easy', 'cells', 50, [['sp', '我是小芽精靈！色彩星系的顏色被「無光博士」偷走了，連這片森林都變成灰色的。'], ['sp', '先熱熱身：在時間內讓藍色佔到 50% 的格子。點敵人鎖定、答對題目，才能發射導彈喔！']], ['sp', '太棒了！你看，森林亮起來一小塊了！'], ['sp', '沒關係，先站穩自己的顏色，再慢慢擴張。']],
+    ['葉綠的路', 1, 120, 'easy', 'converts', 20, [['sp', '走到敵人顏色的格子上停一下，就能把它改成自己的顏色。'], ['sp', '這條路上的葉子都在等你染回綠色！任務：改色 20 格。']], ['sp', '路上的葉子都在鼓掌呢！'], ['sp', '再繞一圈吧，記得多踩對方的格子。']],
+    ['蘑菇迷宮', 1, 150, 'easy', 'kills', 2, [['sp', '蘑菇迷宮裡躲著無光博士的巡邏機器人。站在自己顏色的格子上，他就看不到你。'], ['sp', '任務：擊倒他 2 次。看到他再鎖定，不要急。']], ['sp', '兩次！蘑菇們嚇得縮起來了。'], ['sp', '他很會躲……下次先藏好，等他靠近再出手。']],
+    ['藤蔓橋', 2, 150, 'easy', 'cells', 55, [['sp', '前面是藤蔓橋，這次有隊友一起！二對二，記得跟隊友分工。'], ['sp', '牆會擋住單點彈，要繞過牆就用十字或九宮彈。讓藍色佔到 55% 吧！']], ['sp', '橋通了！你們合作得真好。'], ['sp', '隊友在你身邊，別一個人衝太前面。']],
+    ['守林者・晶甲狼王', 2, 180, 'normal', 'win', 0, [['ea', '……站住。這片森林，我不會讓你過去。'], ['sp', '他被無光博士的灰霧控制了！打贏他，才能喚醒他！'], ['sp', '任務：贏下這場對戰，時間到時藍色要比紅色多。']], ['ea', '……我的頭腦清醒了。謝謝你。接下來，讓我跟你一起走。'], ['ea', '灰霧還沒散。再來，我撐得住。']],
+  ] },
+  { name: '細胞河谷', bk: 2, boss: 'wa', lv: [
+    ['清澈小溪', 1, 150, 'normal', 'streak', 5, [['sp', '河谷的水原本很清澈，現在被灰霧染灰了。答對題目就能淨化它。'], ['ea', '我來助你一臂之力。穩著答，別急著搶。任務：連續答對 5 題。']], ['ea', '5 連對。不錯。'], ['ea', '答錯就要重新累積……穩一點。']],
+    ['顯微鏡營地', 1, 150, 'normal', 'kills', 3, [['sp', '營地裡的機器人拿著放大鏡到處找人，被他看到就會被鎖定。'], ['ea', '保持隱形，等他靠近再動手。任務：擊倒 3 次。']], ['ea', '三次。乾淨俐落。'], ['ea', '再藏深一點。他看不到你，你就贏了一半。']],
+    ['細胞核通道', 2, 180, 'normal', 'escapes', 2, [['sp', '通道裡的警報系統會一直鎖定你，答對下方的題目就能解鎖。'], ['ea', '被鎖定不必慌，先答題，再走位。任務：成功解除鎖定 2 次。']], ['sp', '警報解除了！你一點都不慌呢。'], ['ea', '鎖定來的時候，先答題。']],
+    ['濁流險灘', 2, 180, 'normal', 'cells', 55, [['sp', '河水很急，灰色的格子漫得很快。'], ['ea', '守住自己的陣地，再一點一點往前推。任務：佔領 55% 的格子。']], ['ea', '水退了。陣地守住了。'], ['sp', '灰色漫過來了……先把後方的格子守好。']],
+    ['河神・潮汐龍王', 2, 210, 'normal', 'win', 0, [['wa', '水無常形，擋不住你，也留不住你……不過，要先過我這關。'], ['ea', '他也被灰霧影響了！打贏他，就能讓河水恢復。']], ['wa', '灰霧退去了……原來是你。我願與你同行。'], ['wa', '水還在流動。再來一次吧。']],
+  ] },
+  { name: '光與力學高原', bk: 3, boss: 'th', lv: [
+    ['折射之丘', 2, 180, 'normal', 'converts', 40, [['wa', '這座丘陵會讓光線彎折，人也容易看錯方向。用腳步一格一格量清楚。'], ['sp', '任務：改色 40 格！']], ['wa', '步伐很穩。方向沒有走偏。'], ['wa', '看準了再走，不要被表象騙了。']],
+    ['斜坡競速', 2, 180, 'normal', 'kills', 4, [['ea', '斜坡上衝得快，也摔得重。不要貪，看準了再出手。'], ['sp', '任務：擊倒 4 次。']], ['ea', '四次。力道剛剛好。'], ['ea', '衝太快會失去平衡。下次慢一點。']],
+    ['鏡面迷宮', 2, 180, 'normal', 'streak', 8, [['sp', '鏡面迷宮裡看不清方向，只能靠答題找路。'], ['wa', '心靜下來，一題一題來。任務：連續答對 8 題。']], ['wa', '八題。出口就在眼前。'], ['sp', '別灰心，鏡子裡的路會再出現的。']],
+    ['風暴峽谷', 3, 240, 'normal', 'cells', 55, [['wa', '風暴來了！這次是三對三，隊友就是你的後盾。'], ['ea', '分工比單打獨鬥有用。任務：佔領 55% 的格子。']], ['ea', '風暴過去了。我們贏了。'], ['wa', '風太大，陣型散了。再整隊吧。']],
+    ['雷霆・雷霆神獸', 3, 240, 'normal', 'win', 0, [['th', '哈哈哈！要過我這關，先接住我的閃電！'], ['sp', '她太興奮了，灰霧讓她停不下來！快讓她冷靜下來！']], ['th', '啊……我剛剛是不是亂放電了？謝謝你！讓我也加入吧！'], ['th', '再來再來！這次我會讓你看到我真正的速度！']],
+  ] },
+  { name: '電與化學要塞', bk: 4, boss: 'fi', lv: [
+    ['警報迴路', 2, 180, 'hard', 'escapes', 3, [['th', '這裡的警報會一直鎖定你！快答題！快解開！快——！'], ['sp', '別慌。任務：成功解除鎖定 3 次。']], ['th', '解除了！太快了！我都來不及眨眼！'], ['sp', '先保持隱形，別讓他們看到你。']],
+    ['試劑倉庫', 2, 180, 'hard', 'kills', 4, [['wa', '倉庫裡的試劑很危險，別被牽連。'], ['th', '看到就電他！任務：擊倒 4 次。']], ['wa', '乾淨俐落，沒有波及無辜。'], ['wa', '太莽撞了。穩一點，才不會被牽連。']],
+    ['高壓走廊', 3, 240, 'hard', 'cells', 50, [['th', '走廊的電流很強，一不小心就被電到！'], ['sp', '三對三，先佔領 50% 的格子。']], ['th', '走廊通了！電流也變乖了！'], ['th', '被電到了啊……不要緊，再衝一次！']],
+    ['反應爐心', 3, 240, 'hard', 'streak', 10, [['ea', '爐心不穩定，只有冷靜答對題目才能壓下反應。'], ['sp', '任務：連續答對 10 題。']], ['ea', '壓住了。十題，沒有失手。'], ['ea', '反應還沒穩定。再試一次，這次慢慢來。']],
+    ['熔爐・炎鷹獸', 3, 270, 'hard', 'win', 0, [['fi', '哈哈！能走到這裡，不簡單！那就用你的實力，把我熔穿吧！'], ['sp', '他被灰霧影響得最深，小心他的火力！']], ['fi', '哈哈哈，痛快！灰霧燒光了！從現在起，我也算一份！'], ['fi', '再燒一次！我可是越燒越旺的！']],
+  ] },
+  { name: '天地熔爐', bk: 5, boss: 'sp', lv: [
+    ['岩漿裂縫', 3, 240, 'hard', 'converts', 60, [['fi', '這裡的岩漿比我的火還燙！別停在原地，邊走邊改色！'], ['sp', '任務：改色 60 格。']], ['fi', '好熱的一仗！燒得漂亮！'], ['fi', '站太久會被燙到。動起來！']],
+    ['板塊斷層', 3, 240, 'hard', 'escapes', 4, [['ea', '地面會隨時裂開，也會隨時被鎖定。穩住，答題。'], ['sp', '任務：成功解除鎖定 4 次。']], ['ea', '地面穩住了。'], ['ea', '斷層有點多。再來一次，別急。']],
+    ['氣象塔', 3, 270, 'hard', 'kills', 5, [['th', '氣象塔上的風很大，視野很廣！從這裡居高臨下，一擊一個準！'], ['sp', '任務：擊倒 5 次。']], ['th', '五次！風向全在我們這邊！'], ['th', '風向變了！先看風再出手！']],
+    ['星空天文台', 3, 270, 'hard', 'cells', 55, [['wa', '星星排成了陣型。照著星象推進，不會迷路。'], ['sp', '任務：佔領 55% 的格子。']], ['wa', '星象指引沒有錯。'], ['wa', '星星還在移動。再觀察一下陣型。']],
+    ['四獸圍攻', 3, 300, 'hard', 'win', 0, [['dr', '哼，這四個傢伙的「灰影」，就由我來操控吧！'], ['sp', '那是他們被灰霧複製出來的影子！大家，一起上！']], ['sp', '灰影散開了！四位的力量，都回來了！'], ['dr', '哈哈，你還太嫩。回去練習再來吧。']],
+  ] },
+  { name: '無光之塔', bk: 6, boss: 'dr', lv: [
+    ['灰色階梯', 3, 270, 'hard', 'cells', 60, [['sp', '通往塔頂的階梯，每一階都是灰色的。我們一起把色彩踩回來！'], ['ea', '一步一步，穩穩地走。']], ['sp', '階梯亮起來了！我們離塔頂更近了！'], ['ea', '步伐亂了。重新站穩。']],
+    ['沉默迴廊', 3, 270, 'hard', 'streak', 12, [['wa', '迴廊裡沒有聲音，只有題目。靜下心，一題一題來。'], ['sp', '任務：連續答對 12 題。']], ['wa', '十二題。靜水深流。'], ['wa', '心亂了，水就渾了。再來。']],
+    ['無光深淵', 3, 270, 'hell', 'kills', 4, [['fi', '深淵裡的機器人很強，但我們更強！'], ['th', '擊倒 4 次！看我的閃電！']], ['fi', '燒得過癮！'], ['th', '他們太硬了！再來！']],
+    ['色彩祭壇', 3, 300, 'hell', 'cells', 55, [['th', '祭壇就在前面了！把色彩全部搶回來！'], ['sp', '任務：佔領 55% 的格子。最後的硬仗了。']], ['sp', '祭壇上的色彩，全回來了！'], ['sp', '差一點點，我們再整隊！']],
+    ['最終決戰・無光博士', 3, 300, 'hell', 'win', 0, [['dr', '你竟然走到了這裡……沒關係，我會親手把你的色彩也奪走。'], ['sp', '這是最後一戰！四位，和我們一起上！'], ['fi', '燒光他的灰霧！']], ['sp', '無光博士倒下了，星系的色彩全部回來了！謝謝你，探險家！'], ['dr', '哈哈，色彩歸我！回去重練吧！']],
+  ] },
 ];
+const STORY = [];
+CH.forEach((c, ci) => c.lv.forEach((l, k) => STORY.push({ ch: ci, no: k + 1, name: l[0], mode: l[1], dur: l[2], diff: l[3], goal: { t: l[4], n: l[5] }, intro: l[6], win: l[7], lose: l[8], bks: [c.bk], boss: k === 4 })));
 const Story = {
-  KEY: 'cc_story',
+  KEY: 'cc_story2',
   stars() { try { const a = JSON.parse(localStorage.getItem(this.KEY)); if (Array.isArray(a)) return STORY.map((_, i) => Math.max(0, Math.min(3, a[i] | 0))); } catch (e) {} return STORY.map(() => 0); },
   save(i, n) { const a = this.stars(); if (n > a[i]) a[i] = n; try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
-  goalText(i) { const g = STORY[i].goal; return g.t === 'cells' ? `時間內佔領 ${g.n}% 的格子` : g.t === 'kills' ? `擊倒敵人 ${g.n} 次` : `成功解除鎖定 ${g.n} 次`; },
+  lbl(i) { const L = STORY[i]; return `${L.ch + 1}-${L.no}`; },
+  goalText(i) {
+    const g = STORY[i].goal;
+    return { cells: `時間內佔領 ${g.n}% 的格子`, kills: `擊倒敵人 ${g.n} 次`, escapes: `成功解除鎖定 ${g.n} 次`, streak: `連續答對 ${g.n} 題`, converts: `改色 ${g.n} 格`, win: '贏下這場對戰（時間到時藍色比紅色多）' }[g.t];
+  },
   // 目前進度：{ met, text }
   state() {
-    const L = STORY[G.story], g = L.goal, s = G.player.stats;
-    if (g.t === 'cells') { const cnt = MapMod.count(), tot = G.cells.filter(c => !c.wall).length || 1, pc = Math.round(cnt[G.player.team] / tot * 100); return { met: pc >= g.n, text: `佔領 ${g.n}%　現在 ${pc}%` }; }
-    const v = g.t === 'kills' ? s.kills : s.escapes;
-    return { met: v >= g.n, text: `${g.t === 'kills' ? '擊倒' : '解除鎖定'} ${Math.min(v, g.n)}/${g.n}` };
+    const L = STORY[G.story], g = L.goal, s = G.player.stats, tm = G.player.team, cnt = MapMod.count();
+    if (g.t === 'cells') { const tot = G.cells.filter(c => !c.wall).length || 1, pc = Math.round(cnt[tm] / tot * 100); return { met: pc >= g.n, text: `佔領 ${g.n}%　現在 ${pc}%` }; }
+    if (g.t === 'win') return { met: cnt[tm] > cnt[1 - tm], text: `贏下對戰　藍 ${cnt[0]} : 紅 ${cnt[1]}` };
+    const v = { kills: s.kills, escapes: s.escapes, streak: s.runBest || 0, converts: s.converts }[g.t], nm = { kills: '擊倒', escapes: '解除鎖定', streak: '連續答對', converts: '改色' }[g.t];
+    return { met: v >= g.n, text: `${nm} ${Math.min(v, g.n)}/${g.n}` };
   },
-  met() { if (G.phase !== 'play') return false; const g = STORY[G.story].goal; return g.t !== 'cells' && this.state().met; },   // 擊倒／解鎖型：達標立刻結束
+  met() { if (G.phase !== 'play') return false; const t = STORY[G.story].goal.t; return t !== 'cells' && t !== 'win' && this.state().met; },   // 擊倒／解鎖／連對／改色：達標立刻結束
   pass() { return this.state().met; },
-  openMap() {
-    const st = this.stars(), list = $('#lvList');
-    list.innerHTML = STORY.map((L, i) => {
+  tab: 0,
+  openMap(ch) {
+    const st = this.stars(); let first = st.findIndex(n => n < 1); if (first < 0) first = STORY.length - 1;
+    if (ch == null) ch = this.tab != null && this._seen ? this.tab : STORY[first].ch; this.tab = ch; this._seen = 1;
+    const tot = st.reduce((a, b) => a + b, 0);
+    $('#stTot').textContent = `★ ${tot} / ${STORY.length * 3}`;
+    $('#chTabs').innerHTML = CH.map((c, ci) => { const n = st.slice(ci * 5, ci * 5 + 5).reduce((a, b) => a + b, 0), lock = ci > 0 && st[ci * 5 - 1] < 1;
+      return `<button class="ct${ci === ch ? ' on' : ''}${lock ? ' lock' : ''}" data-c="${ci}"><img src="assets/story/a_${c.boss === 'dr' ? 'sp' : c.boss}.webp" alt="" ${c.boss === 'dr' ? 'style="filter:grayscale(1) brightness(.5)"' : ''}><span>第 ${ci + 1} 章</span><b>${c.name}</b><i>★${n}/15</i></button>`; }).join('');
+    $('#chTabs').querySelectorAll('.ct').forEach(b => b.addEventListener('click', () => { Snd.play('click'); this.openMap(+b.dataset.c); }));
+    const c = CH[ch], list = $('#lvList');
+    $('#chInfo').textContent = `${BOOKNAME[c.bk]} 題庫　・　守關王：${CHR[c.boss].n}`;
+    list.innerHTML = STORY.map((L, i) => ({ L, i })).filter(o => o.L.ch === ch).map(({ L, i }) => {
       const lock = i > 0 && st[i - 1] < 1, n = st[i];
-      return `<button class="lv${lock ? ' lock' : ''}" data-i="${i}"><span class="no">第 ${i + 1} 關</span><b>${L.name}</b><span class="un">${L.unit}・${L.mode} v ${L.mode}・${CFG.DIFFICULTY[L.diff].name}</span>` +
-        `<span class="gl">🎯 ${this.goalText(i)}</span><span class="st3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>` +
-        `<span class="hint">三個條件各得一顆★：達成目標／答題正確率 70% 以上／全程不陣亡</span></button>`;
-    }).join('');
+      return `<button class="lv${lock ? ' lock' : ''}${L.boss ? ' boss' : ''}" data-i="${i}"><span class="no">第 ${this.lbl(i)} 關${L.boss ? '　★ 守關王' : ''}</span><b>${L.name}</b><span class="un">${L.mode} v ${L.mode}・${CFG.DIFFICULTY[L.diff].name}・${Math.round(L.dur / 60 * 10) / 10} 分鐘</span>` +
+        `<span class="gl">🎯 ${this.goalText(i)}</span><span class="st3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span></button>`;
+    }).join('') + '<div class="lvhint">三個條件各得一顆★：達成目標／答題正確率 70% 以上（至少答 5 題）／全程不陣亡</div>';
     list.querySelectorAll('.lv').forEach(b => b.addEventListener('click', () => this.select(+b.dataset.i)));
     $('#title').classList.add('hidden'); $('#story').classList.remove('hidden');
   },
   select(i) {
-    const st = this.stars(); if (i > 0 && st[i - 1] < 1) { Snd.play('deny'); return; }
+    const st = this.stars(); if (i > 0 && st[i - 1] < 1) { Snd.play('deny'); UI.toast && 0; return; }
     Snd.init(); Snd.play('click'); $('#story').classList.add('hidden');
     this.dialog(STORY[i].intro, () => this.play(i));
   },
   play(i) { const L = STORY[i]; ccGate(() => Game.start(L.mode, L.dur, L.diff, 'sci', false, 'wall', false, i), false, L.diff); },
   dialog(lines, done) {
     let k = 0; const ov = $('#dlg'); ov.classList.remove('hidden');
-    const show = () => { const [nm, av, tx] = lines[k]; $('#dlgNm').textContent = nm; $('#dlgAv').textContent = av; $('#dlgTx').textContent = tx; };
+    const show = () => {
+      const [who, tx] = lines[k], c = CHR[who] || CHR.sp, pt = $('#dlgPt'), em = $('#dlgEm');
+      $('#dlgNm').textContent = c.n; $('#dlgTx').textContent = tx;
+      if (c.img) { pt.src = `assets/story/p_${who}.webp`; pt.style.display = ''; em.style.display = 'none'; } else { pt.style.display = 'none'; em.textContent = c.emoji; em.style.display = ''; }
+      $('#dlgBox').style.animation = 'none'; void $('#dlgBox').offsetWidth; $('#dlgBox').style.animation = '';
+    };
     const fin = () => { ov.classList.add('hidden'); ov.onclick = null; done(); };
-    ov.onclick = e => { if (e.target.id === 'dlgSkip') { Snd.play('click'); fin(); return; } Snd.play('click'); if (++k >= lines.length) fin(); else show(); };
+    ov.onclick = e => { Snd.play('click'); if (e.target.id === 'dlgSkip') { fin(); return; } if (++k >= lines.length) fin(); else show(); };
     show();
   },
   result(win, cnt) {
@@ -2727,11 +2798,13 @@ const Story = {
     const i = G.story, L = STORY[i], s = G.player.stats, ok = this.pass(), tot = s.correct + s.wrong, acc = tot ? s.correct / tot : 0;
     const c2 = ok && tot >= 5 && acc >= .7, c3 = ok && s.deaths === 0, n = ok ? 1 + (c2 ? 1 : 0) + (c3 ? 1 : 0) : 0;
     if (ok) this.save(i, n);
-    $('#resTitle').textContent = ok ? '任務完成' : '任務失敗'; $('#resTitle').className = 'res-title ' + (ok ? 'win' : 'lose'); $('#resSub').textContent = `第 ${i + 1} 關・${L.name}`;
+    $('#resTitle').textContent = ok ? '任務完成' : '任務失敗'; $('#resTitle').className = 'res-title ' + (ok ? 'win' : 'lose'); $('#resSub').textContent = `第 ${this.lbl(i)} 關・${L.name}`;
+    const [who, tx] = ok ? L.win : L.lose, c = CHR[who] || CHR.sp, last = i === STORY.length - 1;
     box.hidden = false;
     box.innerHTML = `<div class="big">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></div>` +
       `<div class="cond"><span class="${ok ? 'y' : 'n'}">${ok ? '✔' : '✘'} ★ ${this.goalText(i)}</span><span class="${c2 ? 'y' : 'n'}">${c2 ? '✔' : '✘'} ★ 答題正確率 70% 以上（目前 ${tot ? Math.round(acc * 100) + '%' : '—'}，至少答 5 題）</span><span class="${c3 ? 'y' : 'n'}">${c3 ? '✔' : '✘'} ★ 全程不陣亡（陣亡 ${s.deaths} 次）</span></div>` +
-      `<div class="ln">${ok ? L.win : L.lose}${ok && i === STORY.length - 1 ? '<br><b style="color:#fde047">🎉 恭喜全破！色彩星系回到你手上了！</b>' : ''}</div>`;
+      `<div class="say">${c.img ? `<img src="assets/story/a_${who}.webp" alt="">` : `<span class="em">${c.emoji}</span>`}<div><b>${c.n}</b><p>${tx}</p></div></div>` +
+      (ok && last ? '<div class="ln"><b style="color:#fde047">🎉 恭喜全破！色彩星系回到你手上了！</b></div>' : ok && L.boss ? `<div class="ln"><b style="color:#fde047">第 ${L.ch + 1} 章通關！</b></div>` : '');
     nx.hidden = !(ok && i < STORY.length - 1); ag.textContent = '重打這關'; mn.textContent = '回關卡地圖';
   },
 };
@@ -3073,7 +3146,7 @@ const Game = {
     const p = G.player, L = Locks.lockersOf(p).filter(o => o.team !== p.team), a = L[0];
     if (!a) { Quiz.close(); return; }
     if (ok) {
-      p.stats.correct++; p.stats.escapes++; p.streak = Math.min(CFG.STREAK_MAX, p.streak + 1);
+      p.stats.correct++; p.stats.escapes++; p.streak = Math.min(CFG.STREAK_MAX, p.streak + 1); p.stats.best = Math.max(p.stats.best, p.streak);
       Locks.release(a); Snd.play('correct');
       FX.text(p.x + .5, p.y - .2, '解鎖成功！', '#86efac'); FX.ring(p.x + .5, p.y + .5, '#86efac', 1.4, .45);
       UI.toast(L.length > 1 ? `解除 1 個鎖定，還有 ${L.length - 1} 個` : '鎖定解除！快移動或起飛脫離', 'b');
