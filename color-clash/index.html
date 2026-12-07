@@ -21,6 +21,12 @@
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:var(--bg);color:var(--txt);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;touch-action:none;font-size:var(--fs)}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 .hidden{display:none!important}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.32);filter:brightness(1.6)}100%{transform:scale(1)}}
+.bump{animation:bump .32s cubic-bezier(.3,1.6,.5,1);display:inline-block}
+button:not(:disabled):active{transform:translateY(1px) scale(.96)}
+button{transition:transform .08s,filter .12s}
+@media (hover:hover){button:not(:disabled):hover{filter:brightness(1.12)}}
+.mbtn:has(.tw:not(.hidden)) .mn,.mbtn:has(.tw:not(.hidden)) svg{opacity:.35}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @keyframes glowmove{0%{background-position:0% 50%}100%{background-position:200% 50%}}
@@ -125,7 +131,7 @@ body.tut #btnTac,body.tut .khint{display:none}
 .mbtn.sel{border-color:#fde047;box-shadow:0 0 0 2px rgba(253,224,71,.5),0 0 16px rgba(253,224,71,.35),0 4px 12px rgba(0,0,0,.45)}
 .mbtn.na{filter:grayscale(1);opacity:.5}
 .mbtn .free{position:absolute;top:2px;left:3px;font-size:max(11px,.52em);font-weight:900;color:#052e16;background:#4ade80;border-radius:6px;padding:0 3px}
-.mbtn .tw{position:absolute;bottom:2px;font-size:max(11px,.5em);color:#fbbf24}
+.mbtn .tw{position:absolute;bottom:auto;top:50%;left:4px;right:4px;transform:translateY(-50%);text-align:center;background:rgba(10,8,0,.82);border:1px solid rgba(251,191,36,.6);border-radius:7px;padding:1px 0;font-size:max(11px,.5em);color:#fbbf24}
 .mk{position:absolute;top:2px;right:4px;font-size:max(11px,.58em);color:rgba(255,255,255,.55);font-weight:800}
 .items{display:flex;gap:5px;pointer-events:auto}
 .ibtn{position:relative;width:calc(var(--mb)*1.05);height:calc(var(--mb)*1.05);border-radius:13px;background:rgba(8,12,30,.5);border:1.5px dashed rgba(148,163,184,.35);display:grid;place-items:center}
@@ -1173,6 +1179,7 @@ const Missiles = {
     const nv = Game.nearVol(m.tx, m.ty);
     Snd.play('explode', nv);
     R.shake = Math.max(R.shake, (m.cells.length > 1 ? 10 : 6) * Math.max(.2, nv));
+    FX.sparks(m.tx + .5, m.ty + .5, m.team === BLUE ? '#bfdbfe' : '#fecdd3', m.cells.length > 1 ? 22 : 12, 8); if (nv > .8) FX.flash('255,240,220', .18 * nv);
     if (blocked) FX.text(m.tx + .5, m.ty - .2, '護盾擋下！', '#a5f3fc');
     if (!hit) {
       const o = m.owner; o.cd[m.w] = Math.max(o.cd[m.w], G.now) + d.miss;
@@ -1270,7 +1277,8 @@ const Combat = {
     if (u.respawn) return;
     const col = u.team === BLUE ? '#60a5fa' : '#fb7185';
     FX.burst(u.x + .5, u.y + .5, col, 26, 6, .14, 1); FX.burst(u.x + .5, u.y + .5, '#ffffff', 10, 7, .08, .6);
-    FX.ring(u.x + .5, u.y + .5, col, 2.2, .6, .2);
+    FX.ring(u.x + .5, u.y + .5, col, 2.2, .6, .2); FX.ring(u.x + .5, u.y + .5, '#ffffff', 1.4, .35, .1); FX.sparks(u.x + .5, u.y + .5, '#fff7cc', 18, 9);
+    if (u.isPlayer) FX.flash('255,40,60', .45, .14); else if (killer && killer.isPlayer) FX.flash('255,255,255', .32, .1);
     FX.text(u.x + .5, u.y - .1, '擊倒！', killer && killer.team === G.player.team ? '#fde047' : '#fca5a5', 1.25);
     u.stats.deaths++;
     if (killer && killer.team !== u.team) {
@@ -1789,12 +1797,16 @@ const FX = {
     const col = team === BLUE ? '#93c5fd' : team === RED ? '#fda4af' : '#fde68a';
     for (let i = 0; i < 6; i++) { const a = Math.random() * Math.PI * 2, v = U.rand(.8, 2.4); this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.6, life: .55, max: .55, color: col, size: .09, sq: true }); }
   },
+  // 全螢幕閃光（螢幕座標）＋頓幀
+  flash(color = '255,255,255', a = .5, stop = 0) { R.flash = { color, a, max: a }; if (stop) G.hitstop = Math.max(G.hitstop || 0, stop); },
+  // 火花：拉長的高光線條，疊加發光
+  sparks(x, y, color, n = 12, spd = 7) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = U.rand(.4, 1) * spd; this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: U.rand(.25, .45), max: .45, color, size: .05, streak: true }); } },
   text(x, y, text, color, size = 1) { this.texts.push({ x, y, text, color, size, life: 1.2, max: 1.2 }); },
   ring(x, y, color, maxR = 1.5, life = .5, w = .12) { this.rings.push({ x, y, color, maxR, life, max: life, w }); },
   beam(x, y, color) { this.beams.push({ x, y, color, life: .32, max: .32 }); },
   laser(x1, y1, x2, y2, color) { this.lasers.push({ x1, y1, x2, y2, color, life: .7, max: .7 }); },
   update(dt) {
-    for (const p of this.parts) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.smoke) p.size += dt * .35; else p.vy += 5 * dt; p.vx *= .98; p.life -= dt; }
+    for (const p of this.parts) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.smoke) p.size += dt * .35; else if (p.streak) { p.vx *= .9; p.vy *= .9; } else p.vy += 5 * dt; p.vx *= .98; p.life -= dt; }
     this.parts = this.parts.filter(p => p.life > 0);
     if (this.parts.length > 700) this.parts.splice(0, this.parts.length - 700);
     for (const o of this.sprites) o.life -= dt; this.sprites = this.sprites.filter(o => o.life > 0);
@@ -1829,7 +1841,7 @@ const Art = {
    渲染 Render
    ===================================================================== */
 const R = {
-  cv: null, g: null, dpr: 1, w: 0, h: 0, cs: 32, ox: 0, oy: 0, camY: 0, viewRows: 9, fullRows: 9, band: null, cb: false, _rbc: {}, shake: 0, spr: null, hover: null, vt: 0, topH: 0, inset: 0, dockH: 0,
+  cv: null, g: null, dpr: 1, w: 0, h: 0, cs: 32, ox: 0, oy: 0, camY: 0, viewRows: 9, fullRows: 9, band: null, cb: false, _rbc: {}, flash: null, shake: 0, spr: null, hover: null, vt: 0, topH: 0, inset: 0, dockH: 0,
   init() { this.cv = $('#cv'); this.g = this.cv.getContext('2d'); },
   resize() {
     const st = $('#stage').getBoundingClientRect(); if (!st.width) return;
@@ -1969,6 +1981,10 @@ const R = {
     }
     // 鎖定連線
     for (const u of G.units) if (u.lock) this.drawLockLine(u);
+    // 玩家腳下的隊伍色光暈（讓主角在畫面上「發光」）
+    if (!p.respawn) { const px = this.sx(p.rx + .5), py = this.sy(p.ry + .5), lr = cs * 2.3, pg = g.createRadialGradient(px, py, 0, px, py, lr);
+      pg.addColorStop(0, p.team === BLUE ? 'rgba(125,190,255,.34)' : 'rgba(255,140,160,.34)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = pg; g.fillRect(px - lr, py - lr, lr * 2, lr * 2); g.restore(); }
     // 單位
     const list = G.units.filter(u => u.ry >= y0 - 1 && u.ry <= y1 + 1).sort((a, b) => a.ry - b.ry);
     for (const u of list) {
@@ -1985,8 +2001,24 @@ const R = {
     if (G.aim && this.hover) this.drawAim(this.hover.x, this.hover.y);
     if (this.band) g.restore();
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.drawPost(dt);
     if (this.band) this.drawFog();
     this.drawOverlay();
+  },
+  // 後製：掃光、電影暗角、全螢幕閃光
+  drawPost(dt) {
+    const g = this.g, w = this.w, h = this.h;
+    // 每 7 秒一道斜向掃光，掠過整片戰場
+    const st = (this.vt % 7) / 1.6;
+    if (st < 1) { const x = -w * .4 + st * w * 1.8, gr = g.createLinearGradient(x - w * .18, 0, x + w * .18, h * .35);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(200,225,255,.075)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, this.topH, w, h - this.topH); g.restore(); }
+    // 電影暗角（快取）
+    if (!this._vig || this._vigW !== w || this._vigH !== h) { const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .42, w / 2, h / 2, Math.hypot(w, h) * .58);
+      vg.addColorStop(0, 'rgba(2,4,14,0)'); vg.addColorStop(1, 'rgba(2,4,14,.5)'); this._vig = vg; this._vigW = w; this._vigH = h; }
+    g.fillStyle = this._vig; g.fillRect(0, 0, w, h);
+    // 閃光
+    const f = this.flash; if (f && f.a > .005) { g.fillStyle = `rgba(${f.color},${f.a})`; g.fillRect(0, 0, w, h); f.a *= Math.pow(.004, dt || .016); } else this.flash = null;
   },
   // 視野外的迷霧（直放時用來對齊橫放的視野）
   drawFog() {
@@ -2361,17 +2393,20 @@ const R = {
       const t = 1 - rg.life / rg.max; g.save(); g.globalAlpha = 1 - t; g.strokeStyle = rg.color; g.lineWidth = Math.max(1, cs * rg.w * (1 - t));
       g.beginPath(); g.arc(this.sx(rg.x), this.sy(rg.y), cs * rg.maxR * U.ease(t), 0, Math.PI * 2); g.stroke(); g.restore();
     }
+    for (const p of FX.parts) if (p.smoke) { const a = p.life / p.max; g.globalAlpha = a * .45; g.fillStyle = p.color; g.beginPath(); g.arc(this.sx(p.x), this.sy(p.y), cs * p.size, 0, Math.PI * 2); g.fill(); }
+    g.globalCompositeOperation = 'lighter';   // 發光粒子用疊加混色，重疊處會更亮
     for (const p of FX.parts) {
+      if (p.smoke) continue;
       const a = p.life / p.max; g.globalAlpha = a; g.fillStyle = p.color;
-      if (p.smoke) { g.globalAlpha = a * .45; g.beginPath(); g.arc(this.sx(p.x), this.sy(p.y), cs * p.size, 0, Math.PI * 2); g.fill(); continue; }
+      if (p.streak) { const x = this.sx(p.x), y = this.sy(p.y), k = cs * .045; g.strokeStyle = p.color; g.lineWidth = Math.max(1.2, cs * p.size * a); g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - p.vx * k, y - p.vy * k); g.stroke(); continue; }
       const s = cs * p.size * (p.sq ? 1 : (.5 + a * .5));
       if (p.sq) g.fillRect(this.sx(p.x) - s / 2, this.sy(p.y) - s / 2, s, s);
-      else { g.beginPath(); g.arc(this.sx(p.x), this.sy(p.y), s, 0, Math.PI * 2); g.fill(); }
+      else { g.beginPath(); g.arc(this.sx(p.x), this.sy(p.y), s, 0, Math.PI * 2); g.fill(); g.globalAlpha = a * .25; g.beginPath(); g.arc(this.sx(p.x), this.sy(p.y), s * 2.6, 0, Math.PI * 2); g.fill(); }
     }
-    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     for (const t of FX.texts) {
-      const k = 1 - t.life / t.max, a = Math.min(1, t.life / .35);
-      g.save(); g.globalAlpha = a; g.font = `900 ${Math.max(11, cs * .34 * t.size)}px "PingFang TC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const k = 1 - t.life / t.max, a = Math.min(1, t.life / .35), el = t.max - t.life, pop = el < .18 ? .4 + 1.1 * Math.sin(el / .18 * Math.PI * .62) : 1;   // 彈出：先放大再回彈
+      g.save(); g.globalAlpha = a; g.font = `900 ${Math.max(11, cs * .34 * t.size * pop)}px "PingFang TC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       const x = this.sx(t.x), y = this.sy(t.y) - k * cs * .8;
       g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(t.text, x, y); g.fillStyle = t.color; g.fillText(t.text, x, y); g.restore();
     }
@@ -2561,7 +2596,8 @@ const UI = {
     const p = G.player; if (!p) return; const e = this.el;
     { const left = Math.max(0, (p.dashAt || 0) - G.now); this.set('dash', Math.ceil(left * 6), v => { const b = $('#btnDash'); b.classList.toggle('cd', v > 0); b.style.setProperty('--dp', v > 0 ? 1 - left / CFG.DASH_CD : 1); $('#dashCd').textContent = v > 0 ? Math.ceil(left) : ''; }); }
     const cnt = MapMod.count(), tot = cnt[0] + cnt[1] || 1;
-    this.set('scB', cnt[0], v => e.scB.textContent = v); this.set('scR', cnt[1], v => e.scR.textContent = v);
+    const bm = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+    this.set('scB', cnt[0], v => { e.scB.textContent = v; bm(e.scB); }); this.set('scR', cnt[1], v => { e.scR.textContent = v; bm(e.scR); });
     const pb = Math.round(cnt[0] / tot * 100);
     this.set('pc', pb, v => { e.pcB.textContent = v + '%'; e.pcR.textContent = (100 - v) + '%'; e.tugB.style.width = (cnt[0] / tot * 100) + '%'; });
     const left = G.phase === 'prematch' ? G.duration : G.phase === 'play' ? G.endAt - G.now : 0;
@@ -3052,7 +3088,8 @@ const Game = {
     FX.update(dt);
   },
   loop(ts) {
-    const dt = Math.min(.05, (ts - (this.lastTs || ts)) / 1000); this.lastTs = ts;
+    let dt = Math.min(.05, (ts - (this.lastTs || ts)) / 1000); this.lastTs = ts;
+    if (G.hitstop > 0) { G.hitstop -= dt; dt *= .12; }   // 頓幀：擊倒瞬間時間幾乎停住，打擊感更重
     if (G.phase !== 'title' && G.player) {
       if (!G.paused) this.update(dt);
       R.draw(G.paused ? 0 : dt);
