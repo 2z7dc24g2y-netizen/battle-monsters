@@ -31,6 +31,7 @@
     { id: 'wuxia', grp: '更多遊戲', ico: '🥋', name: '武俠火柴人', desc: '試玩版・火柴人對打', url: 'wuxia.html', def: 0 },
     { id: 'simba', grp: '更多遊戲', ico: '🐕', name: '辛巴的後院', desc: '養小狗的像素遊戲', url: 'simba/index.html', def: 0 },
     { id: 'chroma', grp: '更多遊戲', ico: '🌈', name: '光譜交響戰', desc: '光的混色遊戲', url: 'chroma-symphony/index.html', def: 0 },
+    { id: 'baseball', grp: '更多遊戲', ico: '⚾', name: '投手模擬訓練', desc: '揮棒打投手・熱血之路・物理小考', url: 'baseball/index.html', def: 0 },
     { id: 'hub', grp: '更多遊戲', ico: '🎮', name: '辛巴王遊戲大廳', desc: '所有作品的入口', url: 'hub/index.html', def: 0 }
   ];
   var GROUPS = ['練功', '對戰', '單機挑戰', '更多遊戲'];
