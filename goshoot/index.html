@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
   <div class="opt">
    <div id="modebox" hidden><div class="seg" data-k="mode"><button data-v="cpu" class="on">電腦對戰</button><button data-v="mate">同學對戰</button><button data-v="duo" id="duoBtn" hidden>雙人同機</button></div>
-   <div id="duobox"><div class="lbl">雙人同機：平板平放在桌上，下方玩家用下面的題卡，上方玩家坐對面用上面的題卡。各自答對自己的攻擊題就撞擊對方，不計經驗。</div><div class="lbl">上方玩家的陀螺（下方玩家用上面選的）</div><div class="seg" data-k="el2"></div></div>
+   <div id="duobox"><div class="lbl">雙人同機：一台平板兩人並排坐，左邊的人答左邊的題，右邊的人答右邊的題，兩人題目不同。答對自己的攻擊題就撞擊對方，沒有防守題，不計經驗。</div><div class="lbl">右邊玩家的陀螺（左邊玩家用上面選的）</div><div class="seg" data-k="el2"></div></div>
    <div id="matebox" hidden><div class="lbl">選一位同學（不在線上時，由電腦照他的理化獸代打）</div><div id="matelist" style="display:grid;gap:6px;max-height:34dvh;overflow-y:auto"></div></div></div>
    <details class="sec" id="bankd"><summary><span>題庫</span><em id="bsum">自然</em></summary>
     <div id="bank"></div><div class="how" id="bankn" style="margin-top:6px">載入中…</div></details>
@@ -111,13 +111,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div>
 
 <style>
-/* 雙人同機（平板）：上方玩家的題卡轉 180 度，戰鬥畫面在中間 */
-#game.duo{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto!important;background:#0a0c17}
-#game.duo #qs{display:contents}
-#game.duo .card{height:24dvh;margin:6px 10px;overflow:auto;min-height:0;flex:none}
-#game.duo #c1{grid-row:1;rotate:180deg}
-#game.duo #stage{grid-row:2}
-#game.duo #c0{grid-row:3;margin-bottom:calc(6px + env(safe-area-inset-bottom))}
+/* 雙人同機（平板）：戰鬥畫面在上，左右各一張自己的攻擊題 */
+#game.duo{grid-template-columns:1fr!important;grid-template-rows:minmax(280px,50dvh) minmax(0,1fr)!important}
+#game.duo #qs{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:hidden;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#game.duo .card{margin:0;min-height:0;overflow:auto}
+#game.duo #ultBtn{right:auto!important;left:12px;transform:none!important}
+#game.duo #ultBtn1{left:auto!important;right:12px!important;transform:none!important}
 #duobox{display:none}#duobox.on{display:block}
 #game{position:fixed;inset:0;display:grid;grid-template-rows:minmax(190px,34dvh) minmax(0,1fr);padding-top:env(safe-area-inset-top)}
 @media(min-width:900px) and (min-aspect-ratio:4/3){#game{grid-template-rows:1fr;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}}
@@ -154,7 +153,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #ultBtn,#ultBtn1{position:absolute;right:10px;bottom:10px;min-height:52px;padding:4px 16px;border-radius:12px;font-weight:900;font-size:16px;color:#2a1600;background:linear-gradient(180deg,#fff3a8,#ffc83d 50%,#ff8a1f);box-shadow:0 4px 0 #7a3d00,0 0 24px var(--gold);animation:pu .5s infinite alternate}
 #ultBtn,#ultBtn1{right:50%!important;transform:translateX(50%);bottom:12px!important;min-height:68px!important;padding:6px 26px!important;font-size:24px!important;border:3px solid #fff;animation:ubp .7s infinite alternate;z-index:5;white-space:nowrap}
 #ultBtn small,#ultBtn1 small{font-size:13px!important}
-#ultBtn1{bottom:auto!important;top:60px;transform:translateX(50%) rotate(180deg)!important}
+#ultBtn1{bottom:12px!important}
 #ultBtn:active{transform:translateX(50%) scale(.96)}
 @keyframes ubp{from{box-shadow:0 4px 0 #7a3d00,0 0 18px var(--gold)}to{box-shadow:0 4px 0 #7a3d00,0 0 46px 10px #ffe36a}}
 #ultBtn small,#ultBtn1 small{display:block;font-size:11px;font-weight:700;margin-top:-2px}
@@ -626,7 +625,7 @@ function startMatch(){
  if(mt){clv=mt.lv;cpuEl=mt.el;cfg.diff=clv>=me.lv+4?'hard':clv<=me.lv-4?'easy':'normal'}
  P=[{el:cfg.el,lv:me?me.lv:0,tier:me?tierOf(me.lv):0,mon:me?monKey(me.el,me.st):null,name:me?STG[me.el][me.st-1]:EL[cfg.el].top},
     {el:cpuEl,lv:clv,tier:tierOf(clv),mon:LOGIN?monKey(cpuEl,stOf(clv)):null,name:mt?mt.s+'號'+(mt.n?' '+mt.n:''):LOGIN?STG[cpuEl][stOf(clv)-1]:EL[cpuEl].top}];
- if(DUO){P=[{el:cfg.el,lv:0,tier:0,mon:null,name:'下方・'+EL[cfg.el].top},{el:cfg.el2,lv:0,tier:0,mon:null,name:'上方・'+EL[cfg.el2].top}]}
+ if(DUO){P=[{el:cfg.el,lv:0,tier:0,mon:null,name:'左・'+EL[cfg.el].top},{el:cfg.el2,lv:0,tier:0,mon:null,name:'右・'+EL[cfg.el2].top}]}
  P.forEach(p=>p.mon&&loadMon(p.mon));
  WRONG=[];XPRES=null;MATCHON=true;XPGO=null;
  if(LOGIN&&!DUO){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'norm',hell:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
@@ -687,7 +686,7 @@ function drawVic(){
 function drawConf(){conf.forEach(c=>{ctx.save();ctx.globalAlpha=Math.min(1,(3.4-c.age)/.6);ctx.translate(c.x*RP,c.y*RP);ctx.rotate(c.rot);ctx.scale(1,Math.abs(Math.sin(c.rot*1.7))+.15);ctx.fillStyle=c.c;ctx.fillRect(-c.w*RP,-c.w*.5*RP,c.w*2*RP,c.w*RP);ctx.restore()})}
 function result(win,how){
  const me=win===0,end=score[win]>=3,b=$('#rbox');if(end)matchEnd(me);if(!stinger(me?'win':'lose'))sfx(me?'win':'lose');duck(true);
- const who=DUO?(win===0?'下方玩家':'上方玩家'):'';
+ const who=DUO?(win===0?'左邊玩家':'右邊玩家'):'';
  b.innerHTML=`<h2 class="en ${me||DUO?'w':'l'}">${DUO?(end?'CHAMPION':'WIN'):end?(me?'CHAMPION':'DEFEAT'):(me?'WIN':'LOSE')}</h2><p>${DUO?who+'贏得這回合':(me?'對手':'你的')+'陀螺'+(how==='burst'?'被必殺技打到炸裂':'轉速歸零停止')+'，'+(me?'你':'對手')+'拿下 '+(how==='burst'?2:1)+' 分'}${DUO?'（'+(how==='burst'?'炸裂 +2':'停止 +1')+'）':''}</p><p class="big en">${score[0]} : ${score[1]}</p><p>${end?'比賽結束':'先拿 3 分獲勝'}</p>`+(end?'<button class="p" data-a="again">再戰一場</button>':'<button class="p" data-a="next">下一回合</button>')+'<button data-a="menu">回選單</button>';
  $('#res').hidden=false;state='result';
  if(end&&LOGIN&&!DUO){const p=document.createElement('p');p.id='xpline';p.textContent=XPGO&&XPGO.ok===false?'這場不計經驗：'+(XPGO.msg||''):'結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
