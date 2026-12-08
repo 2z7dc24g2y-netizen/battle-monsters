@@ -420,7 +420,7 @@ function setMode(m){
 }
 function drawMates(){
  const box=$('#matelist');if(!box)return;
- box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${(m.n||'').replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':'班上還沒有其他同學的理化獸孵化。')+'</p>';
+ box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${(m.n||'').replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':!QS.has('mc')?'對戰吧頁面還是舊版，沒有傳來同學名單。請把對戰吧整頁重新整理（或關掉重開）再進來。':'對戰吧回報目前沒有其他已孵化的同學（讀到 0 位）。')+'</p>';
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{MATE=MATES.find(x=>x.s===+b.dataset.s)||null;drawMates()});
 }
 $('#modebox').hidden=false;MATES.forEach(m=>loadMon(monKey(m.el,m.st)));
