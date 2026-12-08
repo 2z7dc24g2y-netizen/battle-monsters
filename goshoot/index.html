@@ -96,14 +96,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div id="bank"></div><div class="how" id="bankn" style="margin-top:6px">載入中…</div></details>
    <details class="sec" id="setd"><summary><span>對手・場地・聲音</span><em id="ssum"></em></summary>
     <div class="lbl" id="difflbl">電腦對手</div>
-    <div class="seg" data-k="diff"><button data-v="easy">簡單</button><button data-v="normal" class="on">普通</button><button data-v="hard">困難</button></div>
+    <div class="seg" data-k="diff"><button data-v="easy">簡單</button><button data-v="normal" class="on">普通</button><button data-v="hard">困難</button><button data-v="hell">地獄</button></div>
     <div class="lbl">場地</div>
     <div class="seg" data-k="arena"><button data-v="rand" class="on">隨機</button><button data-v="normal">一般場</button><button data-v="zone">五行場</button></div>
     <div class="lbl">聲音</div>
     <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div></details>
    <details class="sec"><summary><span>玩法說明</span><em>題目來源・規則</em></summary>
     <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；數學、英語：對戰吧的數學與英語單字題庫，可選單元。</div>
-    <div class="how"><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
+    <div class="how"><b>經驗值</b>勝利：簡單 +15、普通／困難 +30、地獄 +60；輸了：簡單／普通／困難 +5、地獄 +10（比照理化大魔王）。<br><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
    <div class="gobar"><button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden>回到對戰吧</button></div>
   </div>
  </div>
@@ -250,7 +250,7 @@ const BEAT={fire:'wood',wood:'earth',earth:'volt',volt:'water',water:'fire'};
 const PACE=.45;
 const ULTD={fire:30,water:20,wood:18,earth:20,volt:8};
 const HALF={fire:15,water:10,wood:9,earth:10,volt:12};
-const DIFF={easy:{t:9,acc:.6},normal:{t:6.5,acc:.75},hard:{t:4.5,acc:.88}};
+const DIFF={easy:{t:9,acc:.6},normal:{t:6.5,acc:.75},hard:{t:4.5,acc:.88},hell:{t:3.4,acc:.95}};
 const ARENA={normal:{img:'arena_normal',cx:.498,cy:.423,r:.215},zone:{img:'arena_zone',cx:.498,cy:.485,r:.245}};
 const IMG={};
 const ld=(k,src)=>{const i=new Image();i.src=src;IMG[k]=i};
@@ -439,7 +439,7 @@ function drawBank(){
 if(!Array.isArray(cfg.bank)||!cfg.bank.length)cfg.bank=['NAT'];if(!cfg.pick||typeof cfg.pick!=='object')cfg.pick={};
 drawBank();bankNote();sumBank();
 
-function sumSet(){const d={easy:'簡單',normal:'普通',hard:'困難'},a={rand:'隨機',normal:'一般場',zone:'五行場'};$('#ssum').textContent=(cfg.mode==='mate'?'同學代打':'電腦'+d[userDiff||cfg.diff])+'・'+a[cfg.arena]+'・聲音'+(cfg.snd==='off'?'關':'開')}
+function sumSet(){const d={easy:'簡單',normal:'普通',hard:'困難',hell:'地獄'},a={rand:'隨機',normal:'一般場',zone:'五行場'};$('#ssum').textContent=(cfg.mode==='mate'?'同學代打':'電腦'+d[userDiff||cfg.diff])+'・'+a[cfg.arena]+'・聲音'+(cfg.snd==='off'?'關':'開')}
 function sumBank(t){const n=(cfg.bank||[]).map(k=>(CAT.find(c=>c.k===k)||{}).short).filter(Boolean);$('#bsum').textContent=n.join('、')+(t?'・'+t+' 題':'')}
 $('#setd').addEventListener('click',()=>setTimeout(sumSet,0));
 
@@ -609,7 +609,7 @@ function startMatch(){
     {el:cpuEl,lv:clv,tier:tierOf(clv),mon:LOGIN?monKey(cpuEl,stOf(clv)):null,name:mt?mt.s+'號'+(mt.n?' '+mt.n:''):LOGIN?STG[cpuEl][stOf(clv)-1]:EL[cpuEl].top}];
  P.forEach(p=>p.mon&&loadMon(p.mon));
  WRONG=[];XPRES=null;MATCHON=true;XPGO=null;
- if(LOGIN){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
+ if(LOGIN){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'norm',hell:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
  $('#title').hidden=true;$('#game').hidden=false;resize();startRound();
 }
 function startRound(){
