@@ -2444,8 +2444,8 @@ function renderLab(keepArena) {
   if ($('#a-gs')) $('#a-gs').onclick = function () {
     var btn = this, ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element; }), ld = (S.me && S.me.lead) || 0;
     ms.sort(function (a, b) { return (b.i === ld) - (a.i === ld); });
-    var go = function (mates) {
-      bossOpen('goshoot/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', fair: PANEL.on('gsfair') ? 1 : 0, mons: JSON.stringify(ms.map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: JSON.stringify(mates || []) }).toString());
+    var go = function (mates, err) {
+      bossOpen('goshoot/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', fair: PANEL.on('gsfair') ? 1 : 0, mons: JSON.stringify(ms.map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: JSON.stringify(mates || []), merr: err ? 1 : '' }).toString());
     };
     /* 同學名單：每位同學派出等級最高的那隻；在線的同學標綠燈（目前仍由電腦代打） */
     busy(btn, true, '讀取中');
@@ -2455,7 +2455,7 @@ function renderLab(keepArena) {
         var t = o.team.slice().sort(function (a, b) { return b.lv - a.lv; })[0];
         return t ? { s: o.seat, n: o.name, el: t.el, lv: t.lv, on: on[o.seat] !== undefined ? 1 : 0 } : null;
       }).filter(Boolean));
-    }).catch(function () { go([]); }).then(function () { busy(btn, false); });
+    }).catch(function () { go([], 1); }).then(function () { busy(btn, false); });
   };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
