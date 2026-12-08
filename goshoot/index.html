@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Go shoot！理化獸</title>
+<title>Go shoot!</title>
 <meta name="claude:search" content="熱血戰鬥陀螺答題對戰遊戲原型。選一顆五行屬性陀螺（火鳳凰、水龍、木鹿、土陸龜、雷電鷹）和電腦對戰，答對自己的攻擊題就撞擊對手，搶先答對對手的題目就擋下撞擊，集氣發動必殺技。題目是國中自然與英語，畫面有轉速血條、氣槽和撞擊特效，類似格鬥遊戲加問答搶答。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Russo+One&display=swap" rel="stylesheet">
@@ -57,20 +57,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <div id="title">
  <div class="tw">
-  <h1 class="logo"><span class="en">Go shoot！</span><b>理化獸</b></h1>
+  <h1 class="logo"><span class="en">Go shoot!</span></h1>
   <p class="by">v0.2 ・ 辛巴王 製作</p><p class="by" id="labnote" hidden></p>
   <div class="lbl">選擇你的陀螺（左右滑動）</div>
   <div class="car"><button class="nav l" id="pv" aria-label="上一個">‹</button><div id="picks"></div><button class="nav r" id="nx" aria-label="下一個">›</button></div>
   <div id="dots"></div>
+  <div id="modebox" hidden><div class="lbl">對戰模式</div>
+  <div class="seg" data-k="mode"><button data-v="cpu" class="on">電腦對戰</button><button data-v="mate">同學對戰</button></div>
+  <div id="matebox" hidden><div class="lbl">選一位同學（不在線上時，由電腦照他的理化獸代打）</div><div id="matelist" style="display:grid;gap:6px;max-height:34dvh;overflow-y:auto"></div></div></div>
   <div class="lbl">題目</div>
   <div class="seg" data-k="subj"><button data-v="sci" class="on">自然</button><button data-v="eng">英語</button><button data-v="mix">混合</button></div>
-  <div class="lbl">電腦對手</div>
+  <div class="lbl" id="difflbl">電腦對手</div>
   <div class="seg" data-k="diff"><button data-v="easy">簡單</button><button data-v="normal" class="on">普通</button><button data-v="hard">困難</button></div>
   <div class="lbl">場地</div>
   <div class="seg" data-k="arena"><button data-v="rand" class="on">隨機</button><button data-v="normal">一般場</button><button data-v="zone">五行場</button></div>
   <div class="lbl">聲音</div>
   <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div>
   <button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden style="display:block;width:100%;min-height:48px;border-radius:12px;background:#000a;border:2px solid #ffffff33;font-weight:700;margin-bottom:10px">回到對戰吧</button>
+  <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；英語：英語單字題庫。</div>
   <div class="how"><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +3 分，先拿 4 分獲勝。</div>
  </div>
 </div>
@@ -312,7 +316,7 @@ const UENG=[
 try{if(window.BQ&&BQ.length>50){const BK=window.BQC||[],mk=r=>[r[3],r[4+r[8]],...[0,1,2,3].filter(j=>j!==r[8]).map(j=>r[4+j]),{id:'bq'+BQ.indexOf(r),stem:r[3],A:r[4],B:r[5],C:r[6],D:r[7],answer:'ABCD'[r[8]],explanation:r[9]||'',isl:BK[r[1]]||''}];
  const n=BQ.filter(r=>r[2]<=2).map(mk),u=BQ.filter(r=>r[2]>=3).map(mk);if(n.length>30){SCI.length=0;SCI.push(...n)}if(u.length>20){USCI.length=0;USCI.push(...u.map(x=>{x=x.slice();x[0]='【必殺】'+x[0];return x}))}}}catch(e){}
 try{if(window.QENG1&&QENG1.length>50){const n=QENG1.filter(r=>!r.image&&r.stem&&r.A).map(r=>{const k=r.answer;return[r.stem,r[k],...['A','B','C','D'].filter(j=>j!==k).map(j=>r[j]),{id:r.id,stem:r.stem,A:r.A,B:r.B,C:r.C,D:r.D,answer:k,explanation:r.explanation||'',isl:'英語單字'}]});if(n.length>30){ENG.length=0;ENG.push(...n)}}}catch(e){}
-const cfg={el:'fire',subj:'sci',diff:'normal',arena:'rand',snd:'on'};
+const cfg={el:'fire',subj:'sci',diff:'normal',arena:'rand',snd:'on',mode:'cpu'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('goshoot-proto')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('goshoot-proto',JSON.stringify(cfg))}catch(e){}};
 /* ---------- 對戰吧登入模式：用學生自己的理化獸 ---------- */
@@ -323,6 +327,9 @@ const stOf=lv=>lv>=20?3:lv>=10?2:1;
 let MYMONS=[];try{MYMONS=JSON.parse(QS.get('mons')||'[]')}catch(e){}
 MYMONS=(Array.isArray(MYMONS)?MYMONS:[]).filter(m=>m&&m.el).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{i:+m.i||0,el,lv,st:stOf(lv)}}).filter(m=>EL[m.el]);
 const LOGIN=LAB&&MYMONS.length>0;
+let MATES=[];try{MATES=JSON.parse(QS.get('mates')||'[]')}catch(e){}
+MATES=(Array.isArray(MATES)?MATES:[]).filter(m=>m&&m.el&&m.n).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{s:+m.s||0,n:String(m.n).slice(0,12),el,lv,st:stOf(lv),on:!!m.on}}).filter(m=>EL[m.el]);
+let MATE=null;
 const tierOf=lv=>(!LOGIN||FAIR)?0:Math.min(5,Math.floor(lv/6));
 const ANIM={};
 function monKey(el,st){return MONKEY[el]+st}
@@ -355,6 +362,20 @@ document.querySelectorAll('.seg').forEach(s=>{
  s.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;cfg[k]=b.dataset.v;save();s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
 });
 drawPick();
+/* 對戰模式：電腦對戰／同學對戰（同學不在線上時，由電腦照他的理化獸代打） */
+cfg.mode='cpu';let userDiff=cfg.diff;document.querySelector('[data-k="diff"]').addEventListener('click',()=>{userDiff=cfg.diff});
+function setMode(m){
+ cfg.mode=m;document.querySelectorAll('[data-k="mode"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+ $('#matebox').hidden=m!=='mate';$('#difflbl').hidden=$('[data-k="diff"]').hidden=m==='mate';
+ if(m==='mate'&&!MATE&&MATES[0])MATE=MATES[0];
+ drawMates();
+}
+function drawMates(){
+ const box=$('#matelist');if(!box)return;
+ box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${m.n.replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">班上還沒有其他同學的理化獸孵化。</p>';
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{MATE=MATES.find(x=>x.s===+b.dataset.s)||null;drawMates()});
+}
+if(LOGIN&&MATES.length){$('#modebox').hidden=false;MATES.forEach(m=>loadMon(monKey(m.el,m.st)));document.querySelector('[data-k="mode"]').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)}}
 
 /* ---------- 音效 ---------- */
 let AC=null,NB=null,MG=null,HUM=null;
@@ -492,10 +513,13 @@ function hud(){
 function setupHUD(){for(let i=0;i<2;i++){const e=EL[P[i].el],x=H0[i];x.h.style.setProperty('--c',e.c);x.img.src='a/top_'+P[i].el+'.png';x.nm.textContent=P[i].name+(LOGIN?' Lv'+P[i].lv:'');x.em.textContent=e.n;x.last=-1}}
 function startMatch(){
  initAudio();applySnd();playM('battle');humStart();score=[0,0];
- const others=ORDER.filter(k=>k!==cfg.el);const cpuEl=others[Math.floor(Math.random()*others.length)];
- const me=LOGIN?SL[sel].m:null,clv=me?Math.max(1,Math.min(30,me.lv+Math.floor(Math.random()*5)-2)):0;
+ const others=ORDER.filter(k=>k!==cfg.el);let cpuEl=others[Math.floor(Math.random()*others.length)];
+ const me=LOGIN?SL[sel].m:null,mt=LOGIN&&cfg.mode==='mate'&&MATE?MATE:null;
+ let clv=me?Math.max(1,Math.min(30,me.lv+Math.floor(Math.random()*5)-2)):0;
+ cfg.diff=userDiff;
+ if(mt){clv=mt.lv;cpuEl=mt.el;cfg.diff=clv>=me.lv+4?'hard':clv<=me.lv-4?'easy':'normal'}
  P=[{el:cfg.el,lv:me?me.lv:0,tier:me?tierOf(me.lv):0,mon:me?monKey(me.el,me.st):null,name:me?STG[me.el][me.st-1]:EL[cfg.el].top},
-    {el:cpuEl,lv:clv,tier:tierOf(clv),mon:LOGIN?monKey(cpuEl,stOf(clv)):null,name:LOGIN?STG[cpuEl][stOf(clv)-1]:EL[cpuEl].top}];
+    {el:cpuEl,lv:clv,tier:tierOf(clv),mon:LOGIN?monKey(cpuEl,stOf(clv)):null,name:mt?mt.s+'號 '+mt.n:LOGIN?STG[cpuEl][stOf(clv)-1]:EL[cpuEl].top}];
  P.forEach(p=>p.mon&&loadMon(p.mon));
  WRONG=[];XPRES=null;MATCHON=true;XPGO=null;
  if(LOGIN){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
