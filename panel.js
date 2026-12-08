@@ -30,7 +30,7 @@
     { id: 'td', grp: '更多遊戲', ico: '🏰', name: '理化獸塔防自走棋', desc: '試玩版・塔防', url: 'td.html', def: 0 },
     { id: 'wuxia', grp: '更多遊戲', ico: '🥋', name: '武俠火柴人', desc: '試玩版・火柴人對打', url: 'wuxia.html', def: 0 },
     { id: 'simba', grp: '更多遊戲', ico: '🐕', name: '辛巴的後院', desc: '養小狗的像素遊戲', url: 'simba/index.html', def: 0 },
-    { id: 'chroma', grp: '更多遊戲', ico: '🌈', name: '光譜交響戰', desc: '光的混色遊戲', url: 'chroma-symphony/index.html', def: 0 },
+    { id: 'chroma', grp: '更多遊戲', ico: '🌈', name: '光譜交響戰', desc: '紅綠藍混七個音・節奏射擊・聖誕歌曲', url: 'chroma-symphony/index.html', def: 0 },
     { id: 'baseball', grp: '更多遊戲', ico: '⚾', name: '投手模擬訓練', desc: '揮棒打投手・熱血之路・物理小考', url: 'baseball/index.html', def: 0 },
     { id: 'hub', grp: '更多遊戲', ico: '🎮', name: '辛巴王遊戲大廳', desc: '所有作品的入口', url: 'hub/index.html', def: 0 }
   ];

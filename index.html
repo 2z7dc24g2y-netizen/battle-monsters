@@ -927,6 +927,9 @@ html,body{overflow-x:hidden}
     <div class="entry">
       <button id="go-bb"><span class="ic" style="background:#13233f;overflow:hidden"><img src="stand/logo-baseball.webp" alt="" style="width:100%;height:100%;object-fit:cover"></span><span><h2>投手模擬訓練</h2><p>揮棒打真人投手！熱血之路 10 關，一路打進世界大賽</p></span></button>
     </div>
+    <div class="entry">
+      <button id="go-chroma"><span class="ic" style="background:#2a1a5e;overflow:hidden"><img src="stand/logo-chroma.webp" alt="" style="width:100%;height:100%;object-fit:cover"></span><span><h2>光譜交響戰</h2><p>用紅綠藍混出七個音，打外星人的節奏射擊（含聖誕歌曲）</p></span></button>
+    </div>
     <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="dex-open">完整怪獸圖鑑</button><button class="btn ghost" id="diary-open">開發者日記</button></div>
     <div class="footer">對戰吧！理化獸 · 作者 辛巴王</div>
   </section>
@@ -2339,6 +2342,7 @@ function renderClassQ(revealed, poolSize) {
 $('#go-boss').onclick = function () { location.href = 'boss.html'; };
 $('#go-cc').onclick = function () { location.href = 'color-clash/'; };
 $('#go-bb').onclick = function () { location.href = 'baseball/'; };
+$('#go-chroma').onclick = function () { location.href = 'chroma-symphony/'; };
 $('#go-student').onclick = function () {
   if (S.auth) { openLab(); return; }
   $('#s-code').value = store('code') || ''; $('#s-seat').value = store('seat') || '';
