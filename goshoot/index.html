@@ -420,10 +420,14 @@ function setMode(m){
 }
 function drawMates(){
  const box=$('#matelist');if(!box)return;
- box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${m.n.replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">班上還沒有其他同學的理化獸孵化。</p>';
+ box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${m.n.replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':'班上還沒有其他同學的理化獸孵化。')+'</p>';
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{MATE=MATES.find(x=>x.s===+b.dataset.s)||null;drawMates()});
 }
-if(LOGIN&&MATES.length){$('#modebox').hidden=false;MATES.forEach(m=>loadMon(monKey(m.el,m.st)));document.querySelector('[data-k="mode"]').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)}}
+$('#modebox').hidden=false;MATES.forEach(m=>loadMon(monKey(m.el,m.st)));
+document.querySelector('[data-k="mode"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v==='mate'&&!LOGIN){alert('同學對戰要從「對戰吧！理化獸」登入後進入 Go shoot!，才有同學名單。');return}
+ setMode(b.dataset.v)};
+if(!LOGIN)document.querySelector('[data-v="mate"]').style.opacity='.55';
 
 /* ---------- 音效 ---------- */
 let AC=null,NB=null,MG=null,HUM=null;
@@ -616,7 +620,7 @@ window.__ccStop=()=>{try{for(const x in MUS)MUS[x].pause();humSet(0,0,false);AC&
 $('#rbox').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;duck(false);if(a==='next')startRound();else if(a==='again'){score=[0,0];startRound()}else toMenu()};
 function toMenu(){if(MATCHON&&state!=='title')matchEnd(false);humSet(0,0,false);playM('title');state='title';$('#res').hidden=true;$('#game').hidden=true;$('#title').hidden=false;$('#count').innerHTML=''}
 $('#menu').onclick=toMenu;
-$('#go').onclick=async()=>{const b=$('#go');b.disabled=true;const t=b.textContent;b.textContent='載入題庫…';try{await buildPools()}catch(e){}b.disabled=false;b.textContent=t;startMatch()};
+$('#go').onclick=async()=>{if(cfg.mode==='mate'&&!MATE){alert('請先選一位同學。');return}const b=$('#go');b.disabled=true;const t=b.textContent;b.textContent='載入題庫…';try{await buildPools()}catch(e){}b.disabled=false;b.textContent=t;startMatch()};
 
 /* ---------- 特效 ---------- */
 function addFx(k,x,y,s,dur){fxs.push({k,x,y,s,dur:dur||.55,age:0})}
