@@ -1794,7 +1794,7 @@ function misAnswer(q, k, btn, opts) {
 /* ---------- 課堂監控 ----------
  * 老師開始監控後：學生頁面切走（換分頁、回主畫面、鎖螢幕）會立刻回報；超過 10 秒沒回來，白板跳出通知並記錄。
  * 只是提醒與紀錄，由老師自己判斷怎麼處理；一般網頁看不出學生在別的分頁做什麼，也不能鎖住平板。 */
-var LIVE = { on: false, paused: false, timer: 0, d: null, log: [], open: {}, warned: {} };
+var LIVE = { on: false, paused: false, timer: 0, d: null, log: [], open: {}, warned: {}, ok: 0, err: 0, gaps: [] };
 function fmtAgo(s) { return s == null ? '' : s < 60 ? s + ' 秒' : Math.round(s / 60) + ' 分鐘'; }
 function liveNow() { return window.fbNow ? window.fbNow() : Date.now(); }
 function liveToday() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
@@ -1841,7 +1841,10 @@ function liveTick() {
     $('#b-livebar').hidden = false;
     $('#b-livebar').innerHTML = '<b>' + (LIVE.paused ? '課堂監控已暫停' : '課堂監控中') + '</b><span class="live lg"><i></i>在操作 <b>' + c.g + '</b></span><span class="live ly"><i></i>沒在動或切走 <b>' + c.y + '</b></span><span class="live lx"><i></i>沒上線 <b>' + c.x + '</b></span>' +
       (away ? '<span class="live lr"><i></i>離開中 <b>' + away + '</b></span>' : '') +
+      (!LIVE.paused && (LIVE.err || Date.now() - LIVE.ok > 120000) ? '<button class="btn sm" id="lv-re" style="background:#dc2626;color:#fff;border-color:#dc2626">⚠ 監控可能已中斷，點此重新連線</button>' : '') +
+      (LIVE.gaps.length ? '<span class="live lr" title="這段時間學生的離開不會被記錄"><i></i>中斷 ' + LIVE.gaps.length + ' 次・共 ' + Math.max(1, Math.round(LIVE.gaps.reduce(function (a, g) { return a + g.to - g.from; }, 0) / 60000)) + ' 分鐘</span>' : '') +
       '<button class="btn sm ghost" id="lv-all" title="在全班同學的畫面跳出提醒">🔔 通知全班</button><button class="btn sm ghost" id="lv-log">離開紀錄（' + LIVE.log.length + '・逾時 ' + lateN + '）</button><button class="btn sm ghost" id="lv-pause">' + (LIVE.paused ? '繼續監控' : '暫停') + '</button><button class="btn sm red" id="lv-end">結束監控</button>';
+    if ($('#lv-re')) $('#lv-re').onclick = function () { liveBeat(); setTimeout(liveTick, 600); };
     $('#lv-log').onclick = liveLogOv; $('#lv-all').onclick = function () { liveNudge(0); }; $('#lv-pause').onclick = function () { liveMode(LIVE.paused ? 'on' : 'pause'); }; $('#lv-end').onclick = function () { stopLive(); };
     S.board.students.forEach(function (m) { var b = document.querySelector('#b-grid .mon[data-seat="' + m.seat + '"]'); if (!b) return;
       b.querySelectorAll('.live,.livea,.lvn').forEach(function (x) { x.remove(); }); b.insertAdjacentHTML('beforeend', liveTag(m.seat) + '<span class="lvn" role="button" tabindex="0" data-seat="' + m.seat + '" title="只提醒這位同學">🔔 通知</span>');
@@ -1881,14 +1884,26 @@ function liveLogOv() {
   var cnt = {}; LIVE.log.forEach(function (x) { var c = cnt[x.seat] = cnt[x.seat] || { n: 0, late: 0 }; c.n++; if (x.late) c.late++; });
   openOv('<div class="ov-head"><h2>今天的離開紀錄</h2><button class="x" aria-label="關閉">×</button></div>' +
     '<p class="small muted" style="margin:0">學生頁面切走（換分頁、回主畫面、鎖螢幕）的時間，以伺服器時間計算。單一事件可能是誤觸或裝置省電，請老師自行判斷。</p>' +
+    (LIVE.gaps.length ? '<p class="small" style="margin:0;color:#dc2626">⚠ 老師這台裝置曾中斷 ' + LIVE.gaps.length + ' 次（' + LIVE.gaps.map(function (g) { return hhmmss(g.from) + '～' + hhmmss(g.to); }).join('、') + '），這些時段學生的離開沒有被記錄。</p>' : '') +
     (LIVE.log.length ? '<div class="tablebox"><table class="pins"><thead><tr><th>學生</th><th>離開</th><th>返回</th><th>秒數</th><th>逾時</th><th>今天次數</th></tr></thead><tbody>' +
       LIVE.log.slice().reverse().map(function (x) { return '<tr><td>' + esc(stuName(x.seat)) + '</td><td class="num">' + hhmmss(x.out) + '</td><td class="num">' + (x.back ? hhmmss(x.back) : '還沒回來') + '</td><td class="num">' + (x.back ? Math.round(x.dur / 1000) : Math.round((liveNow() - x.out) / 1000)) + '</td><td' + (x.late ? ' style="color:var(--bad);font-weight:800">是' : '>否') + '</td><td class="num">' + cnt[x.seat].n + '（逾時 ' + cnt[x.seat].late + '）</td></tr>'; }).join('') + '</tbody></table></div>'
       : '<p class="muted">今天還沒有紀錄。</p>') +
     '<div class="row"><button class="btn ghost sm" id="lv-clear">清除今天的紀錄</button></div>', 'wide');
   $('#lv-clear').onclick = function () { if (!window.confirm('清除今天這個班的離開紀錄？')) return; LIVE.log = []; LIVE.open = {}; liveSave(); closeOv(); toast('已清除'); };
 }
+/* 老師端續約：學生端看到超過 2.5 分鐘沒續約就停止記錄，所以老師的畫面睡著或切走太久時，要偵測並提醒 */
+function liveBeat() {
+  if (!LIVE.on || LIVE.paused || !S.board) return;
+  var t0 = Date.now(), gap = LIVE.ok ? t0 - LIVE.ok : 0;
+  call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: 'on' }).then(function () {
+    if (gap > 150000) { LIVE.gaps.push({ from: LIVE.ok, to: t0 }); liveAlarm('⚠ 監控中斷了約 ' + Math.max(1, Math.round(gap / 60000)) + ' 分鐘，這段時間學生的離開沒有被記錄'); }
+    LIVE.ok = Date.now(); LIVE.err = 0;
+  }).catch(function () { LIVE.err = 1; });
+}
+document.addEventListener('visibilitychange', function () { if (LIVE.on && !document.hidden) { liveBeat(); liveTick(); } });
+window.addEventListener('pageshow', function () { if (LIVE.on) liveBeat(); });
 function liveMode(m) {
-  call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: m }).then(function (d) { S.board = d; LIVE.paused = m === 'pause'; liveTick(); toast(m === 'pause' ? '已暫停監控：學生離開不會被記錄' : m === 'on' ? '監控中：學生離開 10 秒會通知你' : '已結束課堂監控'); })
+  call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: m }).then(function (d) { S.board = d; if (m === 'on') { LIVE.ok = Date.now(); LIVE.err = 0; } LIVE.paused = m === 'pause'; liveTick(); toast(m === 'pause' ? '已暫停監控：學生離開不會被記錄' : m === 'on' ? '監控中：學生離開 10 秒會通知你' : '已結束課堂監控'); })
     .catch(function (e) { toast(e.message); });
 }
 function stopLive(silent) {
@@ -1898,9 +1913,9 @@ function stopLive(silent) {
 }
 $('#b-live').onclick = function () {
   if (LIVE.on) { stopLive(); return; }
-  LIVE.on = true; LIVE.paused = false; LIVE.open = {}; liveLoad(); this.setAttribute('aria-pressed', 'true');
+  LIVE.on = true; LIVE.paused = false; LIVE.open = {}; LIVE.gaps = []; LIVE.ok = Date.now(); LIVE.err = 0; liveLoad(); this.setAttribute('aria-pressed', 'true');
   liveMode('on'); clearInterval(LIVE.timer); LIVE.timer = setInterval(liveTick, 3000);
-  clearInterval(LIVE.beat); LIVE.beat = setInterval(function () { if (LIVE.on && !LIVE.paused && S.board) call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: 'on' }).catch(function () {}); }, 60000);
+  clearInterval(LIVE.beat); LIVE.beat = setInterval(liveBeat, 60000);
   toast('課堂監控開始：學生切走 10 秒沒回來會通知你（學生頁面要開著才能回報）');
 };
 /* 學生端：每分鐘回報一次在哪裡、有沒有在操作 */

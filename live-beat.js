@@ -1,0 +1,26 @@
+/* 課堂監控：讓沒有載入 sync.js 的遊戲頁（更多遊戲、色塊對決獨立頁等）也每分鐘回報一次。
+ * 做法：在頁面裡放一個看不見的小框（live-ping.html）負責連線，本檔只回報「在哪個遊戲、最後操作時間、頁面是否可見」。
+ * - 沒登入對戰吧（沒有班級座號）的裝置：什麼都不做。
+ * - 被對戰吧首頁嵌進去玩的遊戲：首頁已經在回報，不重複。作者：辛巴王 */
+(function () {
+  'use strict';
+  try { if (window.parent !== window && window.parent.location.host === location.host) return; } catch (e) {}
+  var a; try { a = JSON.parse(localStorage.getItem('sciHatch.auth') || 'null'); } catch (e) { a = null; }
+  if (!a || !a.code || !a.seat || !a.pin) return;
+  var cs = document.currentScript, base = ((cs && cs.src) || location.href).replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  var NAMES = [[/tactics/, '理化獸戰棋'], [/\/td\.html/, '理化獸塔防自走棋'], [/wuxia/, '武俠火柴人'], [/simba/, '辛巴的後院'], [/chroma/, '光譜交響戰'], [/baseball/, '投手模擬訓練'], [/\/hub\//, '遊戲大廳'], [/color-clash/, '色塊對決（單獨開啟）'], [/boss/, '理化大魔王（單獨開啟）']];
+  var where = (NAMES.filter(function (n) { return n[0].test(location.pathname); })[0] || [0, (document.title || '遊戲').trim()])[1];
+  var last = Date.now(), fr = null;
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousedown'].forEach(function (ev) { document.addEventListener(ev, function () { last = Date.now(); }, { passive: true, capture: true }); });
+  function send(now) { try { if (fr && fr.contentWindow) fr.contentWindow.postMessage({ lv: 1, where: where, last: last, vis: !document.hidden, now: now ? 1 : 0 }, location.origin); } catch (e) {} }
+  function boot() {
+    fr = document.createElement('iframe'); fr.src = base + 'live-ping.html'; fr.title = ''; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+    fr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;z-index:-1';
+    fr.onload = function () { send(true); setInterval(function () { send(false); }, 30000); };
+    document.body.appendChild(fr);
+  }
+  document.addEventListener('visibilitychange', function () { send(true); });
+  window.addEventListener('pagehide', function () { send(true); });
+  function go() { setTimeout(boot, 1500); }
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+})();

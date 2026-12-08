@@ -3383,6 +3383,8 @@ const Editor = {
 (function boot() {
   R.init(); UI.init(); Input.init(); Art.load(); Editor.init();
   try { const d = Editor.dec(localStorage.getItem('cc_custom')); if (d) { const l = []; d.w.forEach((v, i) => { if (v) l.push(i); }); G.custom = { H: d.H, walls: l }; } } catch (e) {}
+  /* 老師在配電盤關掉娛樂爆破時，沒登入過的裝置也要關得掉：開機讀一次公開旗標（讀不到就維持原狀） */
+  try { fetch('https://battle-monsters-65ce0-default-rtdb.asia-southeast1.firebasedatabase.app/pub/ccfun.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v === 0 || v === 1) try { localStorage.setItem('pn_ccfun', String(v)); } catch (e) {} }).catch(() => {}); } catch (e) {}
   const funOK = () => { let v = null; try { v = localStorage.getItem('pn_ccfun'); } catch (e) {} return v !== '0' && new URLSearchParams(location.search).get('fun') !== '0'; };
   let mode = 3, dur = 300, diff = 'normal', subj = 'sci', terr = 'wall', fun = false;
   window.CC_BKS = (() => { try { const a = JSON.parse(localStorage.getItem('cc_bks')); if (Array.isArray(a) && a.length) return a.filter(n => n >= 1 && n <= 6); } catch (e) {} return [1,2,3,4,5,6]; })();
@@ -3454,5 +3456,6 @@ const Editor = {
   window.__G = G; window.__Game = Game;  // 方便除錯
 })();
 </script>
+<script src="../live-beat.js?v=1"></script>
 </body>
 </html>

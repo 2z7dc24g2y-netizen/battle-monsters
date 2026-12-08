@@ -702,6 +702,8 @@ var API = {
       var pn = {}; Object.keys(cls.panel || {}).forEach(function (k) { pn[k] = cls.panel[k]; });
       Object.keys(p.panel).forEach(function (k) { if (/^[a-z0-9_]{1,16}$/.test(k)) pn[k] = Number(p.panel[k]) ? 1 : 0; });
       cls.panel = {}; Object.keys(pn).slice(0, 40).forEach(function (k) { cls.panel[k] = pn[k]; });
+      /* 娛樂爆破是免登入也能玩的：另外寫一份公開旗標，沒登入過的裝置也讀得到（寫不進去就算了，不影響配電盤） */
+      if (S.pubFlag && p.panel.ccfun != null) S.pubFlag('ccfun', cls.panel.ccfun ? 1 : 0);
     }
     /* 課堂監控：on 開始、pause 暫停、off 結束（學生頁面依這個決定要不要記錄離開） */
     /* 老師按「通知」：to 是座號，0 代表全班；學生端只在 3 分鐘內、還沒看過的通知才跳出 */
@@ -1304,6 +1306,7 @@ var FBX = (function () {
     tokGet: function (t) { return ME && t === 'fb' ? clone(ME) : null; },
     tokDel: function () {},
     lockCheck: function () { return 0; }, lockFail: function () {}, lockClear: function () {},
+    pubFlag: function (k, v) { try { dbS.ref('pub/' + k).set(v).catch(function () {}); } catch (e) {} },
     liveSet: function (code, seat, o) { monStamp(code, seat, o); PEND.push(dbT.ref('live/' + code + '/' + seat).set(o)); },
     liveGet: function (code, seats) { var m = C.live[code] || {}, out = {}; seats.forEach(function (s) { if (m[s]) out[s] = m[s]; }); return out; },
     listApps: function () { return Object.keys(C.apps || {}).map(function (k) { return clone(C.apps[k]); }); },

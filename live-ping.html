@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>課堂監控回報</title>
+<!-- 給「更多遊戲」等沒有載入 sync.js 的頁面用：藏在遊戲頁面裡的小框，代替遊戲頁每分鐘回報一次（在哪、有沒有在操作），
+     讓老師的課堂監控看得到。只傳送地點與操作時間，不讀寫遊戲內容。 -->
+<script src="config.js"></script><script src="fbstub.js?v=6"></script>
+<script>
+(function () {
+  var st = { where: '', last: Date.now(), vis: true, got: 0 }, timer = 0;
+  function auth() { try { var a = JSON.parse(localStorage.getItem('sciHatch.auth') || 'null'); return a && a.code && a.seat && a.pin ? a : null; } catch (e) { return null; } }
+  function ping() {
+    var a = auth(); if (!a || !st.got) return;
+    try { window.fbCall('ping', { code: a.code, seat: a.seat, pin: a.pin, where: st.where, act: Math.max(0, Date.now() - st.last), vis: st.vis }).catch(function () {}); } catch (e) {}
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.lv !== 1) return;
+    var d = e.data; st.where = String(d.where || '').slice(0, 40); st.last = Number(d.last) || st.last; st.vis = d.vis !== false;
+    var first = !st.got; st.got = 1;
+    if (!timer) timer = setInterval(ping, 60000);
+    if (first || d.now) ping();
+  });
+})();
+</script>
