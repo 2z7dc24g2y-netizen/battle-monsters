@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div></details>
    <details class="sec"><summary><span>玩法說明</span><em>題目來源・規則</em></summary>
     <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；數學、英語：對戰吧的數學與英語單字題庫，可選單元。</div>
-    <div class="how"><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +3 分，先拿 4 分獲勝。</div></details>
+    <div class="how"><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
    <div class="gobar"><button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden>回到對戰吧</button></div>
   </div>
  </div>
@@ -635,12 +635,12 @@ function ko(loser,how){
   sparks(L.x,L.y,P[loser].el,60,5);ring(L.x,L.y,'#fff',1.8,.6);flash=1;flashC='#fff';shake=1.2;slow=.8;sfx('big');buzz([120,60,200]);
   pop('炸裂!!',0,-.2,.3,'#ffe36a',1.6);
  }else{L.dying=true;pop('停止',0,-.2,.26,'#dfe4ff',1.6)}
- score[win]+=how==='burst'?3:1;hud();
+ score[win]+=how==='burst'?2:1;hud();
  setTimeout(()=>result(win,how),1900);
 }
 function result(win,how){
- const me=win===0,end=score[win]>=4,b=$('#rbox');if(end)matchEnd(me);if(!stinger(me?'win':'lose'))sfx(me?'win':'lose');duck(true);
- b.innerHTML=`<h2 class="en ${me?'w':'l'}">${end?(me?'CHAMPION':'DEFEAT'):(me?'WIN':'LOSE')}</h2><p>${me?'對手':'你的'}陀螺${how==='burst'?'被必殺技打到炸裂':'轉速歸零停止'}，${me?'你':'對手'}拿下 ${how==='burst'?3:1} 分</p><p class="big en">${score[0]} : ${score[1]}</p><p>${end?'比賽結束':'先拿 4 分獲勝'}</p>`+(end?'<button class="p" data-a="again">再戰一場</button>':'<button class="p" data-a="next">下一回合</button>')+'<button data-a="menu">回選單</button>';
+ const me=win===0,end=score[win]>=3,b=$('#rbox');if(end)matchEnd(me);if(!stinger(me?'win':'lose'))sfx(me?'win':'lose');duck(true);
+ b.innerHTML=`<h2 class="en ${me?'w':'l'}">${end?(me?'CHAMPION':'DEFEAT'):(me?'WIN':'LOSE')}</h2><p>${me?'對手':'你的'}陀螺${how==='burst'?'被必殺技打到炸裂':'轉速歸零停止'}，${me?'你':'對手'}拿下 ${how==='burst'?2:1} 分</p><p class="big en">${score[0]} : ${score[1]}</p><p>${end?'比賽結束':'先拿 3 分獲勝'}</p>`+(end?'<button class="p" data-a="again">再戰一場</button>':'<button class="p" data-a="next">下一回合</button>')+'<button data-a="menu">回選單</button>';
  $('#res').hidden=false;state='result';
  if(end&&LOGIN){const p=document.createElement('p');p.id='xpline';p.textContent=XPGO&&XPGO.ok===false?'這場不計經驗：'+(XPGO.msg||''):'結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
 }
