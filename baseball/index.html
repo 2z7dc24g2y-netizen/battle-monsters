@@ -84,6 +84,23 @@ body.land .tb{right:312px;}
 
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);}
 .sheet[hidden]{display:none;}
+#quiz{z-index:26;}
+.qzch{color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.04em;display:block;margin-bottom:6px;}
+#quiz h2{font-size:17px;line-height:1.5;}
+#qzOpts{display:flex;flex-direction:column;gap:8px;}
+#qzOpts button{min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:inherit;font-size:15px;text-align:left;}
+#qzOpts button.right{background:rgba(60,190,110,.28);border-color:#3cbe6e;}
+#qzOpts button.wrong{background:rgba(220,70,60,.28);border-color:#dc463c;}
+.qzfb{margin-top:12px;font-size:14px;line-height:1.65;}
+.qzfb .g{color:#6fe39a;margin-right:6px;} .qzfb .r{color:#ff8a80;margin-right:6px;}
+.kc{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--accent);background:rgba(255,194,51,.09);}
+.kc small{display:block;color:var(--accent);font-size:11px;font-weight:700;}
+.kc b{display:block;margin:2px 0 4px;}
+#cbList{display:flex;flex-direction:column;gap:8px;}
+.cb{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);}
+.cb small{color:var(--accent);font-size:11px;font-weight:700;} .cb b{display:block;margin:2px 0;font-size:15px;}
+.cb p{margin:0;font-size:13px;line-height:1.6;color:#c9d8cf;} .cb.lock{opacity:.55;}
+
 .card{width:100%;max-width:520px;max-height:90%;overflow-y:auto;background:#0d1d15;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));}
 .card h2{margin:0 0 12px;font-size:18px;}
 .card label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:1px solid var(--line);font-size:15px;}
@@ -312,7 +329,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <p id="selTotal"></p>
     <div id="stageList"></div>
     <p class="hint">每關都是九局下半的關鍵打席。得到足夠的分數就逆轉獲勝，出局數用完就輸了。星星：過關、沒被三振、擊出全壘打。</p>
-    <div class="btns"><button id="selBack" type="button">自由練習</button></div>
+    <div class="btns"><button id="cbBtn" type="button">📘 物理圖鑑</button><button id="selBack" type="button">自由練習</button></div>
   </div>
 </div>
 <div id="story" class="sheet story" hidden>
@@ -332,6 +349,23 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
 </div>
 
+<div id="quiz" class="sheet" hidden>
+  <div class="card">
+    <small id="qzCh" class="qzch"></small>
+    <h2 id="qzQ"></h2>
+    <div id="qzOpts"></div>
+    <div id="qzFb" class="qzfb" hidden></div>
+    <div class="btns"><button id="qzSkip" type="button">略過</button><button id="qzNext" class="primary" type="button" hidden>繼續</button></div>
+  </div>
+</div>
+<div id="cardBook" class="sheet" hidden>
+  <div class="card">
+    <h2>物理圖鑑</h2>
+    <p id="cbTotal" class="hint" style="margin:-6px 0 10px"></p>
+    <div id="cbList"></div>
+    <div class="btns"><button id="cbClose" class="primary" type="button">關閉</button></div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -1499,7 +1533,7 @@ function openStageSel(){
     box.appendChild(b);
   });
   const total=Object.values(campData.stars).reduce((a,b)=>a+b,0);
-  $('selTotal').textContent=`已獲得 ${total} / 30 顆星`;
+  $('selTotal').textContent=`已獲得 ${total} / 30 顆星　物理小卡 ${Object.keys(campData.cards||{}).length} / 10`;
   $('stageSel').hidden=false;
 }
 
@@ -1591,7 +1625,7 @@ function campFinish(){
   if(win && stars>(campData.stars[st.id]||0)){ campData.stars[st.id]=stars; saveCamp(); }
   endCampMode();
   if(win){ campMusic='walk'; startBgm(); crowd(); launchFireworks(); }
-  setTimeout(()=>playStory(win?st.win:st.lose, ()=>showCampEnd(win,stars,i,detail)), win?1400:500);
+  setTimeout(()=>playStory(win?st.win:st.lose, ()=>showQuiz(i,()=>showCampEnd(win,stars,i,detail))), win?1400:500);
 }
 function showCampEnd(win,stars,i,d){
   const last = i===STAGES.length-1;
@@ -1634,6 +1668,95 @@ function drawBanner(now){
   bigText(bn.t3, cx, y+48, Math.round(Math.min(W,600)*0.04), '#c9d8cf');
   ctx.restore();
 }
+/* ===== 知識小卡 + 情境小考（九年級第五冊自然：第1～3章）===== */
+const QUIZ = [
+ {ch:'1-2 速率與速度', title:'km/h 換成 m/s',
+  q:'投手這顆球速 108 km/h，等於每秒幾公尺？', a:['15 m/s','30 m/s','108 m/s','388.8 m/s'], ok:1,
+  ex:'km/h 換成 m/s 要除以 3.6：108 ÷ 3.6 = 30 m/s。',
+  card:'球速表上的 km/h，除以 3.6 就是 m/s。150 km/h ≈ 41.7 m/s，從投手丘到本壘板大約只要 0.44 秒！'},
+ {ch:'1-2 速率與速度', title:'飛行時間＝距離 ÷ 速率',
+  q:'球速 144 km/h，投手到本壘板約 18 公尺，球大約飛幾秒？', a:['0.45 秒','1.2 秒','2.0 秒','8 秒'], ok:0,
+  ex:'144 km/h = 40 m/s，時間 = 18 ÷ 40 = 0.45 秒。',
+  card:'時間 = 距離 ÷ 速率。球速越快，打者能判斷的時間越短，所以要在球出手前就先準備好。'},
+ {ch:'1-3 加速度', title:'捕手手套裡的加速度',
+  q:'球以 40 m/s 飛進捕手手套，0.04 秒內停下來，平均加速度大小是多少？', a:['10 m/s²','100 m/s²','1000 m/s²','10000 m/s²'], ok:2,
+  ex:'加速度 = 速度變化 ÷ 時間 = 40 ÷ 0.04 = 1000 m/s²。',
+  card:'加速度 = 速度的變化 ÷ 時間。球在很短時間內停下，加速度就很大，所以接球聲音才會那麼響。'},
+ {ch:'1-4 自由落體', title:'最高點的加速度',
+  q:'把球垂直往上拋（不計空氣阻力），到達最高點那一瞬間，球的加速度是？', a:['0','約 9.8 m/s²，向下','約 9.8 m/s²，向上','無法判斷'], ok:1,
+  ex:'最高點速度雖然是 0，但重力仍在，加速度還是 g，約 9.8 m/s² 向下。',
+  card:'自由落體只受重力，加速度固定約 9.8 m/s²（常取 10）向下。上升時變慢、下降時變快，是同一個加速度。'},
+ {ch:'2-1 慣性定律', title:'跑者為什麼停不下來',
+  q:'一壘跑者衝過壘包後要停下，身體卻還往前衝，主要原因是？', a:['慣性','重力變大','摩擦力消失','作用力與反作用力'], ok:0,
+  ex:'物體有保持原來運動狀態的性質，叫慣性。身體想繼續往前，所以停不下來。',
+  card:'慣性：物體不受外力或合力為零時，靜止的會一直靜止，運動的會沿直線等速度運動。滑壘就是靠摩擦力把慣性「剎」下來。'},
+ {ch:'2-2 運動定律', title:'F = ma 算接球的力',
+  q:'棒球質量約 0.145 kg，手套讓它產生 1000 m/s² 的加速度，手套施的力約多少牛頓？', a:['14.5 N','145 N','1450 N','0.145 N'], ok:1,
+  ex:'F = m × a = 0.145 × 1000 = 145 N。',
+  card:'牛頓第二運動定律：F = ma。同樣的質量，力越大加速度越大；同樣的力，質量越小加速度越大。'},
+ {ch:'2-3 作用力與反作用力', title:'球棒打球，球也在打球棒',
+  q:'球棒擊中球，把球打得很遠。球棒對球的力，和球對球棒的力，大小關係是？', a:['球棒對球的力較大','球對球棒的力較大','大小相等、方向相反','兩者都是零'], ok:2,
+  ex:'作用力與反作用力大小相等、方向相反，且分別作用在不同物體上。球飛得遠是因為球質量小，加速度大。',
+  card:'作用力與反作用力同時產生、大小相等、方向相反，作用在不同的物體上，所以不能互相抵消。'},
+ {ch:'3-2 位能與動能', title:'球速兩倍，動能四倍',
+  q:'同一顆球，球速從 70 km/h 變成 140 km/h，動能變成原來的幾倍？', a:['2 倍','3 倍','4 倍','8 倍'], ok:2,
+  ex:'動能 = ½mv²，與速率的平方成正比。速率變 2 倍，動能變 2² = 4 倍。',
+  card:'動能 Ek = ½mv²。速率影響比質量更大：速率加倍，動能變四倍。所以快速球擊中身體會特別痛。'},
+ {ch:'3-3 力矩與轉動平衡', title:'球棒平衡在手指上',
+  q:'球棒水平平衡在手指上。球頭那端重力約 10 N，距手指 20 cm；握把端重力約 5 N，要距手指幾公分才會平衡？', a:['10 cm','20 cm','40 cm','80 cm'], ok:2,
+  ex:'力矩 = 力 × 力臂。平衡時 10 × 20 = 5 × d，d = 40 cm。',
+  card:'力矩 = 力 × 力臂。順時針力矩 = 逆時針力矩時，物體不會轉動。力臂越長，越省力。'},
+ {ch:'3-2 位能與動能', title:'高飛球的能量轉換',
+  q:'不計空氣阻力，高飛球從被擊出到上升至最高點，能量如何變化？', a:['動能變大、位能變小','動能變小、位能變大，力學能不變','動能與位能都變大','動能與位能都變小'], ok:1,
+  ex:'上升時速率變小，動能減少；高度增加，重力位能增加。減少的動能變成位能，力學能守恆。',
+  card:'力學能守恆：不計阻力時，動能 + 位能的總和不變。高飛球越飛越高，動能就慢慢變成位能。'}
+];
+if(!campData.cards) campData.cards={};
+let quizDone=null, quizI=0;
+function cardCount(){ return Object.keys(campData.cards).length; }
+function showQuiz(i, done){
+  const Q=QUIZ[i]; quizDone=done; quizI=i;
+  if(!Q){ done(); return; }
+  const idx=[0,1,2,3].sort(()=>Math.random()-.5);
+  $('qzCh').textContent='九年級第五冊・'+Q.ch;
+  $('qzQ').textContent=Q.q;
+  $('qzFb').hidden=true; $('qzNext').hidden=true; $('qzSkip').hidden=false;
+  const box=$('qzOpts'); box.innerHTML='';
+  idx.forEach(k=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=Q.a[k]; b.dataset.k=k;
+    b.onclick=()=>answerQuiz(+k,box);
+    box.appendChild(b);
+  });
+  $('quiz').hidden=false;
+}
+function answerQuiz(k,box){
+  const Q=QUIZ[quizI], right=k===Q.ok;
+  [...box.children].forEach(b=>{ b.disabled=true; if(+b.dataset.k===Q.ok) b.classList.add('right'); else if(+b.dataset.k===k) b.classList.add('wrong'); });
+  let msg;
+  if(right){
+    const isNew=!campData.cards[quizI]; campData.cards[quizI]=1; saveCamp();
+    msg=`<b class="g">答對了！</b>${Q.ex}<div class="kc"><small>${isNew?'新增知識小卡':'知識小卡'}</small><b>${Q.title}</b>${Q.card}</div>`;
+  } else msg=`<b class="r">差一點。</b>${Q.ex}<div class="hint">下次打這一關還會再考，答對就能收集這張知識小卡。</div>`;
+  $('qzFb').innerHTML=msg; $('qzFb').hidden=false; $('qzNext').hidden=false; $('qzSkip').hidden=true;
+}
+function closeQuiz(){ $('quiz').hidden=true; const d=quizDone; quizDone=null; if(d) d(); }
+$('qzNext').onclick=closeQuiz; $('qzSkip').onclick=closeQuiz;
+
+/* 物理圖鑑 */
+function openCardBook(){
+  const box=$('cbList'); box.innerHTML='';
+  QUIZ.forEach((Q,i)=>{
+    const got=!!campData.cards[i], st=STAGES[i];
+    const d=document.createElement('div'); d.className='cb'+(got?'':' lock');
+    d.innerHTML = got ? `<small>第 ${i+1} 關・${Q.ch}</small><b>${Q.title}</b><p>${Q.card}</p>`
+                      : `<small>第 ${i+1} 關・${Q.ch}</small><b>？？？</b><p>打完「${st.round}」後，答對小考就能解鎖。</p>`;
+    box.appendChild(d);
+  });
+  $('cbTotal').textContent=`已收集 ${cardCount()} / ${QUIZ.length} 張`;
+  $('cardBook').hidden=false;
+}
+$('cbBtn').onclick=openCardBook;
+$('cbClose').onclick=()=>{ $('cardBook').hidden=true; };
 
 /* ---------- 相機與陀螺儀 ---------- */
 let camStream=null, started=false;
@@ -1832,7 +1955,7 @@ loadDefaults().then(()=>restoreAssets());
 $('optSR').max=S.sheetFrames-1;
 updateHud(false);
 requestAnimationFrame(frame);
-window.__AR={S,aim,P,pos,evalSwing,batBall,makePitch,DIFFS,swingDelayMs,flightSim,classify,TYPES,arcLength,throwPitch,step,doSwing};
+window.__AR={S,aim,P,pos,evalSwing,batBall,makePitch,DIFFS,swingDelayMs,flightSim,classify,TYPES,arcLength,throwPitch,step,doSwing,showQuiz,closeQuiz,QUIZ,campData,openStageSel};
 })();
 </script>
 </body>
