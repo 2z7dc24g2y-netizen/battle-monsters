@@ -1036,11 +1036,23 @@ function drawGround(){
   const bg=assets.bg;
   if(bg){
     const mc=P(0,YB,MZ), my=mc.y+S.bgOffY*H;
+    const land=document.body.classList.contains('land');
     let dh=Math.max(H*1.0, bg.fh*W/bg.fw, my/BG_MY, (H-my)/(1-BG_MY));
+    /* 橫向（電腦）：背景比例跟著投手大小走，左右用鏡像補滿，投手才不會顯得太小 */
+    if(land && bg===DEFIMG.bg) dh=Math.max(1.92*F, my/BG_MY, (H-my)/(1-BG_MY));
     if(bg!==DEFIMG.bg){ const sc=Math.max(W/bg.fw,H/bg.fh); dh=bg.fh*sc; }
     const dw=dh*bg.fw/bg.fh;
     const y0 = bg===DEFIMG.bg ? my-BG_MY*dh : (H-dh)/2+S.bgOffY*H+off.y;
-    ctx.drawImage(bg,mc.x-dw/2,y0,dw,dh);
+    const x0=mc.x-dw/2;
+    ctx.drawImage(bg,x0,y0,dw,dh);
+    if(dw<W){
+      for(let n=-Math.ceil(x0/dw); x0+n*dw<W; n++){
+        if(n===0) continue;
+        const x=x0+n*dw; if(x+dw<=0) continue;
+        if(Math.abs(n)%2===1){ ctx.save(); ctx.translate(x+dw,y0); ctx.scale(-1,1); ctx.drawImage(bg,0,0,dw,dh); ctx.restore(); }
+        else ctx.drawImage(bg,x,y0,dw,dh);
+      }
+    }
     return;
   }
   const hy=CY+off.y;
@@ -1917,6 +1929,5 @@ requestAnimationFrame(frame);
 window.__AR={S,aim,P,pos,evalSwing,batBall,makePitch,DIFFS,swingDelayMs,flightSim,classify,TYPES,arcLength,throwPitch,step,doSwing,showQuiz,closeQuiz,QUIZ,campData,openStageSel};
 })();
 </script>
-<script src="../live-beat.js?v=1"></script>
 </body>
 </html>
