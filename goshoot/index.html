@@ -60,30 +60,52 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #bank summary{min-height:36px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer}
 #bank details .bg{margin-top:4px;max-height:30dvh;overflow-y:auto}
 #bank details .chip{min-height:36px;font-size:13px;border-radius:10px}
+.thd .by{margin:6px 0 8px}
+.pk{padding:10px 48px 12px!important}
+.pk .mp{width:min(38vw,150px)!important;height:min(38vw,150px)!important;margin:-4px auto 2px!important}
+.pk.lab img{width:min(24vw,90px)!important}
+.pk h3{font-size:26px!important}.pk i{margin:4px 0 6px!important}.pk p{font-size:13px!important}
+.opt{display:grid;gap:10px;margin-top:12px}
+.opt .lbl{margin:10px 0 6px;font-size:14px}
+.sec{background:#0007;border:2px solid #ffffff1c;border-radius:14px;padding:2px 12px 10px}
+.sec>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:900;font-size:16px;cursor:pointer}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"▾";color:var(--mut);margin-left:4px}
+.sec[open]>summary::after{content:"▴"}
+.sec>summary em{font-style:normal;font-weight:700;font-size:13px;color:var(--mut);margin-left:auto;text-align:right}
+.gobar{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0a0c17 35%);display:grid;gap:8px;z-index:3}
+.gobar #go{margin:0;min-height:60px;font-size:28px}
+#leave{display:block;width:100%;min-height:44px;border-radius:12px;background:#000a;border:2px solid #ffffff33;font-weight:700}
+#leave[hidden]{display:none}
+@media(min-width:900px) and (min-aspect-ratio:4/3){.tw{max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.thd{position:sticky;top:0}.opt{margin-top:0}.gobar{margin:0;padding-left:0;padding-right:0}}
 .how{font-size:14px;color:var(--mut);background:#0008;border-radius:10px;padding:10px 12px}
 .how b{color:var(--ink)}
 </style>
 <div id="title">
  <div class="tw">
-  <h1 class="logo"><span class="en">Go shoot!</span></h1>
-  <p class="by">v0.2 ・ 辛巴王 製作</p><p class="by" id="labnote" hidden></p>
-  <div class="lbl">選擇你的陀螺（左右滑動）</div>
-  <div class="car"><button class="nav l" id="pv" aria-label="上一個">‹</button><div id="picks"></div><button class="nav r" id="nx" aria-label="下一個">›</button></div>
-  <div id="dots"></div>
-  <div id="modebox" hidden><div class="lbl">對戰模式</div>
-  <div class="seg" data-k="mode"><button data-v="cpu" class="on">電腦對戰</button><button data-v="mate">同學對戰</button></div>
-  <div id="matebox" hidden><div class="lbl">選一位同學（不在線上時，由電腦照他的理化獸代打）</div><div id="matelist" style="display:grid;gap:6px;max-height:34dvh;overflow-y:auto"></div></div></div>
-  <div class="lbl">題庫（可多選，多科會混著出；單元不選＝全部）</div>
-  <div id="bank"></div><div class="how" id="bankn" style="margin-top:6px">載入中…</div>
-  <div class="lbl" id="difflbl">電腦對手</div>
-  <div class="seg" data-k="diff"><button data-v="easy">簡單</button><button data-v="normal" class="on">普通</button><button data-v="hard">困難</button></div>
-  <div class="lbl">場地</div>
-  <div class="seg" data-k="arena"><button data-v="rand" class="on">隨機</button><button data-v="normal">一般場</button><button data-v="zone">五行場</button></div>
-  <div class="lbl">聲音</div>
-  <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div>
-  <button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden style="display:block;width:100%;min-height:48px;border-radius:12px;background:#000a;border:2px solid #ffffff33;font-weight:700;margin-bottom:10px">回到對戰吧</button>
-  <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；英語：英語單字題庫。</div>
-  <div class="how"><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +3 分，先拿 4 分獲勝。</div>
+  <div class="thd">
+   <h1 class="logo"><span class="en">Go shoot!</span></h1>
+   <p class="by">v0.2 ・ 辛巴王 製作</p><p class="by" id="labnote" hidden></p>
+   <div class="car"><button class="nav l" id="pv" aria-label="上一個">‹</button><div id="picks"></div><button class="nav r" id="nx" aria-label="下一個">›</button></div>
+   <div id="dots"></div>
+  </div>
+  <div class="opt">
+   <div id="modebox" hidden><div class="seg" data-k="mode"><button data-v="cpu" class="on">電腦對戰</button><button data-v="mate">同學對戰</button></div>
+   <div id="matebox" hidden><div class="lbl">選一位同學（不在線上時，由電腦照他的理化獸代打）</div><div id="matelist" style="display:grid;gap:6px;max-height:34dvh;overflow-y:auto"></div></div></div>
+   <details class="sec" id="bankd"><summary><span>題庫</span><em id="bsum">自然</em></summary>
+    <div id="bank"></div><div class="how" id="bankn" style="margin-top:6px">載入中…</div></details>
+   <details class="sec" id="setd"><summary><span>對手・場地・聲音</span><em id="ssum"></em></summary>
+    <div class="lbl" id="difflbl">電腦對手</div>
+    <div class="seg" data-k="diff"><button data-v="easy">簡單</button><button data-v="normal" class="on">普通</button><button data-v="hard">困難</button></div>
+    <div class="lbl">場地</div>
+    <div class="seg" data-k="arena"><button data-v="rand" class="on">隨機</button><button data-v="normal">一般場</button><button data-v="zone">五行場</button></div>
+    <div class="lbl">聲音</div>
+    <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div></details>
+   <details class="sec"><summary><span>玩法說明</span><em>題目來源・規則</em></summary>
+    <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；數學、英語：對戰吧的數學與英語單字題庫，可選單元。</div>
+    <div class="how"><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +3 分，先拿 4 分獲勝。</div></details>
+   <div class="gobar"><button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden>回到對戰吧</button></div>
+  </div>
  </div>
 </div>
 
@@ -398,7 +420,7 @@ async function buildPools(){
  for(const k of ks){const c=CAT.find(x=>x.k===k),rows=await loadSubj(c);if(!rows.length)continue;const p=convRows(c,rows,(cfg.pick||{})[k]);POOLS[k]=p;if(p.n.length){ACTIVE.push(k);tot+=p.n.length}}
  return tot;
 }
-function bankNote(){buildPools().then(t=>{$('#bankn').innerHTML=t?'<b>已選題庫</b>共 '+t+' 題可出（必殺技出較難或標【必殺】的題）。':'<b>題庫載入失敗</b>會改用內建題目。'})}
+function bankNote(){buildPools().then(t=>{sumBank(t);$('#bankn').innerHTML=t?'<b>已選題庫</b>共 '+t+' 題可出（必殺技出較難或標【必殺】的題）。':'<b>題庫載入失敗</b>會改用內建題目。'})}
 function drawBank(){
  const box=$('#bank');if(!box)return;const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.k);
  const groups=[...new Set(CAT.map(c=>c.g))];
@@ -408,12 +430,16 @@ function drawBank(){
  box.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,c=b.dataset.c;cfg.pick=cfg.pick||{};const a=cfg.pick[k]=cfg.pick[k]||[],i=a.indexOf(c);i>=0?a.splice(i,1):a.push(c);save();drawBank();bankNote()});
 }
 if(!Array.isArray(cfg.bank)||!cfg.bank.length)cfg.bank=['NAT'];if(!cfg.pick||typeof cfg.pick!=='object')cfg.pick={};
-drawBank();bankNote();
+drawBank();bankNote();sumBank();
+
+function sumSet(){const d={easy:'簡單',normal:'普通',hard:'困難'},a={rand:'隨機',normal:'一般場',zone:'五行場'};$('#ssum').textContent=(cfg.mode==='mate'?'同學代打':'電腦'+d[userDiff||cfg.diff])+'・'+a[cfg.arena]+'・聲音'+(cfg.snd==='off'?'關':'開')}
+function sumBank(t){const n=(cfg.bank||[]).map(k=>(CAT.find(c=>c.k===k)||{}).short).filter(Boolean);$('#bsum').textContent=n.join('、')+(t?'・'+t+' 題':'')}
+$('#setd').addEventListener('click',()=>setTimeout(sumSet,0));
 
 /* 對戰模式：電腦對戰／同學對戰（同學不在線上時，由電腦照他的理化獸代打） */
-cfg.mode='cpu';let userDiff=cfg.diff;document.querySelector('[data-k="diff"]').addEventListener('click',()=>{userDiff=cfg.diff});
+cfg.mode='cpu';let userDiff=cfg.diff;sumSet();document.querySelector('[data-k="diff"]').addEventListener('click',()=>{userDiff=cfg.diff});
 function setMode(m){
- cfg.mode=m;document.querySelectorAll('[data-k="mode"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+ cfg.mode=m;sumSet();document.querySelectorAll('[data-k="mode"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
  $('#matebox').hidden=m!=='mate';$('#difflbl').hidden=$('[data-k="diff"]').hidden=m==='mate';
  if(m==='mate'&&!MATE&&MATES[0])MATE=MATES[0];
  drawMates();
@@ -502,7 +528,7 @@ function sched(q,mult){
 /* ---------- 卡片 ---------- */
 const cards=[0,1].map(i=>{
  const el=$('#c'+i);
- el.innerHTML='<div class="hd"><span class="tag"></span><span class="sub"></span><span class="hint"></span><div class="cpu"><i></i></div></div><p class="q"></p><div class="opts">'+'ABCD'.split('').map((l,j)=>`<button data-j="${j}"><b>${l}</b><span></span></button>`).join('')+'</div><div class="lock"><b class="en"></b><span></span></div><div class="msg"></div>';
+ el.innerHTML='<div class="thd"><span class="tag"></span><span class="sub"></span><span class="hint"></span><div class="cpu"><i></i></div></div><p class="q"></p><div class="opts">'+'ABCD'.split('').map((l,j)=>`<button data-j="${j}"><b>${l}</b><span></span></button>`).join('')+'</div><div class="lock"><b class="en"></b><span></span></div><div class="msg"></div>';
  const c={el,tag:el.querySelector('.tag'),sub:el.querySelector('.sub'),hint:el.querySelector('.hint'),bar:el.querySelector('.cpu i'),q:el.querySelector('.q'),btn:[...el.querySelectorAll('.opts button')],lock:el.querySelector('.lock'),lb:el.querySelector('.lock b'),ls:el.querySelector('.lock span'),msg:el.querySelector('.msg'),mt:0};
  el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(i,+b.dataset.j,b)};
  return c;
