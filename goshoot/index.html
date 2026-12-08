@@ -359,6 +359,7 @@ MYMONS=(Array.isArray(MYMONS)?MYMONS:[]).filter(m=>m&&m.el).map(m=>{const el=ELM
 const LOGIN=LAB&&MYMONS.length>0;
 let MATES=[];try{MATES=JSON.parse(QS.get('mates')||'[]')}catch(e){}
 MATES=(Array.isArray(MATES)?MATES:[]).filter(m=>m&&m.el&&+m.s>0).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{s:+m.s||0,n:String(m.n||'').slice(0,12),el,lv,st:stOf(lv),on:!!m.on}}).filter(m=>EL[m.el]);
+MATES.sort((a,b)=>(b.on-a.on)||(a.s-b.s));
 let MATE=null;
 const tierOf=lv=>(!LOGIN||FAIR)?0:Math.min(5,Math.floor(lv/6));
 const ANIM={};
@@ -446,7 +447,7 @@ function setMode(m){
 }
 function drawMates(){
  const box=$('#matelist');if(!box)return;
- box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${(m.n||'').replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':!QS.has('mc')?'對戰吧頁面還是舊版，沒有傳來同學名單。請把對戰吧整頁重新整理（或關掉重開）再進來。':'對戰吧回報目前沒有其他已孵化的同學（讀到 0 位）。')+'</p>';
+ box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${m.on?'#36e08a':'#ffffff33'};box-shadow:${m.on?'0 0 8px #36e08a':'none'}"></i>${m.s} 號 ${(m.n||'').replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上（仍由電腦代打）':'・不在線上'}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':!QS.has('mc')?'對戰吧頁面還是舊版，沒有傳來同學名單。請把對戰吧整頁重新整理（或關掉重開）再進來。':'對戰吧回報目前沒有其他已孵化的同學（讀到 0 位）。')+'</p>';
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{MATE=MATES.find(x=>x.s===+b.dataset.s)||null;drawMates()});
 }
 $('#modebox').hidden=false;MATES.forEach(m=>loadMon(monKey(m.el,m.st)));
@@ -454,6 +455,7 @@ document.querySelector('[data-k="mode"]').onclick=e=>{const b=e.target.closest('
  if(b.dataset.v==='mate'&&!LOGIN){alert('同學對戰要從「對戰吧！理化獸」登入後進入 Go shoot!，才有同學名單。');return}
  setMode(b.dataset.v)};
 if(!LOGIN)document.querySelector('[data-v="mate"]').style.opacity='.55';
+setMode('cpu');
 
 /* ---------- 音效 ---------- */
 let AC=null,NB=null,MG=null,HUM=null;
