@@ -246,6 +246,8 @@ const EL={
  volt:{n:'雷電',top:'雷電鷹',c:'#8a5cff',c2:'#ffe14a',ult:'雷霆連擊',ud:'三連擊，每一擊都判定暴擊'}};
 const ORDER=['fire','water','wood','earth','volt'];
 const BEAT={fire:'wood',wood:'earth',earth:'volt',volt:'water',water:'fire'};
+/* 節奏：傷害整體乘上 PACE，讓一局拉長到約 1～2 分鐘（1＝舊版，數字越小越久） */
+const PACE=.45;
 const ULTD={fire:30,water:20,wood:18,earth:20,volt:8};
 const HALF={fire:15,water:10,wood:9,earth:10,volt:12};
 const DIFF={easy:{t:9,acc:.6},normal:{t:6.5,acc:.75},hard:{t:4.5,acc:.88}};
@@ -676,13 +678,13 @@ function impact(){
   shake=.35;freeze=.07;sfx('guard');buzz(40);e.hits=0;e.phase='rec';e.recEnd=e.t+.35;return;
  }
  const ult=e.type==='ult',ae=P[a].el;
- let dmg=ult?(e.full?ULTD[ae]:HALF[ae]):9,tags=[];
+ let dmg=(ult?(e.full?ULTD[ae]:HALF[ae]):9)*PACE,tags=[];
  if(BEAT[ae]===P[d].el){dmg*=1.3;tags.push('剋制 ×1.3')}
  dmg*=(1+.05*(P[a].tier||0))*(1-.04*(P[d].tier||0));
  const crit=Math.random()<.05+.03*(P[a].tier||0);if(crit){dmg*=1.5}
  let blocked=false;
  if(!ult&&P[d].shield>t){dmg=0;blocked=true;P[d].shield=0}
- if(ult&&e.full&&ae==='water'&&e.hits===1){dmg+=6;tags.push('場外重擊')}
+ if(ult&&e.full&&ae==='water'&&e.hits===1){dmg+=6*PACE;tags.push('場外重擊')}
  dmg=Math.round(dmg);P[d].hp-=dmg;
  const last=e.hits===1;
  if(!ult){
