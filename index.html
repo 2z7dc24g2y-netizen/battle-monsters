@@ -2445,7 +2445,7 @@ function renderLab(keepArena) {
     var btn = this, ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element; }), ld = (S.me && S.me.lead) || 0;
     ms.sort(function (a, b) { return (b.i === ld) - (a.i === ld); });
     var go = function (mates, err) {
-      bossOpen('goshoot/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', fair: PANEL.on('gsfair') ? 1 : 0, mons: JSON.stringify(ms.map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: JSON.stringify(mates || []), merr: err ? 1 : '' }).toString());
+      bossOpen('goshoot/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', fair: PANEL.on('gsfair') ? 1 : 0, mons: JSON.stringify(ms.map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: JSON.stringify(mates || []), merr: err ? 1 : '', mc: (mates || []).length }).toString());
     };
     /* 同學名單：每位同學派出等級最高的那隻；在線的同學標綠燈（目前仍由電腦代打） */
     busy(btn, true, '讀取中');
