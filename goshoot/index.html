@@ -143,6 +143,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #mute{position:absolute;left:78px;bottom:8px;min-height:36px;padding:0 12px;border-radius:8px;background:#000a;font-size:13px;color:var(--mut)}
 #menu{position:absolute;left:8px;bottom:8px;min-height:36px;padding:0 12px;border-radius:8px;background:#000a;font-size:13px;color:var(--mut);pointer-events:auto}
 #ultBtn{position:absolute;right:10px;bottom:10px;min-height:52px;padding:4px 16px;border-radius:12px;font-weight:900;font-size:16px;color:#2a1600;background:linear-gradient(180deg,#fff3a8,#ffc83d 50%,#ff8a1f);box-shadow:0 4px 0 #7a3d00,0 0 24px var(--gold);animation:pu .5s infinite alternate}
+#ultBtn{right:50%!important;transform:translateX(50%);bottom:12px!important;min-height:68px!important;padding:6px 26px!important;font-size:24px!important;border:3px solid #fff;animation:ubp .7s infinite alternate;z-index:5;white-space:nowrap}
+#ultBtn small{font-size:13px!important}
+#ultBtn:active{transform:translateX(50%) scale(.96)}
+@keyframes ubp{from{box-shadow:0 4px 0 #7a3d00,0 0 18px var(--gold)}to{box-shadow:0 4px 0 #7a3d00,0 0 46px 10px #ffe36a}}
 #ultBtn small{display:block;font-size:11px;font-weight:700;margin-top:-2px}
 @keyframes pu{to{transform:scale(1.07)}}
 #qs{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0d1124,#0a0c17);min-height:0}
@@ -189,7 +193,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
    <div class="pl r" id="h1"><div class="nm"><img alt=""><span></span><em></em></div><div class="bar"><b></b><i></i></div><div class="rpm en"></div><div class="gauge"><span></span><span></span><span></span><span></span><span></span></div></div>
   </div>
   <button id="menu">選單</button><button id="mute">聲音 開</button>
-  <button id="ultBtn" hidden>必殺技<small></small></button>
+  <button id="ultBtn" hidden>🔥 必殺技 🔥<small></small></button>
  </div>
  <div id="qs">
   <section class="card a" id="c0"></section>
@@ -585,7 +589,7 @@ function hud(){
  for(let i=0;i<2;i++){const p=P[i],x=H0[i],hp=Math.max(0,p.hp);
   if(Math.abs(hp-x.last)>.05){x.fill.style.width=hp+'%';x.tr.style.width=hp+'%';x.rpm.textContent=Math.round(hp*80).toLocaleString()+' RPM';x.last=hp}
   x.gs.forEach((s,k)=>s.classList.toggle('on',k<p.gauge));x.g.classList.toggle('rdy',p.gauge>=3)}
- const ub=$('#ultBtn');ub.hidden=!(state==='fight'&&P[0].gauge>=3&&Q[0]&&!Q[0].ult);
+ const ub=$('#ultBtn'),was=ub.hidden;ub.hidden=!(state==='fight'&&P[0].gauge>=3&&Q[0]&&!Q[0].ult);if(was&&!ub.hidden){cardMsg(0,'氣滿了！按「必殺技」','good');try{buzz(60)}catch(e){}}
  ub.querySelector('small').textContent=EL[P[0].el].ult;
  $('#sc').textContent=score[0]+' - '+score[1];
 }
