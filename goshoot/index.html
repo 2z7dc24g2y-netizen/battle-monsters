@@ -336,7 +336,7 @@ let MYMONS=[];try{MYMONS=JSON.parse(QS.get('mons')||'[]')}catch(e){}
 MYMONS=(Array.isArray(MYMONS)?MYMONS:[]).filter(m=>m&&m.el).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{i:+m.i||0,el,lv,st:stOf(lv)}}).filter(m=>EL[m.el]);
 const LOGIN=LAB&&MYMONS.length>0;
 let MATES=[];try{MATES=JSON.parse(QS.get('mates')||'[]')}catch(e){}
-MATES=(Array.isArray(MATES)?MATES:[]).filter(m=>m&&m.el&&m.n).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{s:+m.s||0,n:String(m.n).slice(0,12),el,lv,st:stOf(lv),on:!!m.on}}).filter(m=>EL[m.el]);
+MATES=(Array.isArray(MATES)?MATES:[]).filter(m=>m&&m.el&&+m.s>0).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{s:+m.s||0,n:String(m.n||'').slice(0,12),el,lv,st:stOf(lv),on:!!m.on}}).filter(m=>EL[m.el]);
 let MATE=null;
 const tierOf=lv=>(!LOGIN||FAIR)?0:Math.min(5,Math.floor(lv/6));
 const ANIM={};
@@ -420,7 +420,7 @@ function setMode(m){
 }
 function drawMates(){
  const box=$('#matelist');if(!box)return;
- box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${m.n.replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':'班上還沒有其他同學的理化獸孵化。')+'</p>';
+ box.innerHTML=MATES.length?MATES.map(m=>`<button data-s="${m.s}" class="${MATE&&MATE.s===m.s?'on':''}" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;background:#000a;border:2px solid ${MATE&&MATE.s===m.s?'var(--gold)':'#ffffff22'};text-align:left;font-weight:700"><img src="a/top_${m.el}.png" alt="" style="width:30px;height:30px;object-fit:contain"><span style="flex:1">${m.s} 號 ${(m.n||'').replace(/[<>&"]/g,'')}</span><em style="font-style:normal;font-size:12px;color:var(--mut)">${EL[m.el].n} Lv${m.lv}${m.on?'・在線上':''}</em></button>`).join(''):'<p class="how" style="margin:0">'+(QS.get('merr')?'同學名單讀取失敗，請回到對戰吧再進來一次。':'班上還沒有其他同學的理化獸孵化。')+'</p>';
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{MATE=MATES.find(x=>x.s===+b.dataset.s)||null;drawMates()});
 }
 $('#modebox').hidden=false;MATES.forEach(m=>loadMon(monKey(m.el,m.st)));
@@ -572,7 +572,7 @@ function startMatch(){
  cfg.diff=userDiff;
  if(mt){clv=mt.lv;cpuEl=mt.el;cfg.diff=clv>=me.lv+4?'hard':clv<=me.lv-4?'easy':'normal'}
  P=[{el:cfg.el,lv:me?me.lv:0,tier:me?tierOf(me.lv):0,mon:me?monKey(me.el,me.st):null,name:me?STG[me.el][me.st-1]:EL[cfg.el].top},
-    {el:cpuEl,lv:clv,tier:tierOf(clv),mon:LOGIN?monKey(cpuEl,stOf(clv)):null,name:mt?mt.s+'號 '+mt.n:LOGIN?STG[cpuEl][stOf(clv)-1]:EL[cpuEl].top}];
+    {el:cpuEl,lv:clv,tier:tierOf(clv),mon:LOGIN?monKey(cpuEl,stOf(clv)):null,name:mt?mt.s+'號'+(mt.n?' '+mt.n:''):LOGIN?STG[cpuEl][stOf(clv)-1]:EL[cpuEl].top}];
  P.forEach(p=>p.mon&&loadMon(p.mon));
  WRONG=[];XPRES=null;MATCHON=true;XPGO=null;
  if(LOGIN){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
