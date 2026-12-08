@@ -506,7 +506,8 @@ var API = {
     if (gLeft_(S, st, p.g) === 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
     var g = gKey_(p.g), diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x[g] && x[g].d === today ? x[g] : { d: today, n: 0 };
     b.n = (Number(b.n) || 0) + 1; x[g] = b;
-    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now(), g: g };
+    var mi = p.mi != null && ms[Number(p.mi)] && ms[Number(p.mi)].hatched ? Number(p.mi) : li;   /* Go shoot：經驗給出戰的那隻 */
+    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now(), g: g, mi: mi };
     S.saveStudent(st);
     return { tok: x.bpend.tok, left: gLeft_(S, st, g) };
   },
@@ -517,7 +518,7 @@ var API = {
     var win = p.win === true || p.win === 1, secs = (Date.now() - pd.t) / 1000;
     if (win && secs < 40) win = false;   /* 太快打完不算勝利（防止直接送出結果） */
     var gain = win ? GAME.BOSS_WIN[pd.diff] : GAME.BOSS_LOSE[pd.diff];
-    var ms = monsOf_(st), li = leadOf_(st, ms), pre = stageOf(ms[li].level), ups = applyXp_(ms[li], gain);
+    var ms = monsOf_(st), li = pd.mi != null && ms[pd.mi] ? pd.mi : leadOf_(st, ms), pre = stageOf(ms[li].level), ups = applyXp_(ms[li], gain);
     st.totalXp = (Number(st.totalXp) || 0) + gain;
     var ev = [{ i: li, levelUps: ups, evolved: stageOf(ms[li].level) > pre }], newEgg = grantEgg_(st, ms);
     setMons_(st, ms); S.saveStudent(st);
@@ -831,8 +832,8 @@ function notifyXp_(S, who, cls, p, seats) {
   } catch (e) {}
 }
 /* 單機場次：g = 'cc'（色塊對決）或預設（理化大魔王），各自每天計次 */
-function gKey_(g) { return g === 'cc' ? 'cc' : 'bs'; }
-function gLimit_(g) { return g === 'cc' ? GAME.CC_PER_DAY : GAME.BOSS_PER_DAY; }
+function gKey_(g) { return g === 'cc' ? 'cc' : g === 'gs' ? 'gs' : 'bs'; }
+function gLimit_(g) { return g === 'cc' ? GAME.CC_PER_DAY : g === 'gs' ? null : GAME.BOSS_PER_DAY; }
 function gLeft_(S, st, g) { var lim = gLimit_(g); if (lim == null) return null; var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, lim - (Number(b.n) || 0)) : lim; }
 function bossLeft_(S, st) { return gLeft_(S, st, 'bs'); }
 function battlesLeft_(S, st) {

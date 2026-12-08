@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=3"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=17"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=4"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=18"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026120201"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -923,6 +923,9 @@ html,body{overflow-x:hidden}
     </div>
     <div class="entry">
       <button id="go-cc"><span class="ic" style="background:#1e3a8a;overflow:hidden"><img src="stand/logo-mascot.webp" alt="" style="width:100%;height:100%;object-fit:contain;padding:3px"></span><span><h2>色塊對決・單機版</h2><p>不用登入，和電腦對戰，練習不計次數與經驗</p></span></button>
+    </div>
+    <div class="entry">
+      <button id="go-gs"><span class="ic" style="background:#2a1640;overflow:hidden"><img src="goshoot/a/top_fire.png" alt="" style="width:100%;height:100%;object-fit:contain;padding:2px"></span><span><h2>Go shoot！理化獸・單機版</h2><p>不用登入，戰鬥陀螺邊答題邊撞擊電腦，不計經驗</p></span></button>
     </div>
     <div class="entry">
       <button id="go-bb"><span class="ic" style="background:#13233f;overflow:hidden"><img src="stand/logo-baseball.webp" alt="" style="width:100%;height:100%;object-fit:cover"></span><span><h2>投手模擬訓練</h2><p>揮棒打真人投手！熱血之路 10 關，一路打進世界大賽</p></span></button>
@@ -1943,7 +1946,7 @@ window.addEventListener('message', function (e) {
   else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 3 場，按開始就算 1 場 */
     var id = e.data.id;
     if (!S.auth) { say({ bossgo: { id: id, ok: false, msg: '請先登入。' } }); return; }
-    call('bossGo', Object.assign({ diff: e.data.diff, g: e.data.g }, S.auth)).then(function (r) { BOSS.tok = r.tok; if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left } }); })
+    call('bossGo', Object.assign({ diff: e.data.diff, g: e.data.g, mi: e.data.mi }, S.auth)).then(function (r) { BOSS.tok = r.tok; if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left } }); })
       .catch(function (err) { say({ bossgo: { id: id, ok: false, msg: err.message } }); });
   } else if (e.data.boss === 'end') {   /* 打完領經驗 */
     if (!S.auth || !BOSS.tok) return; var tok = BOSS.tok; BOSS.tok = '';
@@ -1956,7 +1959,7 @@ window.addEventListener('message', function (e) {
 });
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { BEAT.last = Date.now(); }, { passive: true, capture: true }); });
 function whereNow() {
-  if (BOSS.frame) return /color-clash/.test(BOSS.frame.src) ? '色塊對決' : '單機挑戰大魔王';
+  if (BOSS.frame) return /color-clash/.test(BOSS.frame.src) ? '色塊對決' : /goshoot/.test(BOSS.frame.src) ? 'Go shoot！理化獸' : '單機挑戰大魔王';
   if (document.querySelector('.btframe')) { BEAT.last = Date.now(); return '對戰中'; }
   if (DU.me && DU.me.role === 'guest') { BEAT.last = Date.now(); return '同學對戰中'; }
   if (RCs.inField) { BEAT.last = Date.now(); return '白板作戰中'; }
@@ -2356,6 +2359,7 @@ function renderClassQ(revealed, poolSize) {
 /* ---------- 學生 ---------- */
 $('#go-boss').onclick = function () { location.href = 'boss.html'; };
 $('#go-cc').onclick = function () { location.href = 'color-clash/'; };
+$('#go-gs').onclick = function () { location.href = 'goshoot/'; };
 $('#go-bb').onclick = function () { location.href = 'baseball/'; };
 $('#go-chroma').onclick = function () { location.href = 'chroma-symphony/'; };
 $('#go-student').onclick = function () {
@@ -2432,11 +2436,16 @@ function renderLab(keepArena) {
   $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
     (any ? '<div class="row" data-pn="mates"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
+    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><div class="row" data-pn="gs"><button class="btn big" id="a-gs"' + (any ? '' : ' disabled') + '>🌀 Go shoot！理化獸</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
     '<div class="row" data-pn="wbook"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-boss').onclick = function () { bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft, fun: PANEL.on('ccfun') ? 1 : 0 }).toString()); };
+  if ($('#a-gs')) $('#a-gs').onclick = function () {
+    var ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element; }), ld = (S.me && S.me.lead) || 0;
+    ms.sort(function (a, b) { return (b.i === ld) - (a.i === ld); });
+    bossOpen('goshoot/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', fair: PANEL.on('gsfair') ? 1 : 0, mons: JSON.stringify(ms.map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })) }).toString());
+  };
   if ($('#a-mates')) { $('#a-mates').onclick = function () { arenaPick(this); }; }
   if (window.fbRoom) { rcStart(); rcLabel(); duRender(); duOnline(); }
   leagueCard();
