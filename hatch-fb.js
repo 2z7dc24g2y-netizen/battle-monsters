@@ -1080,6 +1080,29 @@ API.duelTeam = function (S, p) {
   t.forEach(function (u) { if (g) { u.g = g.sum; u.gs = gearTxt_(g); } });
   return { units: t, name: st.name || '', cls: a.cls.name || a.cls.code, qsubj: a.cls.qsubj || [], qpick: a.cls.qpick || {}, noNatural: a.cls.qnat === false, xpWin: GAME.XP_WIN, xpLose: GAME.XP_LOSE, left: lgpkLeft_(S, st) };
 };
+/* Go shoot 真人對戰結算：同一場只算一次；同一位對手每天最多算 GSPK_PER_OPP 場；太短的對戰（秒數不足）算輸方經驗 */
+API.gsPkEnd = function (S, p) {
+  var a = authStudent_(S, p), st = a.st, x = ext_(st), id = String(p.id || '').slice(0, 40);
+  if (!id) fail_('找不到這場對戰。');
+  var dd = Array.isArray(x.dd) ? x.dd : [];
+  if (dd.indexOf(id) >= 0) return { xpGain: 0, counted: false, dup: true, events: [], newEgg: -1, me: pub_(st, a.cls) };
+  dd.push(id); x.dd = dd.slice(-20);
+  var res = p.result === 'win' ? 'win' : 'lose', opp = String(p.opp || '').slice(0, 20), today = S.today();
+  var g = x.gsp && x.gsp.d === today ? x.gsp : { d: today, n: {} };
+  var cnt = Number(g.n[opp]) || 0, counted = !!opp && cnt < 3, gain = 0, ev = [], newEgg = -1;
+  if (counted) {
+    g.n[opp] = cnt + 1; x.gsp = g;
+    gain = (res === 'win' && Number(p.secs) >= 40) ? GAME.XP_WIN : GAME.XP_LOSE;
+    if (res === 'win') st.wins++; else st.losses++;
+    var ms = monsOf_(st);
+    var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
+    ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
+    st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
+    newEgg = grantEgg_(st, ms); setMons_(st, ms);
+  }
+  S.saveStudent(st);
+  return { xpGain: gain, counted: counted, left: Math.max(0, 3 - (counted ? cnt + 1 : cnt)), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
+};
 /* 對戰結束：每個人結算自己（同一場只算一次）；今天還有挑戰次數才扣一次、拿經驗 */
 API.duelEnd = function (S, p) {
   var a = authStudent_(S, p), st = a.st, x = ext_(st), id = String(p.id || '').slice(0, 40);
@@ -1104,7 +1127,7 @@ API.duelEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
-var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1,  missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
+var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
 function runApi_(S, action, payload) {
   try {

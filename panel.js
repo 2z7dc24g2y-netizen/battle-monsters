@@ -26,6 +26,7 @@
     { id: 'cc', grp: '單機挑戰', ico: '🟦', name: '色塊對決', desc: '隊友與電腦對戰的色塊爭奪戰', def: 1 },
     { id: 'gs', grp: '單機挑戰', ico: '🌀', name: 'Go shoot！理化獸', desc: '用自己的理化獸當戰鬥陀螺，邊答題邊撞擊電腦', def: 1 },
     { id: 'gsfair', grp: '單機挑戰', ico: '⚖️', name: 'Go shoot 公平賽', desc: '開啟後 Go shoot 不算等級加成，大家能力一樣', def: 0 },
+    { id: 'gspkbonus', grp: '單機挑戰', ico: '🏅', name: 'Go shoot 真人對戰等級加成', desc: '開啟後同學對戰時依等級加成；預設關閉＝公平賽', def: 0 },
     { id: 'ccfun', grp: '單機挑戰', ico: '💥', name: '色塊對決・娛樂爆破', desc: '免答題的爆破玩法；關閉時，免登入版本的娛樂爆破也一起關', def: 1 },
     /* ---- 更多遊戲（連結型，預設關閉，老師要玩才開）---- */
     { id: 'tactics', grp: '更多遊戲', ico: '♟️', name: '理化獸戰棋', desc: '試玩版・戰棋', url: 'tactics.html', def: 0 },

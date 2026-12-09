@@ -117,6 +117,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #game.duo .card{margin:0;min-height:0;overflow:auto}
 #game.duo #ultBtn{right:auto!important;left:12px;transform:none!important}
 #game.duo #ultBtn1{left:auto!important;right:12px!important;transform:none!important}
+#game.net #qs{grid-template-columns:1fr}#game.net.me0 #c1,#game.net.me1 #c0{display:none}#game.net #ultBtn,#game.net #ultBtn1{left:50%!important;right:auto!important;transform:translateX(-50%)!important}#netwait{position:fixed;inset:0;z-index:50;background:#0b0b14ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-weight:900;font-size:22px}#netwait[hidden]{display:none}#netwait small{font-weight:500;font-size:14px;opacity:.7}
 #duobox{display:none}#duobox.on{display:block}
 #game{position:fixed;inset:0;display:grid;grid-template-rows:minmax(190px,34dvh) minmax(0,1fr);padding-top:env(safe-area-inset-top)}
 @media(min-width:900px) and (min-aspect-ratio:4/3){#game{grid-template-rows:1fr;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}}
@@ -252,6 +253,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <div class="ov" id="count"></div>
 <div class="ov" id="cut"><div class="band"></div><img alt=""><div class="tx"><b></b><span></span></div></div>
+<div id="netwait" hidden><b>連線中…</b><small>等對手準備好</small></div>
 <div class="ov" id="res" hidden><div class="rbox" id="rbox"></div></div>
 
 <script src="../boss-q.js"></script>
@@ -385,6 +387,7 @@ const stOf=lv=>lv>=20?3:lv>=10?2:1;
 let MYMONS=[];try{MYMONS=JSON.parse(QS.get('mons')||'[]')}catch(e){}
 MYMONS=(Array.isArray(MYMONS)?MYMONS:[]).filter(m=>m&&m.el).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{i:+m.i||0,el,lv,st:stOf(lv)}}).filter(m=>EL[m.el]);
 const LOGIN=LAB&&MYMONS.length>0;
+const NETM=LAB&&LOGIN&&(QS.get('net')==='host'||QS.get('net')==='guest')?QS.get('net'):'',NETH=NETM==='host',NETG=NETM==='guest',NM=NETG?1:0;let NET=null;
 let MATES=[];try{MATES=JSON.parse(QS.get('mates')||'[]')}catch(e){}
 MATES=(Array.isArray(MATES)?MATES:[]).filter(m=>m&&m.el&&+m.s>0).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{s:+m.s||0,n:String(m.n||'').slice(0,12),el,lv,st:stOf(lv),on:!!m.on}}).filter(m=>EL[m.el]);
 MATES.sort((a,b)=>(b.on-a.on)||(a.s-b.s));
@@ -545,13 +548,14 @@ let BST=null,later=[],bolts=[],slashes=[],vines=[],lines=0,tintA=0,tintC='#000';
 const bags={};
 function draw(pool,key){if(!bags[key]||!bags[key].length){bags[key]=pool.map((_,i)=>i).sort(()=>Math.random()-.5)}return pool[bags[key].pop()]}
 function mkQ(owner,ult){
+ if(NETG)return{owner,ult:!!ult,subj:'',text:'…',opts:['','','',''],ans:-1,lock:[1e15,1e15],meta:null,cpuAt:1e15,cpuStart:now()};
  const ks=ACTIVE.filter(k=>POOLS[k]&&(ult?POOLS[k].u:POOLS[k].n).length);
  let k='NAT',pool=ult?USCI:SCI,lab='自然';
  if(ks.length){k=ks[Math.floor(Math.random()*ks.length)];pool=ult?POOLS[k].u:POOLS[k].n;lab=POOLS[k].short}
  const d=draw(pool,(ult?'u':'n')+k);
  const opts=[d[1],d[2],d[3],d[4]].sort(()=>Math.random()-.5);
  const q={owner,ult,subj:lab,text:d[0],opts,ans:opts.indexOf(d[1]),lock:[0,0],meta:d[5]||null};
- sched(q);return q;
+ if(NETH)q.n=++NET.qn;sched(q);return q;
 }
 function sched(q,mult){
  if(DUO){q.cpuStart=now();q.cpuAt=1e15;return}
@@ -587,8 +591,8 @@ function answer(i,j,btn){
  const me=DUO?i:0;
  if(q.lock[0]>t||P[me].frozen>t)return;
  initAudio();
- if(j===q.ans){btn.className='ok';sfx('ok');fact(q);resolve(i,me)}
- else{btn.className='no';sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if(!DUO&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
+ if(j===q.ans){btn.className='ok';sfx('ok');fact(q);if(NETG)netOk(q);else resolve(i,me)}
+ else{btn.className='no';sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if((!DUO||NETM)&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
 }
 function cpuTry(i){
  const q=Q[i],acc=DIFF[cfg.diff].acc-(q.ult?.08:0);
@@ -600,18 +604,18 @@ function resolve(i,solver){
  const q=Q[i],atk=q.owner,def=1-atk;
  if(solver===atk){
   if(!q.ult)gain(atk,1);
-  EVQ.push({type:q.ult?'ult':'hit',atk,def,full:true});
+  pushEv({type:q.ult?'ult':'hit',atk,def,full:true});
   if(i===0||DUO)cardMsg(i,q.ult?'必殺發動！':'命中！','good');else cardMsg(1,q.ult?'對手必殺直擊':'對手撞擊命中','bad');
  }else{
   gain(solver,1);
-  EVQ.push(q.ult?{type:'ult',atk,def,full:false}:{type:'guard',atk,def});
+  pushEv(q.ult?{type:'ult',atk,def,full:false}:{type:'guard',atk,def});
   if(i===0)cardMsg(0,q.ult?'必殺被擋，傷害減半':'被對手擋下','bad');else cardMsg(1,q.ult?'擋下必殺！減半':'擋下了！','good');
  }
  const ph={...q,lock:[1e15,1e15],cpuAt:1e15};Q[i]=ph;
  setTimeout(()=>{if(state!=='fight'||Q[i]!==ph)return;Q[i]=mkQ(atk,false);renderCard(i)},380);
 }
 [0,1].forEach(k=>{$(k?'#ultBtn1':'#ultBtn').onclick=()=>{
- if(state!=='fight'||P[k].gauge<3||Q[k].ult)return;if(k&&!DUO)return;initAudio();
+ if(state!=='fight'||P[k].gauge<3||Q[k].ult)return;if(k&&!DUO)return;if(NETM&&k!==NM)return;initAudio();if(NETG){netSend({k:'ult'});return}
  P[k].gauge-=3;Q[k]=mkQ(k,true);renderCard(k);sfx('warn');hud();
 }});
 
@@ -621,14 +625,14 @@ function hud(){
  for(let i=0;i<2;i++){const p=P[i],x=H0[i],hp=Math.max(0,p.hp);
   if(Math.abs(hp-x.last)>.05){x.fill.style.width=hp+'%';x.tr.style.width=hp+'%';x.rpm.textContent=Math.round(hp*80).toLocaleString()+' RPM';x.last=hp}
   x.gs.forEach((s,k)=>s.classList.toggle('on',k<p.gauge));x.g.classList.toggle('rdy',p.gauge>=3)}
- const ub1=$('#ultBtn1');ub1.hidden=!(DUO&&state==='fight'&&P[1].gauge>=3&&Q[1]&&!Q[1].ult);ub1.querySelector('small').textContent=EL[P[1].el].ult;
- const ub=$('#ultBtn'),was=ub.hidden;ub.hidden=!(state==='fight'&&P[0].gauge>=3&&Q[0]&&!Q[0].ult);if(was&&!ub.hidden){cardMsg(0,'氣滿了！按「必殺技」','good');try{buzz(60)}catch(e){}}
+ const ub1=$('#ultBtn1');ub1.hidden=!(DUO&&(!NETM||NM===1)&&state==='fight'&&P[1].gauge>=3&&Q[1]&&!Q[1].ult);ub1.querySelector('small').textContent=EL[P[1].el].ult;
+ const ub=$('#ultBtn'),was=ub.hidden;ub.hidden=!((!NETM||NM===0)&&state==='fight'&&P[0].gauge>=3&&Q[0]&&!Q[0].ult);if(was&&!ub.hidden){cardMsg(0,'氣滿了！按「必殺技」','good');try{buzz(60)}catch(e){}}
  ub.querySelector('small').textContent=EL[P[0].el].ult;
  $('#sc').textContent=score[0]+' - '+score[1];
 }
 
 /* ---------- 回合 ---------- */
-function setupHUD(){for(let i=0;i<2;i++){const e=EL[P[i].el],x=H0[i];x.h.style.setProperty('--c',e.c);x.img.src='a/top_'+P[i].el+'.png';x.nm.textContent=P[i].name+(LOGIN?' Lv'+P[i].lv:'');x.em.textContent=e.n;x.last=-1}}
+function setupHUD(){for(let i=0;i<2;i++){const e=EL[P[i].el],x=H0[i];x.h.style.setProperty('--c',e.c);x.img.src='a/top_'+P[i].el+'.png';x.nm.textContent=(P[i].pn?P[i].pn+'・':'')+P[i].name+(LOGIN?' Lv'+P[i].lv:'');x.em.textContent=e.n;x.last=-1}}
 function startMatch(){
  initAudio();applySnd();playM('battle');humStart();score=[0,0];
  const others=ORDER.filter(k=>k!==cfg.el);let cpuEl=others[Math.floor(Math.random()*others.length)];
@@ -647,7 +651,7 @@ function startMatch(){
 }
 function startRound(){
  vic=null;conf=[];BST=null;
- arenaKey=cfg.arena==='rand'?(Math.random()<.5?'normal':'zone'):cfg.arena;
+ arenaKey=NETG?(NET.ar||'normal'):cfg.arena==='rand'?(Math.random()<.5?'normal':'zone'):cfg.arena;if(NETH)netEv({t:'rd',ar:arenaKey});
  P.forEach(p=>Object.assign(p,{hp:100,gauge:0,frozen:0,shield:0,ultPlan:0}));
  T=[0,1].map(i=>({x:i?1.7:-1.7,y:i?-.15:.15,vx:0,vy:0,ang:0,spin:0,trail:[],hidden:true,launching:true,dying:false,wob:0}));
  EVQ=[];ev=null;fxs=[];parts=[];rings=[];texts=[];frags=[];later=[];BST=null;bolts=[];slashes=[];vines=[];lines=0;tintA=0;Object.assign(cam,{z:1,tz:1,fx:0,fy:0,tx:0,ty:0});
@@ -658,10 +662,11 @@ function startRound(){
   const c=$('#count');c.innerHTML=`<b class="en${k===3?' go':''}"></b>`;c.firstChild.textContent=seq[k];
   if(k<3){sfx('cnt');k++;setTimeout(step,650)}
   else{if(!stinger('go'))sfx('go');sfx('launch');buzz(80);T.forEach((t,i)=>{t.hidden=false;t.vx=i?-5.2:5.2;t.vy=i?.6:-.6});shake=.5;
-   setTimeout(()=>{if(state!=='count')return;state='fight';Q.forEach(q=>{q.lock=[0,0];sched(q)});hud()},500)}
+   setTimeout(()=>{if(state!=='count')return;state='fight';Q.forEach(q=>{q.lock=q.ans<0?[1e15,1e15]:[0,0];sched(q)});hud()},500)}
  };step();
 }
-function ko(loser,how){
+function ko(loser,how,sc){
+ if(NETG&&!sc)return;
  humSet(0,0,false);if(BST)BST.fade=true;state='ko';cards.forEach(c=>c.lock.classList.remove('on'));$('#ultBtn').hidden=true;$('#ultBtn1').hidden=true;const win=1-loser,L=T[loser];EVQ=[];ev=null;
  if(how==='burst'){
   L.hidden=true;addFx('burst',L.x,L.y,1.6,.9);addFx(P[loser].el,L.x,L.y,1.2,.7);
@@ -669,14 +674,14 @@ function ko(loser,how){
   sparks(L.x,L.y,P[loser].el,60,5);ring(L.x,L.y,'#fff',1.8,.6);flash=1;flashC='#fff';shake=1.2;slow=.8;sfx('big');buzz([120,60,200]);
   pop('炸裂!!',0,-.2,.3,'#ffe36a',1.6);
  }else{L.dying=true;pop('停止',0,-.2,.26,'#dfe4ff',1.6)}
- score[win]+=how==='burst'?2:1;hud();
+ if(sc)score=sc.slice();else score[win]+=how==='burst'?2:1;if(NETH)netEv({t:'ko',loser,how,sc:score.slice()});hud();
  const champ=score[win]>=3;
  setTimeout(()=>{if(state==='ko')startVic(win,champ)},1100);
- setTimeout(()=>{if(state==='ko')result(win,how)},1100+(champ?(win===0?3400:2200):1500));
+ setTimeout(()=>{if(state==='ko')result(win,how)},1100+(champ?(win===(NETM?NM:0)?3400:2200):1500));
 }
 /* ---------- 勝利動畫：贏的陀螺回到中央、光芒、文字；整場冠軍再加理化獸登場、煙火、彩帶 ---------- */
 function startVic(i,champ){
- const W=T[i],E=EL[P[i].el],me=DUO||i===0;vic={i,champ,me,t:0,a:0};W.vic=true;W.dying=false;W.hidden=false;
+ const W=T[i],E=EL[P[i].el],me=NETM?i===NM:(DUO||i===0);vic={i,champ,me,t:0,a:0};W.vic=true;W.dying=false;W.hidden=false;
  cam.tz=champ?1.3:1.2;cam.tx=0;cam.ty=champ?-.12:0;dim=Math.max(dim,.35);
  ring(0,0,'#fff',1.6,.5);ring(0,0,E.c2,2.2,.7);sparks(0,0,P[i].el,40,5);flash=.5;flashC=E.c2;shake=.4;sfx('big');buzz(me?[80,40,80]:60);
  pop(me?(champ?'CHAMPION!':'WIN!'):(champ?'對手奪冠':'對手得分'),0,champ?-.62:-.5,champ?.3:.24,me?'#ffe36a':'#cfd6ff',champ?3:2);
@@ -699,22 +704,24 @@ function drawVic(){
 }
 function drawConf(){conf.forEach(c=>{ctx.save();ctx.globalAlpha=Math.min(1,(3.4-c.age)/.6);ctx.translate(c.x*RP,c.y*RP);ctx.rotate(c.rot);ctx.scale(1,Math.abs(Math.sin(c.rot*1.7))+.15);ctx.fillStyle=c.c;ctx.fillRect(-c.w*RP,-c.w*.5*RP,c.w*2*RP,c.w*RP);ctx.restore()})}
 function result(win,how){
+ if(NETM)return netResult(win,how);
  const me=win===0,end=score[win]>=3,b=$('#rbox');if(end)matchEnd(me);if(!stinger(me?'win':'lose'))sfx(me?'win':'lose');duck(true);
  const who=DUO?(win===0?'左邊玩家':'右邊玩家'):'';
  b.innerHTML=`<h2 class="en ${me||DUO?'w':'l'}">${DUO?(end?'CHAMPION':'WIN'):end?(me?'CHAMPION':'DEFEAT'):(me?'WIN':'LOSE')}</h2><p>${DUO?who+'贏得這回合':(me?'對手':'你的')+'陀螺'+(how==='burst'?'被必殺技打到炸裂':'轉速歸零停止')+'，'+(me?'你':'對手')+'拿下 '+(how==='burst'?2:1)+' 分'}${DUO?'（'+(how==='burst'?'炸裂 +2':'停止 +1')+'）':''}</p><p class="big en">${score[0]} : ${score[1]}</p><p>${end?'比賽結束':'先拿 3 分獲勝'}</p>`+(end?'<button class="p" data-a="again">再戰一場</button>':'<button class="p" data-a="next">下一回合</button>')+'<button data-a="menu">回選單</button>';
  $('#res').hidden=false;state='result';
  if(end&&LOGIN&&!DUO){const p=document.createElement('p');p.id='xpline';p.textContent=XPGO&&XPGO.ok===false?'這場不計經驗：'+(XPGO.msg||''):'結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
 }
-function matchEnd(win){if(!MATCHON)return;MATCHON=false;if(WRONG.length)post({t:'cb-wrong',list:WRONG.slice()});WRONG=[];if(LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
+function matchEnd(win){if(!MATCHON)return;MATCHON=false;if(WRONG.length)post({t:'cb-wrong',list:WRONG.slice()});WRONG=[];if(NETM){NET.done=1;post({gsnet:'end',win:!!win,secs:Math.round((now()-(NET&&NET.t0||now()))/1000),used:[MYMONS[0]?MYMONS[0].i:0]});return}if(LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
 function showXp(){const p=$('#xpline');if(!p||!XPRES)return;p.textContent=(XPRES.gain?'主力理化獸獲得 +'+XPRES.gain+' XP':'這場沒有拿到經驗')+(XPRES.up?'，升級了！':'')}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;
  if(e.data.bossgo&&XPGO&&e.data.bossgo.id===XPGO.id){XPGO.ok=!!e.data.bossgo.ok;XPGO.msg=e.data.bossgo.msg||''}
  if(e.data.bossxp){XPRES=e.data.bossxp;showXp()}
+ if(e.data.gsnet==='in')netIn(e.data.d);
  if(e.data.cc==='stop')window.__ccStop()});
 window.__ccStop=()=>{try{for(const x in MUS)MUS[x].pause();humSet(0,0,false);AC&&AC.suspend&&AC.suspend()}catch(e){}};
-$('#rbox').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;duck(false);if(a==='next')startRound();else if(a==='again'){score=[0,0];startRound()}else toMenu()};
+$('#rbox').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;duck(false);if(a==='next')startRound();else if(a==='again'){score=[0,0];startRound()}else if(NETM)post({boss:'close'});else toMenu()};
 function toMenu(){if(MATCHON&&state!=='title')matchEnd(false);humSet(0,0,false);playM('title');state='title';$('#res').hidden=true;$('#game').hidden=true;$('#title').hidden=false;$('#count').innerHTML=''}
-$('#menu').onclick=toMenu;
+$('#menu').onclick=()=>{if(NETM)netLeave();else toMenu()};
 $('#go').onclick=async()=>{if(cfg.mode==='mate'&&!MATE){alert('請先選一位同學。');return}const b=$('#go');b.disabled=true;const t=b.textContent;b.textContent='載入題庫…';try{await buildPools()}catch(e){}b.disabled=false;b.textContent=t;startMatch()};
 
 /* ---------- 特效 ---------- */
@@ -746,7 +753,7 @@ function impact(){
  let blocked=false;
  if(!ult&&P[d].shield>t){dmg=0;blocked=true;P[d].shield=0}
  if(ult&&e.full&&ae==='water'&&e.hits===1){dmg+=6*PACE;tags.push('場外重擊')}
- dmg=Math.round(dmg);P[d].hp-=dmg;
+ dmg=Math.round(dmg);if(!NETG)P[d].hp-=dmg;
  const last=e.hits===1;
  if(!ult){
   addFx(ae,D.x-nx*.1,D.y-ny*.1,1.5,.7);addFx('impact',mx,my,1.1,.45);sparks(mx,my,ae,55,5);ring(mx,my,EL[ae].c2,1.3,.5);
@@ -764,7 +771,7 @@ function impact(){
   if(ae==='earth'){P[a].shield=t+10000;pop('壁壘 10 秒',A.x,A.y-.35,.13,'#ffcf6a')}
  }
  hud();
- if(P[d].hp<=0){P[d].hp=0;hud();ko(d,ult?'burst':'stop');return}
+ if(P[d].hp<=0&&!NETG){P[d].hp=0;hud();ko(d,ult?'burst':'stop');return}
  e.phase='rec';e.recEnd=e.t+(e.hits>0?.16:.42);
 }
 
@@ -981,7 +988,7 @@ function loop(){
 }
 function tick(dt){
  const t=now();
- for(let i=0;i<2;i++){P[i].hp-=.2*dt}
+ if(!NETG)for(let i=0;i<2;i++){P[i].hp-=.2*dt}
  humSet(Math.max(0,P[0].hp),Math.max(0,P[1].hp),true);
  for(let i=0;i<2;i++){const q=Q[i];if(!q)continue;
   if(!DUO&&t>=q.cpuAt&&t>=q.lock[1]&&t>=P[1].frozen)cpuTry(i);
@@ -991,11 +998,116 @@ function tick(dt){
  }
  const c1=P[1];
  if(!DUO&&c1.gauge>=3&&Q[1]&&!Q[1].ult&&Q[1].cpuAt<1e14){if(!c1.ultPlan)c1.ultPlan=t+1000+Math.random()*2500;else if(t>c1.ultPlan){c1.gauge-=3;c1.ultPlan=0;Q[1]=mkQ(1,true);renderCard(1);cardMsg(1,'對手必殺題！','bad');sfx('warn');buzz([60,40,60])}}
- for(let i=0;i<2;i++)if(P[i].hp<=0&&state==='fight'){P[i].hp=0;ko(i,'stop')}
+ if(!NETG)for(let i=0;i<2;i++)if(P[i].hp<=0&&state==='fight'){P[i].hp=0;ko(i,'stop')}
  hud();
+}
+
+/* ---------- 真人連線對戰（對戰吧登入版）：房主算物理，對手那台同步畫面 ---------- */
+function pushEv(o){EVQ.push(o);if(NETH)netEv({t:'ev',o:{type:o.type,atk:o.atk,def:o.def,full:!!o.full}})}
+function netEv(e){e.s=++NET.sq;NET.es.push(e);if(NET.es.length>14)NET.es.shift()}
+function netSend(o){if(NETG){o.n=++NET.sn;post({gsnet:'send',d:o})}else post({gsnet:'send',d:o})}
+function qpack(q){return q?{n:q.n,ult:q.ult?1:0,subj:q.subj,text:q.text,opts:q.opts,ans:q.ans,meta:q.meta}:null}
+function netSnap(){
+ const t=now();
+ return{v:++NET.v,hi:NET.hi,go:NET.goInfo||null,ar:arenaKey,st:state,sc:score,by:NET.by?1:0,
+  p:P.map(p=>[+(p.hp||0).toFixed(1),p.gauge||0,Math.max(0,Math.round((p.frozen||0)-t)),Math.max(0,Math.round((p.shield||0)-t))]),
+  t:T.map(o=>[+o.x.toFixed(3),+o.y.toFixed(3),+o.vx.toFixed(2),+o.vy.toFixed(2)]),
+  q:qpack(Q[1]),es:NET.es};
+}
+function startNet(go){
+ NET.go=true;NET.lastIn=now();
+ initAudio();applySnd();playM('battle');humStart();score=[0,0];
+ DUO=true;const g=$('#game');g.classList.add('duo','net');g.classList.toggle('me0',!NETG);g.classList.toggle('me1',NETG);
+ cards[0].el.classList.add('a');cards[1].el.classList.add('a');
+ const mk=o=>{const lv=Math.max(1,o.lv|0),st=stOf(lv);return{el:o.el,lv,tier:go.bonus?Math.min(5,Math.floor(lv/6)):0,mon:monKey(o.el,st),name:(STG[o.el]||[])[st-1]||EL[o.el].top,pn:o.n}};
+ P=[mk(go.h),mk(go.g)];P.forEach(p=>p.mon&&loadMon(p.mon));
+ WRONG=[];XPRES=null;MATCHON=true;XPGO=null;NET.t0=now();
+ $('#netwait').hidden=true;$('#title').hidden=true;$('#game').hidden=false;resize();startRound();
+}
+function netStart(){
+ const m=MYMONS[0];NET={v:0,qn:0,sq:0,sn:0,es:[],seen:0,go:false,lastIn:now(),ar:'normal',pend:0,pendT:0,lastAns:0,t0:0,lastV:-1,
+  bonus:QS.get('pkbonus')==='1',bank:(()=>{try{return JSON.parse(QS.get('bank')||'["NAT"]')}catch(e){return['NAT']}})(),
+  hi:{n:(QS.get('name')||'').slice(0,12),el:m.el,lv:m.lv,i:m.i}};
+ $('#title').hidden=true;$('#netwait').hidden=false;$('#netwait small').textContent=NETH?'等對手準備好…':'等房主開始…';
+ document.addEventListener('pointerdown',()=>{try{initAudio();if(AC&&AC.resume)AC.resume();if(state!=='title')applySnd()}catch(e){}});
+ if(NETH)setInterval(()=>{if(!NET.gone&&!NET.done)post({gsnet:'send',d:netSnap()})},100);
+ else setInterval(()=>{if(NET.gone||NET.done)return;if(!NET.go)netSend(Object.assign({k:'hello'},NET.hi));else netSend({k:'ping'})},NET.go?1500:1000);
+ setInterval(()=>{if(NET.gone||NET.done)return;
+  if(NET.go&&MATCHON&&now()-NET.lastIn>9000)netGone('對手斷線了，這場判你獲勝');
+  else if(!NET.go&&now()-NET.t00>30000)netGone('對手沒有連上線')},1000);
+ NET.t00=now();
+ post({gsnet:'ready'});
+}
+function netGone(msg){
+ if(!NET||NET.gone||NET.done)return;NET.gone=1;
+ if(!MATCHON){post({gsnet:'fail',msg});return}
+ humSet(0,0,false);state='result';cards.forEach(c=>c.lock.classList.remove('on'));$('#ultBtn').hidden=true;$('#ultBtn1').hidden=true;
+ $('#rbox').innerHTML=`<h2 class="en w">WIN</h2><p>${msg}</p><p id="xpline">結算經驗中…</p><button class="p" data-a="menu">回到對戰吧</button>`;
+ $('#res').hidden=false;matchEnd(true);
+}
+function netLeave(){
+ if(NET&&NET.go&&MATCHON&&!NET.done){
+  if(!confirm('現在離開會算你輸，確定嗎？'))return;
+  if(NETG)netSend({k:'bye'});else{NET.by=1;post({gsnet:'send',d:netSnap()})}
+  matchEnd(false);setTimeout(()=>post({boss:'close'}),600);return}
+ post({boss:'close'});
+}
+function netOk(q){
+ NET.pend=q.n;NET.pendT=now()+1800;
+ Q[1]={owner:1,ult:false,subj:'',text:'…',opts:['','','',''],ans:-1,lock:[1e15,1e15],meta:null,cpuAt:1e15,cpuStart:now(),n:q.n};
+ netSend({k:'ans',qn:q.n});
+}
+function netResult(win,how){
+ const me=win===NM,end=score[win]>=3,b=$('#rbox');
+ if(end)matchEnd(me);
+ if(!stinger(me?'win':'lose'))sfx(me?'win':'lose');duck(true);
+ b.innerHTML=`<h2 class="en ${me?'w':'l'}">${end?(me?'CHAMPION':'DEFEAT'):(me?'WIN':'LOSE')}</h2><p>${me?'你':'對手'}${how==='burst'?'用必殺技炸裂了':'讓'}${me?'對手':'你'}${how==='burst'?'':'的陀螺轉速歸零'}，拿下 ${how==='burst'?2:1} 分</p><p class="big en">${score[0]} : ${score[1]}</p><p>${end?'比賽結束':'先拿 3 分獲勝・下一回合即將開始'}</p>`+(end?'<button class="p" data-a="menu">回到對戰吧</button>':'');
+ $('#res').hidden=false;state='result';
+ if(end){const p=document.createElement('p');p.id='xpline';p.textContent='結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
+ else if(NETH)setTimeout(()=>{if(state==='result'&&!NET.gone){duck(false);startRound()}},3600);
+}
+/* 房主收到對手傳來的訊息 */
+function netMsg(m){
+ if(!m||NET.gone||NET.done)return;NET.lastIn=now();
+ if(m.k==='hello'){
+  if(NET.go||NET.starting)return;NET.starting=1;
+  NET.gi={n:String(m.n||'').slice(0,12),el:EL[m.el]?m.el:'fire',lv:Math.max(1,Math.min(99,+m.lv||1)),i:+m.i||0};
+  $('#netwait small').textContent='對手：'+NET.gi.n+'　載入題庫…';
+  cfg.bank=NET.bank;cfg.pick={};
+  buildPools().then(()=>{NET.goInfo={h:NET.hi,g:NET.gi,bonus:NET.bonus};startNet(NET.goInfo)}).catch(()=>{post({gsnet:'fail',msg:'題庫載入失敗'})});return}
+ if(!NET.go)return;
+ if(m.k==='bye'){netGone('對手離開了，這場判你獲勝');return}
+ if(state!=='fight')return;
+ const t=now();
+ if(m.k==='ans'){if(t-NET.lastAns<600)return;const q=Q[1];if(!q||q.n!==m.qn||q.lock[0]>t||P[1].frozen>t)return;NET.lastAns=t;resolve(1,1)}
+ else if(m.k==='ult'){if(P[1].gauge>=3&&Q[1]&&!Q[1].ult){P[1].gauge-=3;Q[1]=mkQ(1,true);hud()}}
+}
+/* 對手那台收到房主的畫面資料 */
+function netIn(d){
+ if(!NET||NET.gone||NET.done)return;
+ if(NETH){netMsg(d);return}
+ if(d===null||d===undefined){if(NET.go&&MATCHON)netGone('房主離開了，這場判你獲勝');return}
+ if(d.v===NET.lastV)return;NET.lastV=d.v;NET.lastIn=now();
+ if(d.by&&NET.go&&MATCHON){netGone('對手離開了，這場判你獲勝');return}
+ if(!NET.go){
+  if(d.hi)$('#netwait small').textContent='對手：'+d.hi.n;
+  if(d.go){NET.seen=Math.max(0,...(d.es||[]).map(e=>e.s));NET.ar=d.ar||'normal';startNet(d.go)}
+  return}
+ (d.es||[]).filter(e=>e.s>NET.seen).sort((a,b)=>a.s-b.s).forEach(e=>{NET.seen=e.s;
+  if(e.t==='ev')EVQ.push(Object.assign({},e.o));
+  else if(e.t==='ko'){if(state==='fight')ko(e.loser,e.how,e.sc)}
+  else if(e.t==='rd'){NET.ar=e.ar;duck(false);startRound()}});
+ const q=d.q;
+ if(q&&(q.n!==NET.qn||(NET.pend&&now()>NET.pendT))){NET.qn=q.n;NET.pend=0;
+  Q[1]={owner:1,ult:!!q.ult,subj:q.subj,text:q.text,opts:q.opts,ans:q.ans,lock:state==='fight'?[0,0]:[1e15,1e15],meta:q.meta,cpuAt:1e15,cpuStart:now(),n:q.n};renderCard(1)}
+ if(state==='fight'&&d.st==='fight'){
+  d.p.forEach((a,i)=>{const p=P[i];p.hp=a[0];p.gauge=a[1];p.frozen=a[2]?now()+a[2]:0;p.shield=a[3]?now()+a[3]:0});
+  score=d.sc.slice();
+  d.t.forEach((a,i)=>{const o=T[i];if(!o)return;const dx=a[0]-o.x,dy=a[1]-o.y;if(Math.hypot(dx,dy)>.6){o.x=a[0];o.y=a[1]}else{o.x+=dx*.5;o.y+=dy*.5}o.vx=a[2];o.vy=a[3]})}
 }
 window.__gs=()=>({Q,P,state,score,ev,EVQ});
 requestAnimationFrame(loop);
+if(NETM)netStart();
 document.addEventListener('visibilitychange',()=>{last=now()});
 }
 </script>
