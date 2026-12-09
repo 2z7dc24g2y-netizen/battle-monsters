@@ -2401,6 +2401,48 @@ function openLab() {
   show('v-lab'); renderLab();
   call('daily', S.auth).then(function (d) { S.daily = d; S.me = d.me; renderLab(); }).catch(function (e) { toast(e.message); });
 }
+/* ---- 滿級（Lv40）：說明視窗與換屬性 ---- */
+function labMaxHooks(m) {
+  var b = $('#swap-open'); if (b) b.onclick = function () { openSwap(m); };
+  var x = S.me.mons.filter(function (o) { return o.maxNew; })[0];
+  if (x && $('#ov').hidden && !labMaxHooks.busy) {
+    labMaxHooks.busy = true;
+    call('seenMax', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, i: x.i }).then(function (d) { S.me = d.me; }).catch(function () {}).then(function () { labMaxHooks.busy = false; });
+    openOv('<div class="ov-head"><h2>' + esc(x.monName) + ' 滿級了！</h2><button class="x" aria-label="關閉">×</button></div>' +
+      '<div class="stack" style="align-items:center;gap:10px"><img src="' + spriteOf(x) + '" alt="" style="height:140px">' +
+      '<p style="margin:0"><b>Lv' + x.level + ' 是等級上限。</b>之後答題得到的經驗不會浪費，會一直累積起來。</p>' +
+      '<p class="small muted" style="margin:0">累積到 <b class="num">' + x.swapCost + ' XP</b>，就能在「我的怪獸」按「換屬性」，把牠換成另外四種屬性之一。<b>等級會保留</b>，只扣 ' + x.swapCost + ' XP，也就是用新的外型和能力再戰。<br>現在有 <b class="num">' + x.xp + '</b> XP。</p>' +
+      '<button class="btn orange big" id="mx-ok">知道了</button></div>');
+    $('#mx-ok').onclick = closeOv;
+  }
+}
+function openSwap(m) {
+  var need = m.swapCost || 1000, ok = m.xp >= need;
+  var keys = Object.keys(EL).filter(function (k) { return k !== m.element; });
+  var cards = keys.map(function (k) {
+    return '<button class="btn" data-el="' + k + '"' + (ok ? '' : ' disabled') + ' style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px"><img src="' + STAND[k + m.stage] + '" alt="" style="height:84px"><b>' + esc(EL[k].stages[m.stage - 1]) + '</b><span class="small">' + EL[k].name + '系・' + EL[k].trait + '</span></button>';
+  }).join('');
+  openOv('<div class="ov-head"><h2>換屬性</h2><button class="x" aria-label="關閉">×</button></div>' +
+    '<p style="margin:0">' + esc(m.monName) + ' Lv' + m.level + ' 要換成哪一種？等級保留，扣 <b class="num">' + need + '</b> XP。</p>' +
+    '<p class="small muted" style="margin:0">' + (ok ? '你有 ' + m.xp + ' XP，可以換。' : '你有 ' + m.xp + ' XP，還差 ' + (need - m.xp) + ' XP。') + '</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">' + cards + '</div>');
+  $('#ov-box').querySelectorAll('[data-el]').forEach(function (b) {
+    b.onclick = function () {
+      var k = b.dataset.el;
+      openOv('<div class="ov-head"><h2>確定要換嗎？</h2><button class="x" aria-label="關閉">×</button></div>' +
+        '<div class="stack" style="align-items:center;gap:10px"><img src="' + STAND[k + m.stage] + '" alt="" style="height:130px"><p style="margin:0"><b>' + esc(EL[k].stages[m.stage - 1]) + '</b>（' + EL[k].name + '系）</p>' +
+        '<p class="small muted" style="margin:0">會扣 ' + need + ' XP，換了就不能退回，要再換要重新累積。</p>' +
+        '<div class="row"><button class="btn orange big" id="sw-go">確定換</button><button class="btn big" id="sw-no">再想想</button></div></div>');
+      $('#sw-no').onclick = function () { openSwap(m); };
+      $('#sw-go').onclick = function () {
+        var g = $('#sw-go'); busy(g, true);
+        call('swapEl', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, i: m.i, element: k }).then(function (d) {
+          S.me = d.me; closeOv(); renderLab(true); toast('換成' + EL[k].name + '系了！等級保留 Lv' + m.level);
+        }).catch(function (e) { toast(e.message); busy(g, false); });
+      };
+    };
+  });
+}
 function renderLab(keepArena) {
   var me = S.me, m = me.mons[me.lead] || me.mons[0];
   tint(m && m.hatched ? m.element : null);
@@ -2409,7 +2451,10 @@ function renderLab(keepArena) {
   var body;
   if (m.hatched) {
     body = '<h2>' + esc(m.monName) + '</h2>' + head +
-      '<div style="width:100%"><div class="bar"><span style="width:' + pct(m.xp, m.need) + '%"></span></div><div class="small muted num">' + m.xp + ' / ' + m.need + ' XP・再 ' + (m.need - m.xp) + ' XP 升級</div></div>' +
+      (m.max
+        ? '<div style="width:100%"><div class="bar"><span style="width:' + pct(m.xp, m.swapCost) + '%"></span></div><div class="small muted num">已滿級 Lv' + m.level + '・換屬性經驗 ' + m.xp + ' / ' + m.swapCost + ' XP</div></div>' +
+          '<button class="btn orange" id="swap-open">換屬性' + (m.xp >= m.swapCost ? '（可以換了）' : '（還差 ' + (m.swapCost - m.xp) + ' XP）') + '</button>'
+        : '<div style="width:100%"><div class="bar"><span style="width:' + pct(m.xp, m.need) + '%"></span></div><div class="small muted num">' + m.xp + ' / ' + m.need + ' XP・再 ' + (m.need - m.xp) + ' XP 升級</div></div>') +
       '<div class="tiles" style="width:100%"><div class="tile">HP<b>' + m.stats.hp + '</b></div><div class="tile">攻擊<b>' + m.stats.atk + '</b></div><div class="tile">防禦<b>' + m.stats.def + '</b></div><div class="tile">速度<b>' + m.stats.spd + '</b></div></div>' +
       '<div class="small muted">' + EL[m.element].trait + '・剋' + EL[m.beats].name + '系（' + EL[m.element].why + '）' + (m.stage < 3 ? '・Lv' + (m.stage === 1 ? 10 : 20) + ' 進化成「' + EL[m.element].stages[m.stage] + '」' : '・已是最終型態') + '</div>';
   } else {
@@ -2434,6 +2479,7 @@ function renderLab(keepArena) {
     };
   });
 
+  labMaxHooks(m);
   var d = S.daily, dots = '', total = d ? d.questions.length : GAME_DAILY, answered = 0, right = 0;
   if (d) d.questions.forEach(function (q, i) { var r = q.result; if (r) { answered++; if (r.correct) right++; } dots += '<i class="' + (r ? (r.correct ? 'ok' : 'no') : '') + '"></i>'; });
   else for (var i = 0; i < total; i++) dots += '<i></i>';

@@ -22,6 +22,8 @@ var GAME = {
   REVIEW_PER_DAY: 3,    // 每天最多放幾題錯題複習
   STAGE2: 10,           // Lv10 進化成長體
   STAGE3: 20,           // Lv20 進化進化體
+  LV_MAX: 40,           // 等級上限；滿級後經驗繼續累積，可到培育中心換屬性
+  SWAP_COST: 1000,      // 換屬性要扣的滿級後經驗（等級保留）
   MAX_MONS: 3,          // 每人最多 3 隻理化獸
   EGG_LV: [0, 5, 10],   // 第 2 顆蛋：任一隻 Lv5；第 3 顆蛋：任一隻 Lv10
   ISLE_XP_Q: 5,         // 科學島：新答對一題
@@ -130,7 +132,7 @@ function newStudent_(code, seat) {
 function applyXp_(m, amt) {
   m.xp += amt;
   var ups = 0;
-  while (m.xp >= needXp(m.level)) { m.xp -= needXp(m.level); m.level++; ups++; }
+  while (m.level < GAME.LV_MAX && m.xp >= needXp(m.level)) { m.xp -= needXp(m.level); m.level++; ups++; }   /* 滿級後不再升級，經驗留著換屬性用 */
   return ups;
 }
 function applyHatch_(m, amt) {
@@ -150,7 +152,8 @@ function inScope_(q, scope) {
 
 /* 公開給畫面的怪獸資料（不含 PIN、不含未孵化的屬性） */
 function pubMon_(m, i) {
-  var o = { i: i, eggColor: m.eggColor, hatch: m.hatch, hatched: !!m.hatched, level: m.level, xp: m.xp, need: needXp(m.level), stage: stageOf(m.level) };
+  var o = { i: i, eggColor: m.eggColor, hatch: m.hatch, hatched: !!m.hatched, level: m.level, xp: m.xp, need: m.level >= GAME.LV_MAX ? GAME.SWAP_COST : needXp(m.level), stage: stageOf(m.level) };
+  if (m.level >= GAME.LV_MAX) { o.max = true; o.swapCost = GAME.SWAP_COST; }
   if (m.hatched) {
     var e = ELEMENTS[m.element];
     o.element = m.element; o.elementName = e.name; o.trait = e.trait; o.monName = e.stages[o.stage - 1];
@@ -229,7 +232,7 @@ function pub_(st, cls) {
     streak: st.streak, wins: st.wins, losses: st.losses,
     todayCount: st.todayDate === (cls && cls._today) ? Object.keys(st.todayAns || {}).length : 0,
     todayTotal: st.todayDate === (cls && cls._today) ? (st.todayQs || []).length : GAME.DAILY,
-    mons: ms.map(pubMon_), lead: lead,
+    mons: ms.map(pubMon_).map(function (o, i) { if (o.max && o.hatched) o.maxNew = !(x.mxs && x.mxs[i]); return o; }), lead: lead,
     nextEgg: ms.length < GAME.MAX_MONS ? GAME.EGG_LV[ms.length] : 0,
     mission: misPub_(st, cls),
     isle: { today: x.isle && cls && x.isle.d === cls._today ? x.isle.x : 0, cap: GAME.ISLE_DAY_CAP, q: GAME.ISLE_XP_Q, lab: GAME.ISLE_XP_LAB, stamp: GAME.ISLE_XP_STAMP }
@@ -394,6 +397,26 @@ var API = {
     if (!(i >= 0 && i < ms.length)) fail_('找不到這隻理化獸。');
     ext_(st).lead = i; S.saveStudent(st);
     return { me: pub_(st, a.cls) };
+  },
+  /* 滿級（Lv40）看過換屬性說明後記下來，不再重複跳出 */
+  seenMax: function (S, p) {
+    var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
+    if (!(i >= 0 && i < ms.length)) fail_('找不到這隻理化獸。');
+    var x = ext_(st); if (!x.mxs || typeof x.mxs !== 'object') x.mxs = {}; x.mxs[i] = 1; S.saveStudent(st);
+    return { me: pub_(st, a.cls) };
+  },
+  /* 滿級的理化獸換成另一種屬性：扣滿級後累積的經驗，等級保留 */
+  swapEl: function (S, p) {
+    var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i), m = ms[i], el = String(p.element || '');
+    if (!m || !m.hatched) fail_('找不到這隻理化獸。');
+    if (m.level < GAME.LV_MAX) fail_('要到 Lv' + GAME.LV_MAX + ' 才能換屬性。');
+    if (!ELEMENTS[el] || el === m.element) fail_('請選一個不同的屬性。');
+    if ((Number(m.xp) || 0) < GAME.SWAP_COST) fail_('滿級後的經驗還不夠，還差 ' + (GAME.SWAP_COST - (Number(m.xp) || 0)) + ' XP。');
+    var from = m.element; m.xp -= GAME.SWAP_COST; m.element = el;
+    setMons_(st, ms);
+    var x = ext_(st); if (!x.mxs || typeof x.mxs !== 'object') x.mxs = {}; x.mxs[i] = 1;
+    S.saveStudent(st);
+    return { me: pub_(st, a.cls), from: from, to: el, idx: i, cost: GAME.SWAP_COST };
   },
   daily: function (S, p) {
     var a = authStudent_(S, p), st = a.st;
@@ -1129,7 +1152,7 @@ API.duelEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
-var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
+var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
 function runApi_(S, action, payload) {
   try {
