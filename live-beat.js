@@ -8,7 +8,7 @@
   var a; try { a = JSON.parse(localStorage.getItem('sciHatch.auth') || 'null'); } catch (e) { a = null; }
   if (!a || !a.code || !a.seat || !a.pin) return;
   var cs = document.currentScript, base = ((cs && cs.src) || location.href).replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
-  var NAMES = [[/tactics/, '理化獸戰棋'], [/\/td\.html/, '理化獸塔防自走棋'], [/wuxia/, '武俠火柴人'], [/simba/, '辛巴的後院'], [/chroma/, '光譜交響戰'], [/baseball/, '投手模擬訓練'], [/\/hub\//, '遊戲大廳'], [/color-clash/, '色塊對決（單獨開啟）'], [/boss/, '理化大魔王（單獨開啟）']];
+  var NAMES = [[/tactics/, '理化獸戰棋'], [/\/td\.html/, '理化獸塔防自走棋'], [/\/wuxia\//, '紙上武林・秘笈傳奇'], [/wuxia/, '武俠火柴人'], [/simba/, '辛巴的後院'], [/chroma/, '光譜交響戰'], [/baseball/, '投手模擬訓練'], [/\/hub\//, '遊戲大廳'], [/color-clash/, '色塊對決（單獨開啟）'], [/boss/, '理化大魔王（單獨開啟）']];
   var where = (NAMES.filter(function (n) { return n[0].test(location.pathname); })[0] || [0, (document.title || '遊戲').trim()])[1];
   var last = Date.now(), fr = null;
   ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousedown'].forEach(function (ev) { document.addEventListener(ev, function () { last = Date.now(); }, { passive: true, capture: true }); });
