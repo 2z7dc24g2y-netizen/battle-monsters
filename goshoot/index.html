@@ -104,7 +104,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div></details>
    <details class="sec"><summary><span>玩法說明</span><em>題目來源・規則</em></summary>
     <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；數學、英語：對戰吧的數學與英語單字題庫，可選單元。</div>
-    <div class="how"><b>經驗值</b>勝利：簡單 +15、普通／困難 +30、地獄 +60；輸了：簡單／普通／困難 +5、地獄 +10（比照理化大魔王）。<br><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
+    <div class="how"><b>經驗值</b>勝利：簡單 +15、普通 +30、困難／地獄 +60；輸了：簡單／普通 +5、困難／地獄 +10（比照理化大魔王）。<br><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
    <div class="gobar"><button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden>回到對戰吧</button></div>
   </div>
  </div>
@@ -489,7 +489,7 @@ document.querySelector('[data-k="mode"]').onclick=e=>{const b=e.target.closest('
  if(b.dataset.v==='mate'&&!LOGIN){alert('同學對戰要從「對戰吧！理化獸」登入後進入 Go shoot!，才有同學名單。');return}
  setMode(b.dataset.v)};
 if(!LOGIN)document.querySelector('[data-v="mate"]').style.opacity='.55';
-if(Math.min(innerWidth,innerHeight)>=600)$('#duoBtn').hidden=false;
+$('#duoBtn').hidden=false;
 setMode('cpu');
 
 /* ---------- 音效 ---------- */
@@ -646,7 +646,7 @@ function startMatch(){
  if(DUO){P=[{el:cfg.el,lv:0,tier:0,mon:null,name:'左・'+EL[cfg.el].top},{el:cfg.el2,lv:0,tier:0,mon:null,name:'右・'+EL[cfg.el2].top}]}
  P.forEach(p=>p.mon&&loadMon(p.mon));
  WRONG=[];XPRES=null;MATCHON=true;XPGO=null;
- if(LOGIN&&!DUO){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'norm',hell:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
+ if(LOGIN&&!DUO){XPGO={id:'gs'+Date.now(),ok:null};post({boss:'go',g:'gs',diff:{easy:'easy',normal:'norm',hard:'hard',hell:'hard'}[cfg.diff],id:XPGO.id,mi:me.i})}
  $('#title').hidden=true;$('#game').hidden=false;resize();startRound();
 }
 function startRound(){
