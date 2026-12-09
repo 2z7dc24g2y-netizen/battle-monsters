@@ -56,6 +56,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bg{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:40px;padding:4px 12px;border-radius:99px;background:#000a;border:2px solid #ffffff22;font-weight:700;font-size:14px}
 .chip[aria-pressed=true]{border-color:var(--gold);background:#3a2a05;color:#ffe9a8}
+#bank .bg-u{margin-top:6px;background:#0006;border-radius:10px;padding:6px 8px}#bank .bu-h{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px}#bank .bu-h span{flex:1;font-size:12px;opacity:.7}#bank .bg-u .bg{max-height:34dvh;overflow-y:auto}#bank .bg-u .chip{min-height:36px;font-size:13px;border-radius:10px}
 #bank details{margin-top:6px;background:#0006;border-radius:10px;padding:6px 8px}
 #bank summary{min-height:36px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer}
 #bank details .bg{margin-top:4px;max-height:30dvh;overflow-y:auto}
@@ -104,7 +105,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="seg" data-k="snd"><button data-v="on" class="on">開</button><button data-v="off">關</button></div></details>
    <details class="sec"><summary><span>玩法說明</span><em>題目來源・規則</em></summary>
     <div class="how" style="margin-bottom:8px"><b>題目來源</b>自然：對戰吧題庫（國中自然 2000 多題，普通攻擊出易、中題，必殺技出難題，必殺題前面有【必殺】）；數學、英語：對戰吧的數學與英語單字題庫，可選單元。</div>
-    <div class="how"><b>經驗值</b>勝利：簡單 +15、普通 +30、困難／地獄 +60；輸了：簡單／普通 +5、困難／地獄 +10（比照理化大魔王）。<br><b>上方攻擊題</b>答對就撞擊對手；<b>下方防守題</b>是對手的攻擊題，搶先答對就擋下。答錯只鎖那一題（攻 2 秒、守 3 秒）。答對或擋下都加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
+    <div class="how"><b>經驗值</b>勝利：簡單 +15、普通 +30、困難／地獄 +60；輸了：簡單／普通 +5、困難／地獄 +10（比照理化大魔王）。<br><b>攻擊題</b>答對就撞擊對手；對手會自己發動攻擊，沒有防守題。答錯鎖住這一題 2 秒。答對加 1 格氣，3 格可發必殺技。轉速歸零：停止 +1 分，被必殺打倒：炸裂 +2 分，先拿 3 分獲勝。</div></details>
    <div class="gobar"><button id="go" class="en">3, 2, 1 GO SHOOT!</button><button id="leave" hidden>回到對戰吧</button></div>
   </div>
  </div>
@@ -113,6 +114,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <style>
 /* 雙人同機（平板）：戰鬥畫面在上，左右各一張自己的攻擊題 */
 #game.duo{grid-template-columns:1fr!important;grid-template-rows:minmax(280px,50dvh) minmax(0,1fr)!important}
+#game:not(.duo) #c1{display:none}
 #game.duo #qs{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:hidden;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 #game.duo .card{margin:0;min-height:0;overflow:auto}
 #game.duo #ultBtn{right:auto!important;left:12px;transform:none!important}
@@ -456,12 +458,19 @@ async function buildPools(){
 }
 function bankNote(){buildPools().then(t=>{sumBank(t);$('#bankn').innerHTML=t?'<b>已選題庫</b>共 '+t+' 題可出（必殺技出較難或標【必殺】的題）。':'<b>題庫載入失敗</b>會改用內建題目。'})}
 function drawBank(){
- const box=$('#bank');if(!box)return;const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.k);
- const groups=[...new Set(CAT.map(c=>c.g))];
- box.innerHTML=groups.map(g=>`<div class="bg-t">${g}</div><div class="bg">${CAT.filter(c=>c.g===g).map(c=>`<button type="button" class="chip" data-k="${c.k}" aria-pressed="${cfg.bank.includes(c.k)}">${c.name}</button>`).join('')}</div>`).join('')+
- CAT.filter(c=>cfg.bank.includes(c.k)).map(c=>{const pk=(cfg.pick||{})[c.k]||[];return`<details data-k="${c.k}"${open.includes(c.k)?' open':''}><summary>${c.name}：${pk.length?'已選 '+pk.length+' 個單元':'全部單元'}</summary><div class="bg">${c.units.map(u=>`<button type="button" class="chip" data-u="${c.k}" data-c="${u[0].replace(/"/g,'&quot;')}" aria-pressed="${pk.includes(u[0])}">${u[1]}</button>`).join('')}</div></details>`}).join('');
+ const box=$('#bank');if(!box)return;
+ const groups=[...new Set(CAT.map(c=>c.g))],cur=CAT.find(c=>c.k===cfg.bank[0])||CAT[0],g=cur.g,gb=CAT.filter(c=>c.g===g);
+ cfg.bank=cfg.bank.filter(k=>gb.some(c=>c.k===k));if(!cfg.bank.length)cfg.bank=[gb[0].k];
+ const chip=(attr,on,txt)=>`<button type="button" class="chip" ${attr} aria-pressed="${on}">${txt}</button>`;
+ let h=`<div class="bg-t">① 選科目</div><div class="bg">${groups.map(x=>chip('data-g="'+x+'"',x===g,x)).join('')}</div>`;
+ if(gb.length>1)h+=`<div class="bg-t">② 選題庫（可多選）</div><div class="bg">${gb.map(c=>chip('data-k="'+c.k+'"',cfg.bank.includes(c.k),c.name)).join('')}</div>`;
+ h+=`<div class="bg-t">${gb.length>1?'③':'②'} 選單元（不選＝全部單元）</div>`;
+ h+=cfg.bank.map(k=>{const c=CAT.find(x=>x.k===k),pk=(cfg.pick||{})[k]||[];return`<div class="bg-u"><div class="bu-h"><b>${c.name}</b><span>${pk.length?'已選 '+pk.length+' 個單元':'全部單元'}</span>${pk.length?`<button type="button" class="chip" data-clr="${k}">清除</button>`:''}</div><div class="bg">${c.units.map(u=>chip('data-u="'+k+'" data-c="'+u[0].replace(/"/g,'&quot;')+'"',pk.includes(u[0]),u[1])).join('')}</div></div>`}).join('');
+ box.innerHTML=h;
+ box.querySelectorAll('button[data-g]').forEach(b=>b.onclick=()=>{const x=CAT.find(c=>c.g===b.dataset.g);if(x.g===g)return;cfg.bank=[x.k];cfg.pick={};save();drawBank();bankNote()});
  box.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=cfg.bank.indexOf(k);if(i>=0){if(cfg.bank.length>1)cfg.bank.splice(i,1)}else cfg.bank.push(k);save();drawBank();bankNote()});
  box.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,c=b.dataset.c;cfg.pick=cfg.pick||{};const a=cfg.pick[k]=cfg.pick[k]||[],i=a.indexOf(c);i>=0?a.splice(i,1):a.push(c);save();drawBank();bankNote()});
+ box.querySelectorAll('button[data-clr]').forEach(b=>b.onclick=()=>{cfg.pick[b.dataset.clr]=[];save();drawBank();bankNote()});
 }
 if(!Array.isArray(cfg.bank)||!cfg.bank.length)cfg.bank=['NAT'];if(!cfg.pick||typeof cfg.pick!=='object')cfg.pick={};
 drawBank();bankNote();sumBank();
@@ -561,7 +570,7 @@ function mkQ(owner,ult){
 function sched(q,mult){
  if(DUO){q.cpuStart=now();q.cpuAt=1e15;return}
  let b=DIFF[cfg.diff].t*(.7+Math.random()*.7);
- if(q.owner===0)b*=1.6;if(q.ult)b*=1.35;
+ if(q.owner===0)b*=1.6;else b*=1.3;if(q.ult)b*=1.35;
  b*=mult||1;q.cpuStart=now();q.cpuAt=q.cpuStart+b*1000;
 }
 
@@ -993,13 +1002,13 @@ function tick(dt){
  if(!NETG)for(let i=0;i<2;i++){P[i].hp-=.2*dt}
  humSet(Math.max(0,P[0].hp),Math.max(0,P[1].hp),true);
  for(let i=0;i<2;i++){const q=Q[i];if(!q)continue;
-  if(!DUO&&t>=q.cpuAt&&t>=q.lock[1]&&t>=P[1].frozen)cpuTry(i);
+  if(!DUO&&i===1&&t>=q.cpuAt&&t>=q.lock[1]&&t>=P[1].frozen)cpuTry(i);
   const me=DUO?i:0,c=cards[i],ml=Math.max(q.lock[0],P[me].frozen);
   if(ml>t&&ml<1e14){c.lock.classList.add('on');c.lock.classList.toggle('vine',P[me].frozen>t);c.lb.textContent=((ml-t)/1000).toFixed(1);c.ls.textContent=P[me].frozen>t?'被藤蔓束縛':'答錯鎖定'}else c.lock.classList.remove('on');
   const pr=q.cpuAt>1e14?0:Math.min(1,Math.max(0,(t-q.cpuStart)/(q.cpuAt-q.cpuStart)));c.bar.style.width=(pr*100).toFixed(1)+'%';
  }
  const c1=P[1];
- if(!DUO&&c1.gauge>=3&&Q[1]&&!Q[1].ult&&Q[1].cpuAt<1e14){if(!c1.ultPlan)c1.ultPlan=t+1000+Math.random()*2500;else if(t>c1.ultPlan){c1.gauge-=3;c1.ultPlan=0;Q[1]=mkQ(1,true);renderCard(1);cardMsg(1,'對手必殺題！','bad');sfx('warn');buzz([60,40,60])}}
+ if(!DUO&&c1.gauge>=3&&Q[1]&&!Q[1].ult&&Q[1].cpuAt<1e14){if(!c1.ultPlan)c1.ultPlan=t+1000+Math.random()*2500;else if(t>c1.ultPlan){c1.gauge-=3;c1.ultPlan=0;Q[1]=mkQ(1,true);renderCard(1);sfx('warn');buzz([60,40,60])}}
  if(!NETG)for(let i=0;i<2;i++)if(P[i].hp<=0&&state==='fight'){P[i].hp=0;ko(i,'stop')}
  hud();
 }
