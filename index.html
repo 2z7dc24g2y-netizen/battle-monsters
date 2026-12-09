@@ -1937,9 +1937,10 @@ function bossOpen(url) {
   bossClose(); vpLock(true); var f = document.createElement('iframe'); f.src = url; f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen',''); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10001;background:#0b0b14;touch-action:none';
   document.body.appendChild(f); BOSS.frame = f; BEAT.last = Date.now(); beat();
 }
-function bossClose() { if (BOSS.frame) { try { var cw = BOSS.frame.contentWindow; if (cw.__ccStop) cw.__ccStop(); cw.postMessage({ cc: 'stop' }, location.origin); BOSS.frame.contentWindow.document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); m.removeAttribute('src'); m.load(); }); } catch (x) {} BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; vpLock(false); BEAT.last = Date.now(); beat(); } }
+function bossClose() { gsCleanup(); if (BOSS.frame) { try { var cw = BOSS.frame.contentWindow; if (cw.__ccStop) cw.__ccStop(); cw.postMessage({ cc: 'stop' }, location.origin); BOSS.frame.contentWindow.document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); m.removeAttribute('src'); m.load(); }); } catch (x) {} BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; vpLock(false); BEAT.last = Date.now(); beat(); } }
 window.addEventListener('message', function (e) {
   if (e.origin === location.origin && e.data && e.data.t === 'cb-wrong' && BOSS.frame && e.source === BOSS.frame.contentWindow) { wbAdd(e.data.list); return; }
+  if (e.origin === location.origin && e.data && e.data.gsnet && BOSS.frame && e.source === BOSS.frame.contentWindow) { gsFromGame(e.data); return; }
   if (e.origin !== location.origin || !e.data || !e.data.boss) return;
   var fr = BOSS.frame, say = function (m) { try { fr && fr.contentWindow.postMessage(m, location.origin); } catch (x) {} };
   if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'act') BEAT.last = Date.now();
@@ -2494,9 +2495,10 @@ function arenaRows() {
   box.innerHTML = list.length ? list.map(function (o) {
     var top = o.team.reduce(function (a, t) { return Math.max(a, t.lv); }, 0), g = isOn(o.seat);
     return '<div class="prow"><b class="num seatno">' + o.seat + '</b><div class="pinfo"><b>' + (live ? '<span class="dot' + (g ? ' on' : '') + '" title="' + (g ? '在線上' : '不在線上') + '"></span> ' : '') + o.seat + ' 號 ' + esc(o.name) + '</b><span class="small muted">' + (g ? '在線上・' : '') + o.team.length + ' 隻・最高 Lv' + top + '</span></div>' + teamIcons(o.team) +
-      (g ? '<button class="btn sm orange" data-pk="' + o.seat + '">邀請 PK</button><button class="btn sm ghost" data-opp="' + o.seat + '">電腦代打</button>' : '<button class="btn sm" data-opp="' + o.seat + '">挑戰</button>') + '</div>';
+      (g ? (PANEL.on('gs') ? '<button class="btn sm" data-gspk="' + o.seat + '">🌀 Go shoot</button>' : '') + '<button class="btn sm orange" data-pk="' + o.seat + '">邀請 PK</button><button class="btn sm ghost" data-opp="' + o.seat + '">電腦代打</button>' : '<button class="btn sm" data-opp="' + o.seat + '">挑戰</button>') + '</div>';
   }).join('') : '<p class="muted">班上還沒有其他同學的理化獸孵化。</p>';
   box.querySelectorAll('[data-opp]').forEach(function (b) { b.onclick = function () { startBattle({ kind: 'pvp', opp: Number(b.dataset.opp) }, b); }; });
+  box.querySelectorAll('[data-gspk]').forEach(function (b) { b.onclick = function () { var s = Number(b.dataset.gspk), o = DU.mates.filter(function (x) { return x.seat === s; })[0]; closeOv(); gsPk(s, o ? o.name : ''); }; });
   box.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { var s = Number(b.dataset.pk), o = DU.mates.filter(function (x) { return x.seat === s; })[0]; closeOv(); pkInvite(s, o ? o.name : ''); }; });
 }
 
@@ -3197,8 +3199,9 @@ function duInvite() {
   var F = window.fbRoom;
   if (DU.inv && !DU.invites.some(function (x) { return x.id === DU.inv.id; })) { DU.inv = null; if ($('#iv-no')) { closeOv(); toast('對方取消了邀請。'); } }
   var inv = DU.invites.filter(function (x) { return !DU.seen[x.id]; }).sort(function (a, b) { return b.t - a.t; })[0];
-  if (!inv || DU.me || document.querySelector('.btframe') || (DU.inv && DU.inv.id === inv.id)) return;
+  if (!inv || DU.me || GSN || BOSS.frame || document.querySelector('.btframe') || (DU.inv && DU.inv.id === inv.id)) return;
   DU.inv = inv; buzz();
+  if (inv.id.indexOf('dg') === 0) { gsInvited(inv); return; }
   var can = S.battlesLeft > 0 && S.me && S.me.hatchedCount > 0;
   openOv('<div class="reveal"><h2>' + inv.from + ' 號 ' + esc(inv.n) + '<br>邀請你 PK！</h2><p class="muted" style="margin:0">' +
     (can ? '兩個人各用自己的手機對打，帶你全部的理化獸上場。打完會用掉一次今天的挑戰。' : S.me && !S.me.hatchedCount ? '你的蛋還沒孵化，先完成每日訓練吧。' : '你今天的挑戰次數已經用完了，明天再來。') + '</p>' +
@@ -3326,6 +3329,96 @@ function pkInvite(seat, name) {
       ans: function (v) { if (v && v.ok === false && DU.me === m) hostCancel('對方說下次吧。'); }
     });
   }).catch(function (e) { if (DU.me === m) DU.me = null; F.D.shut(id, seat); toast(rulesMsg(e)); });
+}
+/* ---------- Go shoot 真人對戰：兩個人各用自己的手機打 ----------
+ * 房號開頭 'dg'＝Go shoot PK（沿用同學 PK 的房間與邀請，不用新欄位）。遊戲內的對戰訊息由 goshoot 自己處理，
+ * 這裡只當傳輸線：房主 state ⇄ 對手 resp/rt{座號}_{序號}；打完由這裡呼叫 gsPkEnd 結算經驗。 */
+var GSN = null;
+var GSSUBJ = [['自然', ['NAT']], ['數學', ['M7A', 'M7B', 'M8A', 'M8B']], ['英語', ['EN1']], ['棒球', ['BB']]];
+function gsUrl(m, role) {
+  var ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element; }), ld = (S.me && S.me.lead) || 0;
+  ms.sort(function (a, b) { return (b.i === ld) - (a.i === ld); });
+  return 'goshoot/?' + new URLSearchParams({ from: 'lab', net: role, name: (myName() || '').slice(0, 8), mons: JSON.stringify(ms.slice(0, 1).map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: '[]', bank: JSON.stringify(m.bank || []), opp: String(m.opp), pkbonus: PANEL.on('gspkbonus') ? 1 : 0 }).toString();
+}
+function gsReady() { return !!(S.me && S.me.hatchedCount > 0); }
+function gsPk(seat, name) {
+  if (DU.me || GSN) { toast('你已經在一場對戰裡了。'); return; }
+  if (!gsReady()) { toast('你的蛋還沒孵化，先完成每日訓練吧。'); return; }
+  openOv('<div class="reveal"><h2>Go shoot PK</h2><p class="muted" style="margin:0">邀請 ' + seat + ' 號 ' + esc(name) + '。選這場的題庫：</p><div class="row" style="justify-content:center;flex-wrap:wrap">' +
+    GSSUBJ.map(function (x, i) { return '<button class="btn orange" data-gsb="' + i + '">' + x[0] + '</button>'; }).join('') + '</div><p class="small muted" style="margin:0">老師開了公平賽時，不算等級加成。打完雙方都有經驗，同一位對手每天最多算 3 場。</p><button class="btn ghost big" id="gs-x">取消</button></div>', 'lock');
+  $('#gs-x').onclick = closeOv;
+  document.querySelectorAll('[data-gsb]').forEach(function (b) { b.onclick = function () { closeOv(); gsInvite(seat, name, Number(b.dataset.gsb)); }; });
+}
+function gsInvite(seat, name, bi) {
+  var F = window.fbRoom, id = 'dg' + F.D.newId().slice(1), sj = GSSUBJ[bi], m = GSN = { id: id, role: 'host', opp: seat, oppn: name, bank: sj[1], lab: sj[0] };
+  F.D.open(id, { name: (myName() || '').slice(0, 8) + '〔' + sj[0] + '〕', kind: 'pk', to: seat }).then(function () {
+    if (GSN !== m) return;
+    openOv('<div class="reveal"><h2>已邀請 ' + seat + ' 號 ' + esc(name) + '</h2><p class="muted" style="margin:0">Go shoot・' + sj[0] + '。等對方按「接受」… <b class="num" id="gs-t">45</b> 秒</p><button class="btn ghost big" id="gs-c">取消邀請</button></div>', 'lock');
+    var left = 45; m.timer = setInterval(function () { left--; var t = $('#gs-t'); if (t) t.textContent = left; if (left <= 0) gsAbort('對方沒有回應，可能沒在看手機。'); }, 1000);
+    $('#gs-c').onclick = function () { gsAbort(); };
+    m.stop = F.D.watchRoom(id, {
+      joined: function (v) { if (GSN !== m || m.live) return; if (v[seat]) { clearInterval(m.timer); closeOv(); gsLaunch(m); } },
+      ans: function (v) { if (v && v.ok === false && GSN === m) gsAbort('對方說下次吧。'); }
+    });
+  }).catch(function (e) { if (GSN === m) GSN = null; F.D.shut(id, seat); toast(rulesMsg(e)); });
+}
+function gsAbort(msg) {
+  var m = GSN; if (!m || m.live) return; clearInterval(m.timer); if (m.stop) m.stop();
+  window.fbRoom.D.shut(m.id, m.opp); GSN = null; if ($('#gs-c')) closeOv(); if (msg) toast(msg);
+}
+function gsLaunch(m) {
+  var F = window.fbRoom;
+  m.ch = F.D.host(m.id); m.n = 0;
+  m.rtOff = m.ch.rt(function (list) { list.sort(function (a, b) { return (a.v.n || 0) - (b.v.n || 0); }).forEach(function (x) { gsToGame(x.v); }); });
+  bossOpen(gsUrl(m, 'host')); m.live = true;
+}
+/* 被邀請的一方 */
+function gsInvited(inv) {
+  var F = window.fbRoom, mt = /^(.*)〔(.*)〕$/.exec(inv.n || ''), nm = mt ? mt[1] : inv.n, lab = mt ? mt[2] : '', can = gsReady() && !GSN && !DU.me && !BOSS.frame;
+  openOv('<div class="reveal"><h2>' + inv.from + ' 號 ' + esc(nm) + '<br>邀請你玩 Go shoot！</h2><p class="muted" style="margin:0">題庫：<b>' + esc(lab || '？') + '</b>。兩個人各用自己的手機對打，派出你的主力理化獸。' + (can ? '' : '（現在沒辦法接受）') + '</p>' +
+    '<div class="row" style="justify-content:center">' + (can ? '<button class="btn orange big" id="iv-ok">接受</button>' : '') + '<button class="btn ghost big" id="iv-no">' + (can ? '下次吧' : '知道了') + '</button></div></div>', 'lock');
+  $('#iv-no').onclick = function () { DU.seen[inv.id] = 1; DU.inv = null; closeOv(); F.D.answer(inv.from, inv.id, false).catch(function () {}); };
+  var ok = $('#iv-ok'); if (ok) ok.onclick = function () {
+    DU.seen[inv.id] = 1; DU.inv = null; closeOv();
+    F.D.answer(inv.from, inv.id, true).then(function () { gsGuest(inv, nm); }).catch(function (e) { toast(rulesMsg(e)); });
+  };
+}
+function gsGuest(inv, nm) {
+  var F = window.fbRoom, m = GSN = { id: inv.id, role: 'guest', opp: inv.from, oppn: nm, bank: [], n: 0 };
+  m.P = F.D.player(inv.id);
+  m.P.join(true, myName(), 'B').catch(function () {});
+  m.stopW = m.P.watch({ state: function (v) { gsToGame(v); } });
+  m.stopR = F.D.watchRoom(inv.id, { list: function (v) { if (m.live && !v && GSN === m) { /* 房間被房主關掉：遊戲內會自己判斷 */ } } });
+  bossOpen(gsUrl(m, 'guest')); m.live = true;
+}
+function gsToGame(v) {
+  var m = GSN; if (!m || !m.ready || !BOSS.frame) return;
+  try { BOSS.frame.contentWindow.postMessage({ gsnet: 'in', d: v }, location.origin); } catch (x) {}
+}
+function gsFromGame(d) {
+  var m = GSN; if (!m) return;
+  if (d.gsnet === 'ready') { m.ready = true; return; }
+  if (d.gsnet === 'send') {
+    if (m.role === 'host') m.ch.state(d.d).catch(function () {});
+    else m.P.resp('rt' + S.auth.seat + '_' + (++m.n), d.d).catch(function () {});
+    return;
+  }
+  if (d.gsnet === 'fail') { var msg = d.msg; bossClose(); toast(msg || '對戰中斷了。'); return; }
+  if (d.gsnet === 'end') {
+    if (!S.auth) return; var fr = BOSS.frame, id = m.id;
+    call('gsPkEnd', Object.assign({ id: id, result: d.win ? 'win' : 'lose', opp: String(m.opp), secs: d.secs || 0, used: d.used || [] }, S.auth)).then(function (r) {
+      if (r.me) S.me = r.me;
+      try { if (fr && fr.contentWindow) fr.contentWindow.postMessage({ bossxp: { gain: r.xpGain, win: !!d.win, up: !!(r.events && r.events[0] && r.events[0].levelUps > 0), left: r.left } }, location.origin); } catch (x) {}
+      if (!r.counted && !r.dup) toast('今天跟這位同學已經打滿 3 場，不再加經驗。');
+      if (!$('#v-lab').hidden) renderLab();
+    }).catch(function () {});
+  }
+}
+function gsCleanup() {
+  var m = GSN; if (!m || !m.live) return; GSN = null;
+  try { if (m.rtOff) m.rtOff(); if (m.stop) m.stop(); if (m.stopW) m.stopW(); if (m.stopR) m.stopR(); } catch (x) {}
+  var F = window.fbRoom; if (!F || !F.D) return;
+  if (m.role === 'host') F.D.shut(m.id, m.opp); else m.P.join(false).catch(function () {});
 }
 function hostCancel(msg) {
   var m = DU.me; if (!m || m.role !== 'host') return;
