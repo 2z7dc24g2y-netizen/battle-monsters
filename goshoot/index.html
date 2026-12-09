@@ -426,7 +426,7 @@ drawPick();
 
 /* ---------- 題庫：自然／數學／英語，可選單元（資料來自對戰吧題庫檔） ---------- */
 const CAT=(window.GSB||[]).slice(),POOLS={};let ACTIVE=[];
-const QV='20261209b',LOADP={};
+const QV='20261209c',LOADP={};
 function loadSubj(c){return LOADP[c.k]||(LOADP[c.k]=new Promise(res=>{if(window[c.v])return res(window[c.v]);const e=document.createElement('script');e.src=c.file+'?v='+QV;e.onload=()=>res(window[c.v]||[]);e.onerror=()=>res([]);document.head.appendChild(e)}))}
 function convRows(c,rows,pick){
  const ul={};c.units.forEach(u=>ul[u[0]]=u[1]);const bqc=window.BQC||[];
