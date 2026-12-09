@@ -78,7 +78,7 @@ html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:16p
 .btn[hidden]{display:none}
 .foot{font-size:13px;color:var(--mute);margin-top:10px}
 textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;border:2px solid var(--ink);border-radius:8px;padding:8px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
-.help{text-align:left;font-size:13px;color:var(--mute);margin:6px 0}
+.help{white-space:pre-line;text-align:left;font-size:13px;color:var(--mute);margin:6px 0}
 .help code{background:#fff;border:1px solid #ccc;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
 .big{font-size:clamp(70px,20vw,110px);font-weight:700;line-height:1}
 .stat{display:flex;justify-content:center;gap:18px;margin:6px 0 10px;font-size:15px}
@@ -793,9 +793,10 @@ const C=new Fig('老筆','#7d786c','#3a3833','fist',170,1),D=new Fig('阿尺','#
 const FS=()=>GS.mode==='walk'?[A,B,C,D]:[A,B];
 const SV0=()=>({lv:1,exp:0,gold:0,ore:0,page:0,xf:[],wl:{fist:0,sword:0,axe:0,staff:0,dao:0},arm:0,weapon:'sword',cards:{},grey:{},clear:{},items:{pill:1}});
 let SV;try{SV=Object.assign(SV0(),JSON.parse(localStorage.getItem('zswl_rpg')||'{}'))}catch(e){SV=SV0()}
-for(const k of['cards','grey'])for(const c in SV[k])if(!CARD[c])delete SV[k][c];SV.clear=SV.clear||{};SV.items=SV.items||{pill:1};
+for(const k of['cards','grey'])for(const c in SV[k])if(!CARD[c])delete SV[k][c];SV.clear=SV.clear||{};SV.hpb=SV.hpb||0;SV.xd=SV.xd||0;SV.bond=Object.assign({chi:0,liu:0,shi:0},SV.bond||{});SV.stone=SV.stone||0;SV.charm=SV.charm||0;SV.maps=SV.maps||0;SV.items=SV.items||{pill:1};
 function save(){try{localStorage.setItem('zswl_rpg',JSON.stringify(SV))}catch(e){}}
-const needExp=lv=>30+lv*20,maxHp=()=>100+(SV.lv-1)*8;
+const bl=id=>Math.min(3,Math.floor((SV.bond[id]||0)/2));
+const needExp=lv=>30+lv*20,maxHp=()=>100+(SV.lv-1)*8+Math.min(80,SV.hpb||0);
 function gainExp(n){SV.exp+=n;let up=0;while(SV.exp>=needExp(SV.lv)&&SV.lv<30){SV.exp-=needExp(SV.lv);SV.lv++;up++}return up}
 const ARM=['布衣','皮甲','鎖子甲','明光鎧','金絲軟甲'],WT=['','精','利','寶','神','絕世'];
 const XF=[{id:'tuna',n:'吐納心法',d:'闖關時答對回氣 4'},{id:'jzz',n:'金鐘罩',d:'每場第一次被擊中不受傷'},{id:'lbwb',n:'凌波微步',d:'被反擊時有 30% 閃開'}];
@@ -812,16 +813,18 @@ const VOLS=[null,
  {n:'天星觀',m:'觀星道長',w:'dao',ult:'移山倒海功',d:'觀星道長：「新月看不見，日食只發生在新月，你知道為什麼嗎？」',o:'日晷的影子停了，頭頂的星空被塗成空白。'},
  {n:'風雲堂',m:'風雨使',w:'fist',ult:'冷暖交鋒',d:'風雨使：「高壓往低壓吹，北半球還要向右偏，這都不會，闖什麼風雲堂？」',o:'山巔的天氣圖，等壓線一條條被擦掉。'}];
 const DIS=['塗白使・甲','塗白使・乙','塗白使・丙'],DW=[['dao','fist','axe'],['sword','staff','fist'],['axe','dao','staff'],['fist','sword','dao'],['dao','axe','sword'],['staff','fist','axe'],['sword','staff','dao'],['axe','sword','fist']];
+function foeM(v,j){return{hp:Math.round(120*(1+.14*(v-1))*(1+.08*j)),atk:Math.round(12+1.9*(v-1)),rate:Math.min(.92,.55+.02*(v-1)+.01*j),n:11,mk:1,en:1}}
+function foeB(v){return{hp:Math.round(235+28*(v-1)),atk:Math.round(15+1.9*(v-1)),rate:Math.min(.92,.65+.02*(v-1)),n:13,mk:1,en:1}}
 function volNodes(v){const V=VOLS[v],e=v-1;return[
- {id:'v'+v+'a',t:'fight',nm:DIS[0],w:DW[e][0],rate:.5+e*.045,hp:100+e*8,atk:10+e,say:V.o},
- {id:'v'+v+'b',t:'fight',nm:DIS[1],w:DW[e][1],rate:.5+e*.045,hp:100+e*8,atk:10+e,say:'塗白使把招式名塗成一片白：「想不起來吧？」'},
+ {id:'v'+v+'a',t:'fight',nm:DIS[0],w:DW[e][0],...foeM(v,0),say:V.o},
+ {id:'v'+v+'b',t:'fight',nm:DIS[1],w:DW[e][1],...foeM(v,1),say:'塗白使把招式名塗成一片白：「想不起來吧？」'},
  {id:'v'+v+'t',t:'chest',nm:'尋寶・'+V.n,w:'staff',say:'阿尺：「答對一題，開一只寶箱。單位別忘了。」'},
- {id:'v'+v+'c',t:'fight',nm:DIS[2],w:DW[e][2],rate:.55+e*.045,hp:110+e*8,atk:11+e,say:'最後一隻塗白使擋在掌門殿前。'},
- {id:'v'+v+'boss',t:'fight',boss:1,nm:'掌門・'+V.m,w:V.w,rate:.65+e*.03,hp:140+e*12,atk:13+e,say:V.d}]}
+ {id:'v'+v+'c',t:'fight',nm:DIS[2],w:DW[e][2],...foeM(v,2),say:'最後一隻塗白使擋在掌門殿前。'},
+ {id:'v'+v+'boss',t:'fight',boss:1,nm:'掌門・'+V.m,w:V.w,...foeB(v),say:V.d}]}
 const VCON={};for(const c in CARD)(VCON[CARD[c].v]=VCON[CARD[c].v]||[]).push(c);
 const nodeIds=v=>volNodes(v).map(n=>n.id),volDone=v=>SV.clear['v'+v+'boss'];
 function volOpen(v){return v===1||!!volDone(v-1)}
-function statHTML(){return `小墨 Lv${SV.lv}（經驗 ${SV.exp}/${needExp(SV.lv)}）・氣 ${maxHp()}・${ARM[SV.arm]}\n${icn('gold')}銀兩 ${SV.gold}　${icn('ore')}精鐵 ${SV.ore}　${icn('page')}秘笈殘頁 ${SV.page}　招式 ${Object.keys(SV.cards).length}/76`}
+function statHTML(){return `小墨 Lv${SV.lv}（經驗 ${SV.exp}/${needExp(SV.lv)}）・氣 ${maxHp()}・${ARM[SV.arm]}\n${icn('gold')}銀兩 ${SV.gold}　${icn('ore')}精鐵 ${SV.ore}　${icn('page')}秘笈殘頁 ${SV.page}　招式 ${Object.keys(SV.cards).length}/76`+(bl('chi')+bl('liu')+bl('shi')?`\n羈絆：阿尺${bl('chi')}・柳青${bl('liu')}・石敢當${bl('shi')}`:'')}
 function statTxt(){return (SV.fin&&SV.fin.done?`【墨俠】終章評等「${SV.fin.rank}」\n`:'')+`小墨 Lv${SV.lv}（經驗 ${SV.exp}/${needExp(SV.lv)}）・氣 ${maxHp()}・${ARM[SV.arm]}\n銀兩 ${SV.gold}・精鐵 ${SV.ore}・秘笈殘頁 ${SV.page}・招式 ${Object.keys(SV.cards).length}/76`}
 
 /* ===== 遊戲流程 ===== */
@@ -830,7 +833,7 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i
 const optEls=[...document.querySelectorAll('.op')],duoEls=[...document.querySelectorAll('.duo button')];
 A.mhp=B.mhp=100;
 function kmul(X,Y){return BEATS[X.blade]===Y.blade?1.5:BEATS[Y.blade]===X.blade?.7:1}
-function pmul(){return (GS.cfg&&(GS.cfg.final||GS.cfg.fin2)?1:kmul(A,B))*(1+.1*SV.wl[A.blade])*(1+.04*(SV.lv-1))}
+function pmul(){return (GS.cfg&&(GS.cfg.final||GS.cfg.fin2)?1:kmul(A,B))*(1+.1*SV.wl[A.blade])*(1+.04*(SV.lv-1))*(GS.stoneOn?1.2:1)*(bl('shi')>=2?1.08:1)}
 function rel(a,b){return BEATS[a]===b?'　▲剋':BEATS[b]===a?'　▼被剋':''}
 function show(id){for(const o of document.querySelectorAll('.ov'))o.hidden=true;WK.ov=!!id;if(!id)return;$(id).hidden=false;
   if(id==='#home')$('#hStat').textContent=statTxt();if(id==='#map')renderMap();if(id==='#smith')renderSmith();if(id==='#book')renderBook()}
@@ -848,7 +851,7 @@ function startBattle(cfg){
   if(K==='duo'){$('#nA').textContent='藍方・'+WWHO[cfg.wa]+rel(cfg.wa,cfg.wb);$('#nB').textContent='橘方・'+WWHO[cfg.wb]+rel(cfg.wb,cfg.wa)}
   else if(K==='free'){$('#nA').textContent='你・藍衣'+WWHO[cfg.wa]+rel(cfg.wa,cfg.wb);$('#nB').textContent='橘衣'+WWHO[cfg.wb]+rel(cfg.wb,cfg.wa)}
   else{$('#nA').textContent=`小墨 Lv${SV.lv}・${WT[SV.wl[cfg.wa]]}${WN[cfg.wa]}`+(K==='fight'&&!cfg.final&&!cfg.fin2?rel(cfg.wa,cfg.wb):'');$('#nB').textContent=cfg.nm+(K==='fight'&&!cfg.final&&!cfg.fin2?'・'+WN[cfg.wb]+rel(cfg.wb,cfg.wa):'')}
-  GS.gid++;GS.qi=0;GS.streak=0;GS.ok=0;GS.ult=0;GS.wrong=[];GS.exp=0;GS.newCards=[];GS.st=[0,0];GS.hit1=0;GS.loot={gold:0,ore:0,page:0,pill:0};GS.ch=0;GS.pw=0;GS.gd=0;GS.mode='wait';
+  GS.gid++;GS.qi=0;GS.streak=0;GS.ok=0;GS.ult=0;GS.wrong=[];GS.exp=0;GS.newCards=[];GS.st=[0,0];GS.hit1=0;GS.loot={gold:0,ore:0,page:0,pill:0};GS.ch=0;GS.pw=0;GS.gd=0;GS.stoneOn=cfg.stone?1:0;GS.charm=cfg.charm||(rpg&&bl('chi')>=2)?1:0;GS.dropTxt='';GS.mode='wait';
   show(null);$('#hud').style.opacity=1;$('#hud').classList.toggle('nohp',K==='train'||K==='chest');$('#app').classList.toggle('duoM',K==='duo');
   hud();banner(cfg.open||'開打！');const g=GS.gid;setTimeout(()=>g===GS.gid&&ask(),900)}
 function startGame(){const r=()=>pick(LW);startBattle({kind:'free',wa:GS.weapon==='rand'?r():GS.weapon,wb:r()})}
@@ -891,6 +894,7 @@ function rpg(q,right){
     if(cd){if(!SV.cards[q.c]){SV.cards[q.c]=1;GS.newCards.push(q.c);GS.exp+=10}
       if(SV.grey[q.c]){delete SV.grey[q.c];fb.textContent+=`　「${cd.m}」寫回來了！`}showMove(cd)}
     if(K==='fight'&&SV.xf.includes('tuna'))A.hp=Math.min(A.mhp,A.hp+4);
+    if(K==='fight'&&bl('liu')>=2)A.hp=Math.min(A.mhp,A.hp+3);
     if(K==='chest'){const l=rollLoot();fb.textContent+='　開箱：'+lootTxt(l)}
     if(K==='fight')GS.ch=Math.min(5,GS.ch+1);
     const mu=pmul()*(GS.pw?1.8:1),fight=K==='fight';
@@ -901,10 +905,11 @@ function rpg(q,right){
     if(cd&&SV.cards[q.c]&&!SV.grey[q.c]){SV.grey[q.c]=1;eraseFx();fb.textContent+=`　「${cd.m}」被擦掉了，下次答對同概念就能寫回來`}
     if(K==='train')fb.textContent+='　老筆：「再看一遍題目。」';
     else if(K==='chest')fb.textContent+='　這只寶箱被塗白了……';
-    else if(Math.random()<cfg.rate){
+    else if(Math.random()<Math.min(.97,cfg.rate+(cfg.en&&B.hp<B.mhp*.5?.08:0))){
       if(SV.xf.includes('lbwb')&&Math.random()<.3){fb.textContent+='　凌波微步，閃開了！';banner('閃！')}
-      else{let d=Math.max(1,Math.round(cfg.atk*(cfg.final||cfg.fin2?1:kmul(B,A))*(1-.08*SV.arm)*(GS.gd?.3:1)));if(GS.gd)fb.textContent+='　護體化去大半傷害！';
-        if(SV.xf.includes('jzz')&&!GS.hit1){d=0;fb.textContent+='　金鐘罩擋下這一擊！';banner('金鐘罩')}
+      else{const enr=cfg.en&&B.hp<B.mhp*.5;let d=Math.max(1,Math.round((enr?1.3:1)*cfg.atk*(cfg.final||cfg.fin2?1:kmul(B,A))*(1-.08*SV.arm)*(GS.gd?.3:1)));if(GS.gd)fb.textContent+='　護體化去大半傷害！';
+        if(GS.charm){GS.charm=0;d=0;fb.textContent+='　護身符化解了這一擊！';banner('護身符')}
+        else if(SV.xf.includes('jzz')&&!GS.hit1){d=0;fb.textContent+='　金鐘罩擋下這一擊！';banner('金鐘罩')}
         GS.hit1=1;if(d>0){X=B;Y=A;beats=strike(kPick(B),d,A.hp-d<=0)}}}
     else fb.textContent+='　對手也沒答對，雙方收招。'}
   if(FIN.on&&cfg.final)finHit(q,right);GS.pw=0;GS.gd=0;save();
@@ -925,6 +930,11 @@ function duoEnd(p){
     else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu));beats=strike(kPick(X),d,Y.hp-d<=0)}}
   GS.streak=Math.max(...GS.st);hud();
   if(beats)DIR.pending={beats,X,Y,onEnd:after};else{const g=GS.gid;setTimeout(()=>g===GS.gid&&after(),1300)}}
+function dropEl(d,L){const t=[],g=d.site?150+rint(60):30+rint(30);L.gold+=g;
+  const gv=(k,n,nm)=>{SV[k]=(SV[k]||0)+n;t.push(nm+(n>1?' ×'+n:''))};
+  if(d.site){L.page+=1;L.ore+=3;gv('xd',1,'仙丹');gv('stone',1,'磨刀石');gv('charm',1,'護身符')}
+  else{if(Math.random()<.3)gv('maps',1,'藏寶圖');if(Math.random()<.25)gv('stone',1,'磨刀石');if(Math.random()<.2)gv('charm',1,'護身符');if(Math.random()<.15)gv('xd',1,'仙丹')}
+  GS.dropTxt=(d.site?'寶藏':'精英掉落')+'：'+(t.join('、')||'銀兩')}
 function rollLoot(){const r=Math.random(),l={};if(r<.2)l.page=1;else if(r<.5)l.ore=1+rint(2);else if(r<.62)l.pill=1;else l.gold=15+rint(16);for(const k in l)GS.loot[k]+=l[k];return l}
 function lootTxt(l){return[l.gold?'銀兩 '+l.gold:'',l.ore?'精鐵 '+l.ore:'',l.page?'秘笈殘頁 '+l.page:'',l.pill?'回氣丹 '+l.pill:''].filter(Boolean).join('、')}
 function showMove(cd){const m=$('#mv');m.textContent='';const b=document.createElement('b');b.textContent=cd.m;const s=document.createElement('small');s.textContent=cd.p;m.append(b,s);m.className='';void m.offsetWidth;m.className='go'}
@@ -935,12 +945,13 @@ function rewards(win){
   if(K==='fight'){if(win){exp+=cfg.boss?40:20;L.gold+=cfg.boss?60:20+rint(15);L.ore+=cfg.boss?3:1;if(cfg.boss||Math.random()<.4)L.page++;SV.clear[cfg.id]=1}else{exp=Math.round(exp*.6);L.gold+=5}}
   if(K==='train'){exp=Math.round(exp*1.5);L.gold+=2*GS.ok}
   if(K==='chest'){SV.clear[cfg.id]=1;SV.clear[cfg.id+'L']=lootTxt(GS.loot)||'空'}
+  if(K==='fight'&&win&&cfg.drop)dropEl(cfg.drop,L);
   if(K==='fight'&&win&&Math.random()<.35)L.pill++;SV.gold+=L.gold;SV.ore+=L.ore;SV.page+=L.page;SV.items.pill+=L.pill||0;const up=gainExp(exp);save();return{exp,up}}
 function addLine(el,t,c){const d=document.createElement('div');d.textContent=t;if(c)d.className=c;el.appendChild(d)}
 function finish(){
   if(GS.cfg&&GS.cfg.final&&FIN.on){finEnd(B.hp<=0&&A.hp>0);return}
   GS.mode='over';const K=GS.kind,ra=A.hp/A.mhp,rb=B.hp/B.mhp,cfg=GS.cfg;
-  let win=B.hp<=0||(A.hp>0&&ra>rb),lose=A.hp<=0||(!win&&rb>ra);
+  let win=B.hp<=0||(!(cfg&&cfg.mk)&&A.hp>0&&ra>rb),lose=A.hp<=0||(!win&&rb>ra);
   if(K==='train'||K==='chest'){win=true;lose=false}GS.won=win;
   const rw=K==='fight'||K==='train'||K==='chest'?rewards(win):null;
   skUI();if(rw&&rw.up)FX.fx.push({k:'pillar',x:A.x,y0:0,t:0,d:1.9});
@@ -956,7 +967,7 @@ function finish(){
     const n=GS.qi;$('#eOk').textContent=GS.ok;$('#eAcc').textContent=n?Math.round(GS.ok/n*100)+'%':'0%';$('#eUlt').textContent=GS.ult;
     const lo=$('#eLoot');lo.innerHTML='';
     if(rw){const L=GS.loot;addLine(lo,`經驗 +${rw.exp}`+(rw.up?`　升到 Lv${SV.lv}（氣 ${maxHp()}）`:''),'up');
-      const t=lootTxt(L);if(t)addLine(lo,'獲得：'+t);
+      const t=lootTxt(L);if(t)addLine(lo,'獲得：'+t);if(GS.dropTxt){addLine(lo,GS.dropTxt,'nc');GS.dropTxt=''}
       if(GS.newCards.length)addLine(lo,'新招式入圖鑑：'+GS.newCards.map(c=>CARD[c].m).join('、'),'nc');
       const g=Object.keys(SV.grey).length;if(g)addLine(lo,`${g} 式招式被擦掉，答對同概念的題就能寫回來`);
       if(SV.page>=3&&SV.xf.length<3)addLine(lo,'秘笈殘頁湊滿 3 張，可以到「武功秘笈」參悟心法！','nc');
@@ -1104,6 +1115,34 @@ const WIMG=new Image();WIMG.onload=()=>{WIMG.ok=1};WIMG.src='bg/world.jpg';
 const RHUE=['','#c9d8ee','#cfe6cf','#e8dcc0','#efd2c0','#d6d0e6','#f0e3b0','#c8dfe6','#e6d0d6'];
 const ROADS=[[RG[1],RG[2]],[RG[2],RG[3]],[RG[3],RG[4]],[RG[4],RG[5]],[RG[5],RG[6]],[RG[6],RG[7]],[RG[7],RG[8]],[RG[8],GATE],[RG[1],POI[0]],[RG[1],POI[1]],[RG[2],POI[2]]];
 const LAKES=[{x:707,y:652,rx:190,ry:62},{x:685,y:490,rx:140,ry:34},{x:1160,y:840,rx:140,ry:38}];
+const SITES=[{a:[300,700]},{a:[1000,300]},{a:[1350,1050]},{a:[600,1180]},{a:[1400,600]}];
+const NPCS=[{id:'chi',nm:'阿尺',v:1,dx:120,dy:80,col:'#9a7b3a'},{id:'liu',nm:'柳青',v:3,dx:-120,dy:80,col:'#c0568a'},{id:'shi',nm:'石敢當',v:6,dx:120,dy:90,col:'#3a5a8a'},{id:'sage',nm:'路邊老者',v:5,dx:110,dy:80,col:'#6a6a6a'},{id:'shop',nm:'行腳商',v:2,dx:-110,dy:90,col:'#8a5a2a'}];
+function freeNear(ax,ay){for(let r=0;r<260;r+=16)for(let k=0;k<12;k++){const a=k*.5236+r,x=ax+Math.cos(a)*r,y=ay+Math.sin(a)*r;if(x<30||y<30||x>WW-30||y>WH-30)continue;const[cx,cy]=collide(x,y,14);if(Math.hypot(cx-x,cy-y)<1&&poiD({x,y})>70)return[x,y]}return[ax,ay]}
+function initNpc(){if(NPCS[0].x)return;for(const n of NPCS){const r=RG[n.v];[n.x,n.y]=freeNear(r.x+n.dx,r.y+n.dy)}SITES.forEach(c=>{[c.x,c.y]=freeNear(c.a[0],c.a[1])})}
+function drawNpc(n,T){const x=n.x,y=n.y,w=Math.sin(T*2+n.v)*1;const A0=n.id==='chi'&&CHI.achi&&CHI.achi.ok?CHI.achi:null;ctx.fillStyle='rgba(60,60,60,.2)';ctx.beginPath();ctx.ellipse(x,y+1,10,3,0,0,6.283);ctx.fill();
+  if(A0){const h=62,ww=h*A0.naturalWidth/A0.naturalHeight;ctx.drawImage(A0,x-ww/2,y-h,ww,h)}else{ctx.strokeStyle=n.col;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y-14);ctx.lineTo(x-5,y);ctx.moveTo(x,y-14);ctx.lineTo(x+5,y);ctx.moveTo(x,y-14);ctx.lineTo(x,y-30);ctx.moveTo(x,y-26);ctx.lineTo(x-7,y-18+w);ctx.moveTo(x,y-26);ctx.lineTo(x+7,y-18-w);ctx.stroke();ctx.fillStyle='#f6f6f2';ctx.beginPath();ctx.arc(x,y-36,6,0,6.283);ctx.fill();ctx.stroke();if(n.id==='liu'){ctx.beginPath();ctx.moveTo(x-6,y-38);ctx.lineTo(x-11,y-26);ctx.stroke()}}
+  ctx.textAlign='center';ctx.font='700 12px "LXGW WenKai TC",serif';ctx.lineWidth=3;ctx.strokeStyle='#f1eddf';ctx.strokeText(n.nm,x,y-(A0?66:46));ctx.fillStyle=n.col;ctx.fillText(n.nm,x,y-(A0?66:46));
+  const L=NPC_BOND[n.id]?bl(n.id):0;if(L){ctx.fillStyle='#c0392b';ctx.fillText('♥'.repeat(L),x,y-(A0?80:60))}}
+const NPC_BOND={chi:1,liu:1,shi:1};
+function choose(title,text,opts){let d=$('#chs');if(!d){d=document.createElement('div');d.id='chs';d.className='ov';d.innerHTML='<div class="card"><h2></h2><div class="say"></div><div class="col" style="display:flex;flex-direction:column;gap:8px"></div></div>';$('#app').appendChild(d)}
+  d.querySelector('h2').textContent=title;d.querySelector('.say').textContent=text;const c=d.querySelector('.col');c.innerHTML='';
+  const close=()=>{d.hidden=true;WK.ov=false};
+  for(const o of opts){const b=document.createElement('button');b.className='btn'+(o.alt?' alt':'');b.textContent=o.t;b.disabled=!!o.off;b.onclick=()=>{au();close();if(o.fn)o.fn()};c.appendChild(b)}
+  d.hidden=false;WK.ov=true}
+function gift(id,cost,msg,nm){if(SV.gold<cost)return talk(nm,['「（你的銀兩不夠。）」']);const cap=1+Object.keys(SV.clear).filter(k=>/^v\d+boss$/.test(k)).length*1;if((SV.bond[id]||0)>=Math.min(6,cap)){return talk(nm,['「心意我收下了，等你再闖過一卷，我們再聊。」'])}
+  SV.gold-=cost;SV.bond[id]++;const L=bl(id);if(id==='liu'&&L>=3&&!SV.clear.liu3){SV.clear.liu3=1;SV.hpb=Math.min(80,SV.hpb+10)}if(id==='chi'&&L>=3&&!SV.clear.chi3){SV.clear.chi3=1;SV.ore+=5;SV.page+=2}save();worldTitle();SFX.ok();talk(nm,msg(L))}
+function npcTalk(n){const nm=n.nm,L=bl(n.id);
+  if(n.id==='chi'){const T=['「我是看守寶箱的阿尺。單位別忘了。」','「你又來了。這壺茶，算我請你。」','「走江湖，有人等你回來，才叫江湖。」','「我把最好的寶箱位置，告訴你一個人。」'][L];
+    choose(nm+'　羈絆 '+L+'/3',T+(L>=2?'\n（效果：每場戰鬥第一次受傷被擋下）':''),[{t:'請他喝酒（銀20）',off:SV.gold<20,fn:()=>gift('chi',20,l=>l>=3?['「這份交情，我記一輩子。」','（得到精鐵 5、秘笈殘頁 2）']:['「謝了，朋友。」'],nm)},{t:'要一張藏寶圖（銀60）',off:SV.gold<60,fn:()=>{SV.gold-=60;SV.maps++;save();worldTitle();talk(nm,['「地圖上有紅叉的地方，守衛不好惹。」'])}},{t:'離開',alt:1}])}
+  else if(n.id==='liu'){const T=['「路過的俠客？別擋著我練功。」','「你還挺認真的。這朵花……為什麼送我？」','「下次打頭目，我在後面看著。受傷了就回頭。」','「江湖很大，但我想和你走完它。」'][L];
+    choose(nm+'　羈絆 '+L+'/3',T+(L>=2?'\n（效果：答對時回復 3 點氣）':''),[{t:'送一朵山花（銀30）',off:SV.gold<30,fn:()=>gift('liu',30,l=>l>=3?['「這份心意，我收下了。」','（氣力上限永久 +10）']:['「……謝謝。」'],nm)},{t:'請教一個問題',fn:()=>sageQ(nm,25)},{t:'離開',alt:1}])}
+  else if(n.id==='shi'){const T=['「你就是那個小墨？來比一場！」','「再來！這次我不會讓你。」','「打著打著，倒成了朋友。」','「從今天起，你的對手，也是我的對手。」'][L];
+    choose(nm+'　羈絆 '+L+'/3',T+(L>=2?'\n（效果：傷害 +8%）':''),[{t:'切磋一場',fn:()=>{WD.duel=1;startBattle({kind:'fight',id:'duel',nm:'石敢當',col:'#3a5a8a',shade:'#17284a',wa:SV.weapon,wb:pick(LW),...wildStat({el:1},Math.max(...[1,2,3,4,5,6,7,8].filter(volOpen))-1),boss:0,vols:[GS.vol||1],open:'切磋！'})}},{t:'請他吃飯（銀40）',off:SV.gold<40,fn:()=>gift('shi',40,()=>['「哈哈，夠意思！」'],nm)},{t:'離開',alt:1}])}
+  else if(n.id==='sage')sageQ(nm,40);
+  else{choose(nm,'「走江湖的，哪能沒有點好東西？」',[{t:'藏寶圖　銀60',off:SV.gold<60,fn:()=>buy(60,'maps','藏寶圖',n)},{t:'磨刀石　銀80（下一戰傷害 +20%）',off:SV.gold<80,fn:()=>buy(80,'stone','磨刀石',n)},{t:'護身符　銀100（擋下一次傷害）',off:SV.gold<100,fn:()=>buy(100,'charm','護身符',n)},{t:'離開',alt:1}])}}
+function buy(c,k,nm,n){SV.gold-=c;SV[k]=(SV[k]||0)+1;save();worldTitle();SFX.chest();banner('買到 '+nm);npcTalk(n)}
+function sageQ(nm,g){const pool=BANK.filter(q=>volOpen(CARD[q.c].v));const q=pick(pool),ord=shuf([0,1,2,3]);
+  choose(nm+'出題',q.q,ord.map(i=>({t:q.o[i],fn:()=>{if(i===q.a){SV.gold+=g;const up=gainExp(12);save();worldTitle();SFX.ok();talk(nm,['「答對了！」'+(q.ex?'　'+q.ex:''),`（銀兩 +${g}、經驗 +12${up?'、升級！':''}）`])}else{SFX.bad();talk(nm,['「差一點。」正解是：'+q.o[q.a]+(q.ex?'　'+q.ex:'')])}}})))}
 const CHESTS=[[200,1100],[850,1010],[420,480],[1130,700],[1500,850],[1180,260],[330,150],[1470,330]];
 const WCAT={fist:{n:'生命',v:[2,3],col:'#b5472e',sh:'#5e2214'},sword:{n:'光電',v:[6],col:'#2f86b8',sh:'#12425c'},axe:{n:'天地',v:[7,8],col:'#5f8a2e',sh:'#2c4412'},staff:{n:'力學',v:[5],col:'#8a5a2a',sh:'#442c12'},dao:{n:'物質',v:[4],col:'#8a3aa8',sh:'#44164f'}};
 const VSUBJ=['','科學方法','細胞生理','遺傳生態','化學反應','力與能','電與光','天文地質','氣象環境'];
@@ -1143,15 +1182,18 @@ const worldOB=()=>WIMG.ok?LAKES.map(L=>({x:L.x,y:L.y,rx:L.rx*.92,ry:L.ry*.9})):W
 function collide(x,y,rad){const all=worldOB().concat(foggy());for(const o of all){const dx=x-o.x,dy=y-o.y,rx=o.rx+rad,ry=o.ry+rad*.7,d=Math.hypot(dx/rx,dy/ry);if(d<1){if(d<.001){y+=ry;continue}x=o.x+dx/d;y=o.y+dy/d}}return[Math.max(16,Math.min(WW-16,x)),Math.max(30,Math.min(WH-16,y))]}
 function foggy(){const a=[];for(let v=1;v<=8;v++)if(!volOpen(v))a.push({x:RG[v].x,y:RG[v].y-40,rx:100,ry:70,v});if(!volDone(8))a.push({x:GATE.x,y:GATE.y-10,rx:90,ry:60,v:9});return a}
 function worldTitle(){$('#wT').innerHTML='';const t=document.createElement('span');t.textContent=`江湖　Lv${SV.lv}　銀 ${SV.gold}`;const sm=document.createElement('small');let nx=0;for(let v=1;v<=8;v++)if(volOpen(v)&&!volDone(v)){nx=v;break}sm.textContent=nx?`目標：第${VN[nx]}卷・${VOLS[nx].n}`:volDone(8)?(SV.fin.done?'萬卷樓已重寫・可找白拭錯題修行':'目標：東北山門・終章「擦拭魔君」'):'';$('#wT').append(t,sm)}
+function wildStat(e,ev){const k=e.el?1:0;return{hp:Math.round((100+ev*14)*(k?1.6:1)),atk:Math.round(10+ev*1.5+k*3),rate:Math.min(.9,.52+ev*.035+k*.06),n:k?10:8,mk:1,en:k}}
 function spawnEn(){const avail=LW.filter(w=>WCAT[w].v.some(volOpen));if(!avail.length)avail.push(...LW);
   for(let k=0;k<30;k++){const r=pick(ROADS),u=Math.random(),x=r[0].x+(r[1].x-r[0].x)*u+(Math.random()-.5)*90,y=r[0].y+(r[1].y-r[0].y)*u+(Math.random()-.5)*90;
     if(Math.hypot(x-WD.x,y-WD.y)<260||poiD({x,y})<130)continue;const[cx,cy]=collide(x,y,10);if(Math.hypot(cx-x,cy-y)>1)continue;
-    WD.en.push({x,y,hx:x,hy:y,vx:0,vy:0,t:0,w:pick(avail),ph:Math.random()*6});return}}
+    WD.en.push({x,y,hx:x,hy:y,vx:0,vy:0,t:0,w:pick(avail),ph:Math.random()*6,el:Math.random()<.2});return}}
 function startWorld(v){FIN.on=0;WK.on=1;WK.world=1;GS.gid++;GS.mode='world';GS.kind='walk';DIR.s=null;DIR.pending=null;FX.parts.length=0;FX.fx.length=0;FX.txt.length=0;FX.dark=FX.darkT=FX.white=0;
   if(!WD.WC)buildTerrain();$('#tag').className='';
   if(v){WD.x=RG[v].x;WD.y=RG[v].y+56}else if(!WD.x){WD.x=RG[1].x;WD.y=RG[1].y+56}
+  if(WD.site!=null){const i=WD.site;WD.site=null;if(GS.won){SV.clear['ds'+i]=1;save()}else{SV.maps++;WD.safe=3;save()}}
+  if(WD.duel){WD.duel=0;if(GS.won){SV.bond.shi=Math.min(6,SV.bond.shi+1);save();setTimeout(()=>talk('石敢當',['「好！這一場我服。」','「下次我不會再輸給你。」']),400)}else{WD.safe=3;setTimeout(()=>talk('石敢當',['「就這點本事？回去練。」']),400)}}
   if(WD.fight){const e=WD.fight;WD.fight=null;if(GS.won){WD.en=WD.en.filter(q=>q!==e)}else{const dx=WD.x-e.x,dy=WD.y-e.y,d=Math.hypot(dx,dy)||1;[WD.x,WD.y]=collide(WD.x+dx/d*80,WD.y+dy/d*80,12);WD.safe=3;e.hx=e.x;e.hy=e.y}}
-  while(WD.en.length<4)spawnEn();
+  while(WD.en.length<8)spawnEn();initNpc();
   show(null);$('#hud').style.opacity=0;$('#sk').hidden=true;$('#app').classList.add('walkM','worldM');$('#wBack').textContent='首頁';WK.talk=null;$('#tk').hidden=true;WD.near=null;$('#pAct').hidden=true;worldTitle()}
 {const st=$('#joyB'),kn=$('#knob'),R=46;let pid=null;
  const endJ=()=>{pid=null;WD.jon=0;WD.jx=WD.jy=0;kn.style.transform=''};
@@ -1163,6 +1205,7 @@ function worldNear(){const p=WD,f=foggy();
   for(let v=1;v<=8;v++){const r=RG[v],d=Math.hypot(p.x-r.x,p.y-r.y-30);
     if(volOpen(v)){if(d<58)return{t:`進入 第${VN[v]}卷・${VOLS[v].n}`+(volDone(v)?'（已通）':''),fn:()=>{GS.vol=v;startWalk(v,false)}}}
     else if(Math.hypot(p.x-r.x,p.y-r.y)<150)return{t:`墨霧封路（第${VN[v]}卷）`,fn:()=>talk('老筆',[`「墨霧把第${VN[v]}卷的路封住了。」`,`「先取回第${VN[v-1]}卷，擊敗掌門${VOLS[v-1].m}，霧才會散。」`])}}
+  for(const n of NPCS)if(n.x&&Math.hypot(p.x-n.x,p.y-n.y)<46)return{t:'和'+n.nm+'說話',fn:()=>npcTalk(n)};
   for(const q of POI)if(Math.hypot(p.x-q.x,p.y-q.y-24)<52)return{t:q.nm,fn:()=>{if(q.k==='train')startTrain();else{GS.back='@w';show(q.k==='smith'?'#smith':'#book')}}};
   if(Math.hypot(p.x-GATE.x,p.y-GATE.y)<(volDone(8)?70:150))return volDone(8)?{t:SV.fin.done?'萬卷樓・找白拭':'終章・擦拭魔君',fn:finGate}:{t:'終章・擦拭魔君',fn:()=>talk('老筆',['「八卷沒集齊，這扇門不會開。」'])};
   return null}
@@ -1171,13 +1214,15 @@ function worldTick(dt){
   if(!busy&&WD.jon&&Math.hypot(WD.jx,WD.jy)>.001){dx=WD.jx;dy=WD.jy;m=Math.hypot(dx,dy);sp=Math.min(1,m)}
   if(m){dx/=m;dy/=m;WD.ph+=dt*(6+6*sp);if(Math.abs(dx)>.15)WD.f=dx>0?1:-1;[WD.x,WD.y]=collide(WD.x+dx*125*sp*dt,WD.y+dy*125*sp*dt,12)}else WD.ph=0;
   WD.moving=!!m;WD.safe=Math.max(0,WD.safe-dt);
-  WD.spT+=dt;if(WD.spT>9){WD.spT=0;if(WD.en.length<6)spawnEn()}
+  WD.spT+=dt;if(WD.spT>6){WD.spT=0;if(WD.en.length<10)spawnEn()}
   for(const e of WD.en){e.t-=dt;e.ph+=dt*3;const dp=Math.hypot(WD.x-e.x,WD.y-e.y);
     if(dp<130&&!WD.safe){const sp=62;e.vx=(WD.x-e.x)/dp*sp;e.vy=(WD.y-e.y)/dp*sp}
     else if(e.t<=0){e.t=1+Math.random()*2;const a=Math.random()*6.283,hd=Math.hypot(e.x-e.hx,e.hy-e.hy);const sp=Math.random()<.35?0:26;e.vx=Math.cos(a)*sp;e.vy=Math.sin(a)*sp;if(Math.hypot(e.x-e.hx,e.y-e.hy)>140){e.vx=(e.hx-e.x)*.3;e.vy=(e.hy-e.y)*.3}}
     [e.x,e.y]=collide(e.x+e.vx*dt,e.y+e.vy*dt,10);
     if(dp<26&&!WD.safe&&!busy&&GS.mode==='world'){WD.fight=e;const cv=catVols(e.w),ev=Math.max(...cv)-1,wc=WCAT[e.w];WK.keys.l=WK.keys.r=K.l=K.r=K.u=K.d=0;
-      startBattle({kind:'fight',id:'wild',nm:'塗白使・'+wc.n,col:wc.col,shade:wc.sh,wa:SV.weapon,wb:e.w,hp:90+ev*8,atk:9+ev,rate:.5+ev*.04,boss:0,n:8,vols:cv,open:'遭遇塗白使！'});return}}
+      startBattle({kind:'fight',id:'wild',nm:(e.el?'精英・':'')+'塗白使・'+wc.n,col:wc.col,shade:wc.sh,wa:SV.weapon,wb:e.w,...wildStat(e,ev),boss:0,vols:cv,drop:e.el?{el:1}:0,open:e.el?'遭遇精英塗白使！':'遭遇塗白使！'});return}}
+  if(SV.maps>0&&!WK.talk&&!WK.ov&&GS.mode==='world')SITES.forEach((c,i)=>{if(!c.x||SV.clear['ds'+i]||Math.hypot(WD.x-c.x,WD.y-c.y)>24)return;SV.maps--;WD.site=i;save();banner('依圖挖掘……');
+    startBattle({kind:'fight',id:'site',nm:'寶藏守衛',col:'#7a5a1a',shade:'#3a2a0a',wa:SV.weapon,wb:pick(LW),...wildStat({el:1},Math.max(...[1,2,3,4,5,6,7,8].filter(volOpen))-1+1),boss:0,vols:[GS.vol||1],drop:{site:1},open:'寶藏守衛現身！'})});
   CHESTS.forEach((c,i)=>{const id='wc'+i;if(!SV.clear[id]&&Math.hypot(WD.x-c[0],WD.y-c[1])<24){SV.clear[id]=1;const r=Math.random();let t;
     if(r<.5){const g=30+rint(41);SV.gold+=g;t='銀兩 '+g}else if(r<.75){const o=1+rint(2);SV.ore+=o;t='精鐵 '+o}else if(r<.9){SV.items.pill++;t='回氣丹 1'}else{SV.page++;t='秘笈殘頁 1'}
     save();SFX.chest();banner('發現寶箱！'+t);worldTitle()}});
@@ -1202,11 +1247,13 @@ function renderWorld(rdt){
   for(let v=1;v<=8;v++){const r=RG[v],op=volOpen(v),dn=volDone(v);lab(`第${VN[v]}卷・${VOLS[v].n}`+(dn?'（已通）':op?'':'（墨霧）'),r.x,r.y+28,dn?'#2a9d4a':op?'#2459d6':'#777');
     if(v===nx){ctx.fillStyle='#c0392b';const by=r.y-100+Math.sin(T*4)*4;ctx.beginPath();ctx.moveTo(r.x,by+10);ctx.lineTo(r.x-8,by-4);ctx.lineTo(r.x+8,by-4);ctx.closePath();ctx.fill()}}
   for(const q of POI)lab(q.nm,q.x,q.y+22,'#6a4a2a',13);lab(SV.fin.done?'萬卷樓（已重寫）':'終章・擦拭魔君',GATE.x,GATE.y+28,SV.fin.done?'#2a9d4a':volDone(8)?'#7a2a8a':'#777',14);if(volDone(8)&&!SV.fin.done){ctx.fillStyle='#c0392b';const by=GATE.y-100+Math.sin(T*4)*4;ctx.beginPath();ctx.moveTo(GATE.x,by+10);ctx.lineTo(GATE.x-8,by-4);ctx.lineTo(GATE.x+8,by-4);ctx.closePath();ctx.fill()}
+  if(SV.maps>0)SITES.forEach((c,i)=>{if(!c.x||SV.clear['ds'+i])return;const k=.5+.5*Math.sin(T*4+i);ctx.strokeStyle=`rgba(192,57,43,${.5+.4*k})`;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c.x-8,c.y-8);ctx.lineTo(c.x+8,c.y+8);ctx.moveTo(c.x+8,c.y-8);ctx.lineTo(c.x-8,c.y+8);ctx.stroke();lab('藏寶',c.x,c.y-14,'#c0392b',12)});
   CHESTS.forEach((c,i)=>{if(SV.clear['wc'+i])return;const k=.5+.5*Math.sin(T*3+i);if(ICI.chest.ok){ctx.drawImage(ICI.chest,c[0]-16,c[1]-30-k*2,32,32)}ctx.strokeStyle=`rgba(224,176,48,${.35+.5*k})`;ctx.lineWidth=1.6;for(let j=0;j<4;j++){const a=j*1.5708+T;ctx.beginPath();ctx.moveTo(c[0]+Math.cos(a)*3,c[1]+Math.sin(a)*3);ctx.lineTo(c[0]+Math.cos(a)*(6+4*k),c[1]+Math.sin(a)*(6+4*k));ctx.stroke()}});
   const items=WD.en.map(e=>({y:e.y,f:()=>{const x=e.x,y=e.y,w=Math.sin(e.ph)*1.4;ctx.fillStyle='rgba(60,60,60,.18)';ctx.beginPath();ctx.ellipse(x,y+1,11,3.5,0,0,6.283);ctx.fill();
       const TB=CHI.tubai;if(TB&&TB.ok){const h=58,ww=h*TB.naturalWidth/TB.naturalHeight;ctx.strokeStyle=WCAT[e.w].col;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+1,13,4,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;ctx.save();ctx.translate(x,y);ctx.scale(Math.cos(e.ph*.5)>=0?1:-1,1);ctx.drawImage(TB,-ww/2,-h-Math.abs(w)*1.2,ww,h);ctx.restore()}else{
       ctx.fillStyle='rgba(28,28,34,.9)';ctx.beginPath();for(let j=0;j<=12;j++){const a=j/12*6.283,r=11+Math.sin(a*3+e.ph)*1.8+w;const px=x+Math.cos(a)*r,py=y-12+Math.sin(a)*r*.9;j?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-4,y-14,2.4,0,6.283);ctx.arc(x+4,y-14,2.4,0,6.283);ctx.fill();}ctx.font='700 11px "LXGW WenKai TC",serif';ctx.lineWidth=3;ctx.strokeStyle='#f1eddf';ctx.strokeText(WCAT[e.w].n,x,y-65);ctx.fillStyle=WCAT[e.w].col;ctx.fillText(WCAT[e.w].n,x,y-65)}}));
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-4,y-14,2.4,0,6.283);ctx.arc(x+4,y-14,2.4,0,6.283);ctx.fill();}ctx.font='700 11px "LXGW WenKai TC",serif';ctx.lineWidth=3;ctx.strokeStyle='#f1eddf';const lb=(e.el?'精英・':'')+WCAT[e.w].n;ctx.strokeText(lb,x,y-65);ctx.fillStyle=e.el?'#c0392b':WCAT[e.w].col;ctx.fillText(lb,x,y-65)}}));
+  for(const n of NPCS)if(n.x)items.push({y:n.y,f:()=>drawNpc(n,T)});
   items.push({y:WD.y,f:()=>{if(WD.safe>0&&Math.floor(T*10)%2)ctx.globalAlpha=.45;miniFig(WD.x,WD.y,WD.f,WD.ph,WD.moving);ctx.globalAlpha=1}});
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
   for(const o of foggy()){for(let j=0;j<5;j++){const ang=T*.25+j*1.26,x=o.x+Math.cos(ang)*o.rx*.45,y=o.y+Math.sin(ang*1.3)*o.ry*.4,r=o.rx*.75;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(64,66,74,.62)');g.addColorStop(.6,'rgba(70,72,80,.32)');g.addColorStop(1,'rgba(70,72,80,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
@@ -1230,16 +1277,23 @@ function renderMap(){$('#mStat').innerHTML=statHTML();const V=VOLS[GS.vol];$('#m
     sm.textContent=n.t==='chest'?(done?'已搜過':'答對開寶箱'):`持${WN[n.w]}・氣 ${n.hp}`+(n.boss?'・掌門':'');sp.appendChild(sm);const ic=document.createElement('i');ic.textContent=done?'通':open?'▶':'封';
     b.append(nb,sp,ic);b.disabled=!open||(n.t==='chest'&&done);b.onclick=()=>openPre(n);box.appendChild(b);open=open&&done});
   if(GS.vol===8&&volDone(8)){const f=document.createElement('div');f.className='say';f.textContent=SV.fin.done?'終章已通：萬卷樓重寫完成。到江湖地圖東北角的萬卷樓，可以找白拭做錯題修行。':'八卷到手！走進江湖，到地圖東北角的山門挑戰終章「擦拭魔君」：他要用的，正是你答錯過的題。';box.appendChild(f)}}
-function openPre(n){GS.node=n;$('#pT').textContent=n.nm;{let pp=$('#pPt');if(!pp){pp=document.createElement('img');pp.id='pPt';pp.alt='';pp.style.cssText='display:block;margin:0 auto 6px;height:150px';$('#pT').before(pp)}const mi=n.boss&&CHI['m'+GS.vol];pp.hidden=!(mi&&mi.ok);if(mi&&mi.ok)pp.src=mi.src}$('#pSay').textContent=n.say;
-  $('#pOpp').textContent=n.t==='chest'?'守櫃的阿尺不會還手，共 3 題、3 只寶箱。':`對手持${WN[n.w]}・氣 ${n.hp}・答對率約 ${Math.round(n.rate*100)}%`;drawPreW();show('#pre')}
-function drawPreW(){const n=GS.node,g=$('#pW');g.innerHTML='';for(const w of LW){const b=document.createElement('button');b.className='chip'+(SV.weapon===w?' on':'');
-  b.innerHTML=icn(w)+(WT[SV.wl[w]]+WN[w]+(n&&n.t==='fight'?rel(w,n.w).replace('　',' '):''));b.onclick=()=>{SV.weapon=w;save();drawPreW()};g.appendChild(b)}}
+function openPre(n){GS.node=n;GS.pu={stone:0,charm:0};$('#pT').textContent=n.nm;{let pp=$('#pPt');if(!pp){pp=document.createElement('img');pp.id='pPt';pp.alt='';pp.style.cssText='display:block;margin:0 auto 6px;height:150px';$('#pT').before(pp)}const mi=n.boss&&CHI['m'+GS.vol];pp.hidden=!(mi&&mi.ok);if(mi&&mi.ok)pp.src=mi.src}$('#pSay').textContent=n.say;
+  $('#pOpp').textContent=n.t==='chest'?'守櫃的阿尺不會還手，共 3 題、3 只寶箱。':`對手持${WN[n.w]}・氣 ${n.hp}・答對率約 ${Math.round(n.rate*100)}%`+(n.mk?`\n須擊倒才算勝・建議答對率約 ${(a=>a>1?'99%以上（先升級再來）':Math.round(a*100)+'%')(needAcc(n,n.w))}`:'');drawPreW();show('#pre')}
+function needAcc(n,w){const mu=kmul({blade:SV.weapon},{blade:w})*(1+.1*SV.wl[SV.weapon])*(1+.04*(SV.lv-1)),mh=maxHp(),aa=n.atk*(BEATS[w]===SV.weapon?1.5:BEATS[SV.weapon]===w?.7:1)*(1-.08*SV.arm);
+  for(let a=.4;a<=1.001;a+=.05){let win=0;for(let t=0;t<120;t++){let h=mh,f=n.hp,st=0;for(let k=0;k<(n.n||10)&&h>0&&f>0;k++){if(Math.random()<a){st++;f-=st%3===0?40*mu:9*mu}else{st=0;const en=f<n.hp*.5;if(Math.random()<Math.min(.97,n.rate+(en?.08:0)))h-=aa*(en?1.3:1)}}if(f<=0&&h>0)win++}if(win>=60)return a}return 1.01}
+function drawPreW(){const n=GS.node,g=$('#pW');g.innerHTML='';GS.pu=GS.pu||{stone:0,charm:0};for(const w of LW){const b=document.createElement('button');b.className='chip'+(SV.weapon===w?' on':'');
+  b.innerHTML=icn(w)+(WT[SV.wl[w]]+WN[w]+(n&&n.t==='fight'?rel(w,n.w).replace('　',' '):''));b.onclick=()=>{SV.weapon=w;save();drawPreW()};g.appendChild(b)}
+  if(n&&n.t==='fight')for(const[k,nm]of[['stone','磨刀石'],['charm','護身符']])if(SV[k]>0){const b=document.createElement('button');b.className='chip'+(GS.pu[k]?' on':'');b.textContent=nm+' ×'+SV[k];b.onclick=()=>{GS.pu[k]=GS.pu[k]?0:1;drawPreW()};g.appendChild(b)}}
 function goNode(){const n=GS.node;if(n.t==='chest')startBattle({kind:'chest',id:n.id,nm:'阿尺（守寶）',wa:SV.weapon,wb:'staff',col:'#9a7b3a',shade:'#4a3a18',hp:999,n:3,open:'尋寶！'});
-  else startBattle({kind:'fight',id:n.id,nm:n.nm,wa:SV.weapon,wb:n.w,hp:n.hp,atk:n.atk,rate:n.rate,boss:n.boss,n:10,open:n.boss?'掌門戰！':'切磋開始！'})}
+  else{const pu=GS.pu||{};const st=pu.stone&&SV.stone>0,ch=pu.charm&&SV.charm>0;if(st)SV.stone--;if(ch)SV.charm--;save();startBattle({kind:'fight',stone:st,charm:ch,id:n.id,nm:n.nm,wa:SV.weapon,wb:n.w,hp:n.hp,atk:n.atk,rate:n.rate,boss:n.boss,n:n.n||10,mk:n.mk,en:n.en,open:n.boss?'掌門戰！':'切磋開始！'})}}
 function renderSmith(){$('#sStat').innerHTML=statHTML();const box=$('#sList');box.innerHTML='';
   const row=(name,desc,cost,can,fn,ik)=>{const d=document.createElement('div');d.className='shop';const s=document.createElement('span');s.textContent=name;if(ik)s.insertAdjacentHTML('afterbegin',icn(ik));const sm=document.createElement('small');sm.textContent=desc;s.appendChild(sm);
     const b=document.createElement('button');b.className='mini';b.textContent=cost;b.disabled=!can;b.onclick=()=>{fn();save();renderSmith()};d.append(s,b);box.appendChild(d)};
   for(const w of LW){const t=SV.wl[w],g=30*(t+1),o=t+1;row(`${WT[t]}${WN[w]}　+${t}`,`出招傷害 +${10*t}%`,t>=5?'已滿級':`升級 銀${g}・鐵${o}`,t<5&&SV.gold>=g&&SV.ore>=o,()=>{SV.gold-=g;SV.ore-=o;SV.wl[w]++},w)}
+  row(`仙丹　持有 ${SV.xd||0}`,`永久氣力上限 +5（已加 ${SV.hpb}/80）`,SV.xd>0?'服用':'銀200',(SV.xd>0||SV.gold>=200)&&SV.hpb<80,()=>{if(SV.xd>0)SV.xd--;else SV.gold-=200;SV.hpb=Math.min(80,SV.hpb+5)});
+  row(`磨刀石　持有 ${SV.stone||0}`,'出戰前使用，該戰傷害 +20%','銀80',SV.gold>=80,()=>{SV.gold-=80;SV.stone++});
+  row(`護身符　持有 ${SV.charm||0}`,'出戰前使用，擋下第一次受傷','銀100',SV.gold>=100,()=>{SV.gold-=100;SV.charm++});
+  row(`藏寶圖　持有 ${SV.maps||0}`,'江湖地圖上顯示藏寶點，挖掘要先打贏守衛','銀60',SV.gold>=60,()=>{SV.gold-=60;SV.maps++});
   row(`回氣丹　持有 ${SV.items.pill||0}`,'戰鬥中回復 40% 氣力','銀30',SV.gold>=30,()=>{SV.gold-=30;SV.items.pill++},'pill');
   const a=SV.arm,g=40*(a+1),o=a+1;row(`防具：${ARM[a]}`,`被擊傷害 −${8*a}%`,a>=4?'已滿級':`換${ARM[a+1]} 銀${g}・鐵${o}`,a<4&&SV.gold>=g&&SV.ore>=o,()=>{SV.gold-=g;SV.ore-=o;SV.arm++})}
 function renderBook(){const xb=$('#bXf');xb.innerHTML='';addLine(xb,`秘笈殘頁 ${SV.page} 張（3 張參悟一門心法）`,'h');
@@ -1691,7 +1745,7 @@ let PAUSE=false;
 function frame(ts){const rdt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;if(!PAUSE)update(rdt);FX.shake*=Math.exp(-rdt*10);render(rdt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 if(location.hash==='#dbg')window.__fin={FIN,finStart,finGate,finEnd,finEnding,finSpar,cine,cSkip,credits,scGate,scMid1,scMid2,scEnd,scAfter,missList};
-if(location.hash==='#dbg')window.__z={BANK,CARD,SV,startWalk,openPre,SFX,au,BM,bmCur:()=>bmCur,talk,rlBeats,play,WD,WK,A,B,PS,P,R,FX,GS,DIR,SPAR,strike,ryuA,ryuB,ryuC,pause:v=>PAUSE=v,adv:(n)=>{for(let i=0;i<n;i++)update(1/60);render(1/60)},run:(nm,X,Y)=>{DIR.s=null;DIR.pending=null;GS.mode='over';A.hp=B.hp=100;const x=X||A,y=Y||B;play(SPAR[nm](),x,y);DIR.s.spar=1;DIR.s.slow=Math.max(.95,Math.min(1.25,2900/DIR.s.beats.reduce((a,b)=>a+b.d,0)))},play:(b,X,Y)=>{DIR.s=null;GS.mode='over';play(b,X,Y,null,true)},render:()=>render(1/60),update:(d)=>update(d)};
+if(location.hash==='#dbg')window.__z={npcTalk,NPCS,SITES,choose,dropEl,startWorld,BEATS,volNodes,needAcc,BANK,CARD,SV,startWalk,openPre,SFX,au,BM,bmCur:()=>bmCur,talk,rlBeats,play,WD,WK,A,B,PS,P,R,FX,GS,DIR,SPAR,strike,ryuA,ryuB,ryuC,pause:v=>PAUSE=v,adv:(n)=>{for(let i=0;i<n;i++)update(1/60);render(1/60)},run:(nm,X,Y)=>{DIR.s=null;DIR.pending=null;GS.mode='over';A.hp=B.hp=100;const x=X||A,y=Y||B;play(SPAR[nm](),x,y);DIR.s.spar=1;DIR.s.slow=Math.max(.95,Math.min(1.25,2900/DIR.s.beats.reduce((a,b)=>a+b.d,0)))},play:(b,X,Y)=>{DIR.s=null;GS.mode='over';play(b,X,Y,null,true)},render:()=>render(1/60),update:(d)=>update(d)};
 
 /* ===== 介面 ===== */
 optEls.forEach((b,i)=>b.addEventListener('click',()=>answer(i)));
