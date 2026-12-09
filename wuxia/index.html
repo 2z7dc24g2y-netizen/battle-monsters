@@ -253,7 +253,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <button class="btn" id="bStart">自由切磋（對電腦）</button>
         <button class="btn alt" id="bEdit">編輯自訂題庫</button>
         </details>
-        <div class="foot">每題 10 秒・作者：辛巴王</div>
+        <div class="foot">每題 20 秒・作者：辛巴王</div>
       </div>
     </div>
 
@@ -874,7 +874,7 @@ function statHTML(){return `小墨 Lv${SV.lv}（經驗 ${SV.exp}/${needExp(SV.lv
 function statTxt(){return (SV.fin&&SV.fin.done?`【墨俠】終章評等「${SV.fin.rank}」\n`:'')+`小墨 Lv${SV.lv}（經驗 ${SV.exp}/${needExp(SV.lv)}）・氣 ${maxHp()}・${ARM[SV.arm]}\n銀兩 ${SV.gold}・精鐵 ${SV.ore}・秘笈殘頁 ${SV.page}・招式 ${Object.keys(SV.cards).length}/76`}
 
 /* ===== 遊戲流程 ===== */
-const GS={vol:1,gid:0,mode:'menu',kind:'free',bank:'b350',num:10,qs:[],qi:0,streak:0,ok:0,ult:0,wrong:[],timer:10,lastTick:0,cur:null,cfg:null,exp:0,newCards:[],st:[0,0],lock:[0,0],hit1:0,loot:null,weapon:'sword',weapon2:'rand',back:'#home'};
+const GS={vol:1,gid:0,mode:'menu',kind:'free',bank:'b350',num:10,qs:[],qi:0,streak:0,ok:0,ult:0,wrong:[],timer:20,lastTick:0,cur:null,cfg:null,exp:0,newCards:[],st:[0,0],lock:[0,0],hit1:0,loot:null,weapon:'sword',weapon2:'rand',back:'#home'};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const optEls=[...document.querySelectorAll('.op')],duoEls=[...document.querySelectorAll('.duo button')];
 A.mhp=B.mhp=100;
@@ -910,7 +910,7 @@ function ask(){
   $('#q').textContent=q.q;$('#qtag').textContent=`第 ${GS.qi+1} 題`+(q.s?'　'+'★'.repeat(q.s):'')+(q.c&&CARD[q.c]?'　'+VSUBJ[CARD[q.c].v]:'');
   optEls.forEach((b,i)=>{b.textContent=q.o[ord[i]];b.className='op'+(duo?' show':'');b.disabled=duo});
   GS.lock=[0,0];duoEls.forEach(b=>{b.disabled=!duo;b.className=''});
-  $('#fb').textContent='';$('#fb').className='';GS.timer=10;GS.lastTick=10;GS.mode='ask';if(FIN.on&&GS.cfg&&GS.cfg.final)finAsk(q);hud()}
+  $('#fb').textContent='';$('#fb').className='';GS.timer=20;GS.lastTick=20;GS.mode='ask';if(FIN.on&&GS.cfg&&GS.cfg.final)finAsk(q);hud()}
 function answer(i){
   if(GS.mode!=='ask')return;au();
   if(GS.kind==='duo'){duoEnd(-1);return}
@@ -1056,7 +1056,7 @@ $('#sk').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 /* --- 橫向探索 --- */
 // 想換對白：直接改這裡的句子（可請 ChatGPT / Gemini 依每一卷改寫後貼回）
 const NPC_POOL={
- old:['寫錯的字擦掉了，可以再寫；想不起來的，才是真的消失。','每一式招式都藏著一個原理，先懂原理，再背名字。','塗白使最怕的，是你答對同一個概念兩次。','氣不夠的時候，先「護體」，再「運功」。','答題的時候別急，十秒夠你把選項看完一遍。','寶箱不會自己開，要答對才有。'],
+ old:['寫錯的字擦掉了，可以再寫；想不起來的，才是真的消失。','每一式招式都藏著一個原理，先懂原理，再背名字。','塗白使最怕的，是你答對同一個概念兩次。','氣不夠的時候，先「護體」，再「運功」。','答題的時候別急，二十秒夠你把選項看完一遍。','寶箱不會自己開，要答對才有。'],
  chi:['單位別忘了，差一個單位，整題白寫。','回氣丹我多帶了一顆，路上用。','鐵匠鋪的老闆說，武器升到「寶」級會發光。','連對三題就能出大招，先穩住前兩題。','銀兩不要花光，防具比武器更保命。']};
 const WK={on:0,x:0,vx:0,ph:0,keys:{l:0,r:0},near:null,ents:[],coins:[],act:-1,lim:0,talk:null,gate:0,ov:0,newGold:0};
 const SPX=420,X0=520;
@@ -1733,7 +1733,7 @@ function update(dt){
   else{const mid=(A.x+B.x)/2,dist=Math.abs(A.x-B.x),top=Math.min(A.y,B.y);
   const zt=Math.max(.5,Math.min(2.2,Math.min(H*.6/(150-top*.6),W/(dist+230))));
   cam.x+=(mid-cam.x)*Math.min(1,dt*3.5);cam.z+=(zt-cam.z)*Math.min(1,dt*2.5)}
-  if(GS.mode==='ask'){GS.timer-=dt;const t=Math.max(0,GS.timer);$('#tfill').style.transform=`scaleX(${t/10})`;$('#tnum').textContent=Math.ceil(t);
+  if(GS.mode==='ask'){GS.timer-=dt;const t=Math.max(0,GS.timer);$('#tfill').style.transform=`scaleX(${t/20})`;$('#tnum').textContent=Math.ceil(t);
     $('#tbar').classList.toggle('hurry',t<3.5);if(t<3&&Math.ceil(t)<GS.lastTick){GS.lastTick=Math.ceil(t);SFX.tick()}if(GS.timer<=0)answer(-1)}}
 let last=performance.now();
 let PAUSE=false;
