@@ -2445,7 +2445,7 @@ function renderLab(keepArena) {
 
   var any = me.hatchedCount > 0;
   $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
-    (any ? '<div class="row" data-pn="mates"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>挑戰同學</button><span class="small" id="a-online"></span></div>'
+    (any ? '<div class="row" data-pn="mates"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>理化獸 PK</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
     '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王' + bossTag() + '</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><div class="row" data-pn="gs"><button class="btn big" id="a-gs"' + (any ? '' : ' disabled') + '>🌀 Go shoot!</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
     '<div class="row" data-pn="wbook"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
@@ -2495,7 +2495,7 @@ function arenaPick(btn) {
   busy(btn, true, '讀取中');
   call('arenaInfo', S.auth).then(function (d) {
     S.battlesLeft = d.battlesLeft; DU.mates = d.mates;
-    openOv('<div class="ov-head"><h2>挑戰同學</h2><button class="x" aria-label="關閉">×</button></div><p class="small muted" style="margin:0" id="ap-note"></p><div class="pick" id="ap-list"></div>', 'wide');
+    openOv('<div class="ov-head"><h2>理化獸 PK</h2><button class="x" aria-label="關閉">×</button></div><p class="small muted" style="margin:0" id="ap-note"></p><div class="pick" id="ap-list"></div>', 'wide');
     arenaRows();
   }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
 }
@@ -2508,7 +2508,7 @@ function arenaRows() {
   box.innerHTML = list.length ? list.map(function (o) {
     var top = o.team.reduce(function (a, t) { return Math.max(a, t.lv); }, 0), g = isOn(o.seat);
     return '<div class="prow"><b class="num seatno">' + o.seat + '</b><div class="pinfo"><b>' + (live ? '<span class="dot' + (g ? ' on' : '') + '" title="' + (g ? '在線上' : '不在線上') + '"></span> ' : '') + o.seat + ' 號 ' + esc(o.name) + '</b><span class="small muted">' + (g ? '在線上・' : '') + o.team.length + ' 隻・最高 Lv' + top + '</span></div>' + teamIcons(o.team) +
-      (g ? (PANEL.on('gs') ? '<button class="btn sm" data-gspk="' + o.seat + '">🌀 Go shoot</button>' : '') + '<button class="btn sm orange" data-pk="' + o.seat + '">邀請 PK</button><button class="btn sm ghost" data-opp="' + o.seat + '">電腦代打</button>' : '<button class="btn sm" data-opp="' + o.seat + '">挑戰</button>') + '</div>';
+      (g ? '<button class="btn sm orange" data-pk="' + o.seat + '">邀請 PK</button><button class="btn sm ghost" data-opp="' + o.seat + '">電腦代打</button>' : '<button class="btn sm" data-opp="' + o.seat + '">挑戰</button>') + '</div>';
   }).join('') : '<p class="muted">班上還沒有其他同學的理化獸孵化。</p>';
   box.querySelectorAll('[data-opp]').forEach(function (b) { b.onclick = function () { startBattle({ kind: 'pvp', opp: Number(b.dataset.opp) }, b); }; });
   box.querySelectorAll('[data-gspk]').forEach(function (b) { b.onclick = function () { var s = Number(b.dataset.gspk), o = DU.mates.filter(function (x) { return x.seat === s; })[0]; closeOv(); gsPk(s, o ? o.name : ''); }; });
