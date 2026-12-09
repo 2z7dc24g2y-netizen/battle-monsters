@@ -247,11 +247,10 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <div class="lab">雙人對戰・橘方兵器</div>
         <div class="row" id="wp2C"><button class="chip" data-v="fist">拳</button><button class="chip" data-v="sword">劍</button><button class="chip" data-v="axe">斧</button><button class="chip" data-v="staff">棍</button><button class="chip" data-v="dao">刀</button><button class="chip on" data-v="rand">隨機</button></div>
         <div class="lab">題庫</div>
-        <div class="row" id="bankC"><button class="chip on" data-v="b350">自然科學島 2049 題</button><button class="chip" data-v="built">內建 30 題</button><button class="chip" data-v="custom" id="cChip">自訂題庫</button></div>
+        <div class="row" id="bankC"><button class="chip on" data-v="b350">自然科學島 2049 題</button></div>
         <div class="lab">題數</div>
         <div class="row" id="numC"><button class="chip on" data-v="10">10 題</button><button class="chip" data-v="20">20 題</button><button class="chip" data-v="0">全部</button></div>
         <button class="btn" id="bStart">自由切磋（對電腦）</button>
-        <button class="btn alt" id="bEdit">編輯自訂題庫</button>
         </details>
         <div class="foot">每題 20 秒・作者：辛巴王</div>
         <a class="btn alt" href="../" style="display:block;text-align:center;text-decoration:none;margin-top:8px">← 回對戰吧</a>
@@ -302,17 +301,6 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
       </div>
     </div>
 
-    <div class="ov" id="editor" hidden>
-      <div class="card">
-        <h1 style="font-size:32px">自訂題庫</h1>
-        <div class="help">一行一題，用 <code>|</code> 分隔：<code>題目|選項A|選項B|選項C|選項D|答案字母|解析(可省略)</code><br>選項順序在遊戲中會自動打亂。只存在這台裝置的瀏覽器。</div>
-        <textarea id="ta" spellcheck="false" placeholder="水的密度約為？|1 g/cm³|10 g/cm³|0.1 g/cm³|100 g/cm³|A|4°C 時約 1 g/cm³"></textarea>
-        <div class="help" id="taMsg"></div>
-        <button class="btn" id="bSave">儲存</button>
-        <button class="btn alt" id="bSample">放入內建題目當範本</button>
-        <button class="btn alt" id="bClose">返回</button>
-      </div>
-    </div>
 
     <div class="ov" id="end" hidden>
       <div class="card">
@@ -353,44 +341,6 @@ const cv=$('#cv'),ctx=cv.getContext('2d');
 let W=300,H=300,DPR=1;
 let US=1;function resize(){const r=cv.getBoundingClientRect();US=Math.max(1,Math.min(1.7,Math.min(r.width,r.height*.62)/400));DPR=Math.min(2,devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
-
-/* ===== 題庫（內建國中理化範例） ===== */
-const BUILT=[
-['水在 4°C 時的密度約為多少？','1 g/cm³','10 g/cm³','0.1 g/cm³','100 g/cm³','水的密度約 1 g/cm³'],
-['質量 60 g、體積 20 cm³ 的物體，密度為？','3 g/cm³','1200 g/cm³','0.33 g/cm³','40 g/cm³','密度＝質量÷體積＝60÷20'],
-['汽車 2 小時行駛 120 公里，平均速率為？','60 km/h','240 km/h','120 km/h','30 km/h','速率＝距離÷時間'],
-['一大氣壓下，純水的沸點是？','100°C','0°C','50°C','373°C','373 是絕對溫度 K'],
-['下列何者是化學變化？','鐵生鏽','冰熔化','酒精揮發','糖溶於水','生鏽產生新物質（氧化鐵）'],
-['藍色石蕊試紙遇到酸性溶液會變成？','紅色','藍色不變','綠色','黃色','酸使藍色石蕊變紅'],
-['25°C 時 pH＝3 的水溶液屬於？','酸性','鹼性','中性','無法判斷','pH＜7 為酸性'],
-['原子中帶負電的粒子是？','電子','質子','中子','原子核','質子帶正電、中子不帶電'],
-['「作用力與反作用力」屬於牛頓第幾運動定律？','第三定律','第一定律','第二定律','萬有引力定律','第三定律：大小相等、方向相反'],
-['不受外力時，靜者恆靜、動者做等速度運動，這是？','慣性定律','作用力與反作用力','F＝ma','能量守恆','牛頓第一定律＝慣性定律'],
-['10 N 的力使物體沿力方向移動 3 m，作功多少？','30 J','3.3 J','13 J','7 J','W＝F×S＝10×3'],
-['5 Ω 電阻兩端電壓 10 V，通過電流為？','2 A','50 A','0.5 A','15 A','I＝V÷R＝10÷5'],
-['光在下列哪一種介質中傳播最快？','真空','水','玻璃','鑽石','光在真空中速率最大'],
-['凸透鏡對平行光具有什麼作用？','會聚','發散','全部反射','完全不偏折','凸透鏡又稱會聚透鏡'],
-['聲音無法在下列何者中傳播？','真空','空氣','水','鋼鐵','聲音傳播需要介質'],
-['熱的傳播方式中，不需要介質的是？','輻射','傳導','對流','三種都需要','太陽的熱靠輻射傳到地球'],
-['一大氣壓約可支撐多高的水銀柱？','76 cm','7.6 cm','760 cm','10 cm','托里切利實驗：76 cmHg'],
-['下列何者是純物質？','蒸餾水','空氣','海水','汽水','其餘皆為混合物'],
-['地表上質量 1 kg 的物體，重量約為？','9.8 N','1 N','98 N','0.1 N','1 kgw ≈ 9.8 N'],
-['槓桿平衡時，施力 × 施力臂 ＝？','抗力 × 抗力臂','抗力 ÷ 抗力臂','施力 × 抗力臂','抗力 + 抗力臂','槓桿原理'],
-['酸和鹼反應生成鹽和水，稱為？','酸鹼中和','氧化','還原','電解','中和反應會放熱'],
-['能使澄清石灰水變混濁的氣體是？','二氧化碳','氧氣','氫氣','氮氣','生成碳酸鈣沉澱'],
-['下列金屬中，活性最大的是？','鉀','鐵','銅','金','活性：鉀＞鐵＞銅＞金'],
-['攝氏溫標的 0°C 是指一大氣壓下純水的？','凝固點','沸點','三相點','密度最大時','冰點＝凝固點'],
-['加速度的 SI 單位是？','m/s²','m/s','N','J','速度變化量÷時間'],
-['測量電路中的電流，安培計應如何連接？','與待測電路串聯','與待測電路並聯','串並聯都可以','不需接入電路','伏特計才是並聯'],
-['兩個磁鐵的同名極靠近時會？','互相排斥','互相吸引','沒有作用','先吸後斥','同極相斥、異極相吸'],
-['物體由靜止自由落下（g＝10 m/s²），第 2 秒末速度為？','20 m/s','10 m/s','5 m/s','40 m/s','v＝gt＝10×2'],
-['電燈發光時，主要的能量轉換是？','電能→光能與熱能','光能→電能','化學能→電能','動能→電能','燈泡也會發熱'],
-['浸在液體中的物體所受浮力，等於它排開液體的？','重量','體積','密度','面積','阿基米德原理']
-].map(r=>({q:r[0],o:[r[1],r[2],r[3],r[4]],a:0,ex:r[5]}));
-let CUSTOM=[];
-try{CUSTOM=JSON.parse(localStorage.getItem('zswl_bank')||'[]')}catch(e){CUSTOM=[]}
-function parseBank(txt){const out=[],bad=[];txt.split(/\n/).forEach((ln,i)=>{ln=ln.trim();if(!ln)return;const p=ln.split(/[|｜]/).map(s=>s.trim());const ai='ABCD'.indexOf((p[5]||'').toUpperCase());if(p.length<6||ai<0||p.slice(0,5).some(s=>!s)){bad.push(i+1);return}out.push({q:p[0],o:p.slice(1,5),a:ai,ex:p[6]||''})});return{out,bad}}
-function toText(b){return b.map(x=>[x.q,...x.o,'ABCD'[x.a],x.ex||''].join('|')).join('\n')}
 
 /* ===== 音效 ===== */
 let AC=null;
@@ -835,7 +785,7 @@ function direct(dt){
 function cloneXY(F,c,q){const T=F.cloneT||F;return c.mir?[2*T.x-q[0],q[1]+(c.dy||0)]:[q[0]+(c.dx||0)*F.f,q[1]+(c.dy||0)]}
 
 /* ===== 秘笈傳奇：自然科學島題庫與 76 式招式 ===== */
-const BANK350=ISLE.map(r=>({c:r[0],s:r[1],q:r[2],o:r[3],a:r[4],ex:r[5]}));
+const BANK=ISLE.map(r=>({c:r[0],s:r[1],q:r[2],o:r[3],a:r[4],ex:r[5]}));
 const CARD={"科學方法：變因控制與資料判讀":{"v":1,"m":"一指禪・單變因","p":"一次只改變一個變因，其餘保持相同"},"氣壓、天氣圖與風向":{"v":8,"m":"風捲殘雲","p":"風由高壓吹向低壓"},"反應速率的影響因素":{"v":4,"m":"星火燎原","p":"濃度、溫度、表面積、催化劑"},"氧化與還原（含電池、電解）":{"v":4,"m":"奪電換魄","p":"失去電子被氧化，得到電子被還原"},"血液循環、心臟與血液":{"v":2,"m":"大小周天","p":"體循環與肺循環，經過肺後含氧量增加"},"月相（含日月食）":{"v":7,"m":"月華劍法","p":"亮面永遠朝向太陽"},"密度與測量計算":{"v":1,"m":"鴻毛泰山","p":"密度＝質量÷體積"},"遺傳：顯隱性與基因型推論":{"v":3,"m":"陰陽配對手","p":"Aa×Aa，顯性與隱性比例 3:1"},"直線運動：位移、速度與 v-t 圖":{"v":5,"m":"風馳電掣步","p":"v-t 圖下的面積＝位移"},"細胞構造與胞器":{"v":2,"m":"胞器百穴功","p":"細胞核、粒線體、葉綠體各司其職"},"光合作用與呼吸作用":{"v":2,"m":"吐納雙修","p":"光合吸二氧化碳放氧，呼吸吸氧放二氧化碳"},"有機化合物：烴、醇、酸、酯與聚合物":{"v":4,"m":"連環鎖鏈","p":"碳原子相連成鏈"},"生物分類與學名":{"v":3,"m":"七重天梯","p":"界門綱目科屬種，種最基本"},"化學計量：莫耳、原子不滅、方程式平衡":{"v":4,"m":"不滅金身","p":"反應前後原子數不變"},"牛頓運動定律與合力":{"v":5,"m":"借力打力","p":"作用力與反作用力，大小相等方向相反"},"地層相對年代與化石":{"v":7,"m":"疊嶂千層掌","p":"地層下老上新"},"地震：震度、規模與斷層":{"v":7,"m":"地動山搖","p":"規模只有一個，震度各地不同"},"太陽運行：晝夜、季節、直射與竿影":{"v":7,"m":"日晷追影","p":"正午竿影最短"},"pH 值、指示劑與酸鹼中和":{"v":4,"m":"中和化勁","p":"酸＋鹼→鹽＋水"},"實驗器材使用與測量":{"v":1,"m":"凹面神眼","p":"視線與量筒凹液面最低處齊平"},"原子結構與離子":{"v":4,"m":"三才歸元","p":"失去電子成為正離子"},"三態變化、熔點與沸點":{"v":4,"m":"三態變身","p":"純物質熔化時溫度不變"},"板塊構造與地球內部":{"v":7,"m":"移山倒海功","p":"板塊擠壓，密度大的隱沒"},"電解（電解水、電解溶液）與電鍍":{"v":4,"m":"雷劈水解","p":"電解水：氫氣與氧氣體積比約 2:1"},"環境議題：溫室效應、能源、汙染與生物多樣性":{"v":8,"m":"護境心法","p":"溫室氣體使地表增溫"},"季風、鋒面與氣團":{"v":8,"m":"冷暖交鋒","p":"冷暖氣團交會形成鋒面"},"電流的磁效應與電磁感應":{"v":6,"m":"電磁輪轉","p":"磁場變化才會產生感應電流"},"酵素":{"v":2,"m":"鎖鑰擒拿","p":"形狀吻合才作用，溫度過高會失效"},"功與能量：位能、動能、力學能守恆":{"v":5,"m":"居高斬","p":"位能化為動能，力學能守恆"},"溶解度與濃度":{"v":4,"m":"溶金化玉","p":"溶不下即飽和，多數固體水溫高溶得多"},"神經系統與反射":{"v":2,"m":"電光火石","p":"反射不經大腦，由脊髓直接指揮"},"浮力":{"v":1,"m":"水上漂","p":"浮力＝排開液體的重量"},"地表作用：風化、侵蝕與沉積":{"v":7,"m":"水滴石穿勁","p":"流水侵蝕、搬運、沉積，日積月累改變地表"},"莖的構造與維管束運輸":{"v":2,"m":"通天導管功","p":"木質部送水，韌皮部送養分"},"電路：串聯、並聯與電阻":{"v":6,"m":"串並連環陣","p":"串聯電流相同，並聯電壓相同"},"潮汐":{"v":7,"m":"潮起潮落掌","p":"月球與太陽引力造成漲退潮"},"有性／無性生殖、花與授粉":{"v":3,"m":"生生不息訣","p":"有性生殖有變異，無性生殖複製親代"},"顯微鏡與尺度":{"v":1,"m":"洞幽察微術","p":"放大倍率＝目鏡×物鏡"},"細胞分裂、減數分裂與染色體":{"v":2,"m":"一分為二指","p":"有絲分裂維持染色體數，減數分裂減半"},"力矩、槓桿與簡單機械":{"v":5,"m":"四兩撥千斤","p":"力矩＝力×力臂，順逆力矩相等則平衡"},"太陽系、恆星與宇宙":{"v":7,"m":"星羅棋布陣","p":"行星繞恆星運行，恆星自己發光"},"聲音的三要素與頻率":{"v":6,"m":"天籟破音功","p":"響度看振幅，音調看頻率"},"比熱與熱量計算":{"v":5,"m":"冷熱調和功","p":"熱量＝質量×比熱×溫度變化"},"電解質與沉澱反應":{"v":4,"m":"離合聚散手","p":"離子相遇生成沉澱"},"食物鏈、能量塔與生物放大":{"v":3,"m":"弱肉強食陣","p":"能量逐級遞減，有害物質生物放大"},"電功率與電能":{"v":6,"m":"電掣雷鳴勁","p":"功率＝電壓×電流，電能＝功率×時間"},"壓力：液體壓力與大氣壓力":{"v":5,"m":"沉水千鈞壓","p":"壓力＝力÷面積，液壓隨深度增加"},"大氣的組成與分層":{"v":8,"m":"九重雲霄步","p":"對流層天氣變化，臭氧層在平流層"},"族群與生態系":{"v":3,"m":"萬物共生陣","p":"生產者、消費者、分解者"},"排泄與尿素（肝、腎）":{"v":2,"m":"去蕪存菁法","p":"肝製造尿素，腎過濾成尿"},"波的性質、波速與週期":{"v":6,"m":"波濤萬頃功","p":"波速＝頻率×波長"},"吸熱與放熱（反應與相變）":{"v":4,"m":"吞吐烈焰訣","p":"吸熱溫度降，放熱溫度升"},"生物間交互作用":{"v":3,"m":"共生競爭拳","p":"競爭、捕食、共生、寄生"},"天擇與演化":{"v":3,"m":"適者生存劍","p":"適應環境者留下後代"},"內分泌與植物的感應":{"v":2,"m":"激素傳令術","p":"激素經血液傳訊，植物向光向地"},"光的直進與反射":{"v":6,"m":"光影無蹤步","p":"入射角等於反射角"},"物質分類與混合物分離":{"v":1,"m":"分門別類手","p":"純物質與混合物，用過濾、蒸餾分離"},"摩擦力":{"v":5,"m":"粗糙止滑功","p":"摩擦力與接觸面粗糙度及正向力有關"},"氣體的製備與性質":{"v":4,"m":"煉氣吐息術","p":"氧氣、二氧化碳的製備與檢驗"},"血糖與體溫恆定":{"v":2,"m":"穩如泰山心法","p":"恆定靠負回饋調節"},"蒸散作用":{"v":2,"m":"吐霧凝露功","p":"水分由氣孔散失，拉動水分上升"},"週期表與元素":{"v":4,"m":"元素排班陣","p":"同族元素化學性質相似"},"靜電":{"v":6,"m":"摩擦起電掌","p":"同性相斥、異性相吸"},"消化與營養素":{"v":2,"m":"五穀化氣訣","p":"酵素分解養分，小腸吸收"},"物理／化學變化與性質":{"v":4,"m":"脫胎換骨變","p":"化學變化會產生新物質"},"萬有引力與圓周運動":{"v":5,"m":"天地引力勁","p":"質量越大、距離越近，引力越大"},"擴散與滲透":{"v":2,"m":"浸潤無聲功","p":"分子由高濃度往低濃度移動"},"用電安全":{"v":6,"m":"保命斷電訣","p":"保險絲與接地防止過載與觸電"},"色光與物體顏色":{"v":6,"m":"七彩霓裳劍","p":"紅綠藍三原色光混合成白光"},"透鏡成像":{"v":6,"m":"水晶幻影鏡","p":"凸透鏡可成實像或虛像"},"熱的傳播與溫度測量":{"v":5,"m":"暖流三式","p":"傳導、對流、輻射"},"彈簧與虎克定律":{"v":5,"m":"彈指回春勁","p":"彈力與伸長量成正比"},"呼吸運動":{"v":2,"m":"氣沉丹田法","p":"橫膈下降、胸腔變大才能吸氣"},"天氣資料判讀":{"v":8,"m":"觀雲識雨眼","p":"看氣壓、溫度、雨量變化"},"化學平衡":{"v":4,"m":"動靜如一勢","p":"正逆反應速率相等"},"實驗安全與危險標示":{"v":1,"m":"防身護法訣","p":"看懂危險標示、戴護目鏡"}};
 const VN=['','一','二','三','四','五','六','七','八'];
 /* ===== 存檔：練功、尋寶、兵器防具、秘笈 ===== */
@@ -888,8 +838,8 @@ function vsIntro(cfg){if(!cfg.boss)return;const fin=cfg.final||cfg.fin2,im=fin?C
 function startBattle(cfg){
   vsIntro(cfg);GS.cfg=cfg;GS.kind=cfg.kind;const K=cfg.kind,rpg=K!=='free'&&K!=='duo';
   if(cfg.qs)GS.qs=cfg.qs.slice();
-  else if(!rpg){const src=GS.bank==='custom'&&CUSTOM.length?CUSTOM:GS.bank==='built'?BUILT:BANK350;GS.qs=shuf(src.slice());if(GS.num)GS.qs=GS.qs.slice(0,GS.num)}
-  else{const vs=cfg.vols||[GS.vol],pool=BANK350.filter(q=>vs.includes(CARD[q.c].v)),pri=q=>(SV.grey[q.c]?2:SV.cards[q.c]?0:1)+Math.random()*1.3+(cfg.boss&&q.s===3?.8:0);
+  else if(!rpg){GS.qs=shuf(BANK.slice());if(GS.num)GS.qs=GS.qs.slice(0,GS.num)}
+  else{const vs=cfg.vols||[GS.vol],pool=BANK.filter(q=>vs.includes(CARD[q.c].v)),pri=q=>(SV.grey[q.c]?2:SV.cards[q.c]?0:1)+Math.random()*1.3+(cfg.boss&&q.s===3?.8:0);
    GS.qs=pool.map(q=>[pri(q),q]).sort((a,b)=>b[0]-a[0]).map(r=>r[1]).slice(0,cfg.n||10);shuf(GS.qs)}
   if(GS.mode==='walk')WK.x=A.x;
   if(WK.on){DIR.s=null;DIR.pending=null;A.x=-70;B.x=70;A.f=1;B.f=-1;A.y=B.y=0;A.vis=B.vis=1;A.tp=P({});B.tp=P({});cam.x=0;$('#app').classList.remove('walkM','worldM');$('#tk').hidden=true}
@@ -1297,7 +1247,7 @@ function renderBook(){const xb=$('#bXf');xb.innerHTML='';addLine(xb,`秘笈殘�
     const got=SV.xf.includes(x.id),nxt=i===SV.xf.length;const b=document.createElement('button');b.className='mini';b.textContent=got?'已參悟':nxt?'參悟':'未解鎖';b.disabled=got||!nxt||SV.page<3;
     b.onclick=()=>{SV.page-=3;SV.xf.push(x.id);save();renderBook()};d.appendChild(b);xb.appendChild(d)});
   const n=Object.keys(SV.cards).length;$('#bCnt').textContent=`武功圖鑑 ${n}/76（第一卷 4 式可解鎖；★★、★ 共 44 式待題庫補齊）`;
-  const g=$('#bGrid');g.innerHTML='';for(const id in CARD){const c=CARD[id],got=SV.cards[id],st=BANK350.find(q=>q.c===id).s,d=document.createElement('div');d.className='kc'+(got?(SV.grey[id]?' grey':''):' lock');
+  const g=$('#bGrid');g.innerHTML='';for(const id in CARD){const c=CARD[id],got=SV.cards[id],st=BANK.find(q=>q.c===id).s,d=document.createElement('div');d.className='kc'+(got?(SV.grey[id]?' grey':''):' lock');
     const b=document.createElement('b');b.textContent=got?c.m:'？？？';const s=document.createElement('div');s.textContent=`第${VN[c.v]}卷・${'★'.repeat(st)}・${id}`;d.append(b,s);
     if(got){const p=document.createElement('small');p.textContent=c.p;d.appendChild(p)}g.appendChild(d)}}
 
@@ -1504,7 +1454,7 @@ function render(rdt){
  * 白拭（擦拭魔君）是老筆的師弟，原本替學生擦掉錯字讓人重寫，後來想把所有字都擦掉。
  * 第一式用「你答錯過、還沒寫回來的題」，第二式八卷各一題（答對就把那一卷的墨色寫回來），
  * 第三式第一題是「你錯最多次的那一題」。錯題紀錄存在 SV.miss（題號→錯幾次），答對就移除。 */
-const QIX=new Map(BANK350.map((q,i)=>[q,i]));
+const QIX=new Map(BANK.map((q,i)=>[q,i]));
 SV.miss=SV.miss||{};SV.fin=SV.fin||{};
 const BG9=new Image();BG9.onload=()=>{BG9.ok=1};BG9.src='bg/bg9.jpg';
 const FIN={on:0,ph:0,bgv:0,wa:0,waT:0,rest:{},mus:'final',ok:0,n:0,rew:0,used:new Set(),mset:new Set(),top:null};
@@ -1516,18 +1466,18 @@ const TAUNT=[null,['又錯了。','這題，你以前也錯過。','擦掉吧，
  ['這一卷，歸我了。','八卷又白了一頁。','你的墨，不夠用。','記不起來，就等於沒學過。'],
  ['這一筆，你寫不出來。','還是錯。','放下筆吧。','錯題，就是你的極限。']];
 const missN=q=>{const i=QIX.get(q);return i==null?0:SV.miss[i]||0};
-function missList(){return Object.keys(SV.miss).map(Number).filter(i=>BANK350[i]&&SV.miss[i]>0).sort((a,b)=>SV.miss[b]-SV.miss[a]).map(i=>BANK350[i])}
+function missList(){return Object.keys(SV.miss).map(Number).filter(i=>BANK[i]&&SV.miss[i]>0).sort((a,b)=>SV.miss[b]-SV.miss[a]).map(i=>BANK[i])}
 function takeQs(list,n){const out=[];for(const q of list){if(out.length>=n)break;if(FIN.used.has(q))continue;FIN.used.add(q);out.push(q)}return out}
 const volOf=q=>CARD[q.c]?CARD[q.c].v:0;
 function finQs(ph){
   if(ph===1){const m=takeQs(missList(),8);m.forEach(q=>FIN.mset.add(q));
-    const g=takeQs(shuf(BANK350.filter(q=>SV.grey[q.c])),8-m.length);g.forEach(q=>FIN.mset.add(q));
-    return shuf(m.concat(g,takeQs(shuf(BANK350.filter(q=>q.s===3)),8-m.length-g.length)))}
-  if(ph===2){const out=[];for(let v=1;v<=8;v++){const ml=missList().filter(q=>volOf(q)===v);let q=takeQs(ml,1)[0];if(q)FIN.mset.add(q);else q=takeQs(shuf(BANK350.filter(x=>volOf(x)===v&&(x.s||2)>=2)),1)[0];if(q)out.push(q)}return out}
+    const g=takeQs(shuf(BANK.filter(q=>SV.grey[q.c])),8-m.length);g.forEach(q=>FIN.mset.add(q));
+    return shuf(m.concat(g,takeQs(shuf(BANK.filter(q=>q.s===3)),8-m.length-g.length)))}
+  if(ph===2){const out=[];for(let v=1;v<=8;v++){const ml=missList().filter(q=>volOf(q)===v);let q=takeQs(ml,1)[0];if(q)FIN.mset.add(q);else q=takeQs(shuf(BANK.filter(x=>volOf(x)===v&&(x.s||2)>=2)),1)[0];if(q)out.push(q)}return out}
   const t=FIN.top;if(t){FIN.used.add(t);if(missN(t))FIN.mset.add(t)}
-  return (t?[t]:[]).concat(takeQs(shuf(BANK350.filter(q=>q.s===3)),t?5:6))}
-function finMore(n){let L=shuf(BANK350.filter(q=>(q.s||2)>=2&&!FIN.used.has(q)));if(L.length<n){FIN.used.clear();L=shuf(BANK350.slice())}return takeQs(L,n)}
-function finTop(){const m=missList().filter(q=>!FIN.used.has(q));FIN.top=m[0]||shuf(BANK350.filter(q=>q.s===3&&!FIN.used.has(q)))[0]||null;return FIN.top}
+  return (t?[t]:[]).concat(takeQs(shuf(BANK.filter(q=>q.s===3)),t?5:6))}
+function finMore(n){let L=shuf(BANK.filter(q=>(q.s||2)>=2&&!FIN.used.has(q)));if(L.length<n){FIN.used.clear();L=shuf(BANK.slice())}return takeQs(L,n)}
+function finTop(){const m=missList().filter(q=>!FIN.used.has(q));FIN.top=m[0]||shuf(BANK.filter(q=>q.s===3&&!FIN.used.has(q)))[0]||null;return FIN.top}
 const finMu=()=>(1+.1*(SV.wl[SV.weapon]||0))*(1+.04*(SV.lv-1));
 function finStart(ph){
   FIN.on=1;FIN.ph=ph;GS.vol=8;FIN.mus='final';
@@ -1563,7 +1513,7 @@ function finEnding(){const r=finRank();SV.fin.last=r;if(!SV.fin.rank||RANKN[r]>R
   cine(scEnd(r),()=>credits())}
 function finGate(){au();WK.keys.l=WK.keys.r=0;for(const k in WD.keys)WD.keys[k]=0;WD.jon=0;WD.jx=WD.jy=0;
   if(SV.fin.done)cine(scAfter());else if(SV.fin.tried||(SV.fin.ph||1)>1)cine(scResume(SV.fin.ph||1));else cine(scGate(),()=>finStart(1))}
-function finSpar(){const mu=finMu();GS.vol=8;FIN.on=0;let qs=missList().slice(0,10);if(qs.length<10)qs=qs.concat(shuf(BANK350.filter(q=>q.s===3&&!qs.includes(q))).slice(0,10-qs.length));
+function finSpar(){const mu=finMu();GS.vol=8;FIN.on=0;let qs=missList().slice(0,10);if(qs.length<10)qs=qs.concat(shuf(BANK.filter(q=>q.s===3&&!qs.includes(q))).slice(0,10-qs.length));
   startBattle({kind:'fight',fin2:1,id:'bsz',nm:'白拭・錯題修行',wa:SV.weapon,wb:'fist',col:'#8a8a8a',shade:'#4a4a4a',hp:Math.round(110*mu),atk:Math.max(6,Math.round(maxHp()*.1)),rate:.6,boss:1,qs,open:'錯題修行！',ult:'一筆勾銷・錯題重寫',vsN:'白拭',vsT:'錯題修行'})}
 
 /* --- 劇本 --- */
@@ -1741,7 +1691,7 @@ let PAUSE=false;
 function frame(ts){const rdt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;if(!PAUSE)update(rdt);FX.shake*=Math.exp(-rdt*10);render(rdt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 if(location.hash==='#dbg')window.__fin={FIN,finStart,finGate,finEnd,finEnding,finSpar,cine,cSkip,credits,scGate,scMid1,scMid2,scEnd,scAfter,missList};
-if(location.hash==='#dbg')window.__z={BANK350,CARD,SV,startWalk,openPre,SFX,au,BM,bmCur:()=>bmCur,talk,rlBeats,play,WD,WK,A,B,PS,P,R,FX,GS,DIR,SPAR,strike,ryuA,ryuB,ryuC,pause:v=>PAUSE=v,adv:(n)=>{for(let i=0;i<n;i++)update(1/60);render(1/60)},run:(nm,X,Y)=>{DIR.s=null;DIR.pending=null;GS.mode='over';A.hp=B.hp=100;const x=X||A,y=Y||B;play(SPAR[nm](),x,y);DIR.s.spar=1;DIR.s.slow=Math.max(.95,Math.min(1.25,2900/DIR.s.beats.reduce((a,b)=>a+b.d,0)))},play:(b,X,Y)=>{DIR.s=null;GS.mode='over';play(b,X,Y,null,true)},render:()=>render(1/60),update:(d)=>update(d)};
+if(location.hash==='#dbg')window.__z={BANK,CARD,SV,startWalk,openPre,SFX,au,BM,bmCur:()=>bmCur,talk,rlBeats,play,WD,WK,A,B,PS,P,R,FX,GS,DIR,SPAR,strike,ryuA,ryuB,ryuC,pause:v=>PAUSE=v,adv:(n)=>{for(let i=0;i<n;i++)update(1/60);render(1/60)},run:(nm,X,Y)=>{DIR.s=null;DIR.pending=null;GS.mode='over';A.hp=B.hp=100;const x=X||A,y=Y||B;play(SPAR[nm](),x,y);DIR.s.spar=1;DIR.s.slow=Math.max(.95,Math.min(1.25,2900/DIR.s.beats.reduce((a,b)=>a+b.d,0)))},play:(b,X,Y)=>{DIR.s=null;GS.mode='over';play(b,X,Y,null,true)},render:()=>render(1/60),update:(d)=>update(d)};
 
 /* ===== 介面 ===== */
 optEls.forEach((b,i)=>b.addEventListener('click',()=>answer(i)));
@@ -1750,21 +1700,15 @@ addEventListener('keydown',e=>{if(GS.mode!=='ask')return;const k=e.key.toLowerCa
   if(GS.kind==='duo'){const p='1234'.indexOf(k),o='7890'.indexOf(k);if(p>=0)duoPress(0,p);else if(o>=0)duoPress(1,o);return}
   const i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);if(i>=0)answer(i)});
 function chips(id,fn){const g=$(id);g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;for(const x of g.children)x.classList.remove('on');c.classList.add('on');fn(c.dataset.v)})}
-chips('#bankC',v=>GS.bank=v);chips('#wpC',v=>GS.weapon=v);chips('#wp2C',v=>GS.weapon2=v);chips('#numC',v=>GS.num=+v);
-function refreshChip(){$('#cChip').textContent=`自訂題庫（${CUSTOM.length} 題）`}refreshChip();
+chips('#wpC',v=>GS.weapon=v);chips('#wp2C',v=>GS.weapon2=v);chips('#numC',v=>GS.num=+v);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&g.dataset.go==='#map'&&WK.on&&(GS.mode==='walk'||GS.mode==='world')){au();show(null);return}
   if(g){au();const cur=[...document.querySelectorAll('.ov')].find(o=>!o.hidden);if(g.dataset.go==='#smith'||g.dataset.go==='#book')GS.back=cur?'#'+cur.id:'#home';show(g.dataset.go)}
   const bk=e.target.closest('[data-back]');if(bk){if(GS.back==='@w'){GS.back='';show(null)}else show(GS.back||'#home')}});
 $('#bStory').onclick=()=>{au();startWorld()};
 $('#bTrain').onclick=$('#bTrain2').onclick=()=>{au();startTrain()};
-$('#bDuo').onclick=()=>{au();if(GS.bank==='custom'&&!CUSTOM.length)GS.bank='b350';startDuo()};
+$('#bDuo').onclick=()=>{au();startDuo()};
 $('#bGo').onclick=()=>{au();goNode()};
-$('#bStart').onclick=()=>{au();if(GS.bank==='custom'&&!CUSTOM.length){$('#bEdit').click();$('#taMsg').textContent='自訂題庫還是空的，先貼上題目再儲存。';return}startGame()};
-$('#bEdit').onclick=()=>{$('#ta').value=toText(CUSTOM);$('#taMsg').textContent='';show('#editor')};
-$('#bClose').onclick=()=>show('#home');
-$('#bSample').onclick=()=>{$('#ta').value=toText(BUILT);$('#taMsg').textContent='已放入 30 題內建題目，可以修改後儲存。'};
-$('#bSave').onclick=()=>{const{out,bad}=parseBank($('#ta').value);CUSTOM=out;try{localStorage.setItem('zswl_bank',JSON.stringify(out))}catch(e){}refreshChip();
-  $('#taMsg').textContent=`已儲存 ${out.length} 題`+(bad.length?`；第 ${bad.slice(0,8).join('、')} 行格式不對，已略過`:'。')};
+$('#bStart').onclick=()=>{au();startGame()};
 $('#bAgain').onclick=()=>startBattle(GS.cfg);
 $('#cine').addEventListener('click',e=>{if(e.target.closest('button'))return;au();cNext()});
 $('#cSkip').onclick=e=>{e.stopPropagation();au();cSkip()};
