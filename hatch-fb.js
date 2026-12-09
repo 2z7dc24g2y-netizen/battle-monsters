@@ -14,7 +14,7 @@ var GAME = {
   BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
   LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
   CC_PER_DAY: null,     // 色塊對決：每天場數上限（null = 不限）
-  BOSS_PER_DAY: null,   // 單機挑戰理化大魔王：每天場數上限（null = 不限）
+  BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每天場數上限（null = 不限）；開放時間見 config.js 的 BOSS_OPEN_AT
   BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）
   BOSS_LOSE: { easy: 5, norm: 5, hard: 10 },
   XP_WIN: 15,
@@ -503,6 +503,8 @@ var API = {
   bossGo: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
     if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
+    var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0;
+    if (bo && Date.now() < bo && p.g !== 'cc' && p.g !== 'gs') { var bt = new Date(bo + 288e5); fail_('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' ' + bt.getUTCHours() + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，到時候再來吧！'); }
     if (gLeft_(S, st, p.g) === 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
     var g = gKey_(p.g), diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x[g] && x[g].d === today ? x[g] : { d: today, n: 0 };
     b.n = (Number(b.n) || 0) + 1; x[g] = b;
