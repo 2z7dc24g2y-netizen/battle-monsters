@@ -241,6 +241,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <div class="stat2" id="hStat"></div>
         <button class="btn" id="bStory">闖關・秘笈八卷</button>
         <div class="grid2"><button class="btn alt" id="bTrain">練功房</button><button class="btn alt" data-go="#smith">鐵匠鋪</button><button class="btn alt" data-go="#book">武功秘笈</button><button class="btn alt" id="bDuo">雙人對戰</button></div>
+        <div class="help" id="cloud"></div>
         <details class="more"><summary>存檔碼（換手機搬進度）</summary>
         <div class="help">進度只存在這支手機的瀏覽器。要換手機：先在舊手機按「產生存檔碼」複製，再到新手機貼上、按「讀取」。</div>
         <textarea id="svCode" rows="3" style="width:100%;font-size:12px" placeholder="存檔碼"></textarea>
@@ -338,6 +339,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
     <div id="cred" hidden><div id="crRoll"></div><button id="crSkip">跳過 ▸▸</button><div id="crEnd" hidden><div class="card"><div class="badge">墨俠</div><h2>全劇終</h2><p class="sub">紙上武林・秘笈傳奇　感謝遊玩</p><p class="help" style="text-align:center">終章打完之後，江湖東北角的萬卷樓還能找白拭做「錯題修行」，把錯題本上剩下的題目一題一題寫回來。</p><button class="btn" id="crW">回到江湖</button><button class="btn alt" id="crH">回首頁</button></div></div></div>
 </div>
 
+<script>window.SCI_PAGE='hatch'</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=18"></script><script src="../sync.js?v=2026121001"></script>
 <script src="q/isle.js?v=2"></script>
 <script>
 {
@@ -797,11 +799,19 @@ const VN=['','一','二','三','四','五','六','七','八'];
 const C=new Fig('老筆','#7d786c','#3a3833','fist',170,1),D=new Fig('阿尺','#9a7b3a','#4a3a18','staff',0,-1);D.setW('staff');
 const FS=()=>GS.mode==='walk'?[A,B,C,D]:[A,B];
 const SV0=()=>({lv:1,exp:0,gold:0,ore:0,page:0,xf:[],wl:{fist:0,sword:0,axe:0,staff:0,dao:0},arm:0,weapon:'sword',cards:{},grey:{},clear:{},items:{pill:1}});
-let SV;try{SV=Object.assign(SV0(),JSON.parse(localStorage.getItem('zswl_rpg')||'{}'))}catch(e){SV=SV0()}
+const SVK='sciIsles.wuxia';let SV;try{SV=Object.assign(SV0(),JSON.parse(localStorage.getItem(SVK)||localStorage.getItem('zswl_rpg')||'{}'))}catch(e){SV=SV0()}
 for(const k of['cards','grey'])for(const c in SV[k])if(!CARD[c])delete SV[k][c];SV.clear=SV.clear||{};SV.hpb=SV.hpb||0;SV.xd=SV.xd||0;SV.bond=Object.assign({chi:0,liu:0,shi:0},SV.bond||{});SV.stone=SV.stone||0;SV.charm=SV.charm||0;SV.maps=SV.maps||0;SV.items=SV.items||{pill:1};
 $('#svOut').onclick=()=>{const t=$('#svCode');t.value='ZW1'+btoa(unescape(encodeURIComponent(JSON.stringify(SV))));t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}banner('存檔碼已產生')};
-$('#svIn').onclick=()=>{const v=$('#svCode').value.trim();try{if(v.slice(0,3)!=='ZW1')throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(3)))));if(!o||typeof o.lv!=='number')throw 0;if(!confirm('會覆蓋這支手機目前的進度，確定？'))return;localStorage.setItem('zswl_rpg',JSON.stringify(o));location.reload()}catch(e){banner('存檔碼無效')}};
-function save(){try{localStorage.setItem('zswl_rpg',JSON.stringify(SV))}catch(e){}}
+$('#svIn').onclick=()=>{const v=$('#svCode').value.trim();try{if(v.slice(0,3)!=='ZW1')throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(3)))));if(!o||typeof o.lv!=='number')throw 0;if(!confirm('會覆蓋這支手機目前的進度，確定？'))return;localStorage.setItem(SVK,JSON.stringify(o));location.reload()}catch(e){banner('存檔碼無效')}};
+let cloudT=0;
+function save(){try{localStorage.setItem(SVK,JSON.stringify(SV))}catch(e){}if(window.SciSync&&SciSync.auth()){clearTimeout(cloudT);cloudT=setTimeout(()=>{try{SciSync.push()}catch(e){}},4000)}}
+addEventListener('pagehide',()=>{try{if(window.SciSync&&SciSync.auth())SciSync.push(true)}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{if(window.SciSync&&SciSync.auth())SciSync.push(true)}catch(e){}});
+function cloudInit(){const a=window.SciSync&&SciSync.auth(),el=$('#cloud');if(!el)return;
+  if(!a){el.innerHTML='進度只存在這支手機。<a href="../">用對戰吧帳號登入</a>後再回來玩，進度會存到雲端。';return}
+  el.textContent='雲端存檔：'+(a.name||a.code+'-'+a.seat)+'（同步中……）';
+  SciSync.pull(a).then(ch=>{if(ch&&!sessionStorage.getItem('wx-r')){sessionStorage.setItem('wx-r','1');location.reload();return}sessionStorage.removeItem('wx-r');el.textContent='雲端存檔：'+(a.name||a.code+'-'+a.seat)+'（已同步）';SciSync.push()}).catch(e=>{el.textContent='雲端暫時連不上，進度先存在這支手機。'})}
+setTimeout(cloudInit,300);
 const bl=id=>Math.min(3,Math.floor((SV.bond[id]||0)/2));
 const needExp=lv=>30+lv*20,maxHp=()=>100+(SV.lv-1)*8+Math.min(80,SV.hpb||0);
 function gainExp(n){SV.exp+=n;let up=0;while(SV.exp>=needExp(SV.lv)&&SV.lv<30){SV.exp-=needExp(SV.lv);SV.lv++;up++}return up}

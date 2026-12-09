@@ -57,6 +57,10 @@
     }
     if (k === 'sciIsles.avT') return String(Math.max(Number(loc) || 0, Number(srv) || 0));
     if (k === 'sciIsles.gearq') { var gl = J(loc), gr = J(srv), go = {}; Object.keys(gl).concat(Object.keys(gr)).forEach(function (x) { go[x] = Math.max(+gl[x] || 1, +gr[x] || 1); }); return JSON.stringify(go); }
+    if (k === 'sciIsles.wuxia') {   /* 紙上武林：兩台都玩過，取進度比較多的一份 */
+      var wl = J(loc), wr = J(srv), sc = function (o) { return (o.lv || 0) * 1e6 + Object.keys(o.clear || {}).length * 1e3 + Object.keys(o.cards || {}).length * 10 + (o.exp || 0) / 100; };
+      return sc(wr) > sc(wl) ? srv : loc;
+    }
     if (k === 'sciIsles.P.v1') return scoreP(J(srv)) > scoreP(J(loc)) ? srv : loc;
     if (k === 'sciIsles.cap.v1') {
       var L = J(loc), R = J(srv), base = Object.keys(R.a || {}).length > Object.keys(L.a || {}).length ? R : L;
