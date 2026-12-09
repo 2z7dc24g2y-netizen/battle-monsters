@@ -241,6 +241,11 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <div class="stat2" id="hStat"></div>
         <button class="btn" id="bStory">闖關・秘笈八卷</button>
         <div class="grid2"><button class="btn alt" id="bTrain">練功房</button><button class="btn alt" data-go="#smith">鐵匠鋪</button><button class="btn alt" data-go="#book">武功秘笈</button><button class="btn alt" id="bDuo">雙人對戰</button></div>
+        <details class="more"><summary>存檔碼（換手機搬進度）</summary>
+        <div class="help">進度只存在這支手機的瀏覽器。要換手機：先在舊手機按「產生存檔碼」複製，再到新手機貼上、按「讀取」。</div>
+        <textarea id="svCode" rows="3" style="width:100%;font-size:12px" placeholder="存檔碼"></textarea>
+        <div class="grid2"><button class="btn alt" id="svOut">產生存檔碼</button><button class="btn alt" id="svIn">讀取存檔碼</button></div>
+        </details>
         <details class="more"><summary>自由切磋・雙人對戰設定</summary>
         <div class="lab">藍方兵器（拳→劍→斧→棍→刀→拳，箭頭＝剋）</div>
         <div class="row" id="wpC"><button class="chip" data-v="fist">拳</button><button class="chip on" data-v="sword">劍</button><button class="chip" data-v="axe">斧</button><button class="chip" data-v="staff">棍</button><button class="chip" data-v="dao">刀</button><button class="chip" data-v="rand">隨機</button></div>
@@ -794,6 +799,8 @@ const FS=()=>GS.mode==='walk'?[A,B,C,D]:[A,B];
 const SV0=()=>({lv:1,exp:0,gold:0,ore:0,page:0,xf:[],wl:{fist:0,sword:0,axe:0,staff:0,dao:0},arm:0,weapon:'sword',cards:{},grey:{},clear:{},items:{pill:1}});
 let SV;try{SV=Object.assign(SV0(),JSON.parse(localStorage.getItem('zswl_rpg')||'{}'))}catch(e){SV=SV0()}
 for(const k of['cards','grey'])for(const c in SV[k])if(!CARD[c])delete SV[k][c];SV.clear=SV.clear||{};SV.hpb=SV.hpb||0;SV.xd=SV.xd||0;SV.bond=Object.assign({chi:0,liu:0,shi:0},SV.bond||{});SV.stone=SV.stone||0;SV.charm=SV.charm||0;SV.maps=SV.maps||0;SV.items=SV.items||{pill:1};
+$('#svOut').onclick=()=>{const t=$('#svCode');t.value='ZW1'+btoa(unescape(encodeURIComponent(JSON.stringify(SV))));t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}banner('存檔碼已產生')};
+$('#svIn').onclick=()=>{const v=$('#svCode').value.trim();try{if(v.slice(0,3)!=='ZW1')throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(3)))));if(!o||typeof o.lv!=='number')throw 0;if(!confirm('會覆蓋這支手機目前的進度，確定？'))return;localStorage.setItem('zswl_rpg',JSON.stringify(o));location.reload()}catch(e){banner('存檔碼無效')}};
 function save(){try{localStorage.setItem('zswl_rpg',JSON.stringify(SV))}catch(e){}}
 const bl=id=>Math.min(3,Math.floor((SV.bond[id]||0)/2));
 const needExp=lv=>30+lv*20,maxHp=()=>100+(SV.lv-1)*8+Math.min(80,SV.hpb||0);
