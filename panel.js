@@ -31,7 +31,6 @@
     /* ---- 更多遊戲（連結型，預設關閉，老師要玩才開）---- */
     { id: 'tactics', grp: '更多遊戲', ico: '♟️', name: '理化獸戰棋', desc: '試玩版・戰棋', url: 'tactics.html', def: 0 },
     { id: 'td', grp: '更多遊戲', ico: '🏰', name: '理化獸塔防自走棋', desc: '試玩版・塔防', url: 'td.html', def: 0 },
-    { id: 'wuxia', grp: '更多遊戲', ico: '🥋', name: '武俠火柴人', desc: '試玩版・火柴人對打', url: 'wuxia.html', def: 0 },
     { id: 'simba', grp: '更多遊戲', ico: '🐕', name: '辛巴的後院', desc: '養小狗的像素遊戲', url: 'simba/index.html', def: 0 },
     { id: 'chroma', grp: '更多遊戲', ico: '🌈', name: '光譜交響戰', desc: '紅綠藍混七個音・節奏射擊・聖誕歌曲', url: 'chroma-symphony/index.html', def: 0 },
     { id: 'wuxia2', grp: '更多遊戲', ico: '📜', name: '紙上武林・秘笈傳奇', desc: '武俠冒險・答題學秘笈', url: 'wuxia/index.html', def: 0 },
