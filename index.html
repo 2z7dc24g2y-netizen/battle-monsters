@@ -1952,7 +1952,7 @@ window.addEventListener('message', function (e) {
   if (e.origin === location.origin && e.data && e.data.gsnet && BOSS.frame && e.source === BOSS.frame.contentWindow) { gsFromGame(e.data); return; }
   if (e.origin !== location.origin || !e.data || !e.data.boss) return;
   var fr = BOSS.frame, say = function (m) { try { fr && fr.contentWindow.postMessage(m, location.origin); } catch (x) {} };
-  if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'act') BEAT.last = Date.now();
+  if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'gspk') { var gb = e.data; bossClose(); gsInviteBank(Number(gb.seat), String(gb.name || ''), (gb.bank || []).slice(0, 8), String(gb.lab || '題庫').slice(0, 6)); } else if (e.data.boss === 'act') BEAT.last = Date.now();
   else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 3 場，按開始就算 1 場 */
     var id = e.data.id;
     if (!S.auth) { say({ bossgo: { id: id, ok: false, msg: '請先登入。' } }); return; }
@@ -3362,8 +3362,11 @@ function gsPk(seat, name) {
   $('#gs-x').onclick = closeOv;
   document.querySelectorAll('[data-gsb]').forEach(function (b) { b.onclick = function () { closeOv(); gsInvite(seat, name, Number(b.dataset.gsb)); }; });
 }
-function gsInvite(seat, name, bi) {
-  var F = window.fbRoom, id = 'dg' + F.D.newId().slice(1), sj = GSSUBJ[bi], m = GSN = { id: id, role: 'host', opp: seat, oppn: name, bank: sj[1], lab: sj[0] };
+function gsInvite(seat, name, bi) { gsInviteBank(seat, name, GSSUBJ[bi][1], GSSUBJ[bi][0]); }
+function gsInviteBank(seat, name, bank, lab) {
+  if (DU.me || GSN) { toast('你已經在一場對戰裡了。'); return; }
+  if (!gsReady()) { toast('你的蛋還沒孵化，先完成每日訓練吧。'); return; }
+  var F = window.fbRoom, id = 'dg' + F.D.newId().slice(1), sj = [lab, bank], m = GSN = { id: id, role: 'host', opp: seat, oppn: name, bank: sj[1], lab: sj[0] };
   F.D.open(id, { name: (myName() || '').slice(0, 8) + '〔' + sj[0] + '〕', kind: 'pk', to: seat }).then(function () {
     if (GSN !== m) return;
     openOv('<div class="reveal"><h2>已邀請 ' + seat + ' 號 ' + esc(name) + '</h2><p class="muted" style="margin:0">Go shoot・' + sj[0] + '。等對方按「接受」… <b class="num" id="gs-t">45</b> 秒</p><button class="btn ghost big" id="gs-c">取消邀請</button></div>', 'lock');
