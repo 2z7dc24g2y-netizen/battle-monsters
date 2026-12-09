@@ -835,7 +835,7 @@ function notifyXp_(S, who, cls, p, seats) {
 }
 /* 單機場次：g = 'cc'（色塊對決）或預設（理化大魔王），各自每天計次 */
 function gKey_(g) { return g === 'cc' ? 'cc' : g === 'gs' ? 'gs' : 'bs'; }
-function gLimit_(g) { return g === 'cc' ? GAME.CC_PER_DAY : g === 'gs' ? null : GAME.BOSS_PER_DAY; }
+function gLimit_(g) { if (g === 'cc') return GAME.CC_PER_DAY; if (g === 'gs') return null; var lf = window.BOSS_LIMIT_FROM ? Date.parse(window.BOSS_LIMIT_FROM) : 0; return lf && Date.now() < lf ? null : GAME.BOSS_PER_DAY; }
 function gLeft_(S, st, g) { var lim = gLimit_(g); if (lim == null) return null; var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, lim - (Number(b.n) || 0)) : lim; }
 function bossLeft_(S, st) { return gLeft_(S, st, 'bs'); }
 function battlesLeft_(S, st) {
