@@ -903,6 +903,7 @@ function answer(i){
   else{X=B;Y=A;const mu=kmul(B,A),d=Math.max(1,Math.round(15*mu));if(mu!==1)fb.textContent+=mu>1?'　對手剋你 ×1.5':'　你剋對手，傷害 ×0.7';beats=strike(kPick(B),d,A.hp-d<=0)}
   DIR.pending={beats,X,Y,onEnd:after};hud()}
 function ultBeats(X,Y,tot,ko,t){const ds=[.1,.1,.15,.15,.5].map(f=>Math.max(1,Math.round(tot*f)));return ryuC(ds,ko&&Y.hp-ds.reduce((a,b)=>a+b,0)<=0,t)}
+const quick=(b,ko,f)=>{if(!ko&&Array.isArray(b))for(const x of b)if(x.d)x.d=Math.round(x.d*(f||.7));return b};
 function rpg(q,right){
   const fb=$('#fb'),cd=q.c&&CARD[q.c],K=GS.kind,cfg=GS.cfg;let beats=null,X=A,Y=B;const ix=QIX.get(q);
   if(right){
@@ -916,7 +917,7 @@ function rpg(q,right){
     if(K==='fight')GS.ch=Math.min(5,GS.ch+1);
     const mu=pmul()*(GS.pw?1.8:1),fight=K==='fight';
     if(GS.streak%3===0){GS.ult++;beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
-    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu));beats=strike(kPick(A),d,fight&&B.hp-d<=0)}}
+    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu));beats=quick(strike(kPick(A),d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
   else{
     if(ix!=null){SV.miss[ix]=(SV.miss[ix]||0)+1;SV.missAll=(SV.missAll||0)+1}
     if(cd&&SV.cards[q.c]&&!SV.grey[q.c]){SV.grey[q.c]=1;eraseFx();fb.textContent+=`　「${cd.m}」被擦掉了，下次答對同概念就能寫回來`}
@@ -927,10 +928,10 @@ function rpg(q,right){
       else{const enr=cfg.en&&B.hp<B.mhp*.5;let d=Math.max(1,Math.round((enr?1.3:1)*cfg.atk*(cfg.final||cfg.fin2?1:kmul(B,A))*(1-.08*SV.arm)*(GS.gd?.3:1)));if(GS.gd)fb.textContent+='　護體化去大半傷害！';
         if(GS.charm){GS.charm=0;d=0;fb.textContent+='　護身符化解了這一擊！';banner('護身符')}
         else if(SV.xf.includes('jzz')&&!GS.hit1){d=0;fb.textContent+='　金鐘罩擋下這一擊！';banner('金鐘罩')}
-        GS.hit1=1;if(d>0){X=B;Y=A;beats=strike(kPick(B),d,A.hp-d<=0)}}}
+        GS.hit1=1;if(d>0){X=B;Y=A;beats=quick(strike(kPick(B),d,A.hp-d<=0),A.hp-d<=0)}}}
     else fb.textContent+='　對手也沒答對，雙方收招。'}
   if(FIN.on&&cfg.final)finHit(q,right);GS.pw=0;GS.gd=0;save();
-  if(beats)DIR.pending={beats,X,Y,onEnd:after};else{const g=GS.gid;setTimeout(()=>g===GS.gid&&after(),1300)}}
+  if(beats)DIR.pending={beats,X,Y,onEnd:after};else{const g=GS.gid;setTimeout(()=>g===GS.gid&&after(),900)}}
 function duoPress(p,i){
   if(GS.mode!=='ask'||GS.kind!=='duo'||GS.lock[p])return;au();
   const{q,ord}=GS.cur,ci=ord.indexOf(q.a),btn=duoEls[p*4+i];
