@@ -132,6 +132,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #game.duo .opts button{min-height:clamp(44px,13cqh,96px)!important;font-size:clamp(14px,min(4.6cqw,5.6cqh),34px)!important}
 #game.duo .opts button b{width:1.5em;height:1.5em;font-size:.85em}
 #game.duo .tag{font-size:clamp(13px,min(3.6cqw,4cqh),24px)!important}
+#game.duo .tip{font-size:clamp(12px,min(3.9cqw,4.2cqh),26px)}
+@media(min-width:600px){.tip{font-size:clamp(14px,2vw,24px)}#fact{font-size:clamp(15px,2.2vw,26px);top:80px}}
 #stage{position:relative;overflow:hidden;background:#05060c}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:8px;right:8px;top:6px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start;pointer-events:none}
@@ -179,6 +181,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .a .tag{background:var(--atk)}.d .tag{background:var(--def)}
 .ult .tag{background:var(--gold)}.d.ult .tag{background:var(--bad);color:#fff}
 .sub{border:1px solid #ffffff33;border-radius:6px;padding:0 6px}
+.tip{margin:0 0 6px;padding:5px 9px;border-radius:8px;background:#ffc83d1c;border:1px solid #ffc83d55;font-size:13px;line-height:1.4;color:#ffe9a8;font-weight:600}.tip:empty{display:none}.tip.ex{position:relative;z-index:3;background:#0d2a40;border-color:#3db4ff66;color:#d4ecff}
+#fact{position:absolute;left:50%;top:70px;transform:translate(-50%,-8px);max-width:min(88%,560px);padding:8px 14px;border-radius:12px;background:#0b3d2ae6;border:2px solid #29d17d;color:#eafff3;font-weight:700;font-size:14px;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:5}#fact.on{opacity:1;transform:translate(-50%,0)}
 .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpu{margin-left:auto;flex:0 0 72px;height:6px;border-radius:9px;background:#000a;overflow:hidden}
 .cpu i{display:block;height:100%;width:0;background:#ff3b5c}
@@ -203,7 +207,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <div id="game" hidden>
  <div id="stage">
-  <canvas id="cv"></canvas>
+  <canvas id="cv"></canvas><div id="fact"></div>
   <div class="hud">
    <div class="pl" id="h0"><div class="nm"><img alt=""><span></span><em></em></div><div class="bar"><b></b><i></i></div><div class="rpm en"></div><div class="gauge"><span></span><span></span><span></span><span></span><span></span></div></div>
    <div class="mid"><div class="vs en">VS</div><div class="sc en" id="sc">0 - 0</div></div>
@@ -422,7 +426,7 @@ drawPick();
 
 /* ---------- 題庫：自然／數學／英語，可選單元（資料來自對戰吧題庫檔） ---------- */
 const CAT=(window.GSB||[]).slice(),POOLS={};let ACTIVE=[];
-const QV='20261201d',LOADP={};
+const QV='20261209b',LOADP={};
 function loadSubj(c){return LOADP[c.k]||(LOADP[c.k]=new Promise(res=>{if(window[c.v])return res(window[c.v]);const e=document.createElement('script');e.src=c.file+'?v='+QV;e.onload=()=>res(window[c.v]||[]);e.onerror=()=>res([]);document.head.appendChild(e)}))}
 function convRows(c,rows,pick){
  const ul={};c.units.forEach(u=>ul[u[0]]=u[1]);const bqc=window.BQC||[];
@@ -433,7 +437,7 @@ function convRows(c,rows,pick){
   const f=rows.filter(ok);n=f.filter(r=>r[2]<=2).map(mk);u=f.filter(r=>r[2]>=3).map(mk).map(x=>{x[0]='【必殺】'+x[0];return x});
   if(!n.length)n=f.map(mk);if(!u.length)u=n.slice();
  }else{
-  const mk=r=>[r.stem,r[r.answer],...['A','B','C','D'].filter(j=>j!==r.answer).map(j=>r[j]),{id:r.id,stem:r.stem,A:r.A,B:r.B,C:r.C,D:r.D,answer:r.answer,explanation:r.explanation||'',isl:ul[r.isl]||''}];
+  const mk=r=>[r.stem,r[r.answer],...['A','B','C','D'].filter(j=>j!==r.answer).map(j=>r[j]),{id:r.id,stem:r.stem,A:r.A,B:r.B,C:r.C,D:r.D,answer:r.answer,explanation:r.explanation||'',tip:r.tip||'',isl:ul[r.isl]||''}];
   const f=rows.filter(r=>r&&!r.image&&r.stem&&r.A&&ok(r));
   const hasLv=f.some(r=>r.lv);n=f.filter(r=>!hasLv||!r.lv||r.lv<=2).map(mk);u=hasLv?f.filter(r=>r.lv>=3).map(mk):[];
   u=u.map(x=>{x[0]='【必殺】'+x[0];return x});
@@ -559,8 +563,8 @@ function sched(q,mult){
 /* ---------- 卡片 ---------- */
 const cards=[0,1].map(i=>{
  const el=$('#c'+i);
- el.innerHTML='<div class="thd"><span class="tag"></span><span class="sub"></span><span class="hint"></span><div class="cpu"><i></i></div></div><p class="q"></p><div class="opts">'+'ABCD'.split('').map((l,j)=>`<button data-j="${j}"><b>${l}</b><span></span></button>`).join('')+'</div><div class="lock"><b class="en"></b><span></span></div><div class="msg"></div>';
- const c={el,tag:el.querySelector('.tag'),sub:el.querySelector('.sub'),hint:el.querySelector('.hint'),bar:el.querySelector('.cpu i'),q:el.querySelector('.q'),btn:[...el.querySelectorAll('.opts button')],lock:el.querySelector('.lock'),lb:el.querySelector('.lock b'),ls:el.querySelector('.lock span'),msg:el.querySelector('.msg'),mt:0};
+ el.innerHTML='<div class="thd"><span class="tag"></span><span class="sub"></span><span class="hint"></span><div class="cpu"><i></i></div></div><p class="q"></p><p class="tip"></p><div class="opts">'+'ABCD'.split('').map((l,j)=>`<button data-j="${j}"><b>${l}</b><span></span></button>`).join('')+'</div><div class="lock"><b class="en"></b><span></span></div><div class="msg"></div>';
+ const c={el,tag:el.querySelector('.tag'),sub:el.querySelector('.sub'),hint:el.querySelector('.hint'),bar:el.querySelector('.cpu i'),q:el.querySelector('.q'),tip:el.querySelector('.tip'),btn:[...el.querySelectorAll('.opts button')],lock:el.querySelector('.lock'),lb:el.querySelector('.lock b'),ls:el.querySelector('.lock span'),msg:el.querySelector('.msg'),mt:0};
  el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(i,+b.dataset.j,b)};
  return c;
 });
@@ -570,19 +574,21 @@ function renderCard(i){
  c.tag.textContent=(DUO||i===0)?(q.ult?'必殺題':'攻擊題'):(q.ult?'對手必殺':'防守題');
  c.sub.textContent=q.subj;
  c.hint.textContent=(DUO||i===0)?(q.ult?'答對發動 '+EL[P[i].el].ult:'答對＝撞擊對手'):(q.ult?'搶先答對＝傷害減半':'搶先答對＝擋下撞擊');
+ c.tip.textContent=q.meta&&q.meta.tip?'💡 '+q.meta.tip:'';c.tip.classList.remove('ex');
  c.q.textContent=q.text;c.q.classList.toggle('long',q.text.length>70);c.q.scrollTop=0;
  c.btn.forEach((b,j)=>{b.className='';b.querySelector('span').textContent=q.opts[j]});
  c.el.classList.remove('new');void c.el.offsetWidth;c.el.classList.add('new');
 }
 function cardMsg(i,t,k){const c=cards[i];c.msg.textContent=t;c.msg.className='msg on '+k;clearTimeout(c.mt);c.mt=setTimeout(()=>c.msg.className='msg',850)}
 
+let factT=0;function fact(q){const e=q.meta&&q.meta.explanation,f=$('#fact');if(!e||!f)return;f.textContent='✅ '+e;f.classList.add('on');clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('on'),4500)}
 function answer(i,j,btn){
  if(state!=='fight')return;const q=Q[i],t=now();
  const me=DUO?i:0;
  if(q.lock[0]>t||P[me].frozen>t)return;
  initAudio();
- if(j===q.ans){btn.className='ok';sfx('ok');resolve(i,me)}
- else{btn.className='no';sfx('no');buzz(60);if(!DUO&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
+ if(j===q.ans){btn.className='ok';sfx('ok');fact(q);resolve(i,me)}
+ else{btn.className='no';sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if(!DUO&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
 }
 function cpuTry(i){
  const q=Q[i],acc=DIFF[cfg.diff].acc-(q.ult?.08:0);
