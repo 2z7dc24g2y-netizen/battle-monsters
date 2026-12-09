@@ -307,6 +307,72 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
 .bossrow{display:flex;gap:8px;justify-content:center}.bossrow img{max-height:62vh;max-width:32vw;object-fit:contain}
 .gain.drop.q2{border:2px solid #f2c14e;box-shadow:0 0 18px rgba(242,193,78,.55);background:linear-gradient(135deg,rgba(255,226,122,.18),rgba(217,162,27,.08))}
 .gain.drop.q3{border:2px solid #b07dff;box-shadow:0 0 22px rgba(160,90,255,.6);background:linear-gradient(135deg,rgba(199,125,255,.2),rgba(106,61,240,.1))}
+
+/* ===== 場景升級：多層視差山景、浮島、透視競技場地板、光束與螢火蟲；依關卡換 5 種色盤 ===== */
+.stage{--sk1:#3b2a6b;--sk2:#b9507f;--sk3:#ff9a6b;--sk4:#ffd89a;--m1:#9a78b0;--m2:#725594;--m3:#4d3873;--tree:#3a2a5a;--g1:#68a04e;--g2:#4c883e;--g3:#336a2f;--gl:rgba(255,255,255,.1);--sunc:#fff4c9;--sung:#ffd27a;--ff:#fff3a8;--lava:0;--stars:.0;--rk:#6b5a7e;--tp:#8fc46a;--lf:#5fa855;--cr:#b58cff;--cr2:#8fd0ff;background:#120c19}
+.stage[data-th=meadow]{--sk1:#3d8fe0;--sk2:#79c4f0;--sk3:#bfe8f5;--sk4:#f3fbe4;--m1:#9cc8bb;--m2:#6aa994;--m3:#47846f;--tree:#2f6a4c;--g1:#92cc66;--g2:#62ad4f;--g3:#418c40;--sunc:#fffbe0;--sung:#ffe9a0;--ff:#e9ff9a;--rk:#7d7060;--tp:#8fd36a;--lf:#4fae52}
+.stage[data-th=ocean]{--sk1:#0b2f63;--sk2:#2272ae;--sk3:#7ed0e6;--sk4:#e2f9ff;--m1:#6ea6c6;--m2:#4a84ac;--m3:#2e668e;--tree:#1b4d6e;--g1:#59c0ae;--g2:#34989a;--g3:#1f7479;--gl:rgba(220,255,255,.16);--sunc:#ffffff;--sung:#bfeeff;--ff:#b8f3ff;--rk:#527a8a;--tp:#6fd0c0;--lf:#3fb8a0;--cr:#7fe0ff;--cr2:#b6f0ff}
+.stage[data-th=volcano]{--sk1:#240c1c;--sk2:#7a2227;--sk3:#f26a35;--sk4:#ffc070;--m1:#7a3633;--m2:#522528;--m3:#341619;--tree:#241012;--g1:#86624a;--g2:#634636;--g3:#412e26;--gl:rgba(255,190,120,.12);--sunc:#ffe2a8;--sung:#ff9a45;--ff:#ffb15c;--lava:1;--rk:#4a3030;--tp:#6a4a3a;--lf:#7a4a3a;--cr:#ff7a3d;--cr2:#ffc06b}
+.stage[data-th=night]{--sk1:#070620;--sk2:#241656;--sk3:#6a3fa8;--sk4:#c99af2;--m1:#52429a;--m2:#382c70;--m3:#241d4e;--tree:#171238;--g1:#456a8a;--g2:#304a6e;--g3:#213350;--gl:rgba(190,170,255,.16);--sunc:#f4f0ff;--sung:#c8b6ff;--ff:#b9a6ff;--stars:1;--rk:#40376a;--tp:#4f7a9a;--lf:#4c8a9a;--cr:#b58cff;--cr2:#8fd0ff}
+.scn{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.scn .sky{position:absolute;left:0;right:0;top:0;height:54%;background:linear-gradient(180deg,var(--sk1) 0%,var(--sk2) 34%,var(--sk3) 70%,var(--sk4) 100%)}
+.scn .stars{position:absolute;inset:0;opacity:var(--stars);background-image:radial-gradient(1.4px 1.4px at 8% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 44%,#fff,transparent),radial-gradient(1.6px 1.6px at 36% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 51% 36%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 16%,#fff,transparent),radial-gradient(1.2px 1.2px at 78% 40%,#fff,transparent),radial-gradient(1.6px 1.6px at 90% 14%,#fff,transparent),radial-gradient(1px 1px at 14% 62%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent);animation:twk 4s ease-in-out infinite alternate}
+@keyframes twk{to{opacity:calc(var(--stars)*.55)}}
+.scn .rays{position:absolute;left:50%;top:20%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.17) 0 4deg,transparent 4deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 38%);mask-image:radial-gradient(circle,#000 0,transparent 38%);animation:spin 150s linear infinite;mix-blend-mode:soft-light}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scn .sun{position:absolute;left:50%;top:14%;width:20vmin;height:20vmin;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,var(--sunc) 0,var(--sung) 52%,transparent 71%);filter:drop-shadow(0 0 3vmin var(--sung))}
+.scn .cloud{background:rgba(255,245,235,.5)}
+.scn .bg{position:absolute;left:0;bottom:45.5%;width:100%;height:40%}
+.scn .bg .m1{fill:var(--m1)}.scn .bg .m2{fill:var(--m2)}.scn .bg .m3{fill:var(--m3)}.scn .bg .tl path{fill:var(--tree)}
+.scn .isl{position:absolute;width:11vmin;min-width:46px;animation:bobI 7s ease-in-out infinite alternate}
+.scn .isl svg{width:100%;display:block;filter:drop-shadow(0 6px 5px rgba(0,0,0,.28))}
+.scn .fi1{left:11%;top:17%}.scn .fi2{right:12%;top:25%;width:8vmin;animation-delay:-3s;animation-duration:9s}
+.scn .isl .rk{fill:var(--rk)}.scn .isl .tp{fill:var(--tp)}.scn .isl .tr{stroke:#5a3b24}.scn .isl .lf{fill:var(--lf)}.scn .isl .cr{fill:var(--cr)}.scn .isl .cr2{fill:var(--cr2)}
+@keyframes bobI{to{transform:translateY(-9px)}}
+.scn .lava{position:absolute;left:0;right:0;bottom:45.5%;height:12%;opacity:var(--lava);background:linear-gradient(0deg,rgba(255,110,40,.55),transparent)}
+.scn .fl{position:absolute;left:0;right:0;bottom:0;height:54.5%;width:100%}
+.scn .fl .s1{stop-color:var(--g1)}.scn .fl .s2{stop-color:var(--g2)}.scn .fl .s3{stop-color:var(--g3)}
+.scn .fl .gl path{fill:none;stroke:var(--gl);stroke-width:2;vector-effect:non-scaling-stroke}
+.scn .fl .mid{fill:rgba(255,255,255,.55)}.scn .fl .mid2{fill:rgba(255,235,170,.12)}
+.scn .ffs{position:absolute;inset:0}
+.scn .ffs i{position:absolute;bottom:-6px;width:5px;height:5px;border-radius:50%;background:var(--ff);box-shadow:0 0 8px 3px var(--ff);opacity:0;animation:ffUp linear infinite}
+@keyframes ffUp{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}85%{opacity:.7}100%{transform:translate(var(--dx,20px),-62vh);opacity:0}}
+.vig{position:absolute;inset:0;z-index:19;pointer-events:none;background:radial-gradient(ellipse 90% 85% at 50% 52%,transparent 55%,rgba(10,5,20,.5) 100%),linear-gradient(180deg,rgba(0,0,0,.18),transparent 14%)}
+/* 站位光圈：每隻理化獸腳下一個發光的陣法 */
+.mon .body::after{content:"";position:absolute;left:2%;right:2%;bottom:-9%;height:26%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--pc) 55%,transparent) 0,color-mix(in srgb,var(--pc) 22%,transparent) 55%,transparent 72%);border:2px solid color-mix(in srgb,var(--pc) 80%,#fff);box-shadow:0 0 14px color-mix(in srgb,var(--pc) 70%,transparent),inset 0 0 12px color-mix(in srgb,var(--pc) 60%,transparent)}
+.mon.A{--pc:#5aa8f5}.mon.B{--pc:#f2694e}
+.mon.dead .body::after{opacity:0;transition:opacity .4s}
+.mon .plate{background:linear-gradient(180deg,rgba(46,32,62,.94),rgba(20,13,30,.94));box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.hp{box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}.hp .fill{box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+
+/* ===== 介面升級：金框玻璃面板、立體按鈕 ===== */
+.hud{background:linear-gradient(180deg,#34244a 0%,#1e1430 100%);border-bottom:3px solid var(--gold);box-shadow:0 3px 14px rgba(0,0,0,.55),inset 0 -2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);position:relative;z-index:30}
+.hud::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;background:linear-gradient(90deg,transparent,rgba(242,193,78,.7),transparent)}
+.tbar{border-color:#6a5088;box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5);background:repeating-linear-gradient(90deg,#0d0912 0 9%,#171020 9% 10%)}
+.tbar span{box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 0 10px rgba(255,255,255,.15)}
+.team.A .tbar span{box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 0 10px rgba(80,160,255,.6)}.team.B .tbar span{box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 0 10px rgba(255,100,70,.6)}
+.round{border:2px solid #fff3c2;text-shadow:0 1px 0 rgba(255,255,255,.55);box-shadow:0 3px 0 #a8791d,0 0 18px rgba(242,193,78,.55),inset 0 2px 0 rgba(255,255,255,.7)}
+.ibtn{background:linear-gradient(#41305a,#2b2039);border-color:#7a5fa0;box-shadow:0 2px 0 #170f22,inset 0 1px 0 rgba(255,255,255,.18)}
+.ibtn:active{transform:translateY(2px);box-shadow:none}
+.order{background:linear-gradient(rgba(36,24,50,.85),rgba(16,10,24,.85));border-color:rgba(242,193,78,.8);box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
+.console{position:relative;background:
+    radial-gradient(120% 60% at 50% 0,rgba(242,193,78,.08),transparent 60%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 8px),
+    linear-gradient(var(--panel-2),var(--panel));
+  border-top:3px solid var(--gold);box-shadow:0 -4px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,235,170,.28)}
+.opt,.move{background:linear-gradient(180deg,#46365f,#33274a);border:2px solid #6a5188;box-shadow:0 3px 0 #1a1126,inset 0 1px 0 rgba(255,255,255,.16);transition:transform .12s,border-color .12s,box-shadow .12s}
+.opt:hover:not([disabled]),.move:hover:not([aria-disabled="true"]){box-shadow:0 5px 0 #1a1126,0 0 14px rgba(242,193,78,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.opt:active:not([disabled]),.move:active:not([aria-disabled="true"]){transform:translateY(2px);box-shadow:0 1px 0 #1a1126}
+.opt .k{background:linear-gradient(#2a1d3a,#120c19);box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.move.ult{background:linear-gradient(135deg,#6a4a1c,#2f2140);border-color:#c8921f}
+.stem{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.who .face{box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 14px currentColor}
+.who.A .face{color:rgba(124,194,255,.55)}.who.B .face{color:rgba(255,156,128,.55)}
+.btn{box-shadow:0 4px 0 var(--bd),0 6px 12px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+.rcard{box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 0 5px rgba(242,193,78,.28),0 18px 50px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,235,170,.35);background:radial-gradient(120% 60% at 50% 0,rgba(242,193,78,.14),transparent 60%),linear-gradient(var(--panel-2),var(--panel))}
+@media (prefers-reduced-motion:reduce){.scn .rays,.scn .isl,.scn .ffs i{animation:none!important}}
+.rowlbl{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.55);font-weight:700}
 </style>
 
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="config.js"></script><script src="fbstub.js?v=7"></script><script>window.SCI_PAGE="isle"</script><script src="sync.js?v=2026120201"></script>
@@ -318,11 +384,33 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
     <div class="team B"><div class="tn"><b id="nameB">紅隊</b><small id="cntB"></small></div><div class="tbar"><span id="barB" style="width:100%"></span></div></div>
   </div>
   <div class="stage" id="stage">
-    <div class="sun"></div>
-    <div class="cloud" style="top:8%;width:12vw;animation-duration:70s;animation-delay:-20s"></div>
-    <div class="cloud" style="top:20%;width:8vw;animation-duration:55s;animation-delay:-45s;opacity:.7"></div>
-    <div class="cloud" style="top:14%;width:10vw;animation-duration:90s;animation-delay:-5s"></div>
-    <div class="hills"></div><div class="ground-line"></div>
+    <div class="scn" aria-hidden="true">
+      <div class="sky"><div class="stars"></div><div class="rays"></div><div class="sun"></div><div class="cloud" style="top:9%;width:13vw;animation-duration:80s;animation-delay:-20s"></div><div class="cloud" style="top:22%;width:8vw;animation-duration:60s;animation-delay:-45s;opacity:.7"></div><div class="cloud" style="top:15%;width:10vw;animation-duration:100s;animation-delay:-5s"></div></div>
+      <div class="isl fi1"><svg viewBox="0 0 120 90"><path class="rk" d="M6 40 Q60 30 114 40 Q100 62 78 72 Q64 86 56 88 Q46 76 30 66 Q12 54 6 40Z"/><path class="tp" d="M6 40 Q60 28 114 40 Q60 48 6 40Z"/><path class="tr" d="M44 36v-14M46 36v-18M74 37v-12" stroke-width="3.5" stroke-linecap="round"/><circle class="lf" cx="45" cy="18" r="11"/><circle class="lf" cx="75" cy="22" r="9"/></svg></div>
+      <div class="isl fi2"><svg viewBox="0 0 120 90"><path class="rk" d="M10 40 Q60 31 110 40 Q96 60 74 70 Q62 82 56 84 Q46 72 30 64 Q14 54 10 40Z"/><path class="tp" d="M10 40 Q60 29 110 40 Q60 47 10 40Z"/><path class="cr" d="M54 36 L62 10 L70 36Z"/><path class="cr2" d="M72 37 L78 20 L85 37Z"/></svg></div>
+      <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="mfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".38"/></linearGradient></defs>
+        <path class="m1" d="M0 400V250L70 205 140 245 230 160 310 230 400 190 480 245 580 150 660 225 760 180 850 245 950 170 1040 235 1120 195 1200 240V400Z"/>
+        <path class="m2" d="M0 400V290L90 250 170 295 270 225 360 285 470 235 560 300 660 250 770 305 880 245 990 300 1090 262 1200 300V400Z"/>
+        <rect x="0" y="230" width="1200" height="170" fill="url(#mfog)"/>
+        <path class="m3" d="M0 400V335Q60 300 130 332T270 322 410 340 560 318 700 342 850 320 990 340 1100 322 1200 336V400Z"/>
+        <g class="tl"><path d="M20 345l12-38 12 38zM52 348l10-30 10 30zM160 342l11-34 11 34zM300 346l10-28 10 28zM330 348l12-36 12 36zM470 344l11-32 11 32zM640 346l12-36 12 36zM690 348l10-26 10 26zM830 343l11-34 11 34zM900 346l12-32 12 32zM1040 342l10-30 10 30zM1130 346l12-36 12 36z"/></g>
+      </svg>
+      <div class="lava"></div>
+      <svg class="fl" viewBox="0 0 1000 500" preserveAspectRatio="none"><defs>
+        <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset="1" class="s3"/></linearGradient>
+        <radialGradient id="zA" cx=".25" cy=".5" r=".6"><stop offset="0" stop-color="#4c9ae8" stop-opacity=".55"/><stop offset="1" stop-color="#4c9ae8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="zB" cx=".75" cy=".5" r=".6"><stop offset="0" stop-color="#e8644a" stop-opacity=".55"/><stop offset="1" stop-color="#e8644a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+        <rect width="1000" height="500" fill="url(#fg)"/>
+        <g class="gl"><path d="M0 0H1000" /><path d="M0 28H1000"/><path d="M0 64H1000"/><path d="M0 110H1000"/><path d="M0 170H1000"/><path d="M0 250H1000"/><path d="M0 355H1000"/><path d="M0 495H1000"/>
+          <path d="M500 -260L-1100 500M500 -260L-700 500M500 -260L-300 500M500 -260L100 500M500 -260L300 500M500 -260L500 500M500 -260L700 500M500 -260L900 500M500 -260L1300 500M500 -260L1700 500M500 -260L2100 500"/></g>
+        <rect width="500" height="500" fill="url(#zA)"/><rect x="500" width="500" height="500" fill="url(#zB)"/>
+        <rect y="0" width="1000" height="26" fill="url(#edge)" opacity=".5"/>
+        <path class="mid" d="M497 0H503V500H497Z"/><path class="mid2" d="M470 0H530L560 500H440Z"/>
+      </svg>
+      <div class="ffs"></div>
+    </div>
+    <div class="vig" aria-hidden="true"></div>
     <div class="order" id="order" hidden></div>
     <div class="banner" id="banner" hidden></div>
   </div>
@@ -433,6 +521,17 @@ function animated(u){return !!animOf(u)}
 
 /* ================= 狀態 ================= */
 var S, players={}, P=loadP(), STG=duelStage((location.hash.match(/d=([A-Z][123])/)||[])[1],P)||stageById((location.hash.match(/s=([A-Z0-9]+)/)||[])[1])||STAGES[0], GB=gearNow();
+/* 場景主題與螢火蟲（只影響畫面，不動戰鬥邏輯） */
+(function(){
+  var st=document.getElementById('stage');if(!st)return;
+  var TH={D:'meadow',G:'meadow',L:'meadow',N:'meadow',E:'ocean',F:'ocean',K:'ocean',I:'volcano',J:'volcano',C:'volcano',Q:'night',H:'night',M:'night',ALL:'night',A:'',B:''};
+  var id=(typeof STG!=='undefined'&&STG&&(STG.isl||STG.id))||'';
+  var th=TH[STG&&STG.id]!==undefined?TH[STG.id]:(TH[id]!==undefined?TH[id]:'');
+  if(th)st.setAttribute('data-th',th);
+  var f=st.querySelector('.ffs');
+  if(f){for(var i=0;i<16;i++){var e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(7+Math.random()*7)+'s';e.style.animationDelay=(-Math.random()*12)+'s';e.style.setProperty('--dx',(Math.random()*60-30)+'px');e.style.bottom=(Math.random()*40)+'%';f.appendChild(e)}}
+})();
+
 function newStats(){return{asked:0,correct:0,presses:0,perfect:0,dmg:0,heal:0}}
 function nm(u){return u.mon}
 function reset(){
