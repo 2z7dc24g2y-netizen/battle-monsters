@@ -1042,7 +1042,7 @@ function nearInfo(){const x=A.x,V=VOLS[GS.vol];
   if(Math.abs(x-C.x)<70)return{t:'和老筆說話',fn:()=>{SV.clear['met'+GS.vol]=1;save();talk('老筆',[`「${V.n}……${V.o}」`,pick(NPC_POOL.old),WK.act>=0?`「前面的${WK.ents[WK.act].n.nm}，就交給你了。」`:'「這一卷你已經通了，去山門吧。」'])}};
   if(Math.abs(x-D.x)<70)return{t:'和阿尺說話',fn:()=>{const k='gift'+GS.vol;const L=['阿尺：看守寶箱的人。',pick(NPC_POOL.chi)];if(!SV.clear[k]){SV.clear[k]=1;SV.items.pill++;L.push('（阿尺塞給你一顆回氣丹。回氣丹 +1）')}save();talk('阿尺',L.slice(1))}};
   if(WK.act>=0){const e=WK.ents[WK.act];if(x>=e.x-120&&x<=e.x-40){return e.n.t==='chest'?{t:'尋寶：找阿尺',fn:()=>talk('阿尺',[e.n.say],()=>openPre(e.n))}:{t:e.n.boss?'挑戰掌門':'挑戰 '+e.n.nm,fn:()=>talk(e.n.nm,[e.n.say],()=>openPre(e.n))}}}
-  if(WK.act<0&&x>WK.gate-120)return{t:GS.vol<8&&volOpen(GS.vol+1)?'出關・下一卷':'出關',fn:()=>{if(GS.vol<8&&volOpen(GS.vol+1)){SV.gold+=0;save();startWalk(GS.vol+1,false)}else exitWalk()}};
+  if(WK.act<0&&x>WK.gate-120)return{t:'出關・回大地圖',fn:()=>exitWalk()};
   return null}
 function walkTick(dt){
   const busy=WK.talk||WK.ov;let v=busy?0:(WK.keys.r?1:0)-(WK.keys.l?1:0);if(!busy&&WD.jon&&Math.abs(WD.jx)>.25)v=WD.jx>0?1:-1;
