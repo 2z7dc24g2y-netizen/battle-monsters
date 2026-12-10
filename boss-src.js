@@ -594,3 +594,93 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
   window.__boss = { B: B, P: P, sAnswer: sAnswer, tAnswer: tAnswer, bossAttack: bossAttack, accOf: accOf, mulOf: mulOf, begin: begin, finish: finish };
   lobby();
 }
+
+/* ===== 觀戰（同學手機）：用跟老師／房主一模一樣的完整戰場畫面，依戰況快照即時重畫 =====
+ * 由家長頁面（index.html 的 bfRender）每次狀態變動送來 {t:'cb-view', ...}；這裡只畫、不運算戰鬥。
+ * 只在 CFG.mode==='view' 時執行。 */
+function viewMain() {
+  S = { phase: 'view', mode: 'view', units: {}, teams: { A: [], B: [] }, round: 1, order: [], turn: 0, qUsed: {}, over: false, nid: 1, isles: [], stats: { A: newStats(), B: newStats() }, rows: {}, kick: {}, wx: 'clear' };
+  try { window.snap = function () {}; } catch (e) {}
+  players = {};
+  ['restart', 'music'].forEach(function (id) { var b = $('#' + id); if (b) b.hidden = true; });
+  $('#order').hidden = true;
+  var sig = '', last = { act: '', phase: '', win: '', c: '' }, V = {};
+  $('#quit').textContent = '縮小';
+  $('#quit').onclick = function () { post({ t: 'cb-vact', a: 'min' }); };
+  function uObj(x) {
+    return { uid: x.u, side: x.s, seat: x.seat, mi: x.mi, el: x.el, stage: x.st, lv: x.lv, mon: x.m, row: x.r || 'mid', slot: x.sl || 0, hp: x.hp, max: x.mx || 1, gauge: x.g || 0, alive: !!x.a, shield: !!x.sh, slow: false, atk: 0, def: 0, spd: 0, sname: '' };
+  }
+  function rebuild(us, key) {
+    S.units = {}; S.teams = { A: [], B: [] }; players = {};
+    us.forEach(function (x) { var u = uObj(x); S.units[u.uid] = u; S.teams[u.side].push(u.uid); });
+    var keys = us.map(function (x) { return x.el + x.st; });
+    renderStage();
+    loadMon(keys, function () { if (sig === key) renderStage(); });
+  }
+  function consoleHtml(m) {
+    var side = m.side === 'B' ? 'B' : 'A';
+    var h = '<div class="chead"><div class="who ' + side + '">' + (m.heroImg ? '<span class="face"><img src="' + m.heroImg + '" alt=""></span>' : '') + '<div><b>' + (m.hero || '') + '</b><small>' + (m.heroSub || '') + '</small></div></div><span class="pillx">' + esc(m.title || '') + '</span></div>' +
+      '<div class="tip"' + (m.stCls === 'go' ? ' style="background:rgba(242,193,78,.3);font-weight:900"' : '') + '>' + (m.stTxt || '') + '</div>';
+    if (m.lobby) {
+      h += '<div class="row" style="align-items:flex-start">' + ['A', 'B'].map(function (sd) {
+        var L = m.lobby[sd] || [];
+        return '<div style="flex:1;min-width:120px"><b style="color:' + (sd === 'A' ? '#9cd0ff' : '#ffb09e') + '">' + (sd === 'A' ? '藍隊' : '紅隊') + '</b>' + (L.length ? L.map(function (t) { return '<div class="small">' + t + '</div>'; }).join('') : '<div class="small muted">還沒有人</div>') + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="row">' + (m.acts || []).map(function (a) { return '<button class="btn ' + (a.big ? 'gold' : 'ghost') + '" data-a="' + a.id + '">' + esc(a.label) + '</button>'; }).join('') + '</div>';
+    h += '<div class="small muted">' + (m.foot || '') + '</div>';
+    return h;
+  }
+  function bindActs(m) {
+    $('#console').querySelectorAll('[data-a]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.dataset.a === 'out' && m.arm && !b.dataset.arm) { b.dataset.arm = 1; b.textContent = '再按一次離開'; return; }
+        post({ t: 'cb-vact', a: b.dataset.a });
+      };
+    });
+  }
+  function apply(m) {
+    V = m;
+    var us = m.units || [], key = us.map(function (x) { return [x.u, x.s, x.el, x.st, x.r, x.sl].join('|'); }).join(',');
+    if (key !== sig) { sig = key; rebuild(us, key); }
+    var cap = m.phase === 'battle';
+    us.forEach(function (x) {
+      var u = S.units[x.u]; if (!u) return;
+      var diff = x.hp - u.hp, was = u.alive;
+      u.max = x.mx || u.max; u.gauge = x.g || 0; u.alive = !!x.a; u.shield = !!x.sh;
+      if (cap && last.phase === 'battle') {
+        if (diff < 0) {
+          floatTxt(u, '-' + Math.abs(diff), 'dmg' + (Math.abs(diff) >= u.max * .3 ? ' big' : ''));
+          var e = el(u); if (e) { var hc = u.side === 'A' ? 'hitA' : 'hitB'; e.classList.remove('hitA', 'hitB'); void e.offsetWidth; e.classList.add(hc); setTimeout(function () { e.classList.remove(hc); }, 450); }
+          if (players[u.uid]) try { players[u.uid].play('hurt'); } catch (er) {}
+          shake();
+        } else if (diff > 0) floatTxt(u, '+' + diff, 'heal');
+      }
+      u.hp = x.hp;
+      refresh(u);
+    });
+    if (m.act !== last.act) {
+      Object.keys(S.units).forEach(function (k) { var e = el(S.units[k]); if (e) e.classList.remove('acting'); });
+      var a = S.units[m.act];
+      if (a && cap) {
+        var ea = el(a); if (ea) { ea.classList.add('acting'); var c = a.side === 'A' ? 'lungeA' : 'lungeB'; ea.classList.remove(c); void ea.offsetWidth; ea.classList.add(c); setTimeout(function () { ea.classList.remove(c); }, 480); }
+        if (players[a.uid]) try { players[a.uid].play('attack'); } catch (er) {}
+      }
+      last.act = m.act;
+    }
+    $('#nameA').textContent = (m.names && m.names.A) || '藍隊'; $('#nameB').textContent = (m.names && m.names.B) || '紅隊';
+    updateBars();
+    $('#round').textContent = m.phase === 'battle' ? '第 ' + (m.round || 1) + ' 輪' : m.phase === 'end' ? '結束' : '排陣中';
+    if (m.phase === 'battle' && last.phase !== 'battle' && last.phase !== '') banner('開戰！', '#c1412b');
+    if (m.phase === 'end' && last.phase !== 'end') {
+      var win = m.win, mine = m.side;
+      banner(win === 'draw' ? '平手' : (mine && win === mine) ? '勝利！' : mine ? '落敗' : (win === 'B' ? '紅隊獲勝' : '藍隊獲勝'), win === 'draw' ? '#6b5a80' : (mine && win === mine) ? '#e0a21d' : '#4a3a5e');
+    }
+    last.phase = m.phase; last.win = m.win;
+    var sigC = JSON.stringify([m.hero, m.heroSub, m.stTxt, m.stCls, m.title, m.lobby, m.acts, m.foot, m.heroImg, m.side]);
+    if (sigC !== last.c) { last.c = sigC; $('#console').innerHTML = consoleHtml(m); bindActs(m); }
+  }
+  window.addEventListener('message', function (e) { var d = e.data || {}; if (d.t === 'cb-view') apply(d); });
+  sizeStage(); renderStage();
+  post({ t: 'cb-vready' });
+}

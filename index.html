@@ -1059,7 +1059,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261205a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261210a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2913,21 +2913,40 @@ function bfRender() {
   var src = S.auth ? bfSrc() : null, min = src && (src.k === 'duel' ? DU.min : RCs.min), busyBt = !!document.querySelector('.btframe');
   rtPhone(src);
   o.hidden = !src || min || busyBt;
-  if (!src && o.dataset.sk) { delete o.dataset.sk; o.innerHTML = ''; BFS.el = null; BFS.u = {}; }
+  if (!src && (o.dataset.sk || o.dataset.m)) { delete o.dataset.sk; delete o.dataset.m; o.innerHTML = ''; BFS.el = null; BFS.u = {}; BFV.f = null; BFV.ready = false; BFV.sig = ''; }
   bar.hidden = !(src && min) || !!RCs.cur || busyBt;
   if (o.hidden) return;
+  var isBoss = !!(src.st && src.st.boss), want = isBoss ? 'b' : 'v';
+  if (o.dataset.m !== want) { o.dataset.m = want; delete o.dataset.sk; o.innerHTML = ''; BFS.el = null; BFS.u = {}; BFV.f = null; BFV.ready = false; BFV.sig = ''; }
+  if (!isBoss) { bfView(src); return; }
   if (!o.dataset.sk) { o.dataset.sk = 1; o.innerHTML = '<div class="bf-box"><div id="bf-head"></div><div class="bfs" id="bf-stage" hidden></div><div id="bf-rest"></div></div>'; BFS.el = $('#bf-stage'); BFS.u = {}; }
   var me = mySeat(), st = src.st || null, units = st && st.units || [], mine = units.filter(function (u) { return u.seat === me; });
   if (st && st.boss) { bfBoss(src, st, me, units, mine); return; }
+}
+/* ---------- 同學手機的戰場：跟老師／房主同一個完整戰場畫面（唯讀鏡像），答題仍用上面的彈出視窗 ---------- */
+var BFV = { f: null, ready: false, sig: '', last: null };
+function bfViewFrame() {
+  var o = $('#bf'); if (BFV.f && BFV.f.isConnected) return BFV.f;
+  var cfg = { mode: 'view' };
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 7; } catch (e) {} }
+  var json = function (x) { return JSON.stringify(x).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
+  var f = document.createElement('iframe'); f.id = 'bfv'; f.title = '理化獸戰場'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#1b1426';
+  f.srcdoc = BATTLE_TPL.replace('/*__CFG__*/', 'var CFG=' + json(cfg) + ';var STAND=' + json(STAND) + ';');
+  o.innerHTML = ''; o.appendChild(f); BFV.f = f; BFV.ready = false; BFV.sig = '';
+  return f;
+}
+function bfView(src) {
+  var o = $('#bf'), f = bfViewFrame();
+  var me = mySeat(), st = src.st || null, units = st && st.units || [], mine = units.filter(function (u) { return u.seat === me; });
   var side = mine.length ? mine[0].s : src.side, phase = st ? st.phase : 'setup', names = (st && st.names) || { A: '藍隊', B: '紅隊' };
   var L = S.me && S.me.mons ? S.me.mons[S.me.lead] : null, heroImg = mine.length ? (window.STAND || {})[mine[0].el + mine[0].st] : L && L.hatched ? (window.STAND || {})[L.element + L.stage] : '';
-  var sideTxt = side === 'B' ? '紅隊' : '藍隊';
-  var hero = '<div class="bf-me ' + (side || '') + '">' + (heroImg ? '<img src="' + heroImg + '" alt="">' : '') + '<div><h2>' + (src.k === 'duel' && DU.me.kind === 'pk' ? '對手：' + esc(DU.me.host + ' 號 ' + DU.me.hn) : side ? '你在' + sideTxt : '你在戰場上') + '</h2><p>' +
-    (mine.length ? mine.map(function (u) { return esc(u.m); }).join('、') + (mine.length > 1 ? ' 一起上場' : ' 上場') : src.k === 'wb' ? '等老師把你排上場' : '等待開始') + '</p></div></div>';
+  var sideTxt = side === 'B' ? '紅隊' : '藍隊', pk = src.k === 'duel' && DU.me.kind === 'pk';
+  var hero = pk ? '對手：' + esc(DU.me.host + ' 號 ' + DU.me.hn) : side ? '你在' + sideTxt : '你在戰場上';
+  var heroSub = mine.length ? mine.map(function (u) { return esc(u.m); }).join('、') + (mine.length > 1 ? ' 一起上場' : ' 上場') : src.k === 'wb' ? '等老師把你排上場' : '等待開始';
   var stTxt = '', stCls = '';
   if (phase === 'end') {
-    var w = st.win, res = w === 'draw' ? '平手' : !side ? '' : w === side ? (src.k === 'duel' && DU.me.kind === 'pk' ? '你贏了！' : '你們贏了！') : '這次輸了，再接再厲';
-    stTxt = (w === 'draw' ? '平手！' : esc(names[w] || '') + '獲勝！') + (res && w !== 'draw' ? '<br>' + res : '') + (src.k === 'duel' && DU.me.res ? '<br><span style="font-size:15px">' + DU.me.res + '</span>' : '');
+    var w = st.win, res = w === 'draw' ? '平手' : !side ? '' : w === side ? (pk ? '你贏了！' : '你們贏了！') : '這次輸了，再接再厲';
+    stTxt = (w === 'draw' ? '平手！' : esc(names[w] || '') + '獲勝！') + (res && w !== 'draw' ? '<br>' + res : '') + (src.k === 'duel' && DU.me.res ? '<br>' + esc(DU.me.res) : '');
     stCls = side && w === side ? 'win' : 'lose';
   } else if (phase === 'battle') {
     var a = units.filter(function (u) { return u.u === st.act; })[0];
@@ -2936,35 +2955,36 @@ function bfRender() {
     else stTxt = '第 ' + (st.round || 1) + ' 輪' + (a ? '・輪到' + (a.s === 'A' ? '藍隊' : '紅隊') + ' ' + a.seat + ' 號 ' + esc(a.m) : '') + (st.qs ? '・每題 ' + st.qs + ' 秒' : '');
   } else {
     stTxt = src.k === 'wb' ? (mine.length ? '你已站上戰場，等老師按開始' : '你已加入' + sideTxt + '，等老師把你排上場')
-      : (st ? '對方正在排陣，等他按開始' : '等房主按開始（目前 ' + Object.keys(src.all).length + ' 人）');
+      : (st ? '對方正在排陣，等他按開始' : '等房主按開始（目前 ' + Object.keys(src.all || {}).length + ' 人）');
   }
-  var teams;
-  if (units.length) {
-    teams = ['A', 'B'].map(function (sd) {
-      var us = units.filter(function (u) { return u.s === sd; });
-      return '<div class="bf-col ' + sd + '"><h3><span>' + esc(names[sd] || (sd === 'A' ? '藍隊' : '紅隊')) + '</span><span class="num">' + us.filter(function (u) { return u.a; }).length + '/' + us.length + '</span></h3>' + (us.length ? us.map(function (u) { return bfUnit(u, me, st.act); }).join('') : '<div class="bf-wait">還沒有人</div>') + '</div>';
-    }).join('');
-  } else {
-    var g = { A: [], B: [] }; Object.keys(src.all || {}).forEach(function (s) { var x = src.all[s] || {}; g[x.side === 'B' ? 'B' : 'A'].push(s + ' 號 ' + esc(x.name || '')); });
-    teams = ['A', 'B'].map(function (sd) { return '<div class="bf-col ' + sd + '"><h3><span>' + (sd === 'A' ? '藍隊' : '紅隊') + '</span></h3>' + (g[sd].length ? g[sd].map(function (x) { return '<div class="bf-wait" style="opacity:.95">' + x + '</div>'; }).join('') : '<div class="bf-wait">' + (src.k === 'wb' ? '老師排陣中' : '還沒有人') + '</div>') + '</div>'; }).join('');
+  var lobby = null;
+  if (!units.length) {
+    lobby = { A: [], B: [] };
+    Object.keys(src.all || {}).forEach(function (s) { var x = src.all[s] || {}; lobby[x.side === 'B' ? 'B' : 'A'].push(s + ' 號 ' + esc(x.name || '')); });
   }
-  var acts = '';
-  if (src.k === 'wb') { if (RCs.side && phase !== 'battle') acts = '<button class="btn ghost" id="bf-sw">換到' + (RCs.side === 'A' ? '紅隊' : '藍隊') + '</button><button class="btn ghost" id="bf-out">退出白板作戰</button>'; }
-  else if (phase === 'end' || DU.me.closed) acts = '<button class="btn orange big" id="bf-out">回研究室</button>';
-  else acts = (DU.me.kind === 'team' && phase !== 'battle' ? '<button class="btn ghost" id="bf-sw">換到' + (DU.me.side === 'A' ? '紅隊' : '藍隊') + '</button>' : '') + '<button class="btn ghost" id="bf-out">' + (phase === 'battle' ? '離開（電腦會代打）' : '離開房間') + '</button>';
-  $('#bf-head').innerHTML = '<div class="bf-top"><b>' + src.title + (phase === 'battle' ? '・第 ' + (st.round || 1) + ' 輪' : '') + '</b><button class="btn ghost" id="bf-min">縮小</button></div>' + hero +
-    '<div class="bf-st ' + stCls + '">' + stTxt + '</div>';
-  bfStage(units, st && st.act, me, phase);
-  $('#bf-rest').innerHTML = '<div class="bf-teams">' + teams + '</div>' +
-    (phase === 'end' ? '' : '<div class="bf-foot">開戰後手機會一直出題：答對就選目標攻擊，答錯鎖 2 秒，連對 5 題放大招。<br>手機請保持開著，不要鎖螢幕。</div>') + (acts ? '<div class="bf-act">' + acts + '</div>' : '');
-  $('#bf-min').onclick = function () { if (src.k === 'duel') DU.min = true; else RCs.min = true; bfRender(); };
-  var sw = $('#bf-sw'); if (sw) sw.onclick = function () { if (src.k === 'wb') wbJoin(RCs.side === 'A' ? 'B' : 'A'); else duSwitch(); };
-  var out = $('#bf-out'); if (out) out.onclick = function () {
-    if (src.k === 'wb') { wbJoin(''); return; }
-    if (phase === 'battle' && !out.dataset.arm) { out.dataset.arm = 1; out.textContent = '再按一次離開'; return; }
-    duClear();
+  var acts = [];
+  if (src.k === 'wb') { if (RCs.side && phase !== 'battle') acts = [{ id: 'sw', label: '換到' + (RCs.side === 'A' ? '紅隊' : '藍隊') }, { id: 'out', label: '退出白板作戰' }]; }
+  else if (phase === 'end' || DU.me.closed) acts = [{ id: 'out', label: '回研究室', big: 1 }];
+  else { if (DU.me.kind === 'team' && phase !== 'battle') acts.push({ id: 'sw', label: '換到' + (DU.me.side === 'A' ? '紅隊' : '藍隊') }); acts.push({ id: 'out', label: phase === 'battle' ? '離開（電腦會代打）' : '離開房間' }); }
+  var m = {
+    t: 'cb-view', phase: phase, round: st ? st.round || 1 : 1, act: st ? st.act || '' : '', win: st ? st.win || '' : '', names: names, units: units, side: side || '', me: me,
+    title: src.title + (phase === 'battle' ? '・第 ' + (st.round || 1) + ' 輪' : ''), hero: hero, heroSub: heroSub, heroImg: heroImg || '', stTxt: stTxt, stCls: stCls, lobby: lobby, acts: acts,
+    arm: phase === 'battle' && src.k === 'duel', foot: phase === 'end' ? '' : '開戰後手機會一直出題：答對就選目標攻擊，答錯鎖 2 秒，連對 5 題放大招。手機請保持開著，不要鎖螢幕。'
   };
+  BFV.last = m;
+  if (BFV.ready) try { f.contentWindow.postMessage(m, '*'); } catch (e) {}
 }
+window.addEventListener('message', function (e) {
+  var f = BFV.f; if (!f || e.source !== f.contentWindow) return;
+  var d = e.data || {};
+  if (d.t === 'cb-vready') { BFV.ready = true; if (BFV.last) try { f.contentWindow.postMessage(BFV.last, '*'); } catch (er) {} bfRender(); return; }
+  if (d.t !== 'cb-vact') return;
+  var src = S.auth ? bfSrc() : null; if (!src) return;
+  if (d.a === 'min') { if (src.k === 'duel') DU.min = true; else RCs.min = true; bfRender(); }
+  else if (d.a === 'sw') { if (src.k === 'wb') wbJoin(RCs.side === 'A' ? 'B' : 'A'); else duSwitch(); }
+  else if (d.a === 'out') { if (src.k === 'wb') wbJoin(''); else duClear(); }
+});
+
 $('#rc-bar').onclick = function () { RCs.min = false; DU.min = false; bfRender(); };
 
 /* ---------- 理化獸對戰聯盟：一班一座小島，打下盟主班 5 隻防守獸就換旗 ---------- */
