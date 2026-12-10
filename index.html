@@ -524,6 +524,7 @@ table.pins td.num{font-size:20px}
 .pick{display:flex;flex-direction:column;gap:8px}.prow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;flex-wrap:wrap}.prow.locked{opacity:.55}
 .prow .seatno{width:34px;height:34px;border-radius:10px;background:var(--card-2);display:grid;place-items:center;flex:none}.prow .pinfo{flex:1 1 140px;min-width:0;display:flex;flex-direction:column}
 .ticons{display:flex;gap:2px}.ticons img{width:40px;height:40px;object-fit:contain}
+#ov.top{z-index:10050}
 .btframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#1b1426}body.battling{overflow:hidden}
 .mon .art img.st1,.mcard .art img.st1{width:72%;margin:auto}.mon .art img.st2,.mcard .art img.st2{width:86%;margin:auto}
 .footer{text-align:center;color:var(--muted);font-size:13px;padding-top:20px}
@@ -3309,7 +3310,7 @@ function duInvite() {
   var F = window.fbRoom;
   if (DU.inv && !DU.invites.some(function (x) { return x.id === DU.inv.id; })) { DU.inv = null; if ($('#iv-no')) { closeOv(); toast('對方取消了邀請。'); } }
   var inv = DU.invites.filter(function (x) { return !DU.seen[x.id]; }).sort(function (a, b) { return b.t - a.t; })[0];
-  if (!inv || DU.me || GSN || BOSS.frame || document.querySelector('.btframe') || (DU.inv && DU.inv.id === inv.id)) return;
+  if (!inv || DU.me || GSN || (BOSS.frame && !(inv.id.indexOf('dg') === 0 && gsHome())) || document.querySelector('.btframe') || (DU.inv && DU.inv.id === inv.id)) return;
   DU.inv = inv; buzz();
   if (inv.id.indexOf('dg') === 0) { gsInvited(inv); return; }
   var can = S.battlesLeft > 0 && S.me && S.me.hatchedCount > 0;
@@ -3486,13 +3487,16 @@ function gsLaunch(m) {
   bossOpen(gsUrl(m, 'host')); m.live = true;
 }
 /* 被邀請的一方 */
+/* Go shoot 開著且停在首頁（還沒開打）時，仍可收邀請 */
+function gsHome() { try { return !!(BOSS.frame && /goshoot/.test(BOSS.frame.src) && BOSS.frame.contentWindow.__gs().state === 'title'); } catch (x) { return false; } }
 function gsInvited(inv) {
-  var F = window.fbRoom, mt = /^(.*)〔(.*)〕$/.exec(inv.n || ''), nm = mt ? mt[1] : inv.n, lab = mt ? mt[2] : '', can = gsReady() && !GSN && !DU.me && !BOSS.frame;
+  var F = window.fbRoom, mt = /^(.*)〔(.*)〕$/.exec(inv.n || ''), nm = mt ? mt[1] : inv.n, lab = mt ? mt[2] : '', can = gsReady() && !GSN && !DU.me && (!BOSS.frame || gsHome());
   openOv('<div class="reveal"><h2>' + inv.from + ' 號 ' + esc(nm) + '<br>邀請你玩 Go shoot！</h2><p class="muted" style="margin:0">題庫：<b>' + esc(lab || '？') + '</b>。兩個人各用自己的手機對打，派出你的主力理化獸。' + (can ? '' : '（現在沒辦法接受）') + '</p>' +
     '<div class="row" style="justify-content:center">' + (can ? '<button class="btn orange big" id="iv-ok">接受</button>' : '') + '<button class="btn ghost big" id="iv-no">' + (can ? '下次吧' : '知道了') + '</button></div></div>', 'lock');
-  $('#iv-no').onclick = function () { DU.seen[inv.id] = 1; DU.inv = null; closeOv(); F.D.answer(inv.from, inv.id, false).catch(function () {}); };
+  $('#ov').classList.add('top');
+  $('#iv-no').onclick = function () { $('#ov').classList.remove('top'); DU.seen[inv.id] = 1; DU.inv = null; closeOv(); F.D.answer(inv.from, inv.id, false).catch(function () {}); };
   var ok = $('#iv-ok'); if (ok) ok.onclick = function () {
-    DU.seen[inv.id] = 1; DU.inv = null; closeOv();
+    $('#ov').classList.remove('top'); DU.seen[inv.id] = 1; DU.inv = null; closeOv();
     F.D.answer(inv.from, inv.id, true).then(function () { gsGuest(inv, nm); }).catch(function (e) { toast(rulesMsg(e)); });
   };
 }
