@@ -260,7 +260,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <div class="lab">雙人對戰・橘方兵器</div>
         <div class="row" id="wp2C"><button class="chip" data-v="fist">拳</button><button class="chip" data-v="sword">劍</button><button class="chip" data-v="axe">斧</button><button class="chip" data-v="staff">棍</button><button class="chip" data-v="dao">刀</button><button class="chip on" data-v="rand">隨機</button></div>
         <div class="lab">題庫</div>
-        <div class="row" id="bankC"><button class="chip on" data-v="b350">自然科學島 2049 題</button></div>
+        <div class="row" id="bankC"><button class="chip on" data-v="b350">自然科學島 1699 題</button></div>
         <div class="lab">題數</div>
         <div class="row" id="numC"><button class="chip on" data-v="10">10 題</button><button class="chip" data-v="20">20 題</button><button class="chip" data-v="0">全部</button></div>
         <button class="btn" id="bStart">自由切磋（對電腦）</button>
@@ -347,7 +347,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
 </div>
 
 <script>window.SCI_PAGE='hatch'</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=18"></script><script src="../sync.js?v=2026121001"></script>
-<script src="q/isle.js?v=3"></script>
+<script src="q/isle.js?v=4"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1733,7 +1733,7 @@ function credits(){GS.mode='cred';FIN.mus='home';show(null);$('#hud').style.opac
     ['h3','小墨的江湖紀錄'],['p',`等級 Lv${SV.lv}　氣 ${maxHp()}`],['p',`武功圖鑑 ${Object.keys(SV.cards).length} / 76 式`],['p',`寫回來的錯題 ${SV.fixed||0} 題`],['p',`終章答對率 ${acc}%　評等「${SV.fin.last||finRank()}」`],['p',`稱號：墨俠`],['sp'],
     ['h3','登場人物'],['p','小墨 —— 一枝不怕寫錯的筆'],['p','老筆 —— 小墨的師父'],['p','阿尺 —— 守寶箱的夥伴，永遠記得單位'],['p','白拭 —— 曾經的擦拭魔君，萬卷樓的橡皮擦'],['p','塗白使 —— 魔君的手下'],['sp'],
     ['h3','八派掌門'],...VOLS.slice(1).map((V,i)=>['p',`第${VN[i+1]}卷・${V.n}　${V.m}`]),['sp'],
-    ['h3','題庫'],['p','自然科學島 2049 題'],['p','國中自然・八大主題'],['sp'],
+    ['h3','題庫'],['p','自然科學島 1699 題'],['p','國中自然・八大主題'],['sp'],
     ['h3','遊戲設計・劇本・美術指導'],['p','辛巴王'],['sp'],
     ['h3','特別感謝'],['p','每一位答錯過，又把它寫對的你'],['sp'],['q','寫錯的字擦掉了，可以再寫；'],['q','想不起來的，才是真的消失。'],['sp'],['seal','完']];
   for(const[k,t]of L){const d=document.createElement(k==='h1'||k==='h2'||k==='h3'?k:'div');if(k==='sp')d.className='sp';else if(k==='q')d.className='q';else if(k==='seal')d.className='seal';if(t)d.textContent=t;r.appendChild(d)}
