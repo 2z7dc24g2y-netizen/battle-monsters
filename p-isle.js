@@ -3,9 +3,9 @@
 'use strict';
 var KIND=['wardrobe','dex','medal','guide','meadow','nursery','arena','energy'];var DEXS=[["water", 0.0, 0.76, -1.01], ["fire", 0.818, 0.76, -0.416], ["wood", 0.505, 0.76, 0.546], ["earth", -0.505, 0.76, 0.546], ["elec", -0.818, 0.76, -0.416]];
 var MONEL={"earth": {"n": "土", "c": "#c79a6a", "s": ["小岩狼", "晶甲狼", "晶甲狼王"]}, "water": {"n": "水", "c": "#47a3f0", "s": ["小水滴獸", "水靈龍獸", "潮汐龍王"]}, "elec": {"n": "電", "c": "#f2c522", "s": ["小雷獸", "雷鬃獸", "雷霆神獸"]}, "fire": {"n": "火", "c": "#ff7a3d", "s": ["火羽雛", "炎翼鳥", "炎鷹獸"]}, "wood": {"n": "木", "c": "#5fbf5a", "s": ["小芽精靈", "花葉精靈", "森林花神"]}};
-var HUB_V='a18f2d1e';
+var HUB_V='a18f2d1f';
 function readJ(k){try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return{}}}
-function lvOf(xp){var lv=1,s=0;while(lv<30){var n=30+lv*15;if(xp<s+n)break;s+=n;lv++}return lv}
+function lvOf(xp){var lv=1,s=0;while(lv<40){var n=30+lv*15;if(xp<s+n)break;s+=n;lv++}return lv}
 function stageOf(lv){return lv>=20?3:lv>=10?2:1}
 try{localStorage.setItem('sciIsles.lastIsle','P')}catch(e){}
 

@@ -904,8 +904,10 @@ function isleAward_(S, st, data) {
 }
 /* 學校版：島上的競技場直接用孵化吧的理化獸（只放已孵化的） */
 function isleTeam_(st) {
-  return monsOf_(st).filter(function (m) { return m.hatched; }).map(function (m) {
-    return { el: m.element, lv: m.level, frac: Math.max(0, Math.min(0.999, (Number(m.xp) || 0) / needXp(m.level))) };
+  var ms = monsOf_(st);
+  return ms.filter(function (m) { return m.hatched; }).map(function (m) {
+    return { el: m.element, lv: m.level, frac: Math.max(0, Math.min(0.999, (Number(m.xp) || 0) / needXp(m.level))),
+             ci: ms.indexOf(m), ox: m.level >= GAME.LV_MAX ? Math.max(0, Number(m.xp) || 0) : 0, sc: GAME.SWAP_COST };
   });
 }
 API.isleLoad = function (S, p) {

@@ -87,7 +87,7 @@
     if (!Array.isArray(team)) return;
     var need = function (l) { return 30 + l * 15; }, at = function (L) { var s = 0; for (var l = 1; l < L; l++) s += need(l); return s; };
     var P = J(ls('sciIsles.P.v1')), was = JSON.stringify(P.mons || []);
-    P.mons = team.map(function (m, i) { var L = Math.max(1, Math.min(30, m.lv | 0)); return { id: i + 1, el: m.el, xp: at(L) + Math.floor((m.frac || 0) * need(L)), born: 0 }; });
+    P.mons = team.map(function (m, i) { var L = Math.max(1, Math.min(40, m.lv | 0)); return { id: i + 1, el: m.el, xp: at(L) + Math.floor((m.frac || 0) * need(L)), born: 0, ci: m.ci == null ? i : m.ci, ox: m.ox | 0, sc: m.sc | 0 }; });
     if (JSON.stringify(P.mons) === was) return;
     if (!P.clear) { P.spent = 0; P.bxp = P.bxp || 0; P.clear = {}; P.day = { d: '', n: 0 }; P.wins = 0; P.battles = 0; }
     P.nid = P.mons.length + 1; P.t = Date.now();
@@ -251,7 +251,14 @@
     return push().then(function () { clearLocal(); ls(OK, null); ls(AK, null); }, function () { clearLocal(); ls(OK, null); ls(AK, null); });
   }
   if ((API || LOCAL) && !inFrame) mirror();
-  window.SciSync = { mirror: mirror, auth: auth, setAuth: setAuth, logout: logout, push: push, pull: pull, setMission: setMission };
+  /* 滿級的理化獸換屬性：在伺服器扣經驗、換屬性，再把新的隊伍拉回島上的存檔 */
+  function swapEl(ci, el) {
+    var a = auth(); if (!a) return Promise.reject(new Error('請先登入。'));
+    return call('swapEl', { code: a.code, seat: a.seat, pin: a.pin, i: ci, element: el }).then(function (r) {
+      return pull(a).then(function () { return r; }, function () { return r; });
+    });
+  }
+  window.SciSync = { swapEl: swapEl, mirror: mirror, auth: auth, setAuth: setAuth, logout: logout, push: push, pull: pull, setMission: setMission };
 
   if ((!API && !LOCAL) || inFrame) return;
   function boot() {

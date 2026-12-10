@@ -19,7 +19,7 @@ var EL={
 };
 var EORDER=['water','fire','wood','earth','elec'];
 var ROW_NAME={front:'前排',mid:'中排',back:'後排'};
-var LV_MAX=30, MAX_MONS=3;
+var LV_MAX=40, MAX_MONS=3;
 function needXp(lv){return 30+lv*15}               // 從 lv 升到 lv+1 需要的經驗
 function xpAt(lv){var s=0;for(var l=1;l<lv;l++)s+=needXp(l);return s}
 function lvOf(xp){var lv=1;while(lv<LV_MAX&&xp>=xpAt(lv+1))lv++;return lv}

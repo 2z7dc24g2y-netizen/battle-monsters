@@ -108,7 +108,7 @@ function openDuel(e,k){
     location.href='P-battle.html#d='+ISL+t.k;
   }});
 }
-function lvOfXp(xp){var lv=1,s=0;while(lv<30){var need=30+lv*15;if(xp<s+need)break;s+=need;lv++}return lv}
+function lvOfXp(xp){var lv=1,s=0;while(lv<40){var need=30+lv*15;if(xp<s+need)break;s+=need;lv++}return lv}
 
 /* 對戰結束回島：直接站在剛才那位挑戰者面前 */
 function returnFromDuel(){var m=/ret=([A-Z])([123])/.exec(location.hash||'');if(!m||m[1]!==ISL)return;
