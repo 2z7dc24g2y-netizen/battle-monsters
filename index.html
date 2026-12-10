@@ -1059,7 +1059,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="stand.js?v=20261210a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261210b"></script>
 <script></script>
 <script></script>
 <script>
@@ -2639,7 +2639,7 @@ function buildBT_(cfg, handlers) {
   var json = function (o) { return JSON.stringify(o).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe');
   f.className = 'btframe'; f.title = '理化獸對戰';
-  f.srcdoc = BATTLE_TPL.replace('/*__CFG__*/', 'var CFG=' + json(cfg) + ';var STAND=' + json(STAND) + ';');
+  f.srcdoc = BATTLE_TPL.replace('/*__CFG__*/', 'var CFG=' + json(cfg) + ';var STAND=' + json(STAND) + ';var HOTW=' + json(window.HOTW || {}) + ';');
   document.body.appendChild(f); document.body.classList.add('battling');
   BT = { f: f, h: handlers || {} };
 }

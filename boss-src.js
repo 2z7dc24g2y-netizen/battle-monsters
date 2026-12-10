@@ -290,7 +290,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
   function pickQ2() {
     var pool = QUESTIONS.filter(function (q) { return !S.qUsed[q.id]; });
     if (!pool.length) { S.qUsed = {}; pool = QUESTIONS; }
-    var q = pool[rnd(pool.length)]; S.qUsed[q.id] = 1; return q;
+    var q = wpick(pool); S.qUsed[q.id] = 1; return q;
   }
   function mkUnit(m) {
     var lv = m.lv || 1, mx = 110 + lv * 5;
