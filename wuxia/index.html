@@ -839,6 +839,8 @@ const XF=[{id:'tuna',n:'吐納心法',d:'闖關時答對回氣 4'},{id:'jzz',n:'
 const ULT={fist:'如來神掌・萬佛朝宗',sword:'鏡光反射劍',axe:'居高臨下斬',staff:'槓桿千鈞棍',dao:'刃口千斤壓'};
 const LW=['fist','sword','axe','staff','dao'],K5=['kick','punch','fly','tpk','lotus'],STARD=[10,10,14,20];
 const rint=n=>Math.floor(Math.random()*n),pick=a=>a[rint(a.length)];
+/* 會考常考單元（依補教與學校老師的考前分析整理，非官方統計）：出題時加權優先 */
+const HOT=new Set(['莖的構造與維管束運輸','血液循環、心臟與血液','神經系統與反射','有性／無性生殖、花與授粉','生物分類與學名','酵素','血糖與體溫恆定','遺傳：顯隱性與基因型推論','生物間交互作用','壓力：液體壓力與大氣壓力','電流的磁效應與電磁感應','電路：串聯、並聯與電阻','電功率與電能','直線運動：位移、速度與 v-t 圖','牛頓運動定律與合力','功與能量：位能、動能、力學能守恆','力矩、槓桿與簡單機械','波的性質、波速與週期','光的直進與反射','透鏡成像','比熱與熱量計算','原子結構與離子','化學計量：莫耳、原子不滅、方程式平衡','電解質與沉澱反應','有機化合物：烴、醇、酸、酯與聚合物','氧化與還原（含電池、電解）','反應速率的影響因素','電解（電解水、電解溶液）與電鍍','密度與測量計算','地震：震度、規模與斷層']);
 const VOLS=[null,
  {n:'格物堂',m:'丈量先生',w:'staff',ult:'排水神功',d:'丈量先生：「你同時動了七個變因，誰知道是哪一招打中的？」',o:'實驗桌上的量筒被塗白了，塗白使正把刻度一格格擦淡。'},
  {n:'回春谷',m:'心脈師太',w:'sword',ult:'大小周天',d:'心脈師太：「連細胞膜都守不住，也敢踏進我的谷？」',o:'藥圃被塗成一片白，花草的綠色消失了。'},
@@ -878,7 +880,7 @@ function startBattle(cfg){
   vsIntro(cfg);GS.cfg=cfg;GS.kind=cfg.kind;const K=cfg.kind,rpg=K!=='free'&&K!=='duo';
   if(cfg.qs)GS.qs=cfg.qs.slice();
   else if(!rpg){GS.qs=shuf(BANK.slice());if(GS.num)GS.qs=GS.qs.slice(0,GS.num)}
-  else{const vs=cfg.vols||[GS.vol],pool=BANK.filter(q=>vs.includes(CARD[q.c].v)),pri=q=>(SV.grey[q.c]?2:SV.cards[q.c]?0:1)+Math.random()*1.3+(cfg.boss&&q.s===3?.8:0);
+  else{const vs=cfg.vols||[GS.vol],pool=BANK.filter(q=>vs.includes(CARD[q.c].v)),pri=q=>(SV.grey[q.c]?2:SV.cards[q.c]?0:1)+Math.random()*1.3+(cfg.boss&&q.s===3?.8:0)+(HOT.has(q.c)?.1:0);
    GS.qs=pool.map(q=>[pri(q),q]).sort((a,b)=>b[0]-a[0]).map(r=>r[1]).slice(0,cfg.n||10);shuf(GS.qs)}
   if(GS.mode==='walk')WK.x=A.x;
   if(WK.on){DIR.s=null;DIR.pending=null;A.x=-70;B.x=70;A.f=1;B.f=-1;A.y=B.y=0;A.vis=B.vis=1;A.tp=P({});B.tp=P({});cam.x=0;$('#app').classList.remove('walkM','worldM');$('#tk').hidden=true}
