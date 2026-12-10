@@ -249,6 +249,12 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <button class="btn" id="bStory">闖關・秘笈八卷</button>
         <div class="grid2"><button class="btn alt" id="bTrain">練功房</button><button class="btn alt" data-go="#smith">鐵匠鋪</button><button class="btn alt" data-go="#book">武功秘笈</button><button class="btn alt" id="bDuo">雙人對戰</button></div>
         <div class="help" id="cloud"></div>
+        <details class="more"><summary>跨科綜合題庫（預設關閉）</summary>
+        <div class="help">每組 10 題、橫跨多個主題。勾選要加入的組別，按「套用」後重新載入。</div>
+        <div id="btList" style="max-height:260px;overflow:auto;text-align:left"></div>
+        <div class="grid2"><button class="btn alt" id="btAll">全選</button><button class="btn alt" id="btNone">全不選</button></div>
+        <button class="btn" id="btApply">套用</button>
+        </details>
         <details class="more"><summary>存檔碼（換手機搬進度）</summary>
         <div class="help">進度只存在這支手機的瀏覽器。要換手機：先在舊手機按「產生存檔碼」複製，再到新手機貼上、按「讀取」。</div>
         <textarea id="svCode" rows="3" style="width:100%;font-size:12px" placeholder="存檔碼"></textarea>
@@ -260,7 +266,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
         <div class="lab">雙人對戰・橘方兵器</div>
         <div class="row" id="wp2C"><button class="chip" data-v="fist">拳</button><button class="chip" data-v="sword">劍</button><button class="chip" data-v="axe">斧</button><button class="chip" data-v="staff">棍</button><button class="chip" data-v="dao">刀</button><button class="chip on" data-v="rand">隨機</button></div>
         <div class="lab">題庫</div>
-        <div class="row" id="bankC"><button class="chip on" data-v="b350">自然科學島 1699 題</button></div>
+        <div class="row" id="bankC"><button class="chip on" data-v="b350">自然科學島題庫</button></div>
         <div class="lab">題數</div>
         <div class="row" id="numC"><button class="chip on" data-v="10">10 題</button><button class="chip" data-v="20">20 題</button><button class="chip" data-v="0">全部</button></div>
         <button class="btn" id="bStart">自由切磋（對電腦）</button>
@@ -347,7 +353,7 @@ textarea{width:100%;height:42vh;font:14px/1.5 ui-monospace,Menlo,monospace;borde
 </div>
 
 <script>window.SCI_PAGE='hatch'</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=18"></script><script src="../sync.js?v=2026121001"></script>
-<script src="q/isle.js?v=4"></script>
+<script src="q/isle.js?v=5"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -799,7 +805,8 @@ function direct(dt){
 function cloneXY(F,c,q){const T=F.cloneT||F;return c.mir?[2*T.x-q[0],q[1]+(c.dy||0)]:[q[0]+(c.dx||0)*F.f,q[1]+(c.dy||0)]}
 
 /* ===== 秘笈傳奇：自然科學島題庫與 76 式招式 ===== */
-const BANK=ISLE.map(r=>({c:r[0],s:r[1],q:r[2],o:r[3],a:r[4],ex:r[5]}));
+const BTON=(()=>{try{return JSON.parse(localStorage.getItem('wxBT')||'[]')}catch(e){return[]}})();
+const BANK=ISLE.filter(r=>!r[6]||BTON.includes(r[6])).map(r=>({c:r[0],s:r[1],q:r[2],o:r[3],a:r[4],ex:r[5]}));
 const CARD={"科學方法：變因控制與資料判讀":{"v":1,"m":"一指禪・單變因","p":"一次只改變一個變因，其餘保持相同"},"氣壓、天氣圖與風向":{"v":8,"m":"風捲殘雲","p":"風由高壓吹向低壓"},"反應速率的影響因素":{"v":4,"m":"星火燎原","p":"濃度、溫度、表面積、催化劑"},"氧化與還原（含電池、電解）":{"v":4,"m":"奪電換魄","p":"失去電子被氧化，得到電子被還原"},"血液循環、心臟與血液":{"v":2,"m":"大小周天","p":"體循環與肺循環，經過肺後含氧量增加"},"月相（含日月食）":{"v":7,"m":"月華劍法","p":"亮面永遠朝向太陽"},"密度與測量計算":{"v":1,"m":"鴻毛泰山","p":"密度＝質量÷體積"},"遺傳：顯隱性與基因型推論":{"v":3,"m":"陰陽配對手","p":"Aa×Aa，顯性與隱性比例 3:1"},"直線運動：位移、速度與 v-t 圖":{"v":5,"m":"風馳電掣步","p":"v-t 圖下的面積＝位移"},"細胞構造與胞器":{"v":2,"m":"胞器百穴功","p":"細胞核、粒線體、葉綠體各司其職"},"光合作用與呼吸作用":{"v":2,"m":"吐納雙修","p":"光合吸二氧化碳放氧，呼吸吸氧放二氧化碳"},"有機化合物：烴、醇、酸、酯與聚合物":{"v":4,"m":"連環鎖鏈","p":"碳原子相連成鏈"},"生物分類與學名":{"v":3,"m":"七重天梯","p":"界門綱目科屬種，種最基本"},"化學計量：莫耳、原子不滅、方程式平衡":{"v":4,"m":"不滅金身","p":"反應前後原子數不變"},"牛頓運動定律與合力":{"v":5,"m":"借力打力","p":"作用力與反作用力，大小相等方向相反"},"地層相對年代與化石":{"v":7,"m":"疊嶂千層掌","p":"地層下老上新"},"地震：震度、規模與斷層":{"v":7,"m":"地動山搖","p":"規模只有一個，震度各地不同"},"太陽運行：晝夜、季節、直射與竿影":{"v":7,"m":"日晷追影","p":"正午竿影最短"},"pH 值、指示劑與酸鹼中和":{"v":4,"m":"中和化勁","p":"酸＋鹼→鹽＋水"},"實驗器材使用與測量":{"v":1,"m":"凹面神眼","p":"視線與量筒凹液面最低處齊平"},"原子結構與離子":{"v":4,"m":"三才歸元","p":"失去電子成為正離子"},"三態變化、熔點與沸點":{"v":4,"m":"三態變身","p":"純物質熔化時溫度不變"},"板塊構造與地球內部":{"v":7,"m":"移山倒海功","p":"板塊擠壓，密度大的隱沒"},"電解（電解水、電解溶液）與電鍍":{"v":4,"m":"雷劈水解","p":"電解水：氫氣與氧氣體積比約 2:1"},"環境議題：溫室效應、能源、汙染與生物多樣性":{"v":8,"m":"護境心法","p":"溫室氣體使地表增溫"},"季風、鋒面與氣團":{"v":8,"m":"冷暖交鋒","p":"冷暖氣團交會形成鋒面"},"電流的磁效應與電磁感應":{"v":6,"m":"電磁輪轉","p":"磁場變化才會產生感應電流"},"酵素":{"v":2,"m":"鎖鑰擒拿","p":"形狀吻合才作用，溫度過高會失效"},"功與能量：位能、動能、力學能守恆":{"v":5,"m":"居高斬","p":"位能化為動能，力學能守恆"},"溶解度與濃度":{"v":4,"m":"溶金化玉","p":"溶不下即飽和，多數固體水溫高溶得多"},"神經系統與反射":{"v":2,"m":"電光火石","p":"反射不經大腦，由脊髓直接指揮"},"浮力":{"v":1,"m":"水上漂","p":"浮力＝排開液體的重量"},"地表作用：風化、侵蝕與沉積":{"v":7,"m":"水滴石穿勁","p":"流水侵蝕、搬運、沉積，日積月累改變地表"},"莖的構造與維管束運輸":{"v":2,"m":"通天導管功","p":"木質部送水，韌皮部送養分"},"電路：串聯、並聯與電阻":{"v":6,"m":"串並連環陣","p":"串聯電流相同，並聯電壓相同"},"潮汐":{"v":7,"m":"潮起潮落掌","p":"月球與太陽引力造成漲退潮"},"有性／無性生殖、花與授粉":{"v":3,"m":"生生不息訣","p":"有性生殖有變異，無性生殖複製親代"},"顯微鏡與尺度":{"v":1,"m":"洞幽察微術","p":"放大倍率＝目鏡×物鏡"},"細胞分裂、減數分裂與染色體":{"v":2,"m":"一分為二指","p":"有絲分裂維持染色體數，減數分裂減半"},"力矩、槓桿與簡單機械":{"v":5,"m":"四兩撥千斤","p":"力矩＝力×力臂，順逆力矩相等則平衡"},"太陽系、恆星與宇宙":{"v":7,"m":"星羅棋布陣","p":"行星繞恆星運行，恆星自己發光"},"聲音的三要素與頻率":{"v":6,"m":"天籟破音功","p":"響度看振幅，音調看頻率"},"比熱與熱量計算":{"v":5,"m":"冷熱調和功","p":"熱量＝質量×比熱×溫度變化"},"電解質與沉澱反應":{"v":4,"m":"離合聚散手","p":"離子相遇生成沉澱"},"食物鏈、能量塔與生物放大":{"v":3,"m":"弱肉強食陣","p":"能量逐級遞減，有害物質生物放大"},"電功率與電能":{"v":6,"m":"電掣雷鳴勁","p":"功率＝電壓×電流，電能＝功率×時間"},"壓力：液體壓力與大氣壓力":{"v":5,"m":"沉水千鈞壓","p":"壓力＝力÷面積，液壓隨深度增加"},"大氣的組成與分層":{"v":8,"m":"九重雲霄步","p":"對流層天氣變化，臭氧層在平流層"},"族群與生態系":{"v":3,"m":"萬物共生陣","p":"生產者、消費者、分解者"},"排泄與尿素（肝、腎）":{"v":2,"m":"去蕪存菁法","p":"肝製造尿素，腎過濾成尿"},"波的性質、波速與週期":{"v":6,"m":"波濤萬頃功","p":"波速＝頻率×波長"},"吸熱與放熱（反應與相變）":{"v":4,"m":"吞吐烈焰訣","p":"吸熱溫度降，放熱溫度升"},"生物間交互作用":{"v":3,"m":"共生競爭拳","p":"競爭、捕食、共生、寄生"},"天擇與演化":{"v":3,"m":"適者生存劍","p":"適應環境者留下後代"},"內分泌與植物的感應":{"v":2,"m":"激素傳令術","p":"激素經血液傳訊，植物向光向地"},"光的直進與反射":{"v":6,"m":"光影無蹤步","p":"入射角等於反射角"},"物質分類與混合物分離":{"v":1,"m":"分門別類手","p":"純物質與混合物，用過濾、蒸餾分離"},"摩擦力":{"v":5,"m":"粗糙止滑功","p":"摩擦力與接觸面粗糙度及正向力有關"},"氣體的製備與性質":{"v":4,"m":"煉氣吐息術","p":"氧氣、二氧化碳的製備與檢驗"},"血糖與體溫恆定":{"v":2,"m":"穩如泰山心法","p":"恆定靠負回饋調節"},"蒸散作用":{"v":2,"m":"吐霧凝露功","p":"水分由氣孔散失，拉動水分上升"},"週期表與元素":{"v":4,"m":"元素排班陣","p":"同族元素化學性質相似"},"靜電":{"v":6,"m":"摩擦起電掌","p":"同性相斥、異性相吸"},"消化與營養素":{"v":2,"m":"五穀化氣訣","p":"酵素分解養分，小腸吸收"},"物理／化學變化與性質":{"v":4,"m":"脫胎換骨變","p":"化學變化會產生新物質"},"萬有引力與圓周運動":{"v":5,"m":"天地引力勁","p":"質量越大、距離越近，引力越大"},"擴散與滲透":{"v":2,"m":"浸潤無聲功","p":"分子由高濃度往低濃度移動"},"用電安全":{"v":6,"m":"保命斷電訣","p":"保險絲與接地防止過載與觸電"},"色光與物體顏色":{"v":6,"m":"七彩霓裳劍","p":"紅綠藍三原色光混合成白光"},"透鏡成像":{"v":6,"m":"水晶幻影鏡","p":"凸透鏡可成實像或虛像"},"熱的傳播與溫度測量":{"v":5,"m":"暖流三式","p":"傳導、對流、輻射"},"彈簧與虎克定律":{"v":5,"m":"彈指回春勁","p":"彈力與伸長量成正比"},"呼吸運動":{"v":2,"m":"氣沉丹田法","p":"橫膈下降、胸腔變大才能吸氣"},"天氣資料判讀":{"v":8,"m":"觀雲識雨眼","p":"看氣壓、溫度、雨量變化"},"化學平衡":{"v":4,"m":"動靜如一勢","p":"正逆反應速率相等"},"實驗安全與危險標示":{"v":1,"m":"防身護法訣","p":"看懂危險標示、戴護目鏡"}};
 const VN=['','一','二','三','四','五','六','七','八'];
 /* ===== 存檔：練功、尋寶、兵器防具、秘笈 ===== */
@@ -810,6 +817,11 @@ const SVK='sciIsles.wuxia';let SV;try{SV=Object.assign(SV0(),JSON.parse(localSto
 for(const k of['cards','grey'])for(const c in SV[k])if(!CARD[c])delete SV[k][c];SV.clear=SV.clear||{};SV.hpb=SV.hpb||0;SV.xd=SV.xd||0;SV.bond=Object.assign({chi:0,liu:0,shi:0},SV.bond||{});SV.stone=SV.stone||0;SV.charm=SV.charm||0;SV.maps=SV.maps||0;SV.items=SV.items||{pill:1};
 $('#svOut').onclick=()=>{const t=$('#svCode');t.value='ZW1'+btoa(unescape(encodeURIComponent(JSON.stringify(SV))));t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}banner('存檔碼已產生')};
 $('#svIn').onclick=()=>{const v=$('#svCode').value.trim();try{if(v.slice(0,3)!=='ZW1')throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(3)))));if(!o||typeof o.lv!=='number')throw 0;if(!confirm('會覆蓋這支手機目前的進度，確定？'))return;localStorage.setItem(SVK,JSON.stringify(o));location.reload()}catch(e){banner('存檔碼無效')}};
+(function(){const L=$('#btList');if(!L||typeof BTG==='undefined')return;
+  L.innerHTML=BTG.map(g=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #bbb;font-size:15px"><input type="checkbox" data-g="${g[0]}" ${BTON.includes(g[0])?'checked':''} style="margin-top:4px;width:20px;height:20px"><span><b>第${g[0]}組・${g[1]}</b><br><small style="color:#666">${g[2]}</small></span></label>`).join('');
+  $('#btAll').onclick=()=>L.querySelectorAll('input').forEach(c=>c.checked=true);
+  $('#btNone').onclick=()=>L.querySelectorAll('input').forEach(c=>c.checked=false);
+  $('#btApply').onclick=()=>{const a=[...L.querySelectorAll('input:checked')].map(c=>+c.dataset.g);localStorage.setItem('wxBT',JSON.stringify(a));location.reload()}})();
 let cloudT=0;
 function save(){try{localStorage.setItem(SVK,JSON.stringify(SV))}catch(e){}if(window.SciSync&&SciSync.auth()){clearTimeout(cloudT);cloudT=setTimeout(()=>{try{SciSync.push()}catch(e){}},4000)}}
 addEventListener('pagehide',()=>{try{if(window.SciSync&&SciSync.auth())SciSync.push(true)}catch(e){}});
@@ -1733,7 +1745,7 @@ function credits(){GS.mode='cred';FIN.mus='home';show(null);$('#hud').style.opac
     ['h3','小墨的江湖紀錄'],['p',`等級 Lv${SV.lv}　氣 ${maxHp()}`],['p',`武功圖鑑 ${Object.keys(SV.cards).length} / 76 式`],['p',`寫回來的錯題 ${SV.fixed||0} 題`],['p',`終章答對率 ${acc}%　評等「${SV.fin.last||finRank()}」`],['p',`稱號：墨俠`],['sp'],
     ['h3','登場人物'],['p','小墨 —— 一枝不怕寫錯的筆'],['p','老筆 —— 小墨的師父'],['p','阿尺 —— 守寶箱的夥伴，永遠記得單位'],['p','白拭 —— 曾經的擦拭魔君，萬卷樓的橡皮擦'],['p','塗白使 —— 魔君的手下'],['sp'],
     ['h3','八派掌門'],...VOLS.slice(1).map((V,i)=>['p',`第${VN[i+1]}卷・${V.n}　${V.m}`]),['sp'],
-    ['h3','題庫'],['p','自然科學島 1699 題'],['p','國中自然・八大主題'],['sp'],
+    ['h3','題庫'],['p','自然科學島題庫'],['p','國中自然・八大主題'],['sp'],
     ['h3','遊戲設計・劇本・美術指導'],['p','辛巴王'],['sp'],
     ['h3','特別感謝'],['p','每一位答錯過，又把它寫對的你'],['sp'],['q','寫錯的字擦掉了，可以再寫；'],['q','想不起來的，才是真的消失。'],['sp'],['seal','完']];
   for(const[k,t]of L){const d=document.createElement(k==='h1'||k==='h2'||k==='h3'?k:'div');if(k==='sp')d.className='sp';else if(k==='q')d.className='q';else if(k==='seal')d.className='seal';if(t)d.textContent=t;r.appendChild(d)}
