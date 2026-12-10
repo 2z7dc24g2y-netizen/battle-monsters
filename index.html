@@ -331,10 +331,10 @@ section.view{display:flex;flex-direction:column;gap:18px}
 @keyframes xblink{50%{opacity:.35}}
 .xtree{position:absolute;bottom:0;left:max(2px,2vw);width:clamp(46px,8vw,92px);pointer-events:none}.xtree.r{left:auto;right:max(2px,2vw);transform:scaleX(-1)}
 .xmsg{font-family:var(--f-display);color:#d6342c!important;font-size:clamp(18px,2vw,24px)!important}
-.xsanta{position:absolute;top:-6px;right:4px;width:clamp(76px,17vw,118px);pointer-events:none;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));animation:xfloat 4.2s ease-in-out infinite}
-@keyframes xfloat{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(-5px,-8px) rotate(2deg)}}
+.xsanta{position:fixed;left:0;top:0;width:clamp(86px,19vw,132px);pointer-events:none;z-index:41;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28));will-change:transform;opacity:0;transition:opacity .4s}
+.xsanta.on{opacity:1}
 .xhat{position:absolute;top:-4%;left:50%;width:34%;transform:translateX(-30%) rotate(-12deg);pointer-events:none}
-@media (prefers-reduced-motion:reduce){.xlights i,.xsanta{animation:none}}
+@media (prefers-reduced-motion:reduce){.xlights i{animation:none}}
 .hthrone{max-width:560px;margin:16px auto 0;position:relative;z-index:2}
 .hthrone .lgx-throne{margin:0;text-align:center}
 .hthrone .lgx-fig{position:relative}.hthrone .xhat{position:absolute;top:-6px;left:-4px;width:34%;rotate:-14deg;pointer-events:none;z-index:2}
@@ -1283,9 +1283,40 @@ function xmasHome() {
   var tree = '<svg id="xmas-tree" class="xtree" viewBox="0 0 80 110" aria-hidden="true"><path d="M40 4l6 10H34z" fill="#ffd166"/><path d="M40 12L14 50h14L8 80h20L4 100h72L52 80h20L52 50h14z" fill="#2f8a46"/><rect x="34" y="100" width="12" height="9" fill="#7a4b2a"/>' +
     '<circle cx="30" cy="44" r="3" fill="#ff5a4d"/><circle cx="48" cy="60" r="3" fill="#ffd166"/><circle cx="26" cy="76" r="3" fill="#64b5ff"/><circle cx="54" cy="88" r="3" fill="#ff5a4d"/><circle cx="40" cy="30" r="2.5" fill="#fff"/></svg>';
   hero.insertAdjacentHTML('beforeend', tree + tree.replace('id="xmas-tree" class="xtree"', 'class="xtree r"'));
-  hero.insertAdjacentHTML('beforeend', '<img class="xsanta" src="stand/xmas/santa.webp" alt="" aria-hidden="true" draggable="false">');
+  xmasSanta();
   var p = hero.querySelector('p'); if (p) p.insertAdjacentHTML('afterend', '<p class="xmsg">聖誕快樂！</p>');
   xmasSnow();
+}
+/* 聖誕老公公：駕著雪橇在整個螢幕自由飄來飄去（不吃點擊）；只在首頁、頁面看得到時才動；系統設定「減少動態效果」時固定在右上角 */
+function xmasSanta() {
+  if ($('.xsanta')) return;
+  var im = document.createElement('img'); im.className = 'xsanta'; im.src = 'stand/xmas/santa.webp'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.draggable = false;
+  document.body.appendChild(im);
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = innerWidth, H = innerHeight, w = 110, h = 58;
+  var sz = function () { W = innerWidth; H = innerHeight; w = im.offsetWidth || 110; h = w * 294 / 560; };
+  addEventListener('resize', sz); im.onload = sz;
+  var x = W * .6, y = H * .18, vx = -40, vy = 0, tx = W * .2, ty = H * .4, wait = 0, t0 = 0, face = -1, ph = 0;
+  var pick = function () { tx = Math.random() * Math.max(10, W - w); ty = Math.random() * Math.max(10, H - h); };
+  if (still) { sz(); im.style.transform = 'translate(' + (W - w - 8) + 'px,8px)'; im.classList.add('on'); return; }
+  var loop = function (t) {
+    requestAnimationFrame(loop);
+    var home = $('#v-home'), vis = home && !home.hidden && !document.hidden;
+    if (!vis) { im.classList.remove('on'); t0 = t; return; }
+    if (!im.classList.contains('on')) { sz(); im.classList.add('on'); }
+    var dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t; ph += dt;
+    if (wait > 0) wait -= dt;
+    var dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
+    if (d < 40) { if (wait <= 0) { pick(); wait = Math.random() * 1.2; } }
+    var sp = 55 + Math.min(60, d * .25);
+    var wx = d > 1 ? dx / d * sp : 0, wy = d > 1 ? dy / d * sp : 0;
+    vx += (wx - vx) * Math.min(1, dt * 1.6); vy += (wy - vy) * Math.min(1, dt * 1.6);
+    x += vx * dt; y += vy * dt + Math.sin(ph * 2.2) * .35;
+    if (Math.abs(vx) > 8) face = vx > 0 ? -1 : 1;
+    var tilt = Math.max(-12, Math.min(12, vy * .12)) * (face === 1 ? 1 : -1);
+    im.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scaleX(' + (face === 1 ? 1 : -1) + ') rotate(' + (-tilt).toFixed(1) + 'deg)';
+  };
+  sz(); requestAnimationFrame(loop);
 }
 /* 飄雪：一張不吃點擊的畫布，雪花數量少；只在首頁、頁面看得到時才動；系統設定「減少動態效果」時不下雪 */
 function xmasSnow() {
