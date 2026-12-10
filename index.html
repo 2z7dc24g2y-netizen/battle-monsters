@@ -2321,7 +2321,7 @@ $('#b-scope').onclick = function () {
 };
 /* 對戰題目科目（老師勾選；自然科學島一定出題） */
 function subjLabel_(cls) { var qp = (cls && cls.qpick) || {}, n = (cls && cls.qnat === false) ? [] : ['自然科' + (qp.NAT ? '(' + qp.NAT.length + '島)' : '')]; ((cls && cls.qsubj) || []).forEach(function (k) { n.push((SUBJ[k] ? SUBJ[k].name : k) + (qp[k] ? '(' + qp[k].length + '節)' : '')); }); return n.join('＋'); }
-function renderSubjBtn() { var b = $('#b-subj'); if (b && S.board) b.textContent = '對戰題目：自然科' + (((S.board.cls.qpick || {}).NAT || []).length ? '(' + S.board.cls.qpick.NAT.length + '島)' : ''); }
+function renderSubjBtn() { var b = $('#b-subj'); if (b && S.board) b.textContent = '對戰題目：' + subjLabel_(S.board.cls); }
 $('#b-subj').onclick = function () {
   var sel = {}; ((S.board.cls.qsubj) || []).forEach(function (k) { sel[k] = 1; }); var nat = S.board.cls.qnat !== false;
   var pick = {}; var qp0 = S.board.cls.qpick || {}; Object.keys(qp0).forEach(function (k) { pick[k] = {}; (qp0[k] || []).forEach(function (c) { pick[k][c] = 1; }); });
@@ -2632,9 +2632,7 @@ function wbOpen() {
 function openBattle(cfg, handlers) {
   if (cfg && cfg.mode === 'student' && !cfg.qsec) cfg.qsec = Number(store('qs')) || 30;
   closeBattle(); cfg.wbKey = wbKey_();
-  /* 對戰只出自然科題目：跨科（數學、英文…）不加入 */
-  cfg.qsubj = []; cfg.qpick = cfg.qpick && cfg.qpick.NAT ? { NAT: cfg.qpick.NAT } : {}; cfg.noNatural = false; cfg.extraQuestions = []; cfg.extraIslands = {};
-  buildBT_(cfg, handlers);
+  subjExtras_(cfg.qsubj, cfg.qpick).then(function (ex) { cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
 }
 function buildBT_(cfg, handlers) {
   if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 7; } catch (e) {} }
