@@ -462,7 +462,7 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
 <script>var MON_FILES=["earth1", "earth2", "earth3", "elec1", "elec2", "elec3", "fire1", "fire2", "fire3", "water1", "water2", "water3", "wood1", "wood2", "wood3"],MON_V=9;window.MON_ANIM=window.MON_ANIM||{};function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]&&MON_FILES.indexOf(k)>=0}),n=need.length;if(!n)return cb();need.forEach(function(k){var s=document.createElement("script");s.src="mon/"+k+".js?v="+MON_V;s.onload=s.onerror=function(){if(--n===0)cb()};document.head.appendChild(s)})}</script>
 <script src="p-qs.js?v=s10"></script>
 <script src="gear.js?v=s5"></script>
-<script src="p-core.js?v=s8"></script><script src="school-p.js?v=2"></script><script src="battle-wx.js?v=s3"></script><script src="hanabi.js?v=1"></script><script src="ultfx.js?v=1"></script><script src="ending.js?v=1"></script>
+<script src="p-core.js?v=s9"></script><script src="school-p.js?v=2"></script><script src="battle-wx.js?v=s3"></script><script src="hanabi.js?v=1"></script><script src="ultfx.js?v=1"></script><script src="ending.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -1065,9 +1065,9 @@ async function perform(u,a){
   if(a.type==='ult'){u.gauge=0;refresh(u);await cutin(u)}
   var kind=a.type==='normal'?e.range:e.ult.kind,mult=a.type==='normal'?1:e.ult.mult*(u.ultB?1+u.ultB/100:1),anim=a.type==='ult'?'skill':'attack';
   if(kind==='shield'&&window.UltFX){var al=alive(u.side);act(u,'skill');$('#console').innerHTML='<div class="chead">'+whoHtml(u,'岩盾壁壘發動')+'</div><h2 style="text-align:center;color:var(--gold-2)">全隊這一輪受到岩盾保護！</h2>';
-    await ultFx(u,al,function(i){var t=al[i];t.shield=true;refresh(t);Snd.fx('block')});await sleep(300);return}
+    await ultFx(u,al,function(i){var t=al[i];t.shield=true;refresh(t);Snd.fx('block')});if(e.ult.dmg)frontRow(foe).forEach(function(t){damage(u,t,e.ult.dmg,'perfect',0)});await sleep(300);return}
   if(kind==='shield'){elemUlt(u,[]);alive(u.side).forEach(function(t){t.shield=true;refresh(t);particles(t,'rock',8);crack(t);groundRing(t,'#c79a6a',2)});act(u,'skill');Snd.fx('block');flash('#c79a6a');
-    $('#console').innerHTML='<div class="chead">'+whoHtml(u,'岩盾壁壘發動')+'</div><h2 style="text-align:center;color:var(--gold-2)">全隊這一輪受到岩盾保護！</h2>';await sleep(1100);return}
+    $('#console').innerHTML='<div class="chead">'+whoHtml(u,'岩盾壁壘發動')+'</div><h2 style="text-align:center;color:var(--gold-2)">全隊這一輪受到岩盾保護！</h2>';if(e.ult.dmg)frontRow(foe).forEach(function(t){damage(u,t,e.ult.dmg,'perfect',0)});await sleep(1100);return}
   if(kind==='heal'){
     var r=await attackPress(u,who+'・光合作用：按越準補越多');var pct={perfect:.45,good:.34,miss:.24}[r.zone];act(u,'skill');Snd.fx('heal');
     if(window.UltFX){var al=alive(u.side);await ultFx(u,al,function(i){heal(u,al[i],pct)});await sleep(300);return}

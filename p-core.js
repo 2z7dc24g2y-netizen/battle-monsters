@@ -2,7 +2,7 @@
 var PKEY='sciIsles.P.v1';
 var EL={
   earth:{name:'土',color:'#c79a6a',stages:['小岩狼','晶甲狼','晶甲狼王'],role:'坦克',row:'front',range:'melee',hp:136,atk:30,def:28,spd:10,beats:'elec',fx:'rock',
-    normal:'岩石撞擊',ult:{name:'岩盾壁壘',desc:'這一輪全隊被攻擊時自動擋下 55% 傷害',kind:'shield'},
+    normal:'岩石撞擊',ult:{name:'岩盾壁壘',desc:'前排敵人承受一次完整攻擊，並讓全隊這一輪受到的傷害減 55%',kind:'shield',dmg:1},
     intro:'皮厚血多，站最前排替隊友擋攻擊。大招讓全隊一整輪都擋下一半以上的傷害。',why:'土能把電導入地下'},
   water:{name:'水',color:'#47a3f0',stages:['小水滴獸','水靈龍獸','潮汐龍王'],role:'平衡',row:'mid',range:'melee',hp:130,atk:28,def:24,spd:12,beats:'fire',fx:'splash',
     normal:'水刃',ult:{name:'潮汐衝擊',desc:'打一整排，被打到的下次防守球變快',kind:'row',mult:1.3},
