@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=7"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=19"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121001"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=7"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=20"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121001"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1060,7 +1060,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261210b"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261212a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2663,10 +2663,11 @@ function startBattle(q, btn) {
     openBattle(r.cfg, {
       'cb-go': function () { call('battleGo', Object.assign({ tok: tok }, auth)).then(function (x) { S.battlesLeft = x.battlesLeft; }).catch(function () {}); },
       'cb-end': function (d) {
-        call('battleEnd', Object.assign({ tok: tok, result: d.result, stars: d.stars, used: d.used }, auth)).then(function (x) {
+        call('battleEnd', Object.assign({ tok: tok, result: d.result, stars: d.stars, used: d.used, retreat: d.retreat === true }, auth)).then(function (x) {
           res = x; S.me = x.me; S.battlesLeft = x.battlesLeft;
           if (d.result === 'quit' && !x.xpGain) { closeBattle(); renderLab(); return; }
           var ups = x.events.filter(function (e) { return e.levelUps; }).length;
+          if (x.left) { reply({ t: 'cb-reward', html: '<span>中途撤退沒有經驗，要完整打完才有。</span>' }); return; }
           reply({ t: 'cb-reward', html: '<b class="num">+' + x.xpGain + '</b><span>每隻出戰的理化獸各得 XP'  + (ups ? '・' + ups + ' 隻升級了！' : '') + '</span>' });
         }).catch(function (e) { reply({ t: 'cb-reward', html: '<span>' + esc(e.message) + '</span>' }); });
       },
@@ -3189,13 +3190,13 @@ function lgChallenge(code, btn) {
     openBattle(r.cfg, {
       'cb-go': function () { call('leagueGo', Object.assign({ tok: tok }, auth)).then(function (x) { S.lgLeft = x.left; }).catch(function () {}); },
       'cb-end': function (d) {
-        call('leagueEnd', Object.assign({ tok: tok, result: d.result, used: d.used, ko: d.ko || [], asked: d.asked, right: d.right }, auth)).then(function (x) {
+        call('leagueEnd', Object.assign({ tok: tok, result: d.result, retreat: d.retreat === true, used: d.used, ko: d.ko || [], asked: d.asked, right: d.right }, auth)).then(function (x) {
           res = x; S.me = x.me; S.lgLeft = x.left;
           if (d.result === 'quit' && !x.counted) { window.fbLeague.release(code, got, by); LG.at = 0; closeBattle(); renderLab(); return; }
           return window.fbLeague.record(LG.st, { code: auth.code, seat: auth.seat, target: x.target, ko: x.ko, asked: x.asked, right: x.right }).then(function (o) {
             rec = o; LG.at = 0;
             if (o.captured) { window.fbLeague.publishChamp(LG.st); try { localStorage.removeItem('hatch-champ'); } catch (e) {} }
-            reply({ t: 'cb-reward', html: '<b class="num">+' + x.xpGain + '</b><span>每隻出戰的理化獸各得 XP・擊倒防守獸 ' + x.ko.length + ' 隻' + (o.captured ? '・打下盟主，我們班換旗了！' : o.cleared ? '・這座島的防守隊全部擊倒，已補滿' : o.n ? '・全班本輪已擊倒 ' + o.down + '/' + o.n : '') + '</span>' });
+            reply({ t: 'cb-reward', html: (d.retreat ? '<span>中途撤退沒有經驗。</span>' : '') + '<b class="num">+' + x.xpGain + '</b><span>每隻出戰的理化獸各得 XP・擊倒防守獸 ' + x.ko.length + ' 隻' + (o.captured ? '・打下盟主，我們班換旗了！' : o.cleared ? '・這座島的防守隊全部擊倒，已補滿' : o.n ? '・全班本輪已擊倒 ' + o.down + '/' + o.n : '') + '</span>' });
           });
         }).catch(function (e) { reply({ t: 'cb-reward', html: '<span>' + esc(rulesMsg(e).replace('同學對戰', '對戰聯盟')) + '</span>' }); });
       },
@@ -3386,6 +3387,7 @@ function duSettle() {
 }
 function rewardTxt(x) {
   if (x && x.lg && typeof LP !== 'undefined') LP.left = x.left;
+  if (x.left) return '中途離開沒有經驗，要完整打完才有';
   if (!x.counted) return x.dup ? '這場已經結算過了' : x.lg ? '今天的跨班 PK 已經打滿了，這場不加經驗' : '今天的挑戰次數用完了，這場不加經驗';
   var ups = x.events.filter(function (e) { return e.levelUps; }).length;
   return '出戰的理化獸每隻 +' + x.xpGain + ' XP' + (ups ? '・' + ups + ' 隻升級了！' : '');
@@ -3615,7 +3617,7 @@ function hostStart() {
         if (m.hbT) { clearInterval(m.hbT); m.hbT = null; }
         var done = function () { if (m.rtOff) m.rtOff(); if (m.stop) m.stop(); Dx.shut(m.id, m.to); if (DU.me === m) DU.me = null; renderLab(); revealAfter(res); };
         /* 戰鬥中途離開（還沒結算）：開房的人這一方判輸 */
-        if (m.live && !ended) { ended = true; call('duelEnd', Object.assign({ id: m.id, kind: m.lg ? 'lpk' : m.kind, result: 'lose', used: m.lastUsed || [] }, S.auth)).then(function (x) { res = x; S.me = x.me; S.battlesLeft = x.battlesLeft; }).catch(function () {}).then(done); }
+        if (m.live && !ended) { ended = true; call('duelEnd', Object.assign({ id: m.id, kind: m.lg ? 'lpk' : m.kind, result: 'lose', left: true, used: m.lastUsed || [] }, S.auth)).then(function (x) { res = x; S.me = x.me; S.battlesLeft = x.battlesLeft; }).catch(function () {}).then(done); }
         else done();
       }
     });

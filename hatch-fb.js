@@ -555,13 +555,14 @@ var API = {
     delete x.pend;
     var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go;
     var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
-    var gain = quit ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;
-    if (!quit) { if (win) st.wins++; else st.losses++; }
+    var left = quit || p.result === 'quit' || p.retreat === true;   /* 中途離開／撤退：沒有經驗，要完整打完（輸或贏）才有 */
+    var gain = left ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;
+    if (!quit) { if (win && !left) st.wins++; else st.losses++; }
     var ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
     st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
     var newEgg = grantEgg_(st, ms);
     setMons_(st, ms); S.saveStudent(st);
-    return { win: win, quit: quit, xpGain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
+    return { win: win, quit: quit, left: left, xpGain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
   },
 
   /* ----- 網管與老師 ----- */
@@ -1143,7 +1144,7 @@ API.duelEnd = function (S, p) {
     var today = S.today();
     if (st.battleDate !== today) { st.battleDate = today; st.battleCount = 0; }
     if (lg) { var lx = x.lpk && x.lpk.d === today ? x.lpk : { d: today, n: 0 }; lx.n = (Number(lx.n) || 0) + 1; x.lpk = lx; } else if (!team) st.battleCount++;
-    gain = res === 'win' ? GAME.XP_WIN : GAME.XP_LOSE;
+    gain = p.left === true ? 0 : res === 'win' ? GAME.XP_WIN : GAME.XP_LOSE;   /* 中途離開沒有經驗 */
     if (res === 'win') st.wins++; else if (res === 'lose') st.losses++;
     var ms = monsOf_(st);
     var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
@@ -1152,7 +1153,7 @@ API.duelEnd = function (S, p) {
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
   }
   S.saveStudent(st);
-  return { xpGain: gain, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
+  return { xpGain: gain, left: p.left === true, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
 var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
@@ -2127,8 +2128,9 @@ API.leagueEnd = function (S, p) {
   var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go;
   var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
   var ko = quit ? [] : (p.ko || []).map(Number).filter(function (i, k, arr) { return pd.slots.indexOf(i) >= 0 && arr.indexOf(i) === k; });
-  var gain = quit || (pd.go && !pd.xp) ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;   /* 聯盟戰場數不限；每天前 3 場有經驗，之後照打照計分但沒有經驗 */
-  if (!quit) { if (win) st.wins++; else st.losses++; }
+  var left = quit || p.result === 'quit' || p.retreat === true;   /* 中途離開／撤退沒有經驗 */
+  var gain = quit || left || (pd.go && !pd.xp) ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;   /* 聯盟戰場數不限；每天前 3 場有經驗，之後照打照計分但沒有經驗 */
+  if (!quit) { if (win && !left) st.wins++; else st.losses++; }
   var ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
   st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
   var newEgg = grantEgg_(st, ms);
