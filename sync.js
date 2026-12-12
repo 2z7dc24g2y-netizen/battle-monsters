@@ -61,6 +61,10 @@
       var wl = J(loc), wr = J(srv), sc = function (o) { return (o.lv || 0) * 1e6 + Object.keys(o.clear || {}).length * 1e3 + Object.keys(o.cards || {}).length * 10 + (o.exp || 0) / 100; };
       return sc(wr) > sc(wl) ? srv : loc;
     }
+    if (k === 'sciIsles.ironlab') {   /* Iron Lab 健身紀錄：在 Iron Lab 頁面用它自己的合併（取聯集）；其他頁面留時間比較新的一份 */
+      if (window.IL_MERGE) { try { return window.IL_MERGE(loc, srv); } catch (e) {} }
+      return (Number(J(srv).t) || 0) > (Number(J(loc).t) || 0) ? srv : loc;
+    }
     if (k === 'sciIsles.P.v1') return scoreP(J(srv)) > scoreP(J(loc)) ? srv : loc;
     if (k === 'sciIsles.cap.v1') {
       var L = J(loc), R = J(srv), base = Object.keys(R.a || {}).length > Object.keys(L.a || {}).length ? R : L;

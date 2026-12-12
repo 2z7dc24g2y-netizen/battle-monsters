@@ -2,6 +2,8 @@
 (function () {
   window.HATCH_FB = true;
   var P = null, B = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  /* 子資料夾的頁面（例如 wuxia/、ironlab/）也要能載到根目錄的 fbconfig.js、hatch-fb.js：以這個檔案自己的位置為準 */
+  var HERE = (function () { try { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^\/]*$/, '') : ''; } catch (e) { return ''; } })();
   function ld(src) {
     return new Promise(function (ok, no) {
       var s = document.createElement('script'); s.src = src; s.onload = ok;
@@ -12,7 +14,7 @@
   window.fbLoad = function () {
     if (P) return P;
     P = ld(B + 'app-compat.js').then(function () { return Promise.all([ld(B + 'auth-compat.js'), ld(B + 'database-compat.js')]); })
-      .then(function () { return ld('fbconfig.js'); }).then(function () { return ld('hatch-fb.js?v=50'); });
+      .then(function () { return ld(HERE + 'fbconfig.js'); }).then(function () { return ld(HERE + 'hatch-fb.js?v=51'); });
     P.catch(function () { P = null; });
     return P;
   };

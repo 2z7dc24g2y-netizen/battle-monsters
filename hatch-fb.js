@@ -937,6 +937,11 @@ API.isleSave = function (S, p) {
         });
         data[k] = JSON.stringify(x);
       });
+      /* Iron Lab 健身紀錄：這次沒帶上來（別的頁面、舊的存檔）就保留雲端那份；兩份都有時留時間比較新的 */
+      if (typeof pd['sciIsles.ironlab'] === 'string') {
+        var ilT = function (s) { try { return Number(JSON.parse(s).t) || 0; } catch (e) { return 0; } };
+        if (typeof data['sciIsles.ironlab'] !== 'string' || ilT(pd['sciIsles.ironlab']) > ilT(data['sciIsles.ironlab'])) data['sciIsles.ironlab'] = pd['sciIsles.ironlab'];
+      }
       if (pd['sciIsles.avatar'] && (Number(pd['sciIsles.avT']) || 0) > (Number(data['sciIsles.avT']) || 0)) { data['sciIsles.avatar'] = pd['sciIsles.avatar']; data['sciIsles.avT'] = pd['sciIsles.avT']; }
       if (pd['sciIsles.gearq']) {
         var gl = JSON.parse(data['sciIsles.gearq'] || '{}') || {}, gr = JSON.parse(pd['sciIsles.gearq']) || {}, go = {};
