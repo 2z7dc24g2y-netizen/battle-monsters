@@ -736,7 +736,7 @@ function result(win,how){
  $('#res').hidden=false;state='result';
  if(end&&LOGIN&&!DUO){const p=document.createElement('p');p.id='xpline';p.textContent=XPGO&&XPGO.ok===false?'這場不計經驗：'+(XPGO.msg||''):'結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
 }
-function matchEnd(win){if(!MATCHON)return;MATCHON=false;if(WRONG.length)post({t:'cb-wrong',list:WRONG.slice()});WRONG=[];if(NETM){NET.done=1;post({gsnet:'end',win:!!win,secs:Math.round((now()-(NET&&NET.t0||now()))/1000),used:[MYMONS[0]?MYMONS[0].i:0]});return}if(LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
+function matchEnd(win,left){if(!MATCHON)return;MATCHON=false;if(WRONG.length)post({t:'cb-wrong',list:WRONG.slice()});WRONG=[];if(NETM){NET.done=1;post({gsnet:'end',left:!!left,win:!!win,secs:Math.round((now()-(NET&&NET.t0||now()))/1000),used:[MYMONS[0]?MYMONS[0].i:0]});return}if(!left&&LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
 function showXp(){const p=$('#xpline');if(!p||!XPRES)return;p.textContent=(XPRES.gain?'主力理化獸獲得 +'+XPRES.gain+' XP':'這場沒有拿到經驗')+(XPRES.up?'，升級了！':'')}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;
  if(e.data.bossgo&&XPGO&&e.data.bossgo.id===XPGO.id){XPGO.ok=!!e.data.bossgo.ok;XPGO.msg=e.data.bossgo.msg||''}
@@ -745,7 +745,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)ret
  if(e.data.cc==='stop')window.__ccStop()});
 window.__ccStop=()=>{try{for(const x in MUS)MUS[x].pause();humSet(0,0,false);AC&&AC.suspend&&AC.suspend()}catch(e){}};
 $('#rbox').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;duck(false);if(a==='next')startRound();else if(a==='again'){score=[0,0];startRound()}else if(NETM)post({boss:'close'});else toMenu()};
-function toMenu(){if(MATCHON&&state!=='title')matchEnd(false);humSet(0,0,false);playM('title');state='title';$('#res').hidden=true;$('#game').hidden=true;$('#title').hidden=false;$('#count').innerHTML=''}
+function toMenu(){if(MATCHON&&state!=='title')matchEnd(false,true);humSet(0,0,false);playM('title');state='title';$('#res').hidden=true;$('#game').hidden=true;$('#title').hidden=false;$('#count').innerHTML=''}
 $('#menu').onclick=()=>{if(NETM)netLeave();else toMenu()};
 $('#go').onclick=async()=>{if(cfg.mode==='mate'&&!MATE){alert('請先選一位同學。');return}
  if(cfg.mode==='mate'&&MATE.on&&LOGIN){const ks=(cfg.bank||['NAT']).filter(k=>CAT.some(c=>c.k===k));const c0=CAT.find(c=>c.k===ks[0]);post({boss:'gspk',seat:MATE.s,name:MATE.n,bank:ks.length?ks:['NAT'],lab:((c0&&c0.short)||'題庫')+(ks.length>1?'等':'')});return}const b=$('#go');b.disabled=true;const t=b.textContent;b.textContent='載入題庫…';try{await buildPools()}catch(e){}b.disabled=false;b.textContent=t;startMatch()};
@@ -1075,7 +1075,7 @@ function netLeave(){
  if(NET&&NET.go&&MATCHON&&!NET.done){
   if(!confirm('現在離開會算你輸，確定嗎？'))return;
   if(NETG)netSend({k:'bye'});else{NET.by=1;post({gsnet:'send',d:netSnap()})}
-  matchEnd(false);setTimeout(()=>post({boss:'close'}),600);return}
+  matchEnd(false,true);setTimeout(()=>post({boss:'close'}),600);return}
  post({boss:'close'});
 }
 function netOk(q){

@@ -1120,7 +1120,7 @@ API.gsPkEnd = function (S, p) {
   var cnt = Number(g.n[opp]) || 0, counted = !!opp && cnt < 3, gain = 0, ev = [], newEgg = -1;
   if (counted) {
     g.n[opp] = cnt + 1; x.gsp = g;
-    gain = (res === 'win' && Number(p.secs) >= 40) ? GAME.XP_WIN : GAME.XP_LOSE;
+    gain = p.left === true ? 0 : (res === 'win' && Number(p.secs) >= 40) ? GAME.XP_WIN : GAME.XP_LOSE;   /* 中途離開沒有經驗 */
     if (res === 'win') st.wins++; else st.losses++;
     var ms = monsOf_(st);
     var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });

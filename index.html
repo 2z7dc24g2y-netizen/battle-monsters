@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=7"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=20"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121001"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=7"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=21"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121001"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -3525,7 +3525,7 @@ function gsFromGame(d) {
   if (d.gsnet === 'fail') { var msg = d.msg; bossClose(); toast(msg || '對戰中斷了。'); return; }
   if (d.gsnet === 'end') {
     if (!S.auth) return; var fr = BOSS.frame, id = m.id;
-    call('gsPkEnd', Object.assign({ id: id, result: d.win ? 'win' : 'lose', opp: String(m.opp), secs: d.secs || 0, used: d.used || [] }, S.auth)).then(function (r) {
+    call('gsPkEnd', Object.assign({ id: id, result: d.win ? 'win' : 'lose', left: d.left === true, opp: String(m.opp), secs: d.secs || 0, used: d.used || [] }, S.auth)).then(function (r) {
       if (r.me) S.me = r.me;
       try { if (fr && fr.contentWindow) fr.contentWindow.postMessage({ bossxp: { gain: r.xpGain, win: !!d.win, up: !!(r.events && r.events[0] && r.events[0].levelUps > 0), left: r.left } }, location.origin); } catch (x) {}
       if (!r.counted && !r.dup) toast('今天跟這位同學已經打滿 3 場，不再加經驗。');
