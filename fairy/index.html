@@ -4501,31 +4501,20 @@ function saveBackupUI(){
    <p style="margin:6px 0;font-size:15px">進度只存在這個瀏覽器裡。換裝置、清除資料都會消失，請定期複製存檔碼，貼到備忘錄收好。</p>
    <b style="font-size:15px">備份：</b><textarea id="svOut" readonly ${bs}>${code}</textarea>
    <button id="svCopy" style="${mbtn}">複製存檔碼</button>
-   <button id="svDl" style="${mbtn}">下載存檔檔案（.json）</button>
    <b style="font-size:15px">還原：貼上存檔碼</b><textarea id="svIn" ${bs} placeholder="FH1:..."></textarea>
    <button id="svLoad" style="${mbtn}">還原這份存檔</button>
-   <b style="font-size:15px">或：選擇存檔檔案</b><input id="svFile" type="file" accept=".json,.txt,application/json,text/plain" style="width:100%;margin:4px 0;font-size:14px">
    <button id="svX" style="${mbtn}">關閉</button><div id="svMsg" style="font-size:15px;color:#a33"></div>`,b=>{
     const msg=t=>b.querySelector('#svMsg').textContent=t;
     b.querySelector('#svCopy').onclick=()=>{const t=b.querySelector('#svOut');t.select();
       (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>msg('已複製。'),()=>{try{document.execCommand('copy');msg('已複製。');}catch(e){msg('請長按文字框，手動全選複製。');}});};
     b.querySelector('#svX').onclick=modalX;
-    b.querySelector('#svDl').onclick=async()=>{
-      const d=new Date(),nm='童話勇者存檔_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
-      const txt=JSON.stringify(save);
-      try{const f=new File([txt],nm,{type:'application/json'});
-        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return msg('已開啟分享，請選「儲存到檔案」。');}}catch(e){if(e&&e.name==='AbortError')return;}
-      try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');
-        a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('已下載 '+nm);}
-      catch(e){msg('這裡無法下載，請改用「複製存檔碼」。');}};
     const restore=t=>{
       let o;try{o=parseSaveText(t);}catch(e){return msg('這不是有效的存檔（'+(e&&e.message||'解析失敗')+'）。請確認內容完整，沒有被截斷。');}
       if(!confirm(`要用這份存檔取代目前進度嗎？（金幣 ${o.gold||0}）`))return;
       try{localStorage.setItem(SAVE+'.bak',localStorage.getItem(SAVE)||'');localStorage.setItem(SAVE,JSON.stringify(o));}catch(e){return msg('寫入失敗。');}
       location.reload();};
     b.querySelector('#svLoad').onclick=()=>restore(b.querySelector('#svIn').value);
-    b.querySelector('#svFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
-      const r=new FileReader();r.onload=()=>restore(r.result);r.onerror=()=>msg('讀取檔案失敗。');r.readAsText(f);};});
+});
 }
 $('bWSave').onclick=saveBackupUI;
 $('bWMute').onclick=()=>{$('bMute').click();$('bWMute').textContent=muted?'🔇':'🔊';};
