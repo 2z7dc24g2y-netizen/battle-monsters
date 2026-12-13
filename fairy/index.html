@@ -4482,26 +4482,50 @@ addEventListener('keydown',e=>{
 $('bBook').onclick=()=>openHb();
 $('bLeave').onclick=()=>say([['系統','要先回村莊嗎？寶箱和機關的進度會留著。']],[['回村',()=>{mazeExit();showWorld();}],['繼續探索']]);
 function saveCode(){store();return 'FH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));}
+function parseSaveText(t){
+  t=String(t||'').replace(/^\uFEFF/,'').trim();
+  let o;
+  if(t[0]==='{'||t[0]==='['){o=JSON.parse(t);}
+  else{
+    t=t.replace(/^\s*FH1\s*[:：]/i,'').replace(/[^A-Za-z0-9+\/=_-]/g,'').replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');
+    while(t.length%4)t+='=';
+    o=JSON.parse(decodeURIComponent(escape(atob(t))));
+  }
+  if(o&&o.save&&typeof o.save==='object'&&!Array.isArray(o.stars))o=o.save;
+  if(!o||typeof o!=='object'||!Array.isArray(o.stars)||!(o.ver>=2))throw new Error('格式不符');
+  return o;
+}
 function saveBackupUI(){
   const code=saveCode(),bs='style="width:100%;box-sizing:border-box;height:70px;font-size:13px;margin:4px 0"';
   modal(`<b>存檔備份</b>
    <p style="margin:6px 0;font-size:15px">進度只存在這個瀏覽器裡。換裝置、清除資料都會消失，請定期複製存檔碼，貼到備忘錄收好。</p>
    <b style="font-size:15px">備份：</b><textarea id="svOut" readonly ${bs}>${code}</textarea>
    <button id="svCopy" style="${mbtn}">複製存檔碼</button>
+   <button id="svDl" style="${mbtn}">下載存檔檔案（.json）</button>
    <b style="font-size:15px">還原：貼上存檔碼</b><textarea id="svIn" ${bs} placeholder="FH1:..."></textarea>
    <button id="svLoad" style="${mbtn}">還原這份存檔</button>
+   <b style="font-size:15px">或：選擇存檔檔案</b><input id="svFile" type="file" accept=".json,.txt,application/json,text/plain" style="width:100%;margin:4px 0;font-size:14px">
    <button id="svX" style="${mbtn}">關閉</button><div id="svMsg" style="font-size:15px;color:#a33"></div>`,b=>{
     const msg=t=>b.querySelector('#svMsg').textContent=t;
     b.querySelector('#svCopy').onclick=()=>{const t=b.querySelector('#svOut');t.select();
       (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>msg('已複製。'),()=>{try{document.execCommand('copy');msg('已複製。');}catch(e){msg('請長按文字框，手動全選複製。');}});};
     b.querySelector('#svX').onclick=modalX;
-    b.querySelector('#svLoad').onclick=()=>{
-      let t=b.querySelector('#svIn').value.trim(),o;
-      try{if(!t.startsWith('FH1:'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
-        if(!o||typeof o!=='object'||!Array.isArray(o.stars)||!(o.ver>=2))throw 0;}catch(e){return msg('這不是有效的存檔碼，請確認完整貼上。');}
+    b.querySelector('#svDl').onclick=async()=>{
+      const d=new Date(),nm='童話勇者存檔_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+      const txt=JSON.stringify(save);
+      try{const f=new File([txt],nm,{type:'application/json'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return msg('已開啟分享，請選「儲存到檔案」。');}}catch(e){if(e&&e.name==='AbortError')return;}
+      try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');
+        a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('已下載 '+nm);}
+      catch(e){msg('這裡無法下載，請改用「複製存檔碼」。');}};
+    const restore=t=>{
+      let o;try{o=parseSaveText(t);}catch(e){return msg('這不是有效的存檔（'+(e&&e.message||'解析失敗')+'）。請確認內容完整，沒有被截斷。');}
       if(!confirm(`要用這份存檔取代目前進度嗎？（金幣 ${o.gold||0}）`))return;
       try{localStorage.setItem(SAVE+'.bak',localStorage.getItem(SAVE)||'');localStorage.setItem(SAVE,JSON.stringify(o));}catch(e){return msg('寫入失敗。');}
-      location.reload();};});
+      location.reload();};
+    b.querySelector('#svLoad').onclick=()=>restore(b.querySelector('#svIn').value);
+    b.querySelector('#svFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+      const r=new FileReader();r.onload=()=>restore(r.result);r.onerror=()=>msg('讀取檔案失敗。');r.readAsText(f);};});
 }
 $('bWSave').onclick=saveBackupUI;
 $('bWMute').onclick=()=>{$('bMute').click();$('bWMute').textContent=muted?'🔇':'🔊';};
