@@ -4273,7 +4273,7 @@ const wlv=(x,y)=>{if(mz||room)return 0;const c=tile(x,y);if(c==='~')return 0;if(
 let FOG=null,fogPos='',fogLast=0,fogDirty=false;
 const fogOn=()=>!mz&&!room;
 const fogIn=(x,y)=>x>=-WOX&&y>=-WOY&&x<WW-WOX&&y<WH-WOY;
-const fogSeen=(x,y)=>!fogIn(x,y)||(FOG&&FOG[(x+WOX)+(y+WOY)*WW]===1);
+const fogSeen=(x,y)=>fogIn(x,y)&&!!FOG&&FOG[(x+WOX)+(y+WOY)*WW]===1;
 const fogUn=(x,y)=>fogIn(x,y)&&FOG&&FOG[(x+WOX)+(y+WOY)*WW]!==1;
 function fogReveal(x,y,r){let ch=0;const r2=r*r+1;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r2)continue;const X=x+dx,Y=y+dy;if(!fogIn(X,Y))continue;const i=(X+WOX)+(Y+WOY)*WW;if(!FOG[i]){FOG[i]=1;ch++;}}return ch;}
 function fogSave(){fogLast=performance.now();fogDirty=false;save.fog=Array.from(FOG,v=>v?'1':'0').join('');store();}
