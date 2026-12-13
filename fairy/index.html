@@ -2265,7 +2265,7 @@ function loop(now){
     for(const u of units)if(u.alive&&u.charge&&u.charge.has(key(x,y))){
       const p=.5+.5*Math.sin(now/130);
       tilePath(x,y);ctx.fillStyle=`rgba(255,140,0,${.35+.3*p})`;ctx.fill();ctx.strokeStyle='#d9480f';ctx.lineWidth=3;ctx.stroke();
-      ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(HW*.55)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💨',cX(x,y),cY(x,y));
+      ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(HW*.55)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';{const X=cX(x,y),Y=cY(x,y),w=HW*.3;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,HW*.07);ctx.lineCap='round';for(const [dy,l] of [[-.2,1],[.05,1.3],[.3,.8]]){ctx.beginPath();ctx.moveTo(X-w*l,Y+HW*dy);ctx.lineTo(X+w*l,Y+HW*dy);ctx.stroke();}}
     }
     moveHints(x,y);
     if(deploying&&y>=ZONE&&!obs.has(key(x,y))&&!traps.has(key(x,y))){tilePath(x,y);ctx.fillStyle='rgba(50,120,255,.28)';ctx.fill();
@@ -2450,6 +2450,21 @@ const cleared=i=>(save.stars[i]||0)>0;
 // ===================== 民宅、居民、支線任務 =====================
 var room=null,roomBack=null,wander=null,wanderAt=0;
 const isle2=()=>save.open||save.stars[5]>0;
+let ISLID=null;
+function islBuild(){
+  ISLID=new Map();const br='B=bcd';let n=0;
+  for(let y=-WOY;y<WH-WOY;y++)for(let x=-WOX;x<WW-WOX;x++){
+    const t=tile(x,y);if(t==='~'||br.includes(t)||ISLID.has(x+','+y))continue;
+    n++;const q=[[x,y]];ISLID.set(x+','+y,n);
+    while(q.length){const [a,b]=q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=a+dx,Y=b+dy;if(X<-WOX||Y<-WOY||X>=WW-WOX||Y>=WH-WOY)continue;const t2=tile(X,Y);if(t2==='~'||br.includes(t2)||ISLID.has(X+','+Y))continue;ISLID.set(X+','+Y,n);q.push([X,Y]);}}
+  }
+}
+// 還沒開放的島：看得到景色，但不顯示名字、標記，不讓玩家知道那是哪個島
+function isleClosed(x,y){
+  if(!ISLID)islBuild();
+  const id=ISLID.get(Math.round(x)+','+Math.round(y));
+  return (id===1&&!isle2())||(id===2&&!isle3())||(id===3&&!isle4())||(id===5&&!isle5());
+}
 const isle3=()=>save.open||(save.stars[10]||0)>0;
 const isle4=()=>save.open||(save.stars[15]||0)>0;
 const isle5=()=>save.open||(save.stars[20]||0)>0;
@@ -4481,8 +4496,20 @@ function wdraw(now){
   if(!mz&&!room){const dr=(key,tx,ty,w)=>{const im=picOK(key);if(!im||!fogSeen(Math.floor(tx),Math.floor(ty)))return;const [bx,by]=wpos(tx,ty);if(bx<-w||bx>W+w||by<-w||by>H+w)return;const hh=w*im.height/im.width;ctx.drawImage(im,bx-w/2,by-hh*.5,w,hh);};if(isle2())dr('bridge_a',8.5,16,h*BRW1);if(isle3())dr('bridge_b',19,7.5,h*BRW2);if(isle4())dr('bridge_b',40,7.5,h*BRW2);if(isle5())dr('bridge_a',50.5,25.5,h*BRW1*1.34);}
   if(!mz&&!room&&unlocked(2)&&fogSeen(8,28)){const [bx,by]=wpos(8.5,28);if(bx>-4*h&&bx<W+4*h&&by>-4*h&&by<H+4*h)prop('bridge',bx,by+h*1.15,h*3.3);}
   const over=[],fade=(sx,sy)=>{const [a,b]=wpos(P0.dx,P0.dy);return Math.abs(sx-a)<h*.9&&sy>b-h*1.2&&sy<b+v*.3?.4:1;};
-  const bubble=(...a)=>over.push(()=>{ctx.globalAlpha=fade(a[0],a[1]);bubble0(...a);ctx.globalAlpha=1;}),label=(...a)=>over.push(()=>{ctx.globalAlpha=fade(a[1],a[2]);label0(...a);ctx.globalAlpha=1;});
-  const bubble0=(sx,sy,t,col)=>{O('#fff',sx,sy,h*.24);ctx.fillStyle=col;ctx.font=`900 ${Math.round(h*.34)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,sx,sy+1);};
+  let curOff=false;
+  const bubble=(...a)=>curOff?0:over.push(()=>{ctx.globalAlpha=fade(a[0],a[1]);bubble0(...a);ctx.globalAlpha=1;}),label=(...a)=>curOff?0:over.push(()=>{ctx.globalAlpha=fade(a[1],a[2]);label0(...a);ctx.globalAlpha=1;});
+  const bubIcon=(sx,sy,t,col)=>{
+    const r=h*.24;ctx.save();ctx.translate(sx,sy);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
+    if(t==='🔒'){ctx.fillRect(-r*.52,-r*.05,r*1.04,r*.78);ctx.lineWidth=r*.2;ctx.beginPath();ctx.arc(0,-r*.1,r*.36,Math.PI,0);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,r*.32,r*.11,0,7);ctx.fill();}
+    else if(t==='🔑'){ctx.lineWidth=r*.2;ctx.beginPath();ctx.arc(-r*.3,-r*.28,r*.3,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-r*.1,-r*.08);ctx.lineTo(r*.55,r*.58);ctx.moveTo(r*.3,r*.33);ctx.lineTo(r*.52,r*.1);ctx.stroke();}
+    else if(t==='💤'){ctx.font=`900 ${Math.round(h*.3)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Zz',0,1);}
+    else if(t==='♥'){ctx.beginPath();ctx.moveTo(0,r*.6);ctx.bezierCurveTo(-r*1.05,-r*.1,-r*.5,-r*.78,0,-r*.3);ctx.bezierCurveTo(r*.5,-r*.78,r*1.05,-r*.1,0,r*.6);ctx.fill();}
+    else if(t==='✓'){ctx.lineWidth=r*.28;ctx.beginPath();ctx.moveTo(-r*.5,0);ctx.lineTo(-r*.12,r*.4);ctx.lineTo(r*.55,-r*.42);ctx.stroke();}
+    else if(t==='★'){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.38:r*.8;ctx[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();}
+    else{ctx.restore();return false;}
+    ctx.restore();return true;
+  };
+  const bubble0=(sx,sy,t,col)=>{O('#fff',sx,sy,h*.24);if(bubIcon(sx,sy,t,col))return;ctx.fillStyle=col;ctx.font=`900 ${Math.round(h*.34)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,sx,sy+1);};
   const label0=(t,sx,sy)=>{ctx.font=`800 ${Math.round(Math.max(13,h*.27))}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(t,sx,sy);ctx.fillStyle='#4a3428';ctx.fillText(t,sx,sy);};
   for(const o of objects()){
     if(mz&&!seen[key(o.x,o.y)])continue;
@@ -4491,6 +4518,7 @@ function wdraw(now){
     let [cx,cy]=o.kind==='walker'?wpos(o.dx,o.dy):wpos(o.x,o.y);const bob=Math.sin(now/300+o.x)*3;
     const rw=room?roomWall(o):'';if(rw==='A'){cx+=h*.26;cy-=v*.26;}else if(rw==='B'){cx-=h*.26;cy-=v*.26;}
     tall.push([o.x+o.y+(o.kind==='house'?.1:0),()=>{
+      curOff=!room&&!mz&&isleClosed(o.x,o.y);
       if(room&&(rw||o.kind==='deco')){ctx.save();ctx.globalAlpha=.22;O('#5a3418',cx,cy+v*.42,h*(o.kind==='bed'?.9:.6),v*(o.kind==='bed'?.55:.38));ctx.restore();}
       if(o.kind==='npc'){pic(o.id==='gym'?'hunter':o.id==='wood'?'woodman':o.id,o.col,cx,cy+v*.2,h*1.15);label(o.name,cx,cy+v*.75);
         const q=save.quest;if((o.id==='mom'&&(!q.granny||q.granny===2))||(o.id==='wood'&&q.miner!==2&&(!q.miner||cleared(2))))bubble(cx,cy-h*1.75+bob,'？','#d1742c');
@@ -4510,7 +4538,7 @@ function wdraw(now){
   const [px,py]=wpos(P0.dx,P0.dy),walking=Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05;
   {const d=(P0.x-P0.y)-(P0.dx-P0.dy);if(Math.abs(d)>.05)P0.face=d>0?1:-1;}
   tall.push([P0.dx+P0.dy,()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic('fire',ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);}]);
-  tall.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]());
+  tall.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]());curOff=false;
   if(room)roomLight(now);
   for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(7,9,15,${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
   over.forEach(f=>f());
@@ -4691,7 +4719,7 @@ HB_ISLE=()=>{
   g+=blob(C[0],C[1],34,false,false,'');
   const cur=ISLES.findIndex(i=>i.open()&&!i.done());
   return`<div class="card" style="display:block"><svg viewBox="0 0 300 290" width="100%" style="display:block">${g}</svg></div>
-  <div class="card"><div>${ISLES.map((i,k)=>`<div>${i.open()?(i.done()?'已完成　':(k===cur?'目前　':'')):'未解鎖　'}<b>${i.open()?i.n:'？？？'}</b></div>`).join('')}<div>未解鎖　<b>？？？</b>（島嶼中央）</div></div></div>
+  <div class="card"><div>${ISLES.map((i,k)=>`<div>${i.open()?(i.done()?'已完成　':(k===cur?'目前　':'')):'未解鎖　'}<b>${i.open()?i.n:'？？？'}</b></div>`).join('')}<div>未解鎖　<b>？？？</b></div></div></div>
   ${PICS.isle_sil?`<div class="card" style="display:block;text-align:center"><img src="${PICS.isle_sil.src}" style="width:60%;opacity:.9"><div><small>還有更多島嶼等你解鎖</small></div></div>`:''}<small>每一章一座島，用橋依序連起來。通關後下一座島的黑影才會亮起來。</small>`;
 };
 
