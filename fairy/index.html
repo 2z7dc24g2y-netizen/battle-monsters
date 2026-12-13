@@ -59,6 +59,17 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #bGo{margin-top:10px;display:none}
 #eQuiz .opts button.ok{background:#bdf0b8;border-color:#38a83a}
 #eQuiz .opts button.no{background:#ffc9c4;border-color:#e23b45}
+#eGain{position:fixed;left:0;right:0;top:118px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:99999}
+.gt{display:flex;align-items:center;gap:10px;background:#fff8e1;border:3px solid #ffd23f;border-radius:16px;padding:6px 18px 6px 8px;font-size:19px;font-weight:700;color:#4a3428;box-shadow:0 6px 16px #0004,0 0 18px #ffd23f88;animation:gtIn .38s cubic-bezier(.2,1.6,.4,1),gtOut .4s 2s forwards}
+.gt .gi,.bigic .gi{width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:34px;animation:gtPop .7s}
+.gt .gi .ico,.bigic .gi .ico{height:50px;width:auto;margin:0;vertical-align:0}
+.gt .gi .ico.fr,.bigic .gi .ico.fr{height:56px}
+.gt b{color:#d1542c;margin-left:4px}
+@keyframes gtIn{from{transform:translateY(-34px) scale(.55);opacity:0}}
+@keyframes gtOut{to{opacity:0;transform:translateY(-16px)}}
+@keyframes gtPop{0%{transform:scale(.3) rotate(-22deg)}55%{transform:scale(1.35) rotate(8deg)}100%{transform:none}}
+.bigic{text-align:center;margin:6px 0}.bigic .gi{width:92px;height:92px;margin:0 auto;font-size:64px}.bigic .gi .ico{height:92px}.bigic .gi .ico.fr{height:100px}
+.card[data-it]{cursor:pointer}.card[data-it]::after{content:'›';margin-left:auto;font-size:26px;opacity:.4;padding-left:6px}
 #eTip{position:absolute;left:10px;right:10px;bottom:178px;background:#fff3b0;color:#4a3428;border:2px solid #fff;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5;box-shadow:0 4px 10px #0003;display:none;pointer-events:none}
 #eEnd{position:absolute;inset:0;background:#2a1830aa;display:none;align-items:center;justify-content:center;z-index:4}
 #eEnd .box{width:min(90vw,390px);max-height:84vh;overflow-y:auto;touch-action:pan-y;background:#fff8e8;border-radius:18px;padding:16px;text-align:center;border:3px solid #fff}
@@ -2805,6 +2816,7 @@ function hamSceneArt(H,view,playing){
    ${hamPic('bottle',835,365,96)}<rect x="806" y="192" width="56" height="${(94*(1-wl/100)).toFixed(1)}" fill="#f6efe0" opacity=".85"/>
    ${ham}${ov}
    <image href="${hamURL('ham_cagefront')}" x="0" y="0" width="960" height="720"/>
+   ${live?'<rect data-h="pet" x="340" y="250" width="250" height="300" fill="transparent"/><rect data-h="wheel" x="590" y="270" width="270" height="290" fill="transparent"/><rect data-h="menu" data-a="feed" x="290" y="470" width="150" height="90" fill="transparent"/><rect data-h="water" x="790" y="180" width="110" height="230" fill="transparent"/>':''}
    ${empty?'<rect x="190" y="296" width="580" height="64" rx="14" fill="rgba(249,238,210,.9)"/><text x="480" y="340" text-anchor="middle" font-size="38" fill="#8a6a44" font-family="serif" stroke="#fff8e6" stroke-width="6" paint-order="stroke">籠子空空的，在等一位主人</text>':''}
   </svg>`;
 }
@@ -2883,14 +2895,31 @@ function hamEl(){
 .hz{fill:#5a6aa8;font-family:serif;font-weight:bold;animation:hzf 2.4s ease-in-out infinite}.hz2{animation-delay:.8s}
 @keyframes hzf{0%,100%{opacity:.35;transform:translateY(3px)}50%{opacity:1;transform:translateY(-3px)}}
 .hst{animation:hzf 2s ease-in-out infinite}.hic{vertical-align:middle;margin-right:4px}.hnpc{display:flex;gap:8px;align-items:flex-end;margin:6px 0}.hnpc>img{width:30%;max-width:112px;flex:none}.hnpc .hmsg,.hnpc .hnar{flex:1;margin:0}#hamCG{position:fixed;inset:0;z-index:2147483000;background:#2b1a10;display:flex;align-items:center;justify-content:center;animation:hcgi .5s}@keyframes hcgi{from{opacity:0}to{opacity:1}}#hamCG img{width:100%;height:100%;object-fit:contain}#hamCG .hcgt{position:absolute;left:0;right:0;bottom:0;padding:60px 18px 28px;background:linear-gradient(transparent,rgba(30,15,5,.88));color:#fff4d8;font-size:20px;text-align:center;font-family:serif}#hamCG small{display:block;margin-top:8px;font-size:13px;opacity:.7}
-.hwj{transform-box:fill-box;transform-origin:50% 100%;animation:hwj .32s ease-in-out infinite}@keyframes hwj{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-5px) rotate(.8deg)}}`;
+.hwj{transform-box:fill-box;transform-origin:50% 100%;animation:hwj .32s ease-in-out infinite}@keyframes hwj{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-5px) rotate(.8deg)}}
+#hamUI .hbk{max-width:min(760px,100%);padding:4px 4px 16px}
+#hamUI .hpg{border-width:15px;border-image-width:15px}
+#hamUI h2{margin:0 -4px;font-size:19px;padding:10px 0}
+#hamUI .hsub{margin:0 0 6px}
+#hamUI .hnar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:6px 2px 2px;font-size:15px;line-height:1.55}
+#hamUI .hnar.open{display:block}
+#hamUI .hnar:first-letter{font-size:inherit;color:inherit;font-weight:inherit}
+#hamUI .hbars{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#hamUI .hbar{grid-template-columns:40px 1fr 26px;margin:3px 2px}
+#hamUI .hbs.m3{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+#hamUI .hbs.m3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;font-size:14px;line-height:1.2;min-height:54px}
+#hamUI .hbs.m3 button .hic{margin:0;height:26px}
+#hamUI .hbs.m3 button small{font-size:11px;opacity:.75}
+#hamUI .hsv rect[data-h]{cursor:pointer}
+#hamUI .hhint{margin:6px 2px 0}
+#hamUI .hmsg{min-height:20px;font-size:15px}
+@media(min-width:600px){#hamUI .hsv{max-height:62vh}}`;
   document.head.appendChild(s);
   e=document.createElement('div');e.id='hamUI';document.body.appendChild(e);
   e.addEventListener('click',ev=>{const b=ev.target.closest('[data-h]');if(b)hamAct(b.dataset.h,b.dataset.a);});
   return e;
 }
 const HFX={"zzz": [200, 178], "heart": [200, 199], "sick": [193, 200], "stink": [179, 200], "spark": [240, 237]};
-let hamNpcK='',hamFx={k:'',until:0};
+let hamNpcK='',hamFx={k:'',until:0},hamMore=false;
 const hic=(k,h=26)=>`<img class="hic" src="${hamURL('ham_'+k)}" style="height:${h}px">`;
 const hfx=(k,x,y,w,c)=>{const d=HFX[k];return `<image href="${hamURL('ham_fx_'+k)}" x="${x}" y="${y}" width="${w}" height="${(w*d[1]/d[0]).toFixed(1)}" class="${c||'hst'}"/>`;};
 function hamCG(k,cap){
@@ -2902,8 +2931,8 @@ function hamCG(k,cap){
 }
 function hamBars(H){
   const rows=[['飽足','food'],['飲水','water'],['乾淨','clean'],['心情','mood'],['健康','health']];
-  return rows.map(([n,k])=>{const v=Math.round(H[k]),c=v>50?'#7bc96f':v>25?'#e8b64a':'#d9534f';
-    return `<div class="hbar"><span>${n}</span><i><b style="width:${v}%;background:${c}"></b></i><span>${v}</span></div>`;}).join('');
+  return '<div class="hbars">'+rows.map(([n,k])=>{const v=Math.round(H[k]),c=v>50?'#7bc96f':v>25?'#e8b64a':'#d9534f';
+    return `<div class="hbar"><span>${n}</span><i><b style="width:${v}%;background:${c}"></b></i><span>${v}</span></div>`;}).join('')+'</div>';
 }
 function hamRender(playing){
   const e=hamEl(),H=hamH();hamSync();
@@ -2926,17 +2955,16 @@ function hamRender(playing){
   }else{
     const [sn]=hamStage(H);
     h+=`<h2>${H.name}</h2><div class="hsub">第 ${hamAge(H)} 天　${sn}　和你${hamBond(H)}　金幣 ${gold}</div>${hamScene(H,'live',playing)}
-      <div class="hnar">${hamNarr(H)}</div>${hamNpcK==='vet'&&hamMsg?`<div class="hnpc"><img src="${hamURL('ham_npc_vet')}"><div class="hmsg">${hamMsg}</div></div>`:`<div class="hmsg">${hamMsg}</div>`}${hamBars(H)}`;
+      <div class="hnar${hamMore?' open':''}" data-h="more">${hamNarr(H)}</div>${hamNpcK==='vet'&&hamMsg?`<div class="hnpc"><img src="${hamURL('ham_npc_vet')}"><div class="hmsg">${hamMsg}</div></div>`:`<div class="hmsg">${hamMsg}</div>`}${hamBars(H)}`;
     if(hamMenu==='feed'){
-      h+=`<div class="hbs"><button data-h="feed" data-a="seed"><img src="${hamURL('ham_seeds')}" style="height:22px;vertical-align:middle"> 葵花籽<br><small>飽足 +30</small></button><button data-h="feed" data-a="veg">${hic('ic_veg',28)}新鮮蔬菜<br><small>飽足 +20、健康 +6</small></button>
+      h+=`<div class="hbs m3"><button data-h="feed" data-a="seed"><img src="${hamURL('ham_seeds')}" style="height:22px;vertical-align:middle"> 葵花籽<br><small>飽足 +30</small></button><button data-h="feed" data-a="veg">${hic('ic_veg',28)}新鮮蔬菜<br><small>飽足 +20、健康 +6</small></button>
         <button data-h="feed" data-a="cheese">${hic('ic_cheese',28)}起司碎（20 金）<br><small>心情 +20</small></button><button data-h="menu" data-a="">返回</button></div>`;
     }else{
-      h+=`<div class="hbs"><button data-h="menu" data-a="feed">${hic('ic_feed')}餵食</button><button data-h="water">${hic('ic_water')}換水</button>
-        <button data-h="clean">${hic('ic_clean')}清理籠子</button><button data-h="pet">${hic('ic_pet')}摸摸牠</button>
-        <button data-h="wheel">${hic('ic_wheel')}玩滾輪</button><button data-h="doctor">${hic('ic_doctor')}看醫生（100 金）</button>
-        <button class="w" data-h="close">關上書本</button></div>`;
+      h+=`<div class="hbs m3"><button data-h="menu" data-a="feed">${hic('ic_feed')}餵食</button><button data-h="water">${hic('ic_water')}換水</button><button data-h="clean">${hic('ic_clean')}清理籠子</button>
+        <button data-h="pet">${hic('ic_pet')}摸摸牠</button><button data-h="groom">${hic('ic_pet')}梳毛</button><button data-h="walk">${hic('ic_pet')}放風散步</button>
+        <button data-h="wheel">${hic('ic_wheel')}玩滾輪</button><button data-h="doctor">${hic('ic_doctor')}看醫生<small>100 金</small></button><button data-h="close">關上書本</button></div>`;
     }
-    h+=`<div class="hhint">倉鼠白天（約 6 到 17 點）睡覺，晚上最有精神。<br>超過一天不管牠，牠會又餓又渴；超過兩天不理牠，牠就回不來了。<br>黃金鼠實際壽命約 2 到 3 年，這裡也用真實時間計算。</div>`;
+    h+=`<div class="hhint">可以直接點畫面裡的倉鼠、滾輪、飯碗、水瓶。白天牠睡覺，一天沒管會餓渴，兩天沒理就回不來了。</div>`;
   }
   h+='</div></div>';
   if(!(document.activeElement&&document.activeElement.tagName==='INPUT'))e.innerHTML=h;
@@ -2967,6 +2995,7 @@ function hamAct(a,arg){
     (H.gone=H.gone||[]).push({name:H.name,days:hamAge(H)});H.st='none';hamMsg=`${H.name}安息了。如果想再養，要重新領養。`;store();SFX.tick();playSnd('ham_sad');hamRender();return hamCG('cg_grave','蘋果樹下，多了一塊小小的墓碑。');
   }
   if(a==='menu'){hamMenu=arg||'';return hamRender();}
+  if(a==='more'){hamMore=!hamMore;return hamRender();}
   hamSync();
   if(H.st!=='live')return hamRender();
   const D=hamDay(H),sl=hamSleeping();let msg='',ok=true,play=false;
@@ -2999,6 +3028,17 @@ function hamAct(a,arg){
     else if(H.food<20||H.water<20){ok=false;msg='牠又餓又渴，沒有力氣跑滾輪。';}
     else if(t-(H.wheelAt||0)<20*60000){ok=false;msg='牠剛跑完，喘口氣休息一下。';}
     else{H.wheelAt=t;H.mood=clamp(H.mood+18);H.food=clamp(H.food-10);H.water=clamp(H.water-8);play=true;msg='滾輪轉得飛快，牠跑得好開心！';}
+  }else if(a==='groom'){
+    const t=hamNow();
+    if(sl){H.mood=clamp(H.mood-10);ok=false;msg='牠正在睡覺，被你吵醒了，不太高興。';}
+    else if(t-(H.groomAt||0)<30*60000){ok=false;msg='剛梳過，毛還很順。';}
+    else{H.groomAt=t;H.mood=clamp(H.mood+8);H.health=clamp(H.health+3);H.bond+=1;msg='小梳子輕輕梳過，毛蓬蓬亮亮的。';}
+  }else if(a==='walk'){
+    const t=hamNow();
+    if(sl){ok=false;msg='牠正在睡覺，晚上再帶牠出來走走。';}
+    else if(H.food<20||H.water<20){ok=false;msg='牠又餓又渴，沒力氣出來玩。';}
+    else if(t-(H.walkAt||0)<60*60000){ok=false;msg='剛玩過，讓牠回窩休息一下。';}
+    else{H.walkAt=t;H.mood=clamp(H.mood+15);H.bond+=2;H.food=clamp(H.food-6);msg='牠爬上你的手掌，在桌上探險一圈，又乖乖回家。';}
   }else if(a==='doctor'){
     hamNpcK='vet';
     if(H.health>=60){ok=false;msg='牠很健康，不需要看醫生。';}
@@ -3007,12 +3047,12 @@ function hamAct(a,arg){
   }
   if(a!=='doctor')hamNpcK=a==='feed'?'':'';
   if(ok){
-    SFX.ok();{const SM={feed:'ham_crunch',water:'ham_water',clean:'ham_bedding',pet:'ham_squeak',wheel:'ham_wheel'};if(SM[a])playSnd(SM[a]);}
+    SFX.ok();{const SM={feed:'ham_crunch',water:'ham_water',clean:'ham_bedding',pet:'ham_squeak',groom:'ham_squeak',walk:'ham_squeak',wheel:'ham_wheel'};if(SM[a])playSnd(SM[a]);}
     if(a==='clean'||a==='doctor')hamFx={k:'spark',until:Date.now()+3400};
     if(D.f&&D.w&&(D.c||H.clean>=60)&&!D.p){D.p=1;save.gold+=40;H.bond+=2;msg+='\n今天的照顧完成，獲得 40 金幣的謝禮。';}
   }else SFX.no();
   let pk='',pms=3500;
-  if(ok){if(a==='feed')pk=arg==='cheese'?'run':'eat';else if(a==='pet')pk='happy';else if(a==='wheel'){pk='wheel';pms=4200;}else if(a==='clean'&&sl)pk='angry';}
+  if(ok){if(a==='feed')pk=arg==='cheese'?'run':'eat';else if(a==='pet'||a==='groom'||a==='walk')pk='happy';else if(a==='wheel'){pk='wheel';pms=4200;}else if(a==='clean'&&sl)pk='angry';}
   else if(a==='pet'&&sl)pk='angry';
   if(pk)hamPose={k:pk,until:Date.now()+pms};
   hamMsg=msg;store();hud();
@@ -3049,6 +3089,12 @@ function wanderStep(now){
 }
 function folkPic(o,cx,cy,h){if(o.kind==='walker'){const d=(o.x-o.y)-(o.dx-o.dy);if(Math.abs(d)>.05)o.face=d>0?1:-1;}ctx.save();pic(o.art,'#c98f6a',cx,cy,h,o.face||1);ctx.restore();}
 function homeDraw(o,cx,cy,h,v,bob,bubble,label){
+  homeDraw0(o,cx,cy,h,v,bob,bubble,label);
+  if(room||mz)return;const q=save.quest||{};
+  const m=o.kind==='fishspot'?!q.mg_fish:o.kind==='brickyard'?!q.mg_brick:o.kind==='fruit'?(!q.mg_fruit&&fruitRipe(o)):false;
+  if(m)bubble(cx,cy-h*(o.kind==='brickyard'?2.3:1.55)+bob,'！','#d1742c');
+}
+function homeDraw0(o,cx,cy,h,v,bob,bubble,label){
   const box=(c1,c2,c3,w,t)=>{P(c1,[[cx-h*w,cy-t],[cx,cy+v*w-t],[cx,cy+v*w],[cx-h*w,cy]]);P(c2,[[cx,cy+v*w-t],[cx+h*w,cy-t],[cx+h*w,cy],[cx,cy+v*w]]);P(c3,[[cx,cy-v*w-t],[cx+h*w,cy-t],[cx,cy+v*w-t],[cx-h*w,cy-t]]);};
   if(o.kind==='house'){label(o.name,cx,cy+v*.95);if(o.bed)bubble(cx+h*.7,cy-h*1.5+bob,'睡','#4a3428');
     if(o.inn)bubble(cx+h*.6,cy-h*1.3+bob,'宿','#8a2f1f');}
@@ -3740,24 +3786,24 @@ function useFlower(k){
   save.crops[k]--;store();SFX.ok();showInfo(sel);return true;
 }
 $('bFlower').onclick=flowerMenu;
-const MK_NAME={fish:'魚',apple:'蘋果',berry:'莓果',shell:'貝殼',kelp:'海藻',pearl:'珍珠'},MK_BASE={fish:10,apple:8,berry:5,shell:6,kelp:8,pearl:60};
+const MK_NAME={fish:'魚',apple:'蘋果',berry:'莓果',shell:'貝殼',kelp:'海藻',pearl:'珍珠',pie:'蘋果派',eraser:'橡皮擦',glass:'沙漏'},MK_BASE={fish:10,apple:8,berry:5,shell:6,kelp:8,pearl:60,pie:15,eraser:12,glass:10};
 const MK_DAY=()=>{const d=new Date();return d.getFullYear()*400+d.getMonth()*32+d.getDate();};
-const MK_KEYS=()=>Object.keys(SEEDS).concat(['fish','apple','berry','shell','kelp','pearl']);
+const MK_KEYS=()=>Object.keys(SEEDS).concat(['fish','apple','berry','shell','kelp','pearl','pie','eraser','glass']);
 const mkMul=k=>.75+((MK_DAY()*5+MK_KEYS().indexOf(k)*3)%8)*.1;
 const mkPrice=k=>Math.max(1,Math.round((SEEDS[k]?SEEDS[k].sell:MK_BASE[k])*mkMul(k)));
 const mkTag=k=>{const m=mkMul(k);return m>=1.25?'行情好':m<=.85?'行情低':'';};
-const mkHave=k=>SEEDS[k]?cropN(k):k==='fish'?(save.fish||0):SEA[k]?seaN(k):((save.fruits||{})[k]||0);
-const mkTake=(k,n)=>{if(SEEDS[k])save.crops[k]-=n;else if(k==='fish')save.fish-=n;else if(SEA[k])seaAdd(k,-n);else save.fruits[k]-=n;};
+const mkHave=k=>SEEDS[k]?cropN(k):ITEM[k]?(save.items[k]||0):k==='fish'?(save.fish||0):SEA[k]?seaN(k):((save.fruits||{})[k]||0);
+const mkTake=(k,n)=>{if(SEEDS[k])save.crops[k]-=n;else if(ITEM[k])save.items[k]-=n;else if(k==='fish')save.fish-=n;else if(SEA[k])seaAdd(k,-n);else save.fruits[k]-=n;};
 const mkNm=k=>SEEDS[k]?SEEDS[k].n:MK_NAME[k];
 const mkGoods=()=>Object.keys(SEEDS).map(k=>({id:'s:'+k,n:SEEDS[k].n+'種子',p:SEEDS[k].p,d:SEEDS[k].d,have:seedN(k)})).concat(Object.keys(ITEM).map(k=>({id:'i:'+k,n:ITEM[k][1],p:ITEM[k][2],d:ITEM[k][3],have:save.items[k]||0})));
 let mkTab='sell';
 function marketUse(){
   const goods=mkGoods(),sp=goods[(MK_DAY()*7)%goods.length],pr=g=>g.id===sp.id?Math.round(g.p*.8):g.p;
-  const sellable=MK_KEYS().filter(k=>mkHave(k)>0),all=sellable.reduce((t,k)=>t+mkHave(k)*mkPrice(k),0);
+  const sellable=MK_KEYS().filter(k=>mkHave(k)>0),all=sellable.filter(k=>!ITEM[k]).reduce((t,k)=>t+mkHave(k)*mkPrice(k),0);
   const tb=(t,n)=>`<button data-tab="${t}" style="flex:1;min-height:44px;${mkTab===t?'background:#d1542c;color:#fff':''}">${n}</button>`;
   let body='';
   if(mkTab==='sell'){
-    body=`<p style="margin:6px 0"><small>賣價每天不同，行情好的時候賣最划算。</small></p>`+(sellable.length?(`<button data-sall="1" style="${mbtn}">全部賣出　+${all} 金幣</button>`+sellable.map(k=>{const n=mkHave(k),t=mkTag(k);return `<div style="margin:8px 0;padding:8px;background:#fff;border-radius:10px"><b>${mkNm(k)}</b> ×${n}　今日 ${mkPrice(k)} 金幣 ${t?`<span style="color:${t==='行情好'?'#d1542c':'#6a7a8a'};font-weight:700">${t}</span>`:''}<div style="display:flex;gap:8px"><button data-s1="${k}" style="flex:1;min-height:42px">賣 1 個</button><button data-sa="${k}" style="flex:1;min-height:42px">全賣　+${n*mkPrice(k)}</button></div></div>`;}).join('')):`<p>身上沒有可以賣的東西。作物、魚和水果都收。</p>`);
+    body=`<p style="margin:6px 0"><small>賣價每天不同。蘋果派、橡皮擦、沙漏可以賣，但要自己一個一個賣，「全部賣出」不會賣掉它們。</small></p>`+(sellable.length?((all>0?`<button data-sall="1" style="${mbtn}">全部賣出（不含道具）　+${all} 金幣</button>`:'')+sellable.map(k=>{const n=mkHave(k),t=mkTag(k);return `<div style="margin:8px 0;padding:8px;background:#fff;border-radius:10px"><b>${mkNm(k)}</b> ×${n}　今日 ${mkPrice(k)} 金幣 ${t?`<span style="color:${t==='行情好'?'#d1542c':'#6a7a8a'};font-weight:700">${t}</span>`:''}<div style="display:flex;gap:8px"><button data-s1="${k}" style="flex:1;min-height:42px">賣 1 個</button><button data-sa="${k}" style="flex:1;min-height:42px">全賣　+${n*mkPrice(k)}</button></div></div>`;}).join('')):`<p>身上沒有可以賣的東西。作物、魚和水果都收。</p>`);
   }else{
     body=`<p style="margin:6px 0"><small>今日特價：<b>${sp.n}</b> 8 折。</small></p>`+goods.map(g=>`<div style="margin:8px 0;padding:8px;background:#fff;border-radius:10px"><b>${g.n}</b>（有 ${g.have}）${g.id===sp.id?' <span style="color:#d1542c;font-weight:700">特價</span>':''}<br><small>${g.d}</small><button data-b="${g.id}" style="${mbtn}">買 1 個　${pr(g)} 金幣</button></div>`).join('');
   }
@@ -3767,7 +3813,7 @@ function marketUse(){
     b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{mkTab=x.dataset.tab;re();});
     b.querySelectorAll('[data-s1]').forEach(x=>x.onclick=()=>{const k=x.dataset.s1;if(mkHave(k)<1)return;mkTake(k,1);save.gold+=mkPrice(k);done();});
     b.querySelectorAll('[data-sa]').forEach(x=>x.onclick=()=>{const k=x.dataset.sa,n=mkHave(k);if(n<1)return;mkTake(k,n);save.gold+=n*mkPrice(k);done();});
-    b.querySelectorAll('[data-sall]').forEach(x=>x.onclick=()=>{let g=0;MK_KEYS().forEach(k=>{const n=mkHave(k);if(n>0){g+=n*mkPrice(k);mkTake(k,n);}});if(g){save.gold+=g;done();}});
+    b.querySelectorAll('[data-sall]').forEach(x=>x.onclick=()=>{let g=0;MK_KEYS().forEach(k=>{if(ITEM[k])return;const n=mkHave(k);if(n>0){g+=n*mkPrice(k);mkTake(k,n);}});if(g){save.gold+=g;done();}});
     b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const g=mkGoods().find(z=>z.id===x.dataset.b),c=pr(g);if(save.gold<c){SFX.no();x.textContent='金幣不夠';return;}save.gold-=c;const [t,k]=g.id.split(':');if(t==='s')addTo('seeds',k,1);else save.items[k]=(save.items[k]||0)+1;done();});
   });
 }
@@ -4035,7 +4081,7 @@ function goFish(o){
   }],['離開']]);
 }
 function goCook(who){
-  const f=save.fruits;
+  const f=save.fruits;save.quest.mg_cook=1;store();
   gameTiming({title:'做蘋果派',pic:'mini_pie_oven',hint:'抓準火候：紅線在綠色區域時按下。3 步中 2 步以上成功，會烤出 2 個派。',
     rounds:[{w:.32,speed:.8,btn:'揉麵團',say:'步驟 1：揉到不黏手。',good:'麵團剛好！',bad:'有點乾。'},{w:.26,speed:1.0,btn:'放蘋果',say:'步驟 2：把蘋果餡鋪好。',good:'鋪得均勻！',bad:'有點歪。'},{w:.2,speed:1.3,btn:'出爐',say:'步驟 3：溫度剛好就要出爐，太久會焦。',good:'金黃酥脆！',bad:'烤過頭了一點。'}],
     sum:h=>h>=2?'大成功！烤出 2 個派。':'還可以吃，烤出 1 個派。'},
@@ -4127,6 +4173,61 @@ function say(lines,choices,done){
   const close=()=>{talking=false;if(!choices)cutscene=false;$('eTalk').style.display='none';hud();};
   $('eTalk').style.display='block';show();
 }
+// ===== v129：獲得道具通知、道具檢視 =====
+const GN_SVG={
+ apple:'<circle cx="12" cy="14" r="7.5" fill="#e0453a"/><path d="M12 7c0-2 1-3 3-3.5" stroke="#5a3a22" stroke-width="1.6" fill="none"/><ellipse cx="15.5" cy="5" rx="2.6" ry="1.4" fill="#5ab04a" transform="rotate(-25 15.5 5)"/>',
+ berry:'<circle cx="8.5" cy="14" r="4.2" fill="#8a4fd0"/><circle cx="15.5" cy="14" r="4.2" fill="#8a4fd0"/><circle cx="12" cy="8.8" r="4.2" fill="#a463e6"/><path d="M12 5.2l2.4-2" stroke="#3f8a3a" stroke-width="1.6"/>',
+ shell:'<path d="M3 16a9 9 0 0118 0z" fill="#ffb7a5"/><path d="M12 7v9M7.5 9.5L9 16M16.5 9.5L15 16" stroke="#e27a66" stroke-width="1.3" fill="none"/>',
+ kelp:'<path d="M9 21c-3-4 3-6 0-10s3-6 0-9M15 21c-3-4 3-6 0-10" stroke="#2f9a5a" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+ pearl:'<circle cx="12" cy="12" r="7.5" fill="#f4efe6"/><circle cx="9.5" cy="9.5" r="2.2" fill="#fff"/>',
+ seed:'<ellipse cx="12" cy="13" rx="5" ry="7" fill="#c89a5a" transform="rotate(20 12 13)"/>'
+};
+function gnIco(spec){
+  if(spec.startsWith('svg:'))return `<span class="gi"><svg width="50" height="50" viewBox="0 0 24 24" stroke="#5a3a22" stroke-width="1" stroke-linejoin="round">${GN_SVG[spec.slice(4)]||GN_SVG.seed}</svg></span>`;
+  if(spec.startsWith('svgc:'))return `<span class="gi"><svg width="50" height="50" viewBox="0 0 24 24" stroke="#5a3a22" stroke-width="1"><circle cx="12" cy="12" r="8" fill="${spec.slice(5)}"/><circle cx="9.5" cy="9.5" r="2.4" fill="#fff6"/></svg></span>`;
+  return `<span class="gi">${spec}</span>`;
+}
+function invSnap(){
+  const o={};
+  for(const k in ITEM)o['i:'+k]=[save.items&&save.items[k]||0,ITEM[k][1],ITEM[k][0]];
+  const f=save.fruits||{};
+  o['f:apple']=[f.apple||0,'蘋果','svg:apple'];o['f:berry']=[f.berry||0,'莓果','svg:berry'];
+  o['fish']=[save.fish||0,'魚','🐟'];
+  for(const k in SEA)o['s:'+k]=[seaN(k),SEA[k].n,'svg:'+k];
+  for(const k in SEEDS){o['c:'+k]=[cropN(k),SEEDS[k].n,'svgc:'+SEEDS[k].c];o['d:'+k]=[seedN(k),SEEDS[k].n+'種子','svg:seed'];}
+  for(const g in GEAR)o['g:'+g]=[save.gear&&save.gear[g]?1:0,GEAR[g][1],GEAR[g][0]];
+  return o;
+}
+let gnBase=null;
+function gainToast(name,n,spec,isGear){
+  let c=$('eGain');if(!c){c=document.createElement('div');c.id='eGain';document.body.appendChild(c);}
+  while(c.children.length>=6)c.firstChild.remove();
+  const d=document.createElement('div');d.className='gt';
+  d.innerHTML=gnIco(spec)+`<span>${isGear?'獲得新裝備':'獲得'}　${name}${n>1||!isGear?`<b>×${n}</b>`:''}</span>`;
+  c.appendChild(d);setTimeout(()=>d.remove(),2500);
+}
+function gainTick(){
+  if(typeof save==='undefined'||!save||!save.gear)return;
+  let cur;try{cur=invSnap();}catch(e){return;}
+  if(!gnBase){gnBase=cur;return;}
+  let any=false;
+  for(const k in cur){const b=gnBase[k]?gnBase[k][0]:0,d=cur[k][0]-b;if(d>0){gainToast(cur[k][1],d,cur[k][2],k[0]==='g'&&k[1]===':');any=true;}}
+  gnBase=cur;
+  if(any){try{SFX.ok();}catch(e){}}
+}
+setInterval(gainTick,250);
+const gnWear=g=>{const h=gearHolder(g);if(!h)return '放在背包';const p=party().find(p=>p.k===h);return (p?hStat(p).short:h)+' 裝備中';};
+function itemDetail(key){
+  const t=key.split(':')[0],k=key.split(':')[1];let nm,ic,ds,have,ex='';
+  if(t==='i'){nm=ITEM[k][1];ic=ITEM[k][0];ds=ITEM[k][3];have=save.items[k]||0;ex=`市集收購約 ${mkPrice(k)} 金幣（買入價 ${ITEM[k][2]}）`;}
+  else if(t==='f'){nm=MK_NAME[k];ic='svg:'+k;ds=k==='apple'?'交給媽媽烤蘋果派，3 顆換 1 個。也可以賣到市集。':'可以賣到市集。';have=(save.fruits||{})[k]||0;ex=`市集收購約 ${mkPrice(k)} 金幣`;}
+  else if(t==='fish'){nm='魚';ic='🐟';ds='釣魚得到的。可以賣到市集。';have=save.fish||0;ex=`市集收購約 ${mkPrice('fish')} 金幣`;}
+  else if(t==='g'){nm=GEAR[k][1]+gLvTag(k)+gTier(k);ic=GEAR[k][0];ds=GEAR[k][3];have=1;ex=gnWear(k)+'。裝備只有一件，不能賣。';}
+  else return;
+  modal(`<div class="bigic">${gnIco(ic)}</div><div style="text-align:center"><b style="font-size:23px">${nm}</b>${t==='g'?'':`　×${have}`}</div>
+   <p style="margin:10px 4px;font-size:17px;line-height:1.6">${ds}</p><p style="margin:6px 4px;font-size:15px;opacity:.8">${ex}</p>
+   <button id="idX" style="${mbtn}">關閉</button>`,b=>{b.querySelector('#idX').onclick=modalX;});
+}
 function hud(){
   $('bBook').classList.toggle('rd',gearFresh());
   const it=Object.keys(ITEM).map(k=>`${ITEM[k][0]}${save.items[k]}`).join(' ');
@@ -4160,9 +4261,9 @@ function interact(o){
     return go();
   }
   if(o.kind==='chest')return openChest(o);
-  if(o.kind==='fruit')return harvest(o);
-  if(o.kind==='fishspot')return goFish(o);
-  if(o.kind==='brickyard')return goBricks(o);
+  if(o.kind==='fruit'){if(fruitRipe(o)){save.quest.mg_fruit=1;store();}return harvest(o);}
+  if(o.kind==='fishspot'){save.quest.mg_fish=1;store();return goFish(o);}
+  if(o.kind==='brickyard'){save.quest.mg_brick=1;store();return goBricks(o);}
   const who=o.name,q=save.quest;
   if(o.id==='mom'){
     const n=BATTLE.findIndex((_,i)=>!cleared(i));
@@ -4392,7 +4493,8 @@ function wdraw(now){
     tall.push([o.x+o.y+(o.kind==='house'?.1:0),()=>{
       if(room&&(rw||o.kind==='deco')){ctx.save();ctx.globalAlpha=.22;O('#5a3418',cx,cy+v*.42,h*(o.kind==='bed'?.9:.6),v*(o.kind==='bed'?.55:.38));ctx.restore();}
       if(o.kind==='npc'){pic(o.id==='gym'?'hunter':o.id==='wood'?'woodman':o.id,o.col,cx,cy+v*.2,h*1.15);label(o.name,cx,cy+v*.75);
-        const q=save.quest;if((o.id==='mom'&&(!q.granny||q.granny===2))||(o.id==='wood'&&q.miner!==2&&(!q.miner||cleared(2))))bubble(cx,cy-h*1.75+bob,'？','#d1742c');}
+        const q=save.quest;if((o.id==='mom'&&(!q.granny||q.granny===2))||(o.id==='wood'&&q.miner!==2&&(!q.miner||cleared(2))))bubble(cx,cy-h*1.75+bob,'？','#d1742c');
+        else if(o.id==='mom'&&!room&&!q.mg_cook&&((save.fruits||{}).apple||0)>=3)bubble(cx,cy-h*1.75+bob,'！','#d1742c');}
       else if(o.kind==='battle'){const open=unlocked(o.i),boss=o.i===5||o.i===10||o.i===15||o.i===20||o.i===24,art=o.i===5?'boss':o.i===10?'bear':o.i===15?'braggart':o.i===20?'witch':o.i===24?'giant':o.i===4?'golem':['mush','ink','cloud'][o.i%3];
         ctx.save();if(!open)ctx.globalAlpha=.4;pic(art,boss?'#4aa8ff':'#c9a24a',cx,cy+v*.2,h*(boss?1.5:1));ctx.restore();
         bubble(cx,cy-h*(boss?2.6:1.6)+(open?bob:0),open?'！':'🔒','#c4122f');label(o.i<6?`第${o.i+1}關`:lvName(o.i),cx,cy+v*.75);}
@@ -4628,8 +4730,8 @@ const HB=[
   if(q.granny===2)stuff.push('🧣 紅布巾（交給媽媽）');
   if(mz&&mst().key&&!mst().open)stuff.push('🔑 迷宮鑰匙');
   return`<div class="card"><div>💰 金幣 <b>${save.gold}</b></div><button id="hbCrop">種子與作物</button></div><h4>道具</h4>`+
-  Object.entries(ITEM).map(([k,v])=>`<div class="card"><span>${v[0]}</span><div><b>${v[1]}</b> ×${save.items[k]}<br><small>${v[3]}</small></div></div>`).join('')+
-  '<h4>裝備</h4>'+(own.length?own.map(g=>`<div class="card"><span>${GEAR[g][0]}</span><div><b>${GEAR[g][1]}${gLvTag(g)}</b>${gTier(g)}<br><small>${GEAR[g][3]}　·　${wear(g)}</small></div></div>`).join(''):'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
+  Object.entries(ITEM).map(([k,v])=>`<div class="card" data-it="i:${k}"><span>${v[0]}</span><div><b>${v[1]}</b> ×${save.items[k]}<br><small>${v[3]}</small></div></div>`).join('')+
+  (()=>{const f=save.fruits||{},r=[];if(f.apple)r.push(['f:apple','svg:apple','蘋果',f.apple]);if(f.berry)r.push(['f:berry','svg:berry','莓果',f.berry]);if(save.fish)r.push(['fish','🐟','魚',save.fish]);return r.length?'<h4>收穫物</h4>'+r.map(([key,ic,nm,n])=>`<div class="card" data-it="${key}"><span>${gnIco(ic)}</span><div><b>${nm}</b> ×${n}<br><small>點一下看說明</small></div></div>`).join(''):'';})()+'<h4>裝備</h4>'+(own.length?own.map(g=>`<div class="card" data-it="g:${g}"><span>${GEAR[g][0]}</span><div><b>${GEAR[g][1]}${gLvTag(g)}</b>${gTier(g)}<br><small>${GEAR[g][3]}　·　${wear(g)}</small></div></div>`).join(''):'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
   `<div class="card"><div>⚒️ 鐵匠強化：攻擊 +${save.forge*2}</div></div><h4>任務物品</h4><div class="card"><div>${stuff.join('<br>')||'沒有'}</div></div>`;},
  ()=>{const q=save.quest,n=BATTLE.findIndex((_,i)=>!cleared(i)),sum=(a,b)=>save.stars.slice(a,b).reduce((t,v)=>t+(v||0),0);
   const main=n<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(n)&&save.stars[n-1]>0?`走出「${MAZES.find(m=>m.gate===n).name}」`:`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`;
@@ -4672,6 +4774,7 @@ function drawHb(){
   body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const i=+b.dataset.df;if(!diffOK(i))return;save.diff=i;store();SFX.step();drawHb();});
   if($('hbLv'))$('hbLv').onclick=showMap;
   if($('hbCrop'))$('hbCrop').onclick=cropModal;
+  body.querySelectorAll('[data-it]').forEach(c=>c.onclick=()=>itemDetail(c.dataset.it));
   if($('wbAll'))$('wbAll').onclick=()=>wbPractice(shuffle(wrongKeys()),0);
   body.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>{const ks=wrongKeys(),i=+b.dataset.wq;wbPractice([ks[i],...ks.filter((_,j)=>j!==i)],0);});
 }
