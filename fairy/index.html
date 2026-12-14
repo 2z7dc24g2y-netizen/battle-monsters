@@ -1311,7 +1311,7 @@ function showPage(){
   queueMicrotask(()=>$('eStImg').src=PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src);$('eStory').classList.toggle('title',!page);
   $('eStText').textContent=STORY[page].replace(/\n\n/g,'\n');$('bNext').textContent=!page?'開始冒險':page===STORY.length-1?'出戰！':'下一頁';
 }
-function store(){try{localStorage.setItem(SAVE,JSON.stringify(save));}catch(e){}}
+function store(){if(window.__freeze)return;try{localStorage.setItem(SAVE,JSON.stringify(save));}catch(e){}}
 const unlocked=i=>save.open||i===0||(save.stars[i-1]>0&&mazeOK(i));
 function showMap(){
   mazeExit();leaveWorld();endDeploy();game++;started=false;quiz=null;quizUnit=null;sel=null;actState=null;
@@ -4687,7 +4687,8 @@ function saveBackupUI(){
     b.querySelector('#svX').onclick=modalX;
     const restore=t=>{
       let o;try{o=parseSaveText(t);}catch(e){return msg('這不是有效的存檔（'+(e&&e.message||'解析失敗')+'）。請確認內容完整，沒有被截斷。');}
-      if(!confirm(`要用這份存檔取代目前進度嗎？（金幣 ${o.gold||0}）`))return;
+      if(restore.pend!==t){restore.pend=t;return msg(`再按一次「還原這份存檔」，就會取代目前進度（存檔裡金幣 ${o.gold||0}）。目前進度會先備份。`);}
+      restore.pend=null;
       try{localStorage.setItem(SAVE+'.bak',localStorage.getItem(SAVE)||'');localStorage.setItem(SAVE,JSON.stringify(o));}catch(e){return msg('寫入失敗。');}
       location.reload();};
     b.querySelector('#svLoad').onclick=()=>restore(b.querySelector('#svIn').value);
@@ -4828,7 +4829,11 @@ const HB=[
    isle2()?row('三塊好磚',q.qm===2?'完成':q.qm&&bricks===3?'可回報':q.qm?'進行中':'未接',q.qm===2?'爐子修好了。':q.qm?`已找到 ${bricks} / 3，翻翻小豬島的房子。`:'拜訪磚匠老石家。'):row('？？？','未發現','過橋到下一座島看看。')].join('');
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
-if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);}
+const HB_SET=()=>`<h4>存檔與設定</h4>
+  <div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>
+  <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
+  <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
+if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
 Object.assign(FACE,{'賣豆商人':'v_trader','雲上農夫':'v_farmer','傑克的媽媽':'v_baker','雲上農婦':'v_girl','金蛋鵝':'v_farmer','田地':'v_farmer','魔豆田':'v_farmer'});
 function drawHb(){
   const tabs=$('hbTabs');tabs.innerHTML='';
@@ -4847,6 +4852,13 @@ function drawHb(){
   body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const L={};party().forEach(p=>{if(save.equip[p.k])L[p.k]=save.equip[p.k];});save.loads[b.dataset.sv]=L;store();SFX.ok();drawHb();});
   body.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{const L=save.loads[b.dataset.ld];if(!L)return;party().forEach(p=>delete save.equip[p.k]);for(const k in L)if(save.gear[L[k]])equipSet(k,L[k]);store();SFX.step();drawHb();});
   body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const i=+b.dataset.df;if(!diffOK(i))return;save.diff=i;store();SFX.step();drawHb();});
+  if($('hbSv'))$('hbSv').onclick=saveBackupUI;
+  if($('hbNew')){let t=null;$('hbNew').onclick=function(){
+    if(!t){this.textContent='再按一次，確定清空';this.style.background='#d33';this.style.color='#fff';t=setTimeout(()=>{t=null;if($('hbNew')){$('hbNew').textContent='開新遊戲';$('hbNew').style.background='';$('hbNew').style.color='';}},5000);return;}
+    clearTimeout(t);window.__freeze=1;
+    try{const cur=localStorage.getItem(SAVE);if(cur)localStorage.setItem(SAVE+'.bak',cur);}catch(e){}
+    try{localStorage.removeItem(SAVE);}catch(e){}
+    location.reload();};}
   if($('hbLv'))$('hbLv').onclick=showMap;
   if($('hbCrop'))$('hbCrop').onclick=cropModal;
   body.querySelectorAll('[data-it]').forEach(c=>c.onclick=()=>itemDetail(c.dataset.it));
