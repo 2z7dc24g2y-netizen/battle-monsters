@@ -4607,7 +4607,9 @@ function wloop(now){
   if(!wptr.size&&(path.length||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05))wpan=[wpan[0]*.85,wpan[1]*.85];
   const lost=Math.abs(wpan[0])+Math.abs(wpan[1])>60;$('bHome').style.display=lost&&!talking?'block':'none';
   if(!talking&&path.length&&now-stepAt>150){stepAt=now;const [x,y]=path.shift();stepTo(x,y);}
-  const main=ctx;ctx=wctx;wdraw(now);ctx=main;
+  const main=ctx;ctx=wctx;
+  try{wdraw(now);window.__werr=null;}catch(e){window.__werr=e;try{wctx.setTransform(1,0,0,1,0,0);wctx.fillStyle='rgba(0,0,0,.8)';wctx.fillRect(0,innerHeight-90,innerWidth,90);wctx.fillStyle='#fff';wctx.font='13px sans-serif';wctx.textAlign='left';wctx.fillText('畫面錯誤（請截圖給老師）：',8,innerHeight-68);wctx.fillText(String(e&&e.message||e).slice(0,60),8,innerHeight-48);wctx.fillText(String(e&&e.stack||'').split('\n')[1]||'',8,innerHeight-28);}catch(_){}}
+  ctx=main;
   requestAnimationFrame(wloop);
 }
 function wtap(px,py){
