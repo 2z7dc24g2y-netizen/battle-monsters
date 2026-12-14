@@ -3431,7 +3431,7 @@ function treeProp(t,cx,b,w){
 }
 // 果樹與莓果叢：點一下採集，過幾分鐘會再長出來
 const FRUIT0=[...[[3, 20], [7, 25], [5, 26], [5, 21], [10, 24], [12, 25], [7, 22]]].map(([x,y])=>({x,y,t:'apple',name:'蘋果樹'})).concat([[9, 25], [10, 21], [4, 25], [13, 24], [15, 26], [12, 20], [4, 22]].map(([x,y])=>({x,y,t:'berry',name:'莓果叢'})));
-const FRUIT=FRUIT0.concat([[25,5,'berry'],[27,5,'berry'],[29,6,'apple'],[41,38,'apple'],[58,37,'berry'],[47,31,'apple'],[54,31,'berry']].map(([x,y,t])=>({x,y,t,name:t==='apple'?'蘋果樹':'莓果叢'})));
+const FRUIT=FRUIT0.concat([[25,5,'berry'],[27,5,'berry'],[29,6,'apple'],[46,40,'apple'],[62,37,'berry'],[47,31,'apple'],[52,31,'berry']].map(([x,y,t])=>({x,y,t,name:t==='apple'?'蘋果樹':'莓果叢'})));
 const REGROW=4*60*1000;
 const fruitKey=o=>o.x+','+o.y;
 const fruitRipe=o=>{const t=(save.fruitAt||{})[fruitKey(o)];return !t||Date.now()-t>REGROW;};
@@ -3758,16 +3758,16 @@ function beachTint(W,H,now){
 const NMP=k=>{const p=PICS[k],i=p&&p.img;return i&&i.complete&&i.naturalWidth?i:null;};
 const NMS=[
  {id:'fish',x:40,y:33,n:'撈金魚',pic:'nm_s_fish',who:'撈金魚阿伯',per:'nm_p_fish',g:1},
- {id:'dart',x:43,y:33,n:'射飛鏢',pic:'nm_s_dart',who:'射飛鏢老闆',g:1},
- {id:'marble',x:46,y:33,n:'打彈珠',pic:'nm_s_marble',who:'彈珠台阿姨',per:'nm_p_marble',g:1},
+ {id:'dart',x:42,y:33,n:'射飛鏢',pic:'nm_s_dart',who:'射飛鏢老闆',g:1},
+ {id:'marble',x:44,y:33,n:'打彈珠',pic:'nm_s_marble',who:'彈珠台阿姨',per:'nm_p_marble',g:1},
  {id:'ring',x:54,y:33,n:'套圈圈',pic:'nm_s_ring',who:'套圈圈老闆',soon:1},
- {id:'dice',x:57,y:33,n:'骰子打香腸',pic:'nm_s_dice',who:'骰子攤老闆',soon:1},
+ {id:'dice',x:56,y:33,n:'骰子打香腸',pic:'nm_s_dice',who:'骰子攤老闆',soon:1},
  {id:'sausage',x:41,y:38,n:'烤香腸',pic:'nm_s_sausage',who:'香腸老闆',food:'sausage'},
- {id:'chicken',x:44,y:38,n:'雞排',pic:'nm_s_chicken',who:'雞排老闆',food:'chicken'},
- {id:'steak',x:47,y:38,n:'夜市牛排',pic:'nm_s_steak',who:'牛排老闆',per:'nm_p_steak',food:'steak'},
+ {id:'chicken',x:43,y:38,n:'雞排',pic:'nm_s_chicken',who:'雞排老闆',food:'chicken'},
+ {id:'steak',x:45,y:38,n:'夜市牛排',pic:'nm_s_steak',who:'牛排老闆',per:'nm_p_steak',food:'steak'},
  {id:'boba',x:57,y:38,n:'珍珠奶茶',pic:'nm_s_boba',who:'手搖飲店員',per:'nm_p_boba',food:'boba'},
- {id:'potato',x:60,y:38,n:'地瓜球',pic:'nm_s_potato',who:'地瓜球老闆',food:'potato'},
- {id:'stinky',x:60,y:33,n:'臭豆腐',pic:'nm_s_stinky',who:'臭豆腐老闆',food:'stinky'}];
+ {id:'potato',x:59,y:38,n:'地瓜球',pic:'nm_s_potato',who:'地瓜球老闆',food:'potato'},
+ {id:'stinky',x:58,y:33,n:'臭豆腐',pic:'nm_s_stinky',who:'臭豆腐老闆',food:'stinky'}];
 const NM_TABLES=[[52,38],[62,36]];
 const NM_FOOD={
  stinky:{n:'臭豆腐',p:35,eff:'heal',ic:'nm_i_stinky',
@@ -3798,7 +3798,7 @@ let NMB=null;
 function nmSolid(x,y){if(!isle5())return false;if(!NMB){NMB=new Set();for(const s of NMS)for(const d of [-1,1])NMB.add((s.x+d)+','+s.y);for(const [a,b] of NM_TABLES)NMB.add(a+','+b);}return NMB.has(x+','+y);}
 function nmObjs(o){NMS.forEach((s,i)=>o.push({x:s.x,y:s.y,kind:'nm',i,name:s.n}));}
 function nmDraw(o,cx,cy,h,v,bob,bubble,label){
-  const s=NMS[o.i],w=h*2.55,bot=cy+v*.95;
+  const s=NMS[o.i],w=h*2.3,bot=cy+v*.95;
   prop(s.pic,cx,bot,w);
   if(s.per){const pi=NMP(s.per);if(pi){const ph=h*1.6,pw=ph*pi.width/pi.height;ctx.drawImage(pi,cx+w*.24,bot-ph+v*.3,pw,ph);}}
   bubble(cx,bot-w*1.02+bob,s.soon?'休':s.g?'玩':'食',s.soon?'#7a8aa0':s.g?'#3f9e55':'#d1542c');
@@ -3806,7 +3806,7 @@ function nmDraw(o,cx,cy,h,v,bob,bubble,label){
 }
 function nmDecor(tall,W,H,h,v,now){
   const g=NMP('nm_gate');
-  if(g){const [cx,cy]=wpos(50.5,30);tall.push([80.4,()=>{if(cx<-4*h||cx>W+4*h)return;const w=h*5.4,hh=w*g.height/g.width;ctx.drawImage(g,cx-w/2,cy+v*.9-hh,w,hh);}]);}
+  if(g){const [cx,cy]=wpos(50.5,30);tall.push([80.4,()=>{if(cx<-4*h||cx>W+4*h)return;const w=h*5.4,hh=w*g.height/g.width;ctx.save();ctx.translate(cx,cy+v*.9);ctx.transform(1,v/h,0,1,0,0);ctx.drawImage(g,-w/2,-hh,w,hh);ctx.restore();}]);}
   const t=NMP('nm_table');
   if(t)for(const [x,y] of NM_TABLES){const [cx,cy]=wpos(x,y);tall.push([x+y,()=>{if(cx<-3*h||cx>W+3*h)return;const w=h*1.9,hh=w*t.height/t.width;ctx.drawImage(t,cx-w/2,cy+v*.75-hh,w,hh);}]);}
   const L=NMP('nm_lantern');
@@ -3818,7 +3818,7 @@ function nmTint(W,H,now){
   const k=Math.max(0,Math.min(1,(P0.dy-26.5)/3));if(!(k>0)||P0.dx<36)return;
   ctx.save();ctx.fillStyle=`rgba(10,14,66,${.44*k})`;ctx.fillRect(0,0,W,H);
   ctx.globalCompositeOperation='lighter';
-  for(const s of NMS){const [cx,cy]=wpos(s.x,s.y);if(cx<-250||cx>W+250||cy<-250||cy>H+250)continue;const r=W_h*2.3,gy=cy-W_h*1.4,gr=ctx.createRadialGradient(cx,gy,0,cx,gy,r);gr.addColorStop(0,`rgba(255,190,100,${.3*k})`);gr.addColorStop(1,'rgba(255,185,90,0)');ctx.fillStyle=gr;ctx.fillRect(cx-r,gy-r,r*2,r*2);}
+  for(const s of NMS){const [cx,cy]=wpos(s.x,s.y);if(cx<-250||cx>W+250||cy<-250||cy>H+250)continue;const r=W_h*2.3,gy=cy-W_h*1.4,gr=ctx.createRadialGradient(cx,gy,0,cx,gy,r);gr.addColorStop(0,`rgba(255,190,100,${.6*k})`);gr.addColorStop(1,'rgba(255,185,90,0)');ctx.fillStyle=gr;ctx.fillRect(cx-r,gy-r,r*2,r*2);}
   ctx.restore();
 }
 function nmUse(o){
