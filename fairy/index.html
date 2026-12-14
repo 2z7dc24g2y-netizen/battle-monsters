@@ -3522,6 +3522,14 @@ function wildSpots(){if(!isle3())return [];const k=dayKey();let hh=7;for(const c
   if(!wildSpots.c||wildSpots.k!==k){const cand=[];for(let y=-2;y<=2;y++)for(let x=24;x<=38;x++)if('.f'.includes(tile(x,y)))cand.push([x,y]);const out=[];
     while(out.length<6&&cand.length){const i=Math.floor(rnd()*cand.length),[x,y]=cand.splice(i,1)[0];out.push({x,y,k:FLOWERS[Math.floor(rnd()*FLOWERS.length)],id:x+','+y});}wildSpots.c=out;wildSpots.k=k;}
   const g=save.wf&&save.wf.d===k?save.wf.got:{};return wildSpots.c.filter(w=>!g[w.id]);}
+function wildPic(k){wildPic.c=wildPic.c||{};if(wildPic.c[k])return wildPic.c[k];const im=picOK('farm_'+k+'2');if(!im)return null;
+  const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,W,H),a=d.data;
+  for(let y=0;y<H;y++){const lo=y/H;for(let X=0;X<W;X++){const i=(y*W+X)*4;if(!a[i+3])continue;const r=a[i],g=a[i+1],b=a[i+2];
+    const brown=r>g*1.05&&g>=b*.95&&r<205&&(r-b)>22&&r-g<80&&lo>.42;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),rim=lo>.5&&mx-mn<42&&mx>110||a[i+3]<250&&lo>.55;
+    if(brown||rim)a[i+3]=0;}}
+  x.putImageData(d,0,0);return wildPic.c[k]=c;}
 function wildUse(o){const k=dayKey();if(!save.wf||save.wf.d!==k)save.wf={d:k,got:{}};save.wf.got[o.id]=1;addTo('crops',o.k,1);store();SFX.ok();hud();
   say([['系統',`採到一朵${SEEDS[o.k].n}！（背包裡共 ${cropN(o.k)} 朵）`],['小紅帽','山上的野花明天還會再開。']]);}
 function beachObjs(o){
@@ -3954,6 +3962,7 @@ function farmDraw(o,cx,cy,h,v,bob,bubble,label){
     const k=.5+.5*Math.sin(now_()/400+o.i);ctx.save();ctx.globalAlpha=.35+.4*k;O('#5ad7ff',cx,cy,h*(.3+.12*k),v*(.3+.12*k));ctx.globalAlpha=.8;O('#d8fbff',cx,cy,h*.1,v*.1);ctx.restore();
     bubble(cx,cy-h*.7+bob,'光','#2f9eb8');
   }else if(o.kind==='wild'){
+    const wp=wildPic(o.k);if(wp){const w=h*1.35;O('#00000018',cx,cy+v*.25,h*.4,v*.22);ctx.drawImage(wp,cx-w/2,cy+v*.3-.74*w,w,w);bubble(cx,cy-h*1.15+bob,'採','#3f9e55');return;}
     const c=SEEDS[o.k].c;O('#00000022',cx,cy+v*.25,h*.4,v*.25);ctx.strokeStyle='#3f8f45';ctx.lineWidth=2.5;
     for(const [dx,hh2] of [[-.18,.55],[0,.75],[.2,.5]]){ctx.beginPath();ctx.moveTo(cx+dx*h,cy+v*.2);ctx.lineTo(cx+dx*h,cy-h*hh2);ctx.stroke();flower(c,cx+dx*h,cy-h*hh2,h*(dx?.09:.12));}
     bubble(cx,cy-h*1.15+bob,'採','#3f9e55');
