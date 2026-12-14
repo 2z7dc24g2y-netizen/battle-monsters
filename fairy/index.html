@@ -1846,7 +1846,12 @@ function prop(key,cx,bottom,w){
   const i=PICS[key]&&PICS[key].img;if(!i||!i.complete||!i.naturalWidth)return false;
   const hh=w*i.height/i.width;ctx.drawImage(i,cx-w/2,bottom-hh,w,hh);return true;
 }
-const picOK=k=>{const i=PICS[k]&&PICS[k].img;return i&&i.complete&&i.naturalWidth?i:null;};
+const picOK0=k=>{const i=PICS[k]&&PICS[k].img;return i&&i.complete&&i.naturalWidth?i:null;};
+const CLEANPIC={bridge_a:1,bridge_b:1},CLEANED={};
+const picOK=k=>{const i=picOK0(k);if(!i||!CLEANPIC[k])return i;if(CLEANED[k])return CLEANED[k];
+  const W=i.naturalWidth,H=i.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(i,0,0);
+  const d=x.getImageData(0,0,W,H),p=d.data;for(let n=0;n<p.length;n+=4){if(!p[n+3])continue;const r=p[n],g=p[n+1],b=p[n+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<46&&mn>135)p[n+3]=0;}
+  x.putImageData(d,0,0);return CLEANED[k]=c;};
 // 把圖片貼進平行四邊形（p0 左上、p1 沿寬、p3 沿高）
 function quadImg(i,p0,p1,p3,sx,sy,sw,sh){
   ctx.save();ctx.transform(p1[0]-p0[0],p1[1]-p0[1],p3[0]-p0[0],p3[1]-p0[1],p0[0],p0[1]);
