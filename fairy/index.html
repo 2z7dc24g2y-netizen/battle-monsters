@@ -1847,13 +1847,13 @@ function quadImg(i,p0,p1,p3,sx,sy,sw,sh){
 }
 function ground(t,x,y,p0,p1,p3){
   const i=picOK('tx_'+t);if(!i)return false;
-  quadImg(i,p0,p1,p3,(x%3)*128,(y%3)*128,128,128);return true;
+  quadImg(i,p0,p1,p3,(((x%3)+3)%3)*128,(((y%3)+3)%3)*128,128,128);return true;
 }
 function cliff(q,r,hh,grassy,n){
   const i=picOK('tx_cliff');if(!i)return false;
   if(q[0]>r[0])[q,r]=[r,q];
   const sy=grassy?30:84,sh=Math.min(256-sy,hh*256/Math.hypot(r[0]-q[0],r[1]-q[1]));
-  quadImg(i,q,r,[q[0],q[1]+hh],(n%3)*256,sy,256,sh);return true;
+  quadImg(i,q,r,[q[0],q[1]+hh],(((n%3)+3)%3)*256,sy,256,sh);return true;
 }
 function picSprite(art){
   const p=PICS[art],k='pic:'+art;if(SPR.has(k))return SPR.get(k);
