@@ -516,6 +516,7 @@ function performAttack(a,d){
   if(p==='splash')alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(main*.5)));
   if(p==='chain'){const n=alive(d.side).filter(e=>e!==d&&md(e,d)<=2).sort((x,y)=>md(x,d)-md(y,d))[0];if(n){addFx('bolt',d.x,d.y,fxD+90,340,{tx:n.x,ty:n.y});addFx('zap',n.x,n.y,fxD+120,600,{c:'#e6d44a'});hit(n,Math.round(main*.5));}}
   if(a.side==='P'){breakShield(d,BEATS[a.type]===d.type?2:1);enrage(isBoss(d)?d:units.find(isBoss));}
+  if(a.guest&&typeof BRV!=='undefined'&&BRV[a.guest])BRV[a.guest].atk(a,d);
   fxD=0;
 }
 // ===== 題庫區：換題只要改這裡。a 是正解，x 是三個錯誤選項，e 是解析 =====
@@ -947,7 +948,7 @@ function ultimate(u){
   if(!tg.length)addFx(u.type,u.x,u.y,1150,850,{shake:18});
   busy=performance.now()+2400;fxD=1250;SFX.ult();SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);
   tg.forEach(e=>{e.lastHit=0;});
-  switch(u.type){
+  if(u.guest&&typeof BRV!=='undefined'&&BRV[u.guest])BRV[u.guest].ult(u,area,enemies,base);else switch(u.type){
     case 'water': area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,base*.5));e.mul=Math.min(e.mul,.3);}});break;
     case 'fire': area.forEach(e=>{if(e.alive)hit(e,ultDmg(u,e,base*1.2));});break;
     case 'wood': area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,base*.6));e.bound=true;}});break;
@@ -1429,10 +1430,10 @@ function showInfo(u){
   const e=st(u),el=ELEM[u.type].name,beat=ELEM[BEATS[u.type]].name;
   const weak=ELEM[Object.keys(BEATS).find(k=>BEATS[k]===u.type)].name;
   const t=terrainAt(u.x,u.y);
-  if(u===sel){eInfo.innerHTML=`<b>${e.hero}</b>（${el}）HP ${u.hp}/${e.hp}　移動 ${e.move}　射程 ${e.rng}　能量 ${'●'.repeat(u.energy)}${'○'.repeat(3-u.energy)}<br><small>${atkName(u)}：${ATK[u.type].desc}</small>`;return;}
+  if(u===sel){eInfo.innerHTML=`<b>${e.hero}</b>（${el}）HP ${u.hp}/${e.hp}　移動 ${e.move}　射程 ${e.rng}　能量 ${'●'.repeat(u.energy)}${'○'.repeat(3-u.energy)}<br><small>${atkName(u)}：${atkDesc(u)}</small>`;return;}
   eInfo.innerHTML=`<b style="color:${e.color}">${e.hero}</b>（${el}）HP ${u.hp}/${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}`+
     `<br><small>剋${beat}　怕${weak}　地形：${t?TNAME[t]:'平地'}（高${lvl(u.x,u.y)}）${t&&OWN[u.type]===t?'（加成）':''}　狀態：${statusList(u)}</small>`+
-    (u.side==='P'?`<br><small>移動「${MOVE[u.type].name}」${MOVE[u.type].desc}</small><br><small>攻擊「${atkName(u)}」${ATK[u.type].desc}</small><br><small>必殺「${ultName(u)}」${ULTS[u.type].desc}</small>`
+    (u.side==='P'?`<br><small>移動「${MOVE[u.type].name}」${MOVE[u.type].desc}</small><br><small>攻擊「${atkName(u)}」${atkDesc(u)}</small><br><small>必殺「${ultName(u)}」${ultDesc(u)}</small>`
      :u.kind==='giant'?'<br><small>糊塗（護盾）：大幅減傷。每 3 次行動糊塗一次，護盾長回來並讓兩人聽錯。怕木屬性和必殺。</small>':u.kind==='witch'?'<br><small>謠言（護盾）：大幅減傷。每 3 次行動散播一次謠言，護盾長回來並騙住兩人。怕水屬性和必殺。</small>':u.kind==='braggart'?'<br><small>牛皮（護盾）：大幅減傷。每 3 次行動吹一次牛，護盾長回來並唬住兩人。怕土屬性和必殺。</small>':u.kind==='bear'?'<br><small>無知護盾：大幅減傷。打瞌睡：不叫醒就回血（用木屬性或必殺）。大哈欠：附近的人行動變慢。</small>':u.kind==='boss'?'<br><small>無知護盾：大幅減傷。答對後攻擊削 1 層，用剋制屬性或必殺削 2 層。每次行動後換屬性。<br>吹倒磚牆：先吸氣標出危險區，下次行動吹襲；用剋制屬性或必殺打牠可打斷。<br>散布謠言：題目上出現騙人的「聽說」。</small>':'');
 }
 const tut={m:0,a:0};
@@ -5384,7 +5385,41 @@ const BR_ROST={
   hunter:{type:'water',guest:'hunter',name:'獵人',hp:163,atk:23,rng:4,move:3,spd:9},
   grandma:{type:'earth',guest:'grandma',name:'奶奶',hp:217,atk:20,rng:1,move:3,spd:8},
   straw:{type:'wood',guest:'straw',name:'草屋小豬',hp:177,atk:25,rng:2,move:3,spd:9},
-  sticks:{type:'water',guest:'sticks',name:'木屋小豬',hp:179,atk:23,rng:3,move:3,spd:9}};
+  sticks:{type:'water',guest:'sticks',name:'木屋小豬',hp:179,atk:23,rng:3,move:3,spd:9},
+  boss:{type:'wood',guest:'boss',name:'迷信大野狼',hp:154,atk:24,rng:3,move:3,spd:9,vil:1},
+  golem:{type:'earth',guest:'golem',name:'死背石像',hp:233,atk:18,rng:1,move:3,spd:6,vil:1},
+  bear:{type:'earth',guest:'bear',name:'偷懶大熊',hp:216,atk:21,rng:2,move:3,spd:7,vil:1},
+  braggart:{type:'fire',guest:'braggart',name:'吹牛魔王',hp:136,atk:24,rng:3,move:4,spd:11,vil:1},
+  witch:{type:'water',guest:'witch',name:'謠言海巫',hp:136,atk:24,rng:4,move:3,spd:9,vil:1},
+  giant:{type:'wood',guest:'giant',name:'糊塗巨人',hp:246,atk:17,rng:2,move:3,spd:6,vil:1}};
+Object.assign(GUEST,{
+  boss:{hero:'迷信大野狼',short:'野狼',atk:24,hp:100,spd:9,move:3,rng:3,atkName:'迷信狼嚎',ultName:'謠言狂風'},
+  golem:{hero:'死背石像',short:'石像',atk:18,hp:100,spd:6,move:3,rng:1,def:.8,atkName:'死背重拳',ultName:'滿書壓頂'},
+  bear:{hero:'偷懶大熊',short:'大熊',atk:21,hp:100,spd:7,move:3,rng:2,atkName:'懶熊掌',ultName:'冬眠大吼'},
+  braggart:{hero:'吹牛魔王',short:'魔王',atk:24,hp:100,spd:11,move:4,rng:3,atkName:'吹牛氣泡',ultName:'吹牛大會'},
+  witch:{hero:'謠言海巫',short:'海巫',atk:24,hp:100,spd:9,move:3,rng:4,atkName:'謠言浪潮',ultName:'流言風暴'},
+  giant:{hero:'糊塗巨人',short:'巨人',atk:17,hp:100,spd:6,move:3,rng:2,def:.9,atkName:'糊塗踏地',ultName:'迷糊大地震'}});
+const BRV={
+  boss:{ad:'打中後把目標往後吹開，吹不動時削弱他的防護。',ud:'狂風席捲 3 格內所有敵人：中等傷害、全部吹開並減速。',
+    atk(a,d){if(d.alive){d.weak=true;popup(d.x,d.y,'防護減弱','#5bd16b',false);knock(a,d);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.6));e.mul=Math.min(e.mul,.6);knock(u,e);}});}},
+  golem:{ad:'重拳讓目標行動條倒退，自己也獲得護盾。',ud:'巨書壓下 3 格內敵人：重傷害並暈眩，自己獲得護盾 20。',
+    atk(a,d){if(d.alive)d.gauge*=.6;a.shield=(a.shield||0)+8;popup(a.x,a.y,'盾+8','#c9a24a',false);},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.1));interrupt(e);if(e.alive)e.stun=true;}});u.shield=(u.shield||0)+20;popup(u.x,u.y,'盾+20','#c9a24a',false);}},
+  bear:{ad:'熊掌拍擊，順便打到目標旁的敵人，自己回少量體力。',ud:'大吼震懾 3 格內敵人，自己回復 30% 體力並獲得護盾 15。',
+    atk(a,d){alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(st(a).atk*.4)));const h=Math.round(st(a).hp*.06);a.hp=Math.min(st(a).hp,a.hp+h);popup(a.x,a.y,'+'+h,'#3fb950',false);},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.7));e.mul=Math.min(e.mul,.6);}});const h=Math.round(st(u).hp*.3);u.hp=Math.min(st(u).hp,u.hp+h);u.shield=(u.shield||0)+15;popup(u.x,u.y,'+'+h,'#3fb950',true);}},
+  braggart:{ad:'吹出氣泡打中目標，並讓他防護減弱。',ud:'吹牛大會：3 格內敵人受傷、防護減弱、行動變慢。',
+    atk(a,d){if(d.alive){d.weak=true;popup(d.x,d.y,'防護減弱','#c58bff',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.55));e.weak=true;e.mul=Math.min(e.mul,.6);}});}},
+  witch:{ad:'浪潮打中目標，並讓他持續受傷。',ud:'流言風暴：3 格內敵人受傷、持續受傷、並有機會混亂。',
+    atk(a,d){if(d.alive){d.burn=Math.max(d.burn||0,10);popup(d.x,d.y,'持續受傷','#8be0ff',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.6));e.burn=Math.max(e.burn||0,14);e.conf=1;}});}},
+  giant:{ad:'踏地震到目標周圍的敵人。',ud:'迷糊大地震：3 格內敵人重傷害，行動條全部歸零。',
+    atk(a,d){alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(st(a).atk*.55)));addFx('ring',d.x,d.y,fxD,650);},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.05));interrupt(e);}});}}};
+const atkDesc=u=>u.guest&&BRV[u.guest]?BRV[u.guest].ad:ATK[u.type].desc;
+const ultDesc=u=>u.guest&&BRV[u.guest]?BRV[u.guest].ud:ULTS[u.type].desc;
 const BR_KEYS=Object.keys(BR_ROST);
 function brBase(u){const k=u.guest||u.type,r=BR_ROST[k],L=(u.bl||1)-1,g=u.gr;
   return{...ELEM[r.type],...(r.guest?GUEST[r.guest]:{}),hero:r.name+' Lv.'+(L+1)+(g?'・'+GEAR[g][1]:''),short:r.name.length>3?r.name.slice(0,3):r.name,hp:Math.round(r.hp*(1+.12*L)),atk:Math.round(r.atk*(1+.1*L)),rng:r.rng,move:r.move,spd:r.spd};}
@@ -5514,7 +5549,7 @@ function brOpen(){
       t.innerHTML=`<img src="${PICS[k]?PICS[k].src:''}" alt=""><b>${r.name}</b><small style="background:${ELEM[r.type].color}">${ELEM[r.type].name}</small>${bars.map(b=>`<div class="bar"><span>${b[0]}</span><i><u style="width:${Math.round(b[1](k)*100)}%;background:${b[2]}"></u></i></div>`).join('')}`;
       t.onclick=()=>{if(hero!==k){hero=k;teams=brTeams(hero);}draw();};H.appendChild(t);});
     const r=BR_ROST[hero],el=r.type,gs=r.guest?GUEST[r.guest]:null,an=gs?gs.atkName:ATK[el].name,un=gs?gs.ultName:ULTS[el].name;
-    DT.innerHTML=`<b>${r.name}（${ELEM[el].name}）</b>　體力 ${r.hp}　攻擊 ${r.atk}　射程 ${r.rng}　移動 ${r.move}<br><b>攻擊「${an}」</b>${ATK[el].desc}<br><b>必殺「${un}」</b>${ULTS[el].desc}<br><b>移動「${MOVE[el].name}」</b>${MOVE[el].desc}`;
+    DT.innerHTML=`<b>${r.name}（${ELEM[el].name}）</b>　體力 ${r.hp}　攻擊 ${r.atk}　射程 ${r.rng}　移動 ${r.move}<br><b>攻擊「${an}」</b>${r.vil?BRV[hero].ad:ATK[el].desc}<br><b>必殺「${un}」</b>${r.vil?BRV[hero].ud:ULTS[el].desc}<br><b>移動「${MOVE[el].name}」</b>${MOVE[el].desc}`;
     T.innerHTML='';[hero,...teams.mates].forEach((k,i)=>{const s=document.createElement('div');s.className='sl';s.innerHTML=`<img src="${PICS[k]?PICS[k].src:''}" alt=""><b style="font-size:14px">${BR_ROST[k].name}</b><span style="color:${i?'#9cf':'#ffd24a'}">${i?'電腦隊友':'你'}</span>`;T.appendChild(s);});
     D.innerHTML='';['普通','困難','地獄'].forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;if(diff===i)d.className='on';d.onclick=()=>{diff=i;draw();};D.appendChild(d);});
   };draw();
