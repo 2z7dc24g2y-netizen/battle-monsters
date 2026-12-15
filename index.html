@@ -524,7 +524,9 @@ table.pins td.num{font-size:20px}
 .pick{display:flex;flex-direction:column;gap:8px}.prow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;flex-wrap:wrap}.prow.locked{opacity:.55}
 .prow .seatno{width:34px;height:34px;border-radius:10px;background:var(--card-2);display:grid;place-items:center;flex:none}.prow .pinfo{flex:1 1 140px;min-width:0;display:flex;flex-direction:column}
 .ticons{display:flex;gap:2px}.ticons img{width:40px;height:40px;object-fit:contain}
-#ov.top{z-index:10050}
+#gsbn{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:10100;max-width:520px;margin:0 auto;background:linear-gradient(135deg,#ffb23d,#ff7a1f);color:#2a1600;border-radius:18px;padding:14px 16px;box-shadow:0 10px 36px #000b,0 0 0 4px #fff;animation:gsbi .45s cubic-bezier(.2,1.5,.4,1),gsbp .9s .45s infinite alternate}
+#gsbn .gsbn-t{font-weight:900;font-size:19px;line-height:1.3}#gsbn .gsbn-s{font-size:14px;margin:4px 0 10px;opacity:.85}#gsbn .gsbn-b{display:flex;gap:8px}#gsbn .gsbn-b .btn{flex:1}#gsbn #iv-ok{background:#1fae52!important;color:#fff!important;border-color:#0a6a2c!important}#gsbn #iv-no{background:#fff!important;color:#2a1600!important;border-color:#c9a27a!important}
+@keyframes gsbi{from{transform:translateY(-140%)}}@keyframes gsbp{to{box-shadow:0 10px 36px #000b,0 0 0 4px #fff,0 0 34px 10px #ffe36a}}
 .btframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#1b1426}body.battling{overflow:hidden}
 .mon .art img.st1,.mcard .art img.st1{width:72%;margin:auto}.mon .art img.st2,.mcard .art img.st2{width:86%;margin:auto}
 .footer{text-align:center;color:var(--muted);font-size:13px;padding-top:20px}
@@ -3498,12 +3500,15 @@ function gsLaunch(m) {
 function gsHome() { try { return !!(BOSS.frame && /goshoot/.test(BOSS.frame.src) && BOSS.frame.contentWindow.__gs().state === 'title'); } catch (x) { return false; } }
 function gsInvited(inv) {
   var F = window.fbRoom, mt = /^(.*)〔(.*)〕$/.exec(inv.n || ''), nm = mt ? mt[1] : inv.n, lab = mt ? mt[2] : '', can = gsReady() && !GSN && !DU.me && (!BOSS.frame || gsHome());
-  openOv('<div class="reveal"><h2>' + inv.from + ' 號 ' + esc(nm) + '<br>邀請你玩 Go shoot！</h2><p class="muted" style="margin:0">題庫：<b>' + esc(lab || '？') + '</b>。兩個人各用自己的手機對打，派出你的主力理化獸。' + (can ? '' : '（現在沒辦法接受）') + '</p>' +
-    '<div class="row" style="justify-content:center">' + (can ? '<button class="btn orange big" id="iv-ok">接受</button>' : '') + '<button class="btn ghost big" id="iv-no">' + (can ? '下次吧' : '知道了') + '</button></div></div>', 'lock');
-  $('#ov').classList.add('top');
-  $('#iv-no').onclick = function () { $('#ov').classList.remove('top'); DU.seen[inv.id] = 1; DU.inv = null; closeOv(); F.D.answer(inv.from, inv.id, false).catch(function () {}); };
+  var old = document.getElementById('gsbn'); if (old) old.remove();
+  var b = document.createElement('div'); b.id = 'gsbn'; b.setAttribute('role', 'alert');
+  b.innerHTML = '<div class="gsbn-t">🌀 ' + inv.from + ' 號 ' + esc(nm) + ' 邀請你 Go shoot 對戰！</div><div class="gsbn-s">題庫：' + esc(lab || '？') + (can ? '' : '（現在沒辦法接受）') + '</div><div class="gsbn-b">' + (can ? '<button class="btn orange big" id="iv-ok">接受</button>' : '') + '<button class="btn ghost big" id="iv-no">' + (can ? '下次吧' : '知道了') + '</button></div>';
+  document.body.appendChild(b);
+  buzz(); try { var ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.type = 'square'; o.frequency.value = 880; g.gain.setValueAtTime(.15, ac.currentTime); o.frequency.setValueAtTime(1175, ac.currentTime + .15); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .4); o.start(); o.stop(ac.currentTime + .4); } catch (x) {}
+  var done = function () { clearTimeout(tm); b.remove(); DU.seen[inv.id] = 1; DU.inv = null; }, tm = setTimeout(done, 45000);
+  $('#iv-no').onclick = function () { done(); F.D.answer(inv.from, inv.id, false).catch(function () {}); };
   var ok = $('#iv-ok'); if (ok) ok.onclick = function () {
-    $('#ov').classList.remove('top'); DU.seen[inv.id] = 1; DU.inv = null; closeOv();
+    done();
     F.D.answer(inv.from, inv.id, true).then(function () { gsGuest(inv, nm); }).catch(function (e) { toast(rulesMsg(e)); });
   };
 }
