@@ -707,7 +707,7 @@ function bgmLoad(){
 function bgmTick(){
   if(!AC)return;
   if(AC.state!=='running'){audioWake();bgmNow=null;if(bgmSrc){try{bgmSrc.stop();}catch(e){}bgmSrc=null;}return;}
-  const hamU=document.getElementById('hamUI'),want=hamU&&hamU.classList.contains('show')?'ham':getComputedStyle($('eStory')).display!=='none'?'story':inWorld?(talking&&cutscene||typeof mz==='object'&&mz?'story':(save.pos&&save.pos[0]>=33&&save.pos[1]>=28&&isle5()?'ch5':'village'))
+  const hamU=document.getElementById('hamUI'),want=hamU&&hamU.classList.contains('show')?'ham':(document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')||getComputedStyle($('eStory')).display!=='none'?'story':inWorld?(talking&&cutscene||typeof mz==='object'&&mz?'story':(save.pos&&save.pos[0]>=33&&save.pos[1]>=28&&isle5()?'ch5':'village'))
     :((started&&!over)||deploying)?((save.diff|0)===2?'hell':LV.goal==='kill'?'boss':'battle'):null;
   if(want===bgmNow||(want&&!bgmBuf[want]))return;
   const t=AC.currentTime;
@@ -4798,7 +4798,7 @@ function showWorld(){
   else if(!first&&cleared(15)&&!save.quest.epi3){save.quest.epi3=1;store();
     say([['吹牛魔王','我的牛皮……怎麼一戳就破了？'],['傑克','誠實的人不用吹牛。種下去的豆子，自己會說話。'],['吹牛魔王','我……我其實連一隻恐龍都沒吃過。'],['無知獸的黑影','廢物。不過你們也只剩兩股力量要面對：糊塗，和謠言。'],['系統','奪回《知識之書》第三頁：「誠實」。'],['系統','魔豆島東邊的橋放下來了。第四章「小美人魚」就在橋的另一頭。']]);}
   else if(!first&&cleared(24)&&!save.quest.epi5){save.quest.epi5=1;store();
-    say([['糊塗巨人','我……我剛剛是不是把大家的話都聽錯了？對不起。'],['長靴貓','主人！你終於清醒了！'],['小紅帽','你只是被糊塗纏住了。聽到什麼，先問清楚就好。'],['無知獸的黑影','可惡……五股力量都被你們破解了。'],['無知獸的黑影','可是我是「無知」本身。只要還有人不想弄懂，我就不會消失。'],['小紅帽','那我們就一直問下去，一直學下去。'],['系統','奪回《知識之書》第五頁：「清醒」。'],['系統','五章全部完成！可以到冒險手冊切換更高的難度，挑戰更好的寶物。']]);}
+    say([['糊塗巨人','我……我剛剛是不是把大家的話都聽錯了？對不起。'],['長靴貓','主人！你終於清醒了！'],['小紅帽','你只是被糊塗纏住了。聽到什麼，先問清楚就好。'],['無知獸的黑影','可惡……五股力量都被你們破解了。'],['無知獸的黑影','可是我是「無知」本身。只要還有人不想弄懂，我就不會消失。'],['小紅帽','那我們就一直問下去，一直學下去。'],['系統','奪回《知識之書》第五頁：「清醒」。'],['系統','五章全部完成！可以到冒險手冊切換更高的難度，挑戰更好的寶物。']],null,()=>{if(!save.quest.fin){save.quest.fin=1;store();}playFinale();});}
   else if(!first&&cleared(20)&&!save.quest.epi4){save.quest.epi4=1;store();
     say([['謠言海巫','我的謠言……怎麼一問就破了？'],['小美人魚','聽到什麼先別急著傳，問清楚再說。'],['謠言海巫','我……我只是想要有人聽我說話。歌聲還給你。'],['小美人魚','我的聲音回來了！謝謝你，也請你以後說話要有根據。'],['小紅帽','終於結束了……快幫我吹乾，我的斗篷都皺了。'],['傑克','我也是，我整個人都軟掉了。'],['無知獸的黑影','哼。只剩最後一股力量了：糊塗。'],['系統','奪回《知識之書》第四頁：「慎言」。'],['系統','第五章「長靴貓」開始！南方的海上浮出了一座新島。']]);}
   else if(!first&&cleared(5)&&!save.quest.epi){save.quest.epi=1;store();
@@ -5250,7 +5250,7 @@ const HB=[
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
-  ${cloudCard()}${CLOUD.ok?``:`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
+  ${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${CLOUD.ok?``:`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
   <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
   <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
 if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
@@ -5272,7 +5272,7 @@ function drawHb(){
   body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const L={};party().forEach(p=>{if(save.equip[p.k])L[p.k]=save.equip[p.k];});save.loads[b.dataset.sv]=L;store();SFX.ok();drawHb();});
   body.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{const L=save.loads[b.dataset.ld];if(!L)return;party().forEach(p=>delete save.equip[p.k]);for(const k in L)if(save.gear[L[k]])equipSet(k,L[k]);store();SFX.step();drawHb();});
   body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const i=+b.dataset.df;if(!diffOK(i))return;save.diff=i;store();SFX.step();drawHb();});
-  if($('hbSv'))$('hbSv').onclick=saveBackupUI;cloudBind();
+  if($('hbSv'))$('hbSv').onclick=saveBackupUI;cloudBind();if($('hbFin'))$('hbFin').onclick=()=>{$('eHb').style.display='none';playFinale();};
   if($('hbNew')){let t=null;$('hbNew').onclick=function(){
     if(!t){this.textContent='再按一次，確定清空';this.style.background='#d33';this.style.color='#fff';t=setTimeout(()=>{t=null;if($('hbNew')){$('hbNew').textContent='開新遊戲';$('hbNew').style.background='';$('hbNew').style.color='';}},5000);return;}
     clearTimeout(t);window.__freeze=1;
@@ -5336,6 +5336,37 @@ function cloudCard(){
 function cloudBind(){if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.user&&!CLOUD.hold){clearTimeout(CLOUD.tmr);cloudPush();}});
 if(CLOUD.ok&&localStorage.getItem('fairy.cloud.on')==='1')cloudInit().then(()=>{if(CLOUD.user)cloudReconcile(false);}).catch(()=>{});
+
+
+// ===== 全破結局 =====
+function finaleStats(){const st=save.stars||[];let s=0;for(let i=1;i<=24;i++)s+=(st[i]|0);return {s,lv:save.level||1};}
+function playFinale(done){
+  let el=document.getElementById('eFin');
+  if(!el){el=document.createElement('div');el.id='eFin';
+    el.style.cssText='position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0b0e24;color:#fff;font-family:inherit;touch-action:manipulation;overflow:hidden';
+    el.innerHTML='<div id="eFinBg" style="position:absolute;inset:0;background-size:cover;background-position:50% 20%;opacity:0;transition:opacity 1.6s;filter:brightness(.62)"></div><div id="eFinTx" style="position:relative;background:rgba(8,10,30,.55);padding:16px 14px;border-radius:16px;width:min(88vw,420px);text-align:center;line-height:1.9;font-size:21px;text-shadow:0 2px 8px #000;opacity:0;transition:opacity 1.2s"></div><div id="eFinBt" style="position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));text-align:center;display:none"></div><div id="eFinHint" style="position:absolute;right:14px;bottom:10px;font-size:13px;opacity:.55">點一下繼續</div>';
+    document.body.appendChild(el);}
+  const bg=$('eFinBg'),tx=$('eFinTx'),bt=$('eFinBt'),hint=$('eFinHint'),S=finaleStats();
+  const key=(k)=>PICS[k]?`url(${PICS[k].src})`:'none';
+  const sc=[
+   {bg:'cg_end5',t:'糊塗巨人清醒了。<br>無知獸的黑影，退到了書頁的邊緣。'},
+   {bg:'cg_end5',t:'《知識之書》的五頁，<br>一頁一頁回到了書裡。'},
+   {bg:'cg_story3',t:'查證　扎實　誠實　慎言　清醒'},
+   {bg:'cg_story1',t:'聽到什麼，先問「為什麼」。<br>學到什麼，再問一次「真的嗎」。'},
+   {bg:'cg_story2',t:'無知不會消失，<br>但只要有人願意弄懂，它就沒有力量。'},
+   {bg:'cg_title',t:'童話勇者大戰無知獸<br><small style="font-size:16px;opacity:.9">製作　辛巴王</small><br><small style="font-size:15px;opacity:.85">冒險者等級 Lv.'+S.lv+'　累積星星 '+S.s+'</small><br><small style="font-size:15px;opacity:.85">謝謝你陪小紅帽走完這一趟</small>',end:1}
+  ];
+  let i=0,busy=false,tmr=null;
+  const show=()=>{
+    const c=sc[i];busy=true;tx.style.opacity=0;bg.style.opacity=.0;
+    setTimeout(()=>{bg.style.backgroundImage=key(c.bg);bg.style.opacity=1;tx.innerHTML=c.t;tx.style.opacity=1;busy=false;
+      if(c.end){hint.style.display='none';bt.style.display='block';bt.innerHTML='<button id="eFinOk" style="font-size:19px;padding:12px 26px">回到村莊</button>';$('eFinOk').onclick=e=>{e.stopPropagation();close();};}
+      else{hint.style.display='';bt.style.display='none';clearTimeout(tmr);tmr=setTimeout(next,6500);}},700);
+  };
+  const next=()=>{if(busy||sc[i].end)return;clearTimeout(tmr);i++;show();};
+  const close=()=>{clearTimeout(tmr);el.style.display='none';el.onclick=null;try{done&&done();}catch(e){}};
+  el.onclick=next;el.style.display='flex';show();
+}
 
 function openHb(){if(talking)return;audioStart();path=[];$('eHb').style.display='block';drawHb();}
 const fxBtn=()=>{$('hbFx').textContent='特效：'+(save.fxLite?'簡化':'華麗');};fxBtn();$('hbFx').onclick=()=>{save.fxLite=!save.fxLite;store();fxBtn();};
