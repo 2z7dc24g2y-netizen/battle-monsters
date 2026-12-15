@@ -3640,7 +3640,7 @@ function duRender() {
   var until = F.D.until(), open = until > F.D.now(), mine = DU.me && DU.me.kind === 'team' ? DU.me : null;
   if (!open && !mine) { box.hidden = true; return; }
   box.hidden = false;
-  var rooms = DU.rooms.filter(function (r) { return r.kind === 'team' && r.open && Number(r.host) !== S.auth.seat; });
+  var rooms = DU.rooms.filter(function (r) { return r.kind === 'team' && !r.g && r.open && Number(r.host) !== S.auth.seat; });
   var can = S.me && S.me.hatchedCount > 0, ends = until - F.D.skew;
   box.innerHTML = '<h3><span class="dot on"></span>私人組隊對戰' + (open ? (F.D.always() ? '<span class="pill">一直開放</span>' : '<span class="pill num" data-ends="' + ends + '">' + mmss(ends) + '</span>') : '') + '</h3>' +
     '<p class="small muted" style="margin:0">老師開放的時候，可以自己開房間、找同學分藍紅兩隊對打，不會出現在白板上。不算每天 3 次挑戰，每場都有經驗。</p>' +

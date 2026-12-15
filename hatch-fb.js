@@ -1142,6 +1142,27 @@ API.gsPkEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, counted: counted, left: Math.max(0, 3 - (counted ? cnt + 1 : cnt)), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
 };
+/* 童話勇者大戰無知獸・大亂鬥真人分隊：打完一整場才結算（勝 +30、敗 +5，經驗給隊長理化獸）；同一場只算一次，中途離開不會呼叫 */
+API.fairyPkMe = function (S, p) { var a = authStudent_(S, p); return { name: a.st.name || '', seat: a.st.seat }; };
+API.fairyPkEnd = function (S, p) {
+  var a = authStudent_(S, p), st = a.st, x = ext_(st), id = 'f' + String(p.id || '').slice(0, 38);
+  if (id === 'f') fail_('找不到這場對戰。');
+  var dd = Array.isArray(x.dd) ? x.dd : [];
+  if (dd.indexOf(id) >= 0) return { xpGain: 0, dup: true, events: [], newEgg: -1, me: pub_(st, a.cls) };
+  dd.push(id); x.dd = dd.slice(-20);
+  var win = p.result === 'win', gain = p.left === true ? 0 : win ? 30 : 5, ev = [], newEgg = -1;
+  var f = x.fpk && typeof x.fpk === 'object' ? x.fpk : { w: 0, l: 0 }; if (win) f.w = (Number(f.w) || 0) + 1; else f.l = (Number(f.l) || 0) + 1; x.fpk = f;
+  var ms = monsOf_(st), li = leadOf_(st, ms);
+  if (!(gain > 0 && ms[li] && ms[li].hatched)) { var h = ms.findIndex(function (m) { return m.hatched; }); li = h; }
+  if (gain > 0 && li >= 0) {
+    var pre = stageOf(ms[li].level), ups = applyXp_(ms[li], gain);
+    ev = [{ i: li, levelUps: ups, evolved: stageOf(ms[li].level) > pre }];
+    st.totalXp = (Number(st.totalXp) || 0) + gain;
+    newEgg = grantEgg_(st, ms); setMons_(st, ms);
+  } else gain = 0;
+  S.saveStudent(st);
+  return { xpGain: gain, result: win ? 'win' : 'lose', events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
+};
 /* 對戰結束：每個人結算自己（同一場只算一次）；今天還有挑戰次數才扣一次、拿經驗 */
 API.duelEnd = function (S, p) {
   var a = authStudent_(S, p), st = a.st, x = ext_(st), id = String(p.id || '').slice(0, 40);
@@ -1166,7 +1187,7 @@ API.duelEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, left: p.left === true, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
-var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
+var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, fairyPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
 function runApi_(S, action, payload) {
   try {
