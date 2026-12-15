@@ -2409,7 +2409,7 @@ $('#go-bb').onclick = function () { location.href = 'baseball/'; };
 $('#go-chroma').onclick = function () { location.href = 'chroma-symphony/'; };
 $('#go-wuxia').onclick = function () { location.href = 'wuxia/'; };
 $('#go-fairy').onclick = function () { location.href = 'fairy/'; };
-(function () { var T = Date.parse('2026-12-18T06:00:00+08:00'), el = document.getElementById('en-fairy'); function sh() { if (Date.now() >= T) { el.style.display = ''; return true; } } if (!sh()) { var iv = setInterval(function () { if (sh()) clearInterval(iv); }, 20000); } })();
+(function () { var T = Date.parse('2026-12-15T00:00:00+08:00'), el = document.getElementById('en-fairy'); function sh() { if (Date.now() >= T) { el.style.display = ''; return true; } } if (!sh()) { var iv = setInterval(function () { if (sh()) clearInterval(iv); }, 20000); } })();
 $('#go-student').onclick = function () {
   if (S.auth) { openLab(); return; }
   $('#s-code').value = store('code') || ''; $('#s-seat').value = store('seat') || '';

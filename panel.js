@@ -36,7 +36,7 @@
     { id: 'wuxia2', grp: '更多遊戲', ico: '📜', name: '紙上武林・秘笈傳奇', desc: '武俠冒險・答題學秘笈', url: 'wuxia/index.html', def: 0 },
     { id: 'baseball', grp: '更多遊戲', ico: '⚾', name: '投手模擬訓練', desc: '揮棒打投手・熱血之路・物理小考', url: 'baseball/index.html', def: 0 },
     { id: 'ironlab', grp: '更多遊戲', ico: '🏋️', name: 'Iron Lab 健身紀錄', desc: '記錄重訓與運動・紀錄跟著帳號同步', url: 'ironlab/index.html', def: 0 },
-    { id: 'fairy', grp: '更多遊戲', ico: '🧚', img: 'stand/logo-fairy.webp', name: '童話勇者大戰無知獸', desc: '童話勇者闖五座島・答題打無知獸（12/18 早上 6:00 起開放）', url: 'fairy/index.html', def: 1, from: '2026-12-18T06:00:00+08:00' },
+    { id: 'fairy', grp: '更多遊戲', ico: '🧚', img: 'stand/logo-fairy.webp', name: '童話勇者大戰無知獸', desc: '童話勇者闖五座島・答題打無知獸（已開放）', url: 'fairy/index.html', def: 1, from: '2026-12-15T00:00:00+08:00' },
     { id: 'hub', grp: '更多遊戲', ico: '🎮', name: '辛巴王遊戲大廳', desc: '所有作品的入口', url: 'hub/index.html', def: 0 }
   ];
   var GROUPS = ['練功', '對戰', '單機挑戰', '更多遊戲'];
