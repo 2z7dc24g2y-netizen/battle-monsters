@@ -5250,7 +5250,7 @@ const HB=[
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
-  ${cloudCard()}<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>
+  ${cloudCard()}${CLOUD.ok?``:`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
   <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
   <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
 if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
