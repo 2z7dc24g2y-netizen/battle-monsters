@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:70;pointer-events:none;animation:conf linear forwards}@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
-<script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "boss", "keys": ["bossSolo.v1"], "home": "index.html"};</script><script src="config.js?v=2"></script><script src="fbstub.js?v=22"></script><script src="sync.js?v=2026121503"></script>
+<script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "boss", "keys": ["bossSolo.v1"], "home": "index.html"};</script><script src="config.js?v=2"></script><script src="fbstub.js?v=23"></script><script src="sync.js?v=2026121503"></script>
 </head>
 <body>
 <div id="app">
@@ -144,7 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 
 <script src="xmas.js?v=4"></script>
 <script src="stand-img.js?v=5"></script>
-<script src="boss-q.js?v=7"></script>
+<script src="p-qs.js?v=s11"></script><script src="boss-q.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -357,12 +357,14 @@ function nextQ(){
   var pool=ids(function(q,i){return lv.indexOf(q[2])>=0&&!G.used[i]});
   if(pool.length<3)pool=ids(function(q,i){return !G.used[i]});
   if(!pool.length){G.used={};pool=ids(function(){return 1})}
-  var n=pool[rnd(pool.length)],q=BQ[n];G.used[n]=1;
+  var n=qmIdx(pool),q=BQ[n];G.used[n]=1;
   var idx=[0,1,2,3],txt=q.slice(4,8),sh=!/以上|皆|上述|[ABCD]\s*[和與及、]/.test(txt.join('|'));
   if(sh)for(var i=3;i>0;i--){var j=rnd(i+1),t=idx[i];idx[i]=idx[j];idx[j]=t}
   G.q={stem:q[3],opts:idx.map(function(k){return txt[k]}),ans:idx.indexOf(q[8]),ex:q[9],isl:BOOK[q[0]][0]+'・'+BQC[q[1]],row:n};
   G.locked=false;renderQ();
 }
+function qmem(){try{return QS.from==='lab'&&window.parent!==window&&typeof QUESTIONS!=='undefined'&&QUESTIONS.length===BQ.length&&parent.QMEM||null}catch(e){return null}}
+function qmIdx(pool){var m=qmem(),x=m&&m.pick(pool.map(function(i){return{id:QUESTIONS[i].id,i:i}}));return x?x.i:pool[rnd(pool.length)]}
 function renderQ(fb){
   var q=G.q,qa=$('#qa');
   var h='<div class="qm"><span class="pill">'+esc(q.isl)+'</span><span>第 '+(G.stats.ans+1)+' 題</span></div><div class="stem">'+esc(q.stem)+'</div><div class="opts">'+q.opts.map(function(o,i){
@@ -388,6 +390,7 @@ function answer(i){
     if(G.el==='wood'){G.combo3++;if(G.combo3>=3){G.combo3=0;heal(7)}}
     hitBoss(d,ult,cr).then(function(){if(G.over||G.state!=='fight')return;afterFb()});
   }else{
+    var QM_=qmem();if(QM_&&q.row!=null)QM_.wrong(QUESTIONS[q.row].id);
     G.me.streak=0;G.combo3=0;if(G.el!=='water'&&!G.up.calm)G.ch.t+=P.PEN;
     G.wrong.push({stem:q.stem,opts:q.opts,ans:q.ans,pick:i,ex:q.ex,isl:q.isl});
     try{if(QS.from==='lab'&&q.row!=null&&window.parent!==window){var r=BQ[q.row];parent.postMessage({t:'cb-wrong',list:[{id:'bq'+q.row,stem:r[3],A:r[4],B:r[5],C:r[6],D:r[7],answer:'ABCD'[r[8]],explanation:r[9]||'',isl:q.isl}]},location.origin)}}catch(e){}

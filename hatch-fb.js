@@ -565,6 +565,18 @@ var API = {
     return { win: win, quit: quit, left: left, xpGain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
   },
 
+  /* 選題記憶（qmem.js）：帶 pin 的記在學生自己、老師的記在班級 */
+  qMemGet: function (S, p) {
+    if (p.pin != null) return ext_(authStudent_(S, p).st).qmem || null;
+    return myClass_(S, authStaff_(S, p), p.code).qmem || null;
+  },
+  qMemSet: function (S, p) {
+    var m = p.mem || {}, v = { s: String(m.s || '').slice(0, 120000), w: String(m.w || '').slice(0, 6000), n: Number(m.n) || 0 };
+    if (p.pin != null) { var st = authStudent_(S, p).st; if (S.saveQmem) S.saveQmem(st.code, st.seat, v); else { ext_(st).qmem = v; S.saveStudent(st); } }
+    else { var cls = myClass_(S, authStaff_(S, p), p.code); if (S.saveQmem) S.saveQmem(cls.code, null, v); else { cls.qmem = v; S.saveClass(cls); } }
+    return {};
+  },
+
   /* ----- 網管與老師 ----- */
   /* 帳號＋密碼（網管）或帳號＋6 碼 PIN（老師）登入；已登入時只帶 tok 也能重新整理班級列表 */
   teacherLogin: function (S, p) {
@@ -1421,6 +1433,12 @@ var FBX = (function () {
     },
     listStudents: function (code) { var m = C.students[String(code)] || {}; return Object.keys(m).map(function (s) { return norm(code, s, m[s]); }); },
     getStudent: function (code, seat) { var m = C.students[String(code)] || {}, r = m[Number(seat)]; return r ? norm(code, Number(seat), r) : null; },
+    /* 只寫選題記憶那一格，不整筆覆蓋，避免蓋掉同時間別台剛加的經驗 */
+    saveQmem: function (code, seat, v) {
+      if (seat == null) { var c = C.classes[String(code)]; if (c) c.qmem = clone(v); put('classes/' + code + '/qmem', v); return; }
+      var r = (C.students[String(code)] || {})[Number(seat)]; if (!r) return;
+      (r.ext = r.ext || {}).qmem = clone(v); put('students/' + code + '/' + seat + '/ext/qmem', v);
+    },
     saveStudent: function (st) {
       var rec = clone(st), pin = rec.pin; delete rec.pin; delete rec.key;
       (C.students[st.code] = C.students[st.code] || {})[st.seat] = rec;

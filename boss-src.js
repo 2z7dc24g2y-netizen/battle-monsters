@@ -290,7 +290,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
   function pickQ2() {
     var pool = QUESTIONS.filter(function (q) { return !S.qUsed[q.id]; });
     if (!pool.length) { S.qUsed = {}; pool = QUESTIONS; }
-    var q = wpick(pool); S.qUsed[q.id] = 1; return q;
+    var q = qmPick(pool); S.qUsed[q.id] = 1; return q;
   }
   function mkUnit(m) {
     var lv = m.lv || 1, mx = 110 + lv * 5;
@@ -396,7 +396,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
       var dmg = Math.round(P.BASE * (1 + P.LVK * (u.lv - 1)) * (ult ? P.ULT : 1));
       u.fb = { ok: 1, d: dmg, ult: ult ? 1 : 0 }; hitBoss(u, dmg, ult); nextQ(u);
     } else {
-      u.streak = 0; u.n++; u.stt = 'lock'; u.fb = { ok: 0, ans: ans }; var n = u.n;
+      qmWrong(u.qq); u.streak = 0; u.n++; u.stt = 'lock'; u.fb = { ok: 0, ans: ans }; var n = u.n;
       setTimeout(function () { if (!B.over && u.stt === 'lock' && u.n === n) nextQ(u); }, P.LOCK);
     }
     bars(); pub();

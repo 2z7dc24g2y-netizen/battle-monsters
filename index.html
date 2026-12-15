@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=7"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=22"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121503"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=7"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=23"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121503"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1065,7 +1065,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261216a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261216b"></script>
 <script></script>
 <script></script>
 <script>
@@ -2539,6 +2539,7 @@ function renderLab(keepArena) {
   $('#a-boss').onclick = function () {
     var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0;
     if (bo && Date.now() < bo) { var bt = new Date(bo + 288e5); toast('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' 晚上 ' + (bt.getUTCHours() % 12 || 12) + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，每天 3 場。'); return; }
+    qmemBegin_('student');
     bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft, fun: PANEL.on('ccfun') ? 1 : 0 }).toString()); };
   if ($('#a-gs')) $('#a-gs').onclick = function () {
@@ -2641,7 +2642,18 @@ function wbOpen() {
 function openBattle(cfg, handlers) {
   if (cfg && cfg.mode === 'student' && !cfg.qsec) cfg.qsec = Number(store('qs')) || 30;
   closeBattle(); cfg.wbKey = wbKey_();
-  subjExtras_(cfg.qsubj, cfg.qpick).then(function (ex) { cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
+  var seq = ++BTSEQ;
+  Promise.all([subjExtras_(cfg.qsubj, cfg.qpick), qmemBegin_(cfg.mode)]).then(function (r) { if (seq !== BTSEQ) return; var ex = r[0]; cfg.extraQuestions = ex.qs; cfg.extraIslands = ex.isl; buildBT_(cfg, handlers); });
+}
+var BTSEQ = 0;
+function qmemBegin_(mode) {
+  if (!window.QMEM) return null;
+  var who = null;
+  try {
+    if (mode === 'teacher' || mode === 'boss') { if (S.tok && S.board && S.board.cls) who = { tok: S.tok, code: S.board.cls.code }; }
+    else if (mode !== 'view' && S.auth && S.auth.pin != null) who = { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin };
+  } catch (e) {}
+  return window.QMEM.begin(who);
 }
 function buildBT_(cfg, handlers) {
   if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 7; } catch (e) {} }
@@ -2652,7 +2664,7 @@ function buildBT_(cfg, handlers) {
   document.body.appendChild(f); document.body.classList.add('battling');
   BT = { f: f, h: handlers || {} };
 }
-function closeBattle() { if (BT) { BT.f.remove(); BT = null; document.body.classList.remove('battling'); } setTimeout(function () { bfRender(); duInvite(); }, 0); }
+function closeBattle() { if (BT) { if (window.QMEM) window.QMEM.end(); BT.f.remove(); BT = null; document.body.classList.remove('battling'); } setTimeout(function () { bfRender(); duInvite(); }, 0); }
 window.addEventListener('message', function (e) {
   if (!BT || e.source !== BT.f.contentWindow) return;
   var d = e.data || {}, h = BT.h;
