@@ -5411,21 +5411,32 @@ function brStart(o){
 }
 function brOpen(){
   let pick=['fire','earth','wood'],diff=0;
-  const names={fire:'小紅帽（火）',water:'小美人魚（水）',wood:'傑克（木）',earth:'磚屋小豬（土）',lightning:'長靴貓（雷）'};
-  const m=modal(`<div style="text-align:center"><h2 style="margin:4px 0">大亂鬥・練習賽</h2><p style="margin:0 0 8px">和平常一樣的戰鬥，只是地圖更大：你的 3 位英雄對上電腦的 3 位英雄。只計勝負，不給金幣和經驗。</p>
-   <b>選 3 位英雄</b><div id="brH" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"></div>
-   <b>電腦強度</b><div id="brD" style="display:flex;gap:6px;justify-content:center;margin:6px 0"></div>
-   <div id="brErr" style="color:#c4122f;min-height:20px"></div>
-   <button id="brGo" style="font-size:20px;padding:12px 28px">開戰</button> <button id="brX" class="off">取消</button></div>`,()=>{});
-  const root=document.getElementById('eMod');
+  const NM={fire:'小紅帽',water:'小美人魚',wood:'傑克',earth:'磚屋小豬',lightning:'長靴貓'};
+  const old=document.getElementById('eBrMenu');if(old)old.remove();
+  const root=document.createElement('div');root.id='eBrMenu';
+  root.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:radial-gradient(ellipse at 50% 20%,#3a5a8a,#101a2e 70%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:max(18px,env(safe-area-inset-top,0px)) 14px 24px;box-sizing:border-box;touch-action:pan-y;font-family:inherit';
+  const css='<style>#eBrMenu .t{flex:1;min-width:0;border-radius:16px;background:#ffffff14;border:2px solid #ffffff30;padding:10px 4px 8px;text-align:center;color:#fff;position:relative;cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#eBrMenu .t.on{background:#ffd24a26;border-color:#ffd24a;transform:translateY(-2px);box-shadow:0 6px 18px #ffd24a40}#eBrMenu .t img{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:top;background:#0003;display:block;margin:0 auto 4px;border:3px solid #fff4}#eBrMenu .t.on img{border-color:#ffd24a}#eBrMenu .t b{display:block;font-size:15px}#eBrMenu .t small{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;font-size:12px;color:#fff;font-weight:700}#eBrMenu .n{position:absolute;top:-9px;right:-6px;width:26px;height:26px;border-radius:50%;background:#ffd24a;color:#3a2a10;font-weight:900;font-size:15px;line-height:26px;box-shadow:0 2px 6px #0006}#eBrMenu .seg{display:flex;background:#0004;border-radius:14px;padding:4px;gap:4px}#eBrMenu .seg div{flex:1;text-align:center;padding:11px 0;border-radius:11px;color:#cfe;font-weight:700;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}#eBrMenu .seg div.on{background:#ffd24a;color:#3a2a10}#eBrMenu .go{display:block;width:100%;margin-top:18px;padding:16px 0;text-align:center;border-radius:18px;font-size:22px;font-weight:900;letter-spacing:4px;color:#fff;background:linear-gradient(#ff9a3c,#e8572a);box-shadow:0 6px 0 #a63a18,0 10px 24px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent}#eBrMenu .go:active{transform:translateY(4px);box-shadow:0 2px 0 #a63a18}#eBrMenu .go.dis{background:#6b7280;box-shadow:0 6px 0 #3f4651;opacity:.7}#eBrMenu h3{margin:18px 0 8px;color:#ffe9a8;font-size:16px;letter-spacing:1px}</style>';
+  root.innerHTML=css+`<div style="width:100%;max-width:430px;color:#fff">
+    <div style="text-align:center;margin-top:6px"><div style="font-size:30px;font-weight:900;letter-spacing:3px;text-shadow:0 3px 0 #0006">大亂鬥</div><div style="opacity:.8;font-size:14px;margin-top:2px">練習賽・3 對 3・只計勝負</div></div>
+    <h3>選出 3 位英雄（<span id="brCnt">3</span>／3）</h3><div id="brH" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <h3>電腦強度</h3><div class="seg" id="brD"></div>
+    <div id="brGo" class="go">開戰</div>
+    <div id="brX" style="text-align:center;margin-top:16px;color:#cdd;font-size:16px;padding:10px;cursor:pointer">返回</div></div>`;
+  document.body.appendChild(root);
+  const H=root.querySelector('#brH'),D=root.querySelector('#brD'),G=root.querySelector('#brGo');
   const draw=()=>{
-    const h=root.querySelector('#brH');h.innerHTML='';
-    Object.keys(names).forEach(k=>{const b=document.createElement('button');b.textContent=names[k];b.className=pick.includes(k)?'':'off';b.onclick=()=>{const i=pick.indexOf(k);if(i>=0)pick.splice(i,1);else if(pick.length<3)pick.push(k);draw();};h.appendChild(b);});
-    const d=root.querySelector('#brD');d.innerHTML='';
-    ['普通','困難','地獄'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.className=diff===i?'':'off';b.onclick=()=>{diff=i;draw();};d.appendChild(b);});
+    H.innerHTML='';
+    Object.keys(NM).forEach(k=>{
+      const i=pick.indexOf(k),t=document.createElement('div');t.className='t'+(i>=0?' on':'');t.style.flex='0 0 calc(33.333% - 6px)';
+      t.innerHTML=`${i>=0?`<span class="n">${i+1}</span>`:''}<img src="${PICS[k]?PICS[k].src:''}" alt=""><b>${NM[k]}</b><small style="background:${ELEM[k].color}">${ELEM[k].name}</small>`;
+      t.onclick=()=>{const j=pick.indexOf(k);if(j>=0)pick.splice(j,1);else{if(pick.length>=3)pick.shift();pick.push(k);}draw();};
+      H.appendChild(t);});
+    root.querySelector('#brCnt').textContent=pick.length;
+    D.innerHTML='';['普通','困難','地獄'].forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;if(diff===i)d.className='on';d.onclick=()=>{diff=i;draw();};D.appendChild(d);});
+    G.className='go'+(pick.length<3?' dis':'');
   };draw();
-  root.querySelector('#brGo').onclick=()=>{if(pick.length<3){root.querySelector('#brErr').textContent='請選滿 3 位英雄';return;}root.remove();brStart({heroes:pick.slice(),diff});};
-  root.querySelector('#brX').onclick=()=>root.remove();
+  G.onclick=()=>{if(pick.length<3)return;root.remove();brStart({heroes:pick.slice(),diff});};
+  root.querySelector('#brX').onclick=()=>{root.remove();openHb();};
 }
 
 function cloudCard(){
