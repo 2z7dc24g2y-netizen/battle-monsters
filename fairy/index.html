@@ -419,7 +419,7 @@ function rollDrop(rate){
   if((save.glv[g]||0)<5){save.glv[g]=Math.min(5,(save.glv[g]||0)+1+(d===2&&Math.random()<.5?1:0));return `掉落：${nm}，強化到 +${save.glv[g]}`;}
   save.gold+=60;return `掉落：${nm}（已滿級，換成 60 金幣）`;
 }
-const gearOf=u=>u.kind||LV.brawl?null:save.equip[u.guest||u.type]||null;
+const gearOf=u=>u.kind?null:LV.brawl?(u.gr||null):save.equip[u.guest||u.type]||null;
 const isBoss=u=>u.kind==='boss'||u.kind==='bear'||u.kind==='braggart'||u.kind==='witch'||u.kind==='giant';
 // 無知小兵三種造型：依屬性分配
 const MINI={water:'ink',wood:'mush',fire:'mush',earth:'cloud',lightning:'cloud'};
@@ -429,8 +429,7 @@ const ultName=u=>u.guest?GUEST[u.guest].ultName:ULTS[u.type].name;
 const st0=u=>u.guest?{...ELEM[u.type],...GUEST[u.guest],hp:Math.round(GUEST[u.guest].hp*boost()),atk:Math.round(GUEST[u.guest].atk*boost())}
   :u.kind?{...ELEM[u.type],...FOE[u.kind],...(isBoss(u)&&LV.bossHp?{hp:LV.bossHp}:{}),...(LV.tough&&!isBoss(u)?{hp:Math.round(FOE[u.kind].hp*LV.tough)}:{}),...(LV.soft?{atk:Math.round(FOE[u.kind].atk*LV.soft)}:{})}:{...ELEM[u.type],hp:Math.round(ELEM[u.type].hp*boost()*(LV.brave||1)),atk:Math.round(ELEM[u.type].atk*boost())+save.forge*2};
 function st(u){
-  if(LV.brawl&&!u.kind&&!u.guest){const e0=ELEM[u.type],L=(u.bl||1)-1;return{...e0,hero:e0.hero+' Lv.'+(L+1),hp:Math.round(e0.hp*1.8*(1+.12*L)),atk:Math.round(e0.atk*(1+.1*L))};}
-  const b=st0(u),g=gearOf(u);
+  const b=(LV.brawl&&!u.kind&&!u.guest)?brBase(u):st0(u),g=gearOf(u);
   if(g==='cloak'){b.hp=Math.round(b.hp*1.35);b.atk=Math.round(b.atk*1.25);b.move++;}
   else if(g==='hammer'){b.atk=Math.round(b.atk*1.45);b.rng++;}
   else if(g==='trident'){b.atk=Math.round(b.atk*1.4);b.hp=Math.round(b.hp*1.2);b.rng++;}
@@ -444,7 +443,7 @@ function st(u){
   else if(g==='blade'){b.atk=Math.round(b.atk*1.55);b.rng++;}else if(g==='armor'){b.hp=Math.round(b.hp*1.7);b.atk=Math.round(b.atk*1.15);}
   else if(g==='wing'){b.move+=2;b.spd+=3;b.atk=Math.round(b.atk*1.2);}
   if(u.kind){const m=DM[save.diff|0]||DM[0];if(m.hp!==1){b.hp=Math.round(b.hp*m.hp);b.atk=Math.round(b.atk*m.atk);}}
-  const L=g&&save.glv&&save.glv[g];if(L){b.hp=Math.round(b.hp*(1+.04*L));b.atk=Math.round(b.atk*(1+.04*L));}
+  const L=g&&!LV.brawl&&save.glv&&save.glv[g];if(L){b.hp=Math.round(b.hp*(1+.04*L));b.atk=Math.round(b.atk*(1+.04*L));}
   return b;
 }
 const BEATS={water:'fire',fire:'wood',wood:'earth',earth:'lightning',lightning:'water'};
@@ -1549,6 +1548,7 @@ function drawCell(x,y,atk){
    if(ground(tt||'grass',x,y,c(x,y),c(x+1,y),c(x,y+1))){
      const wash=!tt?`rgba(255,255,255,${(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
      if(wash){tilePath(x,y);ctx.fillStyle=wash;ctx.fill();}}}
+  if(chests.has(k)){const q=Math.sin(performance.now()/260)*HW*.04;ctx.save();ctx.fillStyle='rgba(255,210,74,.22)';tilePath(x,y);ctx.fill();ctx.restore();if(!prop('chest',cX(x,y),cY(x,y)+HH*.85+q,HW*1.25)){ctx.fillStyle='#b8862b';ctx.fillRect(cX(x,y)-HW*.3,cY(x,y)-HW*.2,HW*.6,HW*.4);}}
   if(herbs.has(k)){const hx=cX(x,y),hy=cY(x,y)+HH*.25,q=HW*.34,pu=.5+.5*Math.sin(performance.now()/300);ctx.save();ctx.fillStyle=`rgba(80,230,120,${.18+.12*pu})`;tilePath(x,y);ctx.fill();ctx.fillStyle='#2f9e4f';[[-1,-.6],[1,-.6],[0,-1.1]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(hx+dx*q*.9,hy+dy*q,q*.5,q*.95,dx*.6,0,7);ctx.fill();});ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy-q*1.5,q*.32,0,7);ctx.fill();ctx.fillStyle='#ff6a8a';ctx.beginPath();ctx.arc(hx,hy-q*1.5,q*.16,0,7);ctx.fill();ctx.restore();}
   if(traps.has(k)){
     tilePath(x,y);ctx.fillStyle='rgba(240,60,50,.28)';ctx.fill();
@@ -2421,7 +2421,7 @@ function init(){
   units=[];over=false;
   LV.h.forEach(([t,x,y,g])=>units.push(mkUnit(t,'P',x,y,null,g)));
   LV.e.forEach(([t,x,y,k])=>units.push(mkUnit(t,'E',x,y,k)));
-  herbs.clear();if(LV.brawl)brSetup();
+  herbs.clear();chests.clear();if(LV.brawl)brSetup();
   active=null;actState=null;sel=null;reachKeys=new Set();
   moved=false;undo=null;atkKeys=new Set();quizUnit=null;quiz=null;streak=0;fever=0;canAtk=true;deck=[];stats={right:0,total:0,best:0,start:performance.now(),wrong:new Map()};$('eEnd').style.display='none';$('eTip').style.display='none';pops=[];fx=[];busy=0;fxD=0;over=false;eQuiz.style.display='none';
   centerOn(2,7);camX=camTX;camY=camTY;
@@ -5363,7 +5363,7 @@ async function cloudLogin(){
 }
 async function cloudOut(){try{await CLOUD.fb.au.signOut(CLOUD.fb.auth);}catch(e){}localStorage.removeItem('fairy.cloud.on');CLOUD.user=null;CLOUD.msg='已登出（本機存檔還在）';cloudRedraw();}
 // ===== 大亂鬥（單機版）：沿用原本戰鬥引擎，只換大地圖、雙方各 3 位英雄 =====
-var brA=null,brOpt={hero:'fire',diff:0};const herbs=new Set();
+var brA=null,brOpt={hero:'fire',diff:0};const herbs=new Set(),chests=new Set();
 const BR_MAXLV=8,BR_NEED=l=>40+22*l;
 function brHeroLv(u){return u.bl||1;}
 function brXp(u,n){
@@ -5375,17 +5375,22 @@ function brXp(u,n){
     popup(u.x,u.y,'升級 Lv.'+u.bl,'#7ff',true);try{SFX.ok();}catch(e){}
   }
 }
+function brBase(u){const e0=ELEM[u.type],L=(u.bl||1)-1,g=u.gr;return{...e0,hero:e0.hero+' Lv.'+(L+1)+(g?'・'+GEAR[g][1]:''),hp:Math.round(e0.hp*1.8*(1+.12*L)),atk:Math.round(e0.atk*(1+.1*L))};}
+function brRoll(chest){const r=Math.random(),P=DROPS,pool=!chest?P.n:r<.03?P.e:r<.15?P.l:r<.5?P.r:P.n;return pool[Math.floor(Math.random()*pool.length)];}
+function brGear(u,g){const old=st(u).hp;u.gr=g;const nw=st(u).hp;u.hp=Math.min(nw,u.hp+Math.max(0,nw-old));}
 function brSetup(){
-  const o=LV.bro||{};herbs.clear();(LV.herbs||[]).forEach(k=>herbs.add(k));
+  const o=LV.bro||{};herbs.clear();chests.clear();(LV.herbs||[]).forEach(k=>herbs.add(k));(LV.chests||[]).forEach(k=>chests.add(k));
   let first=true;
   units.forEach(u=>{
     if(u.side==='P'){u.bl=1;if(first)first=false;else u.ai=true;return;}
     if(u.kind==='minion'||u.kind==='golem'){u.neu=true;return;}
     u.bh=true;u.bl=1+(o.diff|0);
   });
+  units.forEach(u=>{if(!u.neu)brGear(u,brRoll(false));});
 }
 function brStep(u){
   const k=key(u.x,u.y);
+  if(chests.has(k)&&!u.neu){chests.delete(k);const g=brRoll(true);brGear(u,g);popup(u.x,u.y,'獲得 '+GEAR[g][1]+gTier(g),'#ffd24a',true);try{SFX.win();}catch(e){}}
   if(herbs.has(k)){herbs.delete(k);const mx=st(u).hp,n=Math.min(mx-u.hp,Math.round(mx*.35));u.hp+=n;popup(u.x,u.y,'草藥 +'+n,'#3fbf5a',true);try{SFX.ok();}catch(e){}}
 }
 function brKill(d){
@@ -5403,24 +5408,24 @@ function allyAct(u){
   for(const[x,y]of cells){
     u.x=x;u.y=y;
     for(const f of foes){if(Math.abs(f.x-x)+Math.abs(f.y-y)>rng)continue;
-      const dmg=dmgOf(u,f,st(u).atk),sc=(f.bh?40:f.kind==='golem'?(u.bl>=3?25:5):15)+dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0)+(herbs.has(key(x,y))&&low?25:0)-(low&&f.bh?10:0);
+      const dmg=dmgOf(u,f,st(u).atk),sc=(f.bh?40:f.kind==='golem'?(u.bl>=3?25:5):15)+dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0)+(herbs.has(key(x,y))&&low?25:0)+(chests.has(key(x,y))?15:0)-(low&&f.bh?10:0);
       if(!best||sc>best.sc)best={sc,x,y,f};}}
   u.x=from[0];u.y=from[1];
   if(best){const mv=best.x!==u.x||best.y!==u.y;u.x=best.x;u.y=best.y;if(mv)trapEffect(u);if(u.alive)performAttack(u,best.f);return;}
   const hs=foes.filter(f=>f.bh),goalList=hs.length?hs:foes;
   let bc=from,bd=1e9;
   for(const[x,y]of cells){
-    const d=Math.min(...goalList.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)))+(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?4:0)-(herbs.has(key(x,y))&&low?5:0);
+    const d=Math.min(...goalList.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)))+(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?4:0)-(herbs.has(key(x,y))&&low?5:0)-(chests.has(key(x,y))?3:0);
     if(d<bd){bd=d;bc=[x,y];}}
   const mv=bc[0]!==u.x||bc[1]!==u.y;u.x=bc[0];u.y=bc[1];if(mv)trapEffect(u);
 }
 function brMap(){
   const C=20,R=30;let s=20261215;const r=()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
-  const ob=new Set(),tr=new Set(),hb=new Set();
+  const ob=new Set(),tr=new Set(),hb=new Set(),ch=new Set();
   const mir=(x,y)=>[C-1-x,R-1-y];
   const base=(x,y)=>y>=R-5||y<=4;
   const mid=(x,y)=>Math.abs(x-9.5)<3.2&&Math.abs(y-14.5)<3.2;
-  const used=(x,y)=>ob.has(x+','+y)||tr.has(x+','+y)||hb.has(x+','+y);
+  const used=(x,y)=>ob.has(x+','+y)||tr.has(x+','+y)||hb.has(x+','+y)||ch.has(x+','+y);
   const free=(x,y)=>x>=0&&y>=0&&x<C&&y<R&&!base(x,y)&&!mid(x,y)&&!used(x,y);
   let n=0,g=0;
   while(n<11&&g++<400){const x=Math.floor(r()*C),y=5+Math.floor(r()*(R-10)),len=2+Math.floor(r()*3),h=r()<.5,cs=[];
@@ -5428,9 +5433,9 @@ function brMap(){
     if(!cs.every(([a,b])=>free(a,b)&&free(...mir(a,b))))continue;
     cs.forEach(([a,b])=>{ob.add(a+','+b);const[m,k]=mir(a,b);ob.add(m+','+k);});n++;}
   const put=(set,cnt)=>{let c=0,gg=0;while(c<cnt&&gg++<800){const x=Math.floor(r()*C),y=5+Math.floor(r()*(R-10));const[mx,my]=mir(x,y);if(!free(x,y)||!free(mx,my)||(x===mx&&y===my))continue;set.add(x+','+y);set.add(mx+','+my);c++;}};
-  put(tr,7);put(hb,6);
+  put(tr,7);put(hb,6);put(ch,5);
   const z=[['grass',0,0,19,4],['grass',0,25,19,29],['soil',0,5,5,9],['soil',14,20,19,24],['water',1,11,6,14],['water',13,15,18,18],['rock',8,12,11,17],['mud',12,6,17,9],['mud',2,20,7,23],['grass',7,5,12,9],['grass',7,20,12,24]];
-  return {cols:C,rows:R,obs:[...ob],traps:[...tr],herbs:[...hb],z};
+  return {cols:C,rows:R,obs:[...ob],traps:[...tr],herbs:[...hb],chests:[...ch],z};
 }
 function brBuild(o){
   const mp=brMap(),all=['fire','water','wood','earth','lightning'];
@@ -5439,8 +5444,8 @@ function brBuild(o){
   const e=[];foe.forEach((t,i)=>e.push([t,ex[i][0],ex[i][1],null]));
   [['fire',4,9],['water',15,9],['wood',3,15],['earth',16,14],['fire',6,19],['water',13,20],['wood',9,8],['earth',10,21]].forEach(p=>e.push([p[0],p[1],p[2],'minion']));
   e.push(['earth',9,14,'golem']);e.push(['earth',10,15,'golem']);
-  return {name:'大亂鬥',goal:'brawl',cols:mp.cols,rows:mp.rows,obs:mp.obs,traps:mp.traps,herbs:mp.herbs,z:mp.z,fog:5,brawl:true,bro:o,smart:o.diff>=1,soft:1,tough:1,
-    tip:'你只操控一位英雄，另外兩位隊友由電腦操控。地圖有戰爭迷霧，看不到的敵人藏在暗處；停在草藥上回復體力，小心紅色陷阱。',
+  return {name:'大亂鬥',goal:'brawl',cols:mp.cols,rows:mp.rows,obs:mp.obs,traps:mp.traps,herbs:mp.herbs,chests:mp.chests,z:mp.z,fog:5,brawl:true,bro:o,smart:o.diff>=1,soft:1,tough:1,
+    tip:'你只操控一位英雄，另外兩位隊友由電腦操控。地圖有戰爭迷霧，看不到的敵人藏在暗處；停在草藥上回復體力，停在寶箱上換新裝備，小心紅色陷阱。每位英雄開場都有一件隨機裝備。',
     h:mine.map((t,i)=>[t,px[i][0],px[i][1]]),e};
 }
 function brStart(o){
