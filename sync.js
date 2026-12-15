@@ -157,12 +157,12 @@
     btn.disabled = true; btn.textContent = '同步中…'; pushFail = false;
     Promise.resolve(push()).then(function () { return pull(a); }).then(function (ch) {
       if (pushFail) throw new Error('push');
-      btn.textContent = '✓ 已同步';
+      btn.textContent = '✓ 已同步'; if (btn.parentNode && btn.parentNode.id === 'shx-mini') btn.parentNode.style.opacity = '.95';
       toast(ch ? '已同步！有別台裝置的新進度，頁面會重新整理' : '已同步：這台和雲端的進度一樣新', 2600);
       var ux = unpackExt(); if (ux) ch = true;
       if (ch) setTimeout(function () { location.reload(); }, 1400);
     }).catch(function () { btn.textContent = '同步失敗'; toast('同步失敗，請確認網路，再按一次「同步」', 3600); })
-      .then(function () { setTimeout(function () { btn.disabled = false; btn.textContent = btn.getAttribute('data-l') || '同步'; }, 2600); });
+      .then(function () { setTimeout(function () { btn.disabled = false; btn.textContent = btn.getAttribute('data-l') || '同步'; if (btn.parentNode && btn.parentNode.id === 'shx-mini' && btn.getAttribute('data-l')) btn.parentNode.style.opacity = '.4'; }, 2600); });
   }
 
   /* ---------- 小提示 ---------- */
@@ -321,7 +321,17 @@
     style(); var c = document.createElement('div'); c.className = 'shx shx-chip hb'; c.id = 'shx-mini';
     c.innerHTML = '<button type="button" class="o" data-l="☁ 存檔" title="把這個遊戲的進度存到我的帳號">☁ 存檔</button>';
     document.body.appendChild(c); var b = c.firstChild;
-    b.onclick = function () { var a = auth(); if (!a) { toast('要先到「對戰吧」用自己的帳號登入，才能存檔<br><small><a href="' + (EXT.home || '../index.html') + '" style="color:#ffd27a">前往登入</a></small>', 4600); return; } syncNow(b); };
+    /* 小小半透明的雲，可以拖到不擋路的地方（位置會記住）；存檔時變成清楚的字 */
+    c.style.cssText += ';opacity:.4;padding:3px;transition:opacity .2s;touch-action:none';
+    b.style.cssText += ';padding:2px 7px;font-size:13px';
+    var XP = 'shx-xpos', pos = null; try { pos = JSON.parse(localStorage.getItem(XP) || 'null'); } catch (e) {}
+    function place(x, y) { x = Math.max(0, Math.min(innerWidth - 44, x)); y = Math.max(0, Math.min(innerHeight - 34, y)); c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.bottom = 'auto'; c.style.right = 'auto'; }
+    if (pos) place(pos.x, pos.y);
+    var drag = null, moved = false;
+    c.addEventListener('pointerdown', function (e) { var r = c.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; moved = false; c.style.opacity = '.9'; });
+    window.addEventListener('pointermove', function (e) { if (!drag) return; var r = c.getBoundingClientRect(); if (Math.abs(e.clientX - drag.dx - r.left) + Math.abs(e.clientY - drag.dy - r.top) > 4) moved = true; if (moved) place(e.clientX - drag.dx, e.clientY - drag.dy); });
+    window.addEventListener('pointerup', function () { if (!drag) return; drag = null; c.style.opacity = '.4'; if (moved) { try { localStorage.setItem(XP, JSON.stringify({ x: parseInt(c.style.left) || 0, y: parseInt(c.style.top) || 0 })); } catch (e) {} } });
+    b.onclick = function () { if (moved) { moved = false; return; } var a = auth(); if (!a) { toast('要先到「對戰吧」用自己的帳號登入，才能存檔<br><small><a href="' + (EXT.home || '../index.html') + '" style="color:#ffd27a">前往登入</a></small>', 4600); return; } syncNow(b); };
     var a = auth(); if (!a) return;
     pull(a).then(function (ch) {
       if (unpackExt() && !sessionStorage.getItem('shx-x-' + EXT.id)) { sessionStorage.setItem('shx-x-' + EXT.id, '1'); location.reload(); return; }

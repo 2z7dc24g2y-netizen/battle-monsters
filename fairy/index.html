@@ -295,7 +295,7 @@ var STU=(function(){
   const host=location.hostname;
   if(!(host==='localhost'||/github\.io$/.test(host)))return {on:false};
   window.SCI_PAGE='hatch';
-  ['config.js?v=2','fbstub.js?v=22','sync.js?v=2026121502','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
+  ['config.js?v=2','fbstub.js?v=22','sync.js?v=2026121503','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
   let a=null;try{a=JSON.parse(localStorage.getItem('sciHatch.auth')||'null');}catch(e){}
   if(!a||!a.code||!a.seat||!a.pin)return {on:false};
   const who=a.code+'-'+a.seat;
