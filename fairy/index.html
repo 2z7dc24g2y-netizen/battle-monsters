@@ -265,7 +265,7 @@ button,b,h3,h4,th{font-weight:800}
 </div></div>
 <div id="eWorld"><canvas id="eWcv"></canvas>
   <div id="ePad" aria-label="方向鍵"><button data-d="-1,0" class="pu"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(-45 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="0,-1" class="pr"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(45 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="1,0" class="pd"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(135 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="0,1" class="pl"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(-135 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button></div>
-  <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="font-size:14px;font-weight:bold">存檔</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
+  <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="display:none">存檔</button><button id="bWBr" aria-label="大亂鬥" style="font-size:14px;font-weight:bold">大亂鬥</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
   <div id="eTalk"><img id="eFace" alt=""><b id="eWho"></b><div id="eSaid"></div><div id="eChoice"></div></div>
 </div>
 <div id="eStory"><div class="box">
@@ -1281,7 +1281,7 @@ const twist=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const wrap=d=>Math.atan2(Math.sin(d),Math.cos(d));
 function endPinch(){if(pinch&&pinch.rot)angT=Math.round(ang/(Math.PI/2))*(Math.PI/2);pinch=null;}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const clampZoom=z=>Math.max(0.8,Math.min(4,z));
+const clampZoom=z=>Math.max(0.8,Math.min(LV.brawl?14:4,z));
 // 以屏幕上 (sx,sy) 為中心縮放，該點下的格子保持不動
 let zoomed=false;
 function zoomAt(sx,sy,nz){
@@ -1548,9 +1548,9 @@ function drawCell(x,y,atk){
    if(ground(tt||'grass',x,y,c(x,y),c(x+1,y),c(x,y+1))){
      const wash=!tt?`rgba(255,255,255,${(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
      if(wash){tilePath(x,y);ctx.fillStyle=wash;ctx.fill();}}}
-  if(chests.has(k)){const q=Math.sin(performance.now()/260)*HW*.04;ctx.save();ctx.fillStyle='rgba(255,210,74,.22)';tilePath(x,y);ctx.fill();ctx.restore();if(!prop('chest',cX(x,y),cY(x,y)+HH*.85+q,HW*1.25)){ctx.fillStyle='#b8862b';ctx.fillRect(cX(x,y)-HW*.3,cY(x,y)-HW*.2,HW*.6,HW*.4);}}
-  if(herbs.has(k)){const hx=cX(x,y),hy=cY(x,y)+HH*.25,q=HW*.34,pu=.5+.5*Math.sin(performance.now()/300);ctx.save();ctx.fillStyle=`rgba(80,230,120,${.18+.12*pu})`;tilePath(x,y);ctx.fill();ctx.fillStyle='#2f9e4f';[[-1,-.6],[1,-.6],[0,-1.1]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(hx+dx*q*.9,hy+dy*q,q*.5,q*.95,dx*.6,0,7);ctx.fill();});ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy-q*1.5,q*.32,0,7);ctx.fill();ctx.fillStyle='#ff6a8a';ctx.beginPath();ctx.arc(hx,hy-q*1.5,q*.16,0,7);ctx.fill();ctx.restore();}
-  if(traps.has(k)){
+  if(chests.has(k)&&!brFogged(x,y)){const q=Math.sin(performance.now()/260)*HW*.04;ctx.save();ctx.fillStyle='rgba(255,210,74,.22)';tilePath(x,y);ctx.fill();ctx.restore();if(!prop('chest',cX(x,y),cY(x,y)+HH*.85+q,HW*1.25)){ctx.fillStyle='#b8862b';ctx.fillRect(cX(x,y)-HW*.3,cY(x,y)-HW*.2,HW*.6,HW*.4);}}
+  if(herbs.has(k)&&!brFogged(x,y)){const hx=cX(x,y),hy=cY(x,y)+HH*.25,q=HW*.34,pu=.5+.5*Math.sin(performance.now()/300);ctx.save();ctx.fillStyle=`rgba(80,230,120,${.18+.12*pu})`;tilePath(x,y);ctx.fill();ctx.fillStyle='#2f9e4f';[[-1,-.6],[1,-.6],[0,-1.1]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(hx+dx*q*.9,hy+dy*q,q*.5,q*.95,dx*.6,0,7);ctx.fill();});ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy-q*1.5,q*.32,0,7);ctx.fill();ctx.fillStyle='#ff6a8a';ctx.beginPath();ctx.arc(hx,hy-q*1.5,q*.16,0,7);ctx.fill();ctx.restore();}
+  if(traps.has(k)&&!(LV.brawl&&brFogged(x,y))){
     tilePath(x,y);ctx.fillStyle='rgba(240,60,50,.28)';ctx.fill();
     if(!prop('trap',cX(x,y),cY(x,y)+HH*.95,HW*1.6)){ctx.fillStyle='#b8303a';ctx.font=`bold ${Math.round(HW*.9)}px sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',cX(x,y),cY(x,y));}
@@ -1563,8 +1563,8 @@ function drawCell(x,y,atk){
   const icon=(t,sz,col)=>{ctx.fillStyle=col;ctx.font=`900 ${Math.round(HW*sz)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,cX(x,y),cY(x,y));};
   if(LV.exit&&LV.exit.includes(k)){tilePath(x,y);ctx.fillStyle=`rgba(40,200,90,${.45+.3*pulse})`;ctx.fill();if(LV.exitName==='衣櫃'&&prop('wardrobe',cX(x,y),cY(x,y)+HH*.7,HW*1.1)){}else icon(LV.exitName||'出口',.42,'#fff');}
   if(pages.has(k)&&!prop(LV.itemName==='磚塊'?'brick':LV.itemName==='麵粉袋'?'flour_bag':LV.itemName==='金蛋'?'gold_egg':LV.itemName==='漂流瓶'?'beach_bottle':'page',cX(x,y),cY(x,y)+HH*.65,HW*(LV.itemName==='金蛋'?.75:1.05+.1*pulse)))icon((LV.itemName==='磚塊'?'🧱':'📜'),.7+.08*pulse,'#4a3428');
-  if(LV.fog&&!units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-x)+Math.abs(p.y-y)<=LV.fog)){tilePath(x,y);ctx.fillStyle='rgba(20,14,48,.72)';ctx.fill();}
-  tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();
+  if(LV.fog&&!units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-x)+Math.abs(p.y-y)<=LV.fog)){if(LV.brawl)brFogDraw(x,y);else{tilePath(x,y);ctx.fillStyle='rgba(20,14,48,.72)';ctx.fill();}}
+  if(!(LV.brawl&&brFogged(x,y))){tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}
 }
 // 原創簡筆造型：以 figH 為單位，原點在腳底
 let solid=false;
@@ -2380,7 +2380,7 @@ function loop(now){
   const order=cellOrder(),items=order.map(([d,x,y])=>[d,()=>cell(x,y)]);
   // 角色排在緊鄰前方的格子之後畫；若前方格子比較高，再蓋回去
   const over2=(d,x,y,draw)=>items.push([d+1.15,()=>{draw();for(const [d2,i,j] of order)if(d2>d+.2&&d2<d+1.6&&Math.abs(i-x)+Math.abs(j-y)<=2&&lvl(i,j)>lvl(x,y)){cell(i,j);if(obs.has(key(i,j)))drawPillar(i,j);}}]);
-  for(const k of obs){const [x,y]=k.split(',').map(Number);over2(depth(x,y),x,y,()=>drawPillar(x,y));}
+  for(const k of obs){const [x,y]=k.split(',').map(Number);if(LV.brawl&&brFogged(x,y))continue;over2(depth(x,y),x,y,()=>drawPillar(x,y));}
   for(const u of units)if((u.alive||u.dieAt>now)&&visible(u))over2(depth(u.dx,u.dy),Math.round(u.dx),Math.round(u.dy),()=>drawUnit(u,now));
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
   if(fx.some(f=>f.type==='impact'&&now>=f.t-190&&now<f.t+300)){ctx.fillStyle='rgba(30,0,40,.28)';ctx.fillRect(-30,-30,W+60,H+60);}
@@ -2403,7 +2403,7 @@ function resize(){
   cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);
   cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
   baseHW=Math.max(7,Math.floor(Math.min(innerWidth/(COLS+ROWS+2),(innerHeight-160)/((COLS+ROWS)/2))));
-  if(!zoomed)zoom=clampZoom(Math.max(40,Math.min(innerWidth*.15,innerHeight*.11,92))/baseHW);
+  if(!zoomed)zoom=clampZoom(Math.max(40,Math.min(innerWidth*.15,innerHeight*.11,92))*(LV.brawl?.85:1)/baseHW);
   HW=baseHW*zoom;
   HH=HW*TILT;ORX=SPAN*HW;
   camTX=clampX(camTX);camTY=clampY(camTY);camX=clampX(camX);camY=clampY(camY);
@@ -2415,7 +2415,7 @@ function clampY(v){return bound(v,corners(wy),innerHeight-botPad(),105,16);}
 function init(){
   game++;endDeploy();
   LV=LEVELS[lv];wave=0;acts=0;pages=new Set(LV.pages||[]);
-  COLS=LV.cols||8;ROWS=LV.rows||10;SPAN=Math.hypot(COLS,ROWS)/Math.SQRT2;resize();
+  if(LV.brawl)zoomed=false;COLS=LV.cols||8;ROWS=LV.rows||10;SPAN=Math.hypot(COLS,ROWS)/Math.SQRT2;resize();
   obs.clear();(LV.obs||[]).forEach(k=>obs.add(k));traps.clear();(LV.traps||[]).forEach(k=>traps.add(k));
   terr.clear();for(const [t,x0,y0,x1,y1] of LV.z)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)terr.set(key(x,y),t);
   units=[];over=false;
@@ -5147,7 +5147,7 @@ function saveBackupUI(){
     b.querySelector('#svLoad').onclick=()=>restore(b.querySelector('#svIn').value);
 });
 }
-$('bWSave').onclick=saveBackupUI;
+$('bWSave').onclick=saveBackupUI;$('bWBr').onclick=()=>brHub();
 $('bWMute').onclick=()=>{$('bMute').click();$('bWMute').textContent=muted?'🔇':'🔊';};
 
 
@@ -5283,7 +5283,7 @@ const HB=[
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
-  ${cloudCard()}<div class="card"><div><b>大亂鬥（練習賽）</b><br><small>大地圖 3 對 3，戰鬥和平常一樣。只計勝負。</small></div><button id="hbBr">開始</button></div>${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${CLOUD.ok?``:`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
+  ${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${CLOUD.ok?``:`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
   <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
   <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
 if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
@@ -5305,7 +5305,7 @@ function drawHb(){
   body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const L={};party().forEach(p=>{if(save.equip[p.k])L[p.k]=save.equip[p.k];});save.loads[b.dataset.sv]=L;store();SFX.ok();drawHb();});
   body.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{const L=save.loads[b.dataset.ld];if(!L)return;party().forEach(p=>delete save.equip[p.k]);for(const k in L)if(save.gear[L[k]])equipSet(k,L[k]);store();SFX.step();drawHb();});
   body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const i=+b.dataset.df;if(!diffOK(i))return;save.diff=i;store();SFX.step();drawHb();});
-  if($('hbSv'))$('hbSv').onclick=saveBackupUI;cloudBind();if($('hbBr'))$('hbBr').onclick=()=>{$('eHb').style.display='none';brOpen();};if($('hbFin'))$('hbFin').onclick=()=>{$('eHb').style.display='none';playFinale();};
+  if($('hbSv'))$('hbSv').onclick=saveBackupUI;cloudBind();if($('hbFin'))$('hbFin').onclick=()=>{$('eHb').style.display='none';playFinale();};
   if($('hbNew')){let t=null;$('hbNew').onclick=function(){
     if(!t){this.textContent='再按一次，確定清空';this.style.background='#d33';this.style.color='#fff';t=setTimeout(()=>{t=null;if($('hbNew')){$('hbNew').textContent='開新遊戲';$('hbNew').style.background='';$('hbNew').style.color='';}},5000);return;}
     if(STU.on){clearTimeout(t);t=null;this.textContent='開新遊戲';this.style.background='';this.style.color='';alert('學生帳號的進度存在雲端，不能自己重來。想重玩請找老師。');return;}
@@ -5387,6 +5387,18 @@ function brSetup(){
     u.bh=true;u.bl=1+(o.diff|0);
   });
   units.forEach(u=>{if(!u.neu)brGear(u,brRoll(false));});
+}
+const brFogged=(x,y)=>LV.fog&&!units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-x)+Math.abs(p.y-y)<=LV.fog);
+let brCloud=null;
+function brFogDraw(x,y){
+  if(!brCloud){const c=document.createElement('canvas');c.width=192;c.height=112;const g=c.getContext('2d');
+    [[60,62,46],[100,48,50],[134,64,42],[86,76,40],[118,82,34],[52,84,30]].forEach(([cx,cy,r])=>{const gr=g.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(214,224,242,.85)');gr.addColorStop(.6,'rgba(170,184,214,.45)');gr.addColorStop(1,'rgba(150,166,200,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();});brCloud=c;}
+  tilePath(x,y);ctx.fillStyle='rgba(12,18,40,.95)';ctx.fill();
+  const t=performance.now(),cx=cX(x,y),cy=cY(x,y),w=HW*2.5,h=w*.58,ph=(x*1.7+y*2.3);
+  ctx.save();ctx.globalAlpha=.62;
+  ctx.drawImage(brCloud,cx-w/2+Math.sin(t/2600+ph)*HW*.3,cy-h/2+Math.cos(t/3100+ph)*HW*.12,w,h);
+  ctx.globalAlpha=.45;ctx.drawImage(brCloud,cx-w*.45+Math.cos(t/3400+ph*1.3)*HW*.35,cy-h*.35+Math.sin(t/2900+ph)*HW*.1,w*.9,h*.9);
+  ctx.restore();
 }
 function brStep(u){
   const k=key(u.x,u.y);
@@ -5477,7 +5489,22 @@ function brOpen(){
     G.className='go';
   };draw();
   G.onclick=()=>{root.remove();brStart({hero:pick[0],diff});};
-  root.querySelector('#brX').onclick=()=>{root.remove();openHb();};
+  root.querySelector('#brX').onclick=()=>{root.remove();brHub();};
+}
+
+function brHub(){
+  const old=document.getElementById('eBrHub');if(old)old.remove();
+  const root=document.createElement('div');root.id='eBrHub';
+  root.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:94;background:radial-gradient(ellipse at 50% 15%,#3a5a8a,#101a2e 70%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:max(18px,env(safe-area-inset-top,0px)) 14px 24px;box-sizing:border-box;color:#fff';
+  const rec=save.brw||{w:0,l:0};
+  root.innerHTML=`<style>#eBrHub .m{border-radius:18px;padding:16px 16px 14px;margin-top:14px;background:#ffffff16;border:2px solid #ffffff30;cursor:pointer;-webkit-tap-highlight-color:transparent}#eBrHub .m b{font-size:20px;display:block}#eBrHub .m p{margin:6px 0 0;font-size:15px;opacity:.85;line-height:1.5}#eBrHub .m.go{background:linear-gradient(135deg,#ff9a3c,#e8572a);border-color:#ffd9a0;box-shadow:0 6px 0 #a63a18}#eBrHub .m.off{opacity:.55;cursor:default}#eBrHub .tag{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:10px;background:#0006;font-size:13px;vertical-align:middle}</style>
+  <div style="width:100%;max-width:430px"><div style="text-align:center;margin-top:6px"><div style="font-size:32px;font-weight:900;letter-spacing:4px;text-shadow:0 3px 0 #0006">大亂鬥</div><div style="opacity:.8;font-size:14px;margin-top:2px">累計勝 ${rec.w}　負 ${rec.l}</div></div>
+  <div class="m go" id="brM1"><b>3 對 3 練習賽</b><p>你操控一位英雄，隊友和對手都由電腦操控。大地圖、戰爭迷霧、寶箱、草藥和陷阱，只計勝負。</p></div>
+  <div class="m off"><b>3 對 3 真人分隊<span class="tag">未開放</span></b><p>同班同學分成兩隊對戰，人數不足時由電腦補位。之後開放。</p></div>
+  <div id="brBk" style="text-align:center;margin-top:22px;color:#cdd;font-size:17px;padding:12px;cursor:pointer">返回</div></div>`;
+  document.body.appendChild(root);
+  root.querySelector('#brM1').onclick=()=>{root.remove();brOpen();};
+  root.querySelector('#brBk').onclick=()=>root.remove();
 }
 
 function cloudCard(){
