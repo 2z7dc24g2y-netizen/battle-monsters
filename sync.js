@@ -121,18 +121,30 @@
       return changed;
     });
   }
-  var busy = false;
+  var busy = false, pushFail = false;
   function push(keep) {
     var a = auth(); if (!a || busy || ls(OK) !== who(a)) return Promise.resolve(null);
     var data = JSON.stringify(snap());
     if (data === ls(SK) || data === '{}') return Promise.resolve(null);
     busy = true;
     return call('isleSave', { code: a.code, seat: a.seat, pin: a.pin, data: data }, keep && data.length < 60000).then(function (r) {
-      ls(SK, data); busy = false; keepServer(r); mirror();
+      ls(SK, data); busy = false; pushFail = false; keepServer(r); mirror();
       if (r && (r.xp > 0 || r.hatch > 0)) gain(r);
       if (r && r.mission && r.mission.finished) misDone(r.mission);
       return r;
-    }, function (e) { busy = false; return null; });
+    }, function (e) { busy = false; pushFail = true; return null; });
+  }
+  /* 「同步」按鈕：先把這台的進度存上雲端，再把別台的新進度拉下來，換裝置前按一下 */
+  function syncNow(btn) {
+    var a = auth(); if (!a || btn.disabled) return;
+    btn.disabled = true; btn.textContent = '同步中…'; pushFail = false;
+    Promise.resolve(push()).then(function () { return pull(a); }).then(function (ch) {
+      if (pushFail) throw new Error('push');
+      btn.textContent = '✓ 已同步';
+      toast(ch ? '已同步！有別台裝置的新進度，頁面會重新整理' : '已同步：這台和雲端的進度一樣新', 2600);
+      if (ch) setTimeout(function () { location.reload(); }, 1400);
+    }).catch(function () { btn.textContent = '同步失敗'; toast('同步失敗，請確認網路，再按一次「同步」', 3600); })
+      .then(function () { setTimeout(function () { btn.disabled = false; btn.textContent = '同步'; }, 2600); });
   }
 
   /* ---------- 小提示 ---------- */
@@ -171,8 +183,9 @@
     style(); var a = auth(); if (!a) return;
     var c = document.getElementById('shx-chip') || document.createElement('div');
     c.className = 'shx shx-chip'; c.id = 'shx-chip';
-    c.innerHTML = '<span class="nm"><b>' + esc(a.seat) + ' 號</b>' + (a.name ? ' ' + esc(a.name) : '') + '</span><a href="index.html" class="h">回我的理化獸</a>';
+    c.innerHTML = '<span class="nm"><b>' + esc(a.seat) + ' 號</b>' + (a.name ? ' ' + esc(a.name) : '') + '</span><button type="button" class="o" id="shx-sync" title="把這台的進度存上雲端、拿回別台的新進度">同步</button><a href="index.html" class="h">回我的理化獸</a>';
     document.body.appendChild(c);
+    var sb = document.getElementById('shx-sync'); if (sb) sb.onclick = function () { syncNow(sb); };
   }
 
   /* ---------- 課堂任務限制 ----------
@@ -282,7 +295,14 @@
         if (changed && !sessionStorage.getItem('shx-r')) { sessionStorage.setItem('shx-r', '1'); location.reload(); return; }
         sessionStorage.removeItem('shx-r'); push();
       }).catch(function (e) { if (/PIN|班級|沒有/.test(e.message)) { ls(AK, null); location.replace('index.html'); } });
-    } else push();
+    } else { push(); miniSync(); }
+  }
+  /* 島上頁面：左下角一顆小小的「同步」按鈕 */
+  function miniSync() {
+    if (page === 'battle' || document.getElementById('shx-mini') || document.getElementById('shx-chip')) return;
+    style(); var c = document.createElement('div'); c.className = 'shx shx-chip hb'; c.id = 'shx-mini';
+    c.innerHTML = '<button type="button" class="o" title="把這台的進度存上雲端、拿回別台的新進度">同步</button>';
+    document.body.appendChild(c); var b = c.firstChild; b.onclick = function () { syncNow(b); };
   }
   /* 課堂監控：每分鐘回報在哪一座島、哪個單元，有沒有在操作（老師看板亮綠、黃、灰燈） */
   var lastAct = Date.now();
