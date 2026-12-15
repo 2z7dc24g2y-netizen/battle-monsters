@@ -265,7 +265,7 @@ button,b,h3,h4,th{font-weight:800}
 </div></div>
 <div id="eWorld"><canvas id="eWcv"></canvas>
   <div id="ePad" aria-label="方向鍵"><button data-d="-1,0" class="pu"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(-45 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="0,-1" class="pr"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(45 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="1,0" class="pd"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(135 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="0,1" class="pl"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(-135 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button></div>
-  <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="display:none">存檔</button><button id="bWBr" aria-label="大亂鬥" style="font-size:14px;font-weight:bold">大亂鬥</button><button id="bWHome" aria-label="回對戰吧" style="font-size:14px;font-weight:bold;display:none">理化獸</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
+  <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="display:none">存檔</button><button id="bWBr" aria-label="大亂鬥" style="display:none">大亂鬥</button><button id="bWHome" aria-label="回對戰吧" style="font-size:14px;font-weight:bold;display:none">理化獸</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
   <div id="eTalk"><img id="eFace" alt=""><b id="eWho"></b><div id="eSaid"></div><div id="eChoice"></div></div>
 </div>
 <div id="eStory"><div class="box">
@@ -4728,7 +4728,7 @@ function hud(){
   if(mz){const S=mst(),got=Object.keys(S.got).filter(k=>k[0]==='c').length;
     $('eWStat').innerHTML=`<b>${mz.name}</b> 寶箱 ${got}/${mazeObjs().filter(o=>o.kind==='mchest').length}${S.key&&!S.open?' 🔑':''}${S.got.X?' ★':''}<br>`+
       LEVELS[mz.party].h.map(([t,x,y,g])=>`${(g?GUEST[g]:ELEM[t]).short}${Math.round(100*Math.max(.3,S.hp[g||t]??1))}%`).join(' ');return;}
-  $('eWStat').innerHTML=`<b>Lv.${save.level}</b> 經驗 ${save.level<MAXLV?save.xp+'/'+need(save.level):'滿'} <span style="white-space:nowrap">💰${save.gold}</span> <span style="white-space:nowrap">${it.replace(/ /g,'')}</span><br>🎯 ${next<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(next)&&save.stars[next-1]>0?`走出「${MAZES.find(m=>m.gate===next).name}」`:`第 ${lvName(next)} 關「${LEVELS[next].name}」`}`+(hurt?`<br>🩹 ${hurt}（回家或住旅館可補滿）`:'');
+  $('eWStat').innerHTML=`🎯 ${next<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(next)&&save.stars[next-1]>0?`走出「${MAZES.find(m=>m.gate===next).name}」`:`第 ${lvName(next)} 關「${LEVELS[next].name}」`}`+(hurt?`<br>🩹 ${hurt}（回家或住旅館可補滿）`:'');
 }
 function interact(o){
   if(o.kind==='maze'&&!mazeShown(MAZES[o.i])&&!save.maze[MAZES[o.i].id])return say([['系統','入口的石門緊閉著，似乎還沒到時候。繼續冒險，路就會打開。']]);
@@ -5631,7 +5631,12 @@ function brHub(){
 }
 
 function brHome(){return /github\.io$/.test(location.hostname)||location.hostname==='localhost';}
-if(/[?&]brawl=1/.test(location.search)){let n=0;const iv=setInterval(()=>{n++;const b=document.getElementById('bWBr');if(b&&b.offsetParent&&!document.getElementById('eBrHub')){clearInterval(iv);b.click();}else if(n>120)clearInterval(iv);},500);}
+if(/[?&]brawl=1/.test(location.search)){let n=0;const iv=setInterval(()=>{n++;const b=document.getElementById('bBook');if(b&&b.offsetParent&&!document.getElementById('eBrHub')){clearInterval(iv);brHub();}else if(n>120)clearInterval(iv);},500);}
+
+function brHbGo(){const h=document.getElementById('eHb');if(h)h.style.display='none';brHub();}
+const HB_BR=()=>{const rec=save.brw||{w:0,l:0},n=BR_KEYS.filter(brOk).length;
+  return`<h4>大亂鬥</h4><div class="card"><div><b>大地圖團體戰</b><br><small>累計勝 ${rec.w}　負 ${rec.l}　已解鎖角色 ${n} / ${BR_KEYS.length}</small><br><small>3 對 3、5 對 5，隊友與對手由電腦操控；也可以和同班同學真人分隊（勝 理化獸經驗 +30、敗 +5）。在故事模式通關各島就能解鎖新角色。</small></div><button onclick="brHbGo()">進入</button></div>`;};
+if(typeof HBT!=='undefined'&&HBT.indexOf('大亂鬥')<0){const k=HBT.indexOf('設定');if(k>=0){HBT.splice(k,0,'大亂鬥');HB.splice(k,0,HB_BR);}else{HBT.push('大亂鬥');HB.push(HB_BR);}}
 
 // ===== 大亂鬥・真人分隊（同班連線）=====
 // 開房的人（房主）跑戰鬥、決定結果；其他同學的手機只送出自己的行動，並照房主傳來的戰況播放。
