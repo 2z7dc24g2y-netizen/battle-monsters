@@ -36,6 +36,7 @@
     { id: 'wuxia2', grp: '更多遊戲', ico: '📜', name: '紙上武林・秘笈傳奇', desc: '武俠冒險・答題學秘笈', url: 'wuxia/index.html', def: 0 },
     { id: 'baseball', grp: '更多遊戲', ico: '⚾', name: '投手模擬訓練', desc: '揮棒打投手・熱血之路・物理小考', url: 'baseball/index.html', def: 0 },
     { id: 'ironlab', grp: '更多遊戲', ico: '🏋️', name: 'Iron Lab 健身紀錄', desc: '記錄重訓與運動・紀錄跟著帳號同步', url: 'ironlab/index.html', def: 0 },
+    { id: 'fairy', grp: '更多遊戲', ico: '🧚', img: 'stand/logo-fairy.webp', name: '童話勇者大戰無知獸', desc: '童話勇者闖五座島・答題打無知獸（12/18 早上 6:00 起開放）', url: 'fairy/index.html', def: 1, from: '2026-12-18T06:00:00+08:00' },
     { id: 'hub', grp: '更多遊戲', ico: '🎮', name: '辛巴王遊戲大廳', desc: '所有作品的入口', url: 'hub/index.html', def: 0 }
   ];
   var GROUPS = ['練功', '對戰', '單機挑戰', '更多遊戲'];
@@ -43,6 +44,7 @@
   P.get = function (id) { for (var i = 0; i < REG.length; i++) if (REG[i].id === id) return REG[i]; return null; };
   P.on = function (id, st) {
     var r = P.get(id); if (!r) return true;
+    if (r.from && Date.now() < Date.parse(r.from)) return false;   // 還沒到上線時間
     var v = (st || P.state)[id];
     return v == null ? !!r.def : !!Number(v);
   };
@@ -63,12 +65,13 @@
       ar.classList.toggle('pn-off', !any);   // 對戰區一個都沒開時，整張卡片收起來
     }
   };
+  (function () { var r = P.get('fairy'), ms = r && r.from ? Date.parse(r.from) - Date.now() : 0; if (ms > 0 && ms < 2e9) setTimeout(function () { P.force = true; P.apply(); }, ms + 500); })();
   P.more = function () {
     var box = document.getElementById('lab-more'); if (!box) return;
     var list = REG.filter(function (r) { return r.url && P.on(r.id); });
     box.hidden = !list.length; if (!list.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<h2 style="margin:0">更多遊戲</h2><p class="small muted" style="margin:0">老師開放的遊戲，玩了不計經驗。</p><div class="pn-grid">' +
-      list.map(function (r) { return '<a class="pn-game" href="' + r.url + '"><span class="pn-ico">' + r.ico + '</span><b>' + r.name + '</b><span class="small muted">' + r.desc + '</span></a>'; }).join('') + '</div>';
+      list.map(function (r) { return '<a class="pn-game" href="' + r.url + '"><span class="pn-ico">' + (r.img ? '<img src="' + r.img + '" alt="" style="width:40px;height:40px;object-fit:contain">' : r.ico) + '</span><b>' + r.name + '</b><span class="small muted">' + r.desc + '</span></a>'; }).join('') + '</div>';
   };
   /* 學生端：每 3 秒從班級資料讀一次最新開關（老師一按就會更新） */
   P.start = function () {

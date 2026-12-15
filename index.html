@@ -937,6 +937,9 @@ html,body{overflow-x:hidden}
     <div class="entry">
       <button id="go-wuxia"><span class="ic" style="background:#f3e9d6;overflow:hidden"><img src="stand/logo-wuxia.webp" alt="" style="width:100%;height:100%;object-fit:cover"></span><span><h2>紙上武林・秘笈傳奇</h2><p>武俠冒險！邊闖蕩江湖邊答題，收集秘笈、學成絕世武功</p></span></button>
     </div>
+    <div class="entry" id="en-fairy" style="display:none">
+      <button id="go-fairy"><span class="ic" style="background:#f6e7d2;overflow:hidden"><img src="stand/logo-fairy.webp" alt="" style="width:100%;height:100%;object-fit:contain;padding:2px"></span><span><h2>童話勇者大戰無知獸</h2><p>童話勇者闖五座島，邊答題邊打倒無知獸，收集《知識之書》</p></span></button>
+    </div>
     <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="dex-open">完整怪獸圖鑑</button><button class="btn ghost" id="diary-open">開發者日記</button></div>
     <div class="footer">對戰吧！理化獸 · 作者 辛巴王</div>
   </section>
@@ -2405,6 +2408,8 @@ $('#go-gs').onclick = function () { location.href = 'goshoot/'; };
 $('#go-bb').onclick = function () { location.href = 'baseball/'; };
 $('#go-chroma').onclick = function () { location.href = 'chroma-symphony/'; };
 $('#go-wuxia').onclick = function () { location.href = 'wuxia/'; };
+$('#go-fairy').onclick = function () { location.href = 'fairy/'; };
+(function () { var T = Date.parse('2026-12-18T06:00:00+08:00'), el = document.getElementById('en-fairy'); function sh() { if (Date.now() >= T) { el.style.display = ''; return true; } } if (!sh()) { var iv = setInterval(function () { if (sh()) clearInterval(iv); }, 20000); } })();
 $('#go-student').onclick = function () {
   if (S.auth) { openLab(); return; }
   $('#s-code').value = store('code') || ''; $('#s-seat').value = store('seat') || '';
