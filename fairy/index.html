@@ -3764,7 +3764,7 @@ const NMS=[
  {id:'dice',x:56,y:34,n:'骰子打香腸',pic:'nm_s_dice',who:'骰子攤老闆',g:1},
  {id:'sausage',x:59,y:37,n:'烤香腸',pic:'nm_s_sausage',who:'香腸老闆',food:'sausage'},
  {id:'chicken',x:43,y:37,n:'雞排',pic:'nm_s_chicken',who:'雞排老闆',food:'chicken',flip:1},
- {id:'steak',x:45,y:37,n:'夜市牛排',pic:'nm_s_steak',who:'牛排老闆',per:'nm_p_steak',food:'steak',ps:2.5},
+ {id:'steak',x:45,y:37,n:'夜市牛排',pic:'nm_s_steak',who:'牛排老闆',per:'nm_p_steak',food:'steak',ps:1.45},
  {id:'boba',x:57,y:37,n:'珍珠奶茶',pic:'nm_s_boba',who:'手搖飲店員',per:'nm_p_boba',food:'boba',pox:-.78},
  {id:'potato',x:41,y:37,n:'地瓜球',pic:'nm_s_potato',who:'地瓜球老闆',food:'potato'},
  {id:'stinky',x:58,y:34,n:'臭豆腐',pic:'nm_s_stinky',who:'臭豆腐老闆',food:'stinky'}];
@@ -3862,7 +3862,8 @@ const NM_GAME={
 function nmGameUse(s){
   const G=NM_GAME[s.id],nm=save.nm,first=!nm['v_'+s.id];
   const go=()=>{if(save.gold<G.cost){SFX.no();return say([[s.who,'錢不夠喔，玩一次要 '+G.cost+' 金幣。']]);}save.gold-=G.cost;store();hud();G.fn()(s);};
-  const menu=()=>say([[s.who,G.ask]],[[`玩一次（${G.cost} 金幣）`,go],['先逛逛']]);
+  const menu0=()=>say([[s.who,G.ask]],[[`玩一次（${G.cost} 金幣）`,go],['先逛逛']]);
+  const menu=s.id==='dice'?()=>say([[s.who,'打香腸……年齡限制喔，你滿 18 歲了嗎？']],[['滿 18 歲了',menu0],['還沒',()=>say([[s.who,'那先去旁邊喝杯汽水，長大再來。']])]]):menu0;
   if(!first)return menu();
   nm['v_'+s.id]=1;store();
   say(G.intro.map(l=>l.slice()),[['玩玩看',menu],['先逛逛']]);
