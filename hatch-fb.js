@@ -1829,6 +1829,7 @@ var FBX = (function () {
 })();
 window.fbCall = FBX.call;
 window.fbRoom = FBX.room;
+window.FBX = window.FBX || { dbT: FBX.dbT, dbS: FBX.dbS };
 /* 開發者日記：diary/{id} = { title, body, tag(dev|admin|sys), pin(重要公告), img(壓縮後的圖片), at, by }。所有人可讀，只有網管可寫 */
 window.fbDiary = {
   list: function () { return FBX.dbS.ref('diary').once('value').then(function (s) { var v = s.val() || {}; return Object.keys(v).map(function (k) { var o = v[k]; o.id = k; return o; }); }); },
