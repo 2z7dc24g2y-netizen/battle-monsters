@@ -41,7 +41,23 @@
 
   /* ---------- 本機存檔 ---------- */
   function keys() { var o = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sciIsles.') === 0 && !SKIP.test(k)) o.push(k); } } catch (e) {} return o.sort(); }
-  function snap() { var d = {}; keys().forEach(function (k) { var v = ls(k); if (v != null) d[k] = v; }); return d; }
+  /* 外連小遊戲（色塊對決、AR 投手…）：把它們自己的存檔鍵打包成 sciIsles.x.<id>，跟著帳號一起存雲端 */
+  var EXT = window.SCI_EXT && window.SCI_EXT.id ? window.SCI_EXT : null, XK = EXT ? 'sciIsles.x.' + EXT.id : '';
+  function packExt() {
+    if (!EXT) return;
+    var cur = {}, any = false; EXT.keys.forEach(function (k) { var v = ls(k); if (v != null) { cur[k] = v; any = true; } });
+    var old = J(ls(XK)), oldV = old.v || {};
+    if (!any && !old.t) return;
+    if (JSON.stringify(cur) === JSON.stringify(oldV)) return;
+    ls(XK, JSON.stringify({ t: Date.now(), v: cur }));
+  }
+  function unpackExt() {
+    if (!EXT) return false;
+    var b = J(ls(XK)), v = b.v, ch = false; if (!v) return false;
+    EXT.keys.forEach(function (k) { var x = ls(k); if (v[k] != null && x !== v[k]) { ls(k, v[k]); ch = true; } else if (v[k] == null && x != null && b.t) { /* 雲端沒有這項：保留本機 */ } });
+    return ch;
+  }
+  function snap() { packExt(); var d = {}; keys().forEach(function (k) { var v = ls(k); if (v != null) d[k] = v; }); return d; }
   function clearLocal() { keys().forEach(function (k) { ls(k, null); }); ls(SK, null); }
   function J(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
   function union(a, b) { var o = {}; [b, a].forEach(function (x) { if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { if (x[k] && (!o[k] || typeof x[k] === 'object')) o[k] = x[k]; }); }); return o; }
@@ -55,6 +71,7 @@
       if (b.lamp) a.lamp = b.lamp;
       return JSON.stringify(a);
     }
+    if (/^sciIsles\.x\./.test(k)) return (Number(J(srv).t) || 0) > (Number(J(loc).t) || 0) ? srv : loc;   /* 外連小遊戲：留時間比較新的一份 */
     if (k === 'sciIsles.avT') return String(Math.max(Number(loc) || 0, Number(srv) || 0));
     if (k === 'sciIsles.gearq') { var gl = J(loc), gr = J(srv), go = {}; Object.keys(gl).concat(Object.keys(gr)).forEach(function (x) { go[x] = Math.max(+gl[x] || 1, +gr[x] || 1); }); return JSON.stringify(go); }
     if (k === 'sciIsles.wuxia') {   /* 紙上武林：兩台都玩過，取進度比較多的一份 */
@@ -142,9 +159,10 @@
       if (pushFail) throw new Error('push');
       btn.textContent = '✓ 已同步';
       toast(ch ? '已同步！有別台裝置的新進度，頁面會重新整理' : '已同步：這台和雲端的進度一樣新', 2600);
+      var ux = unpackExt(); if (ux) ch = true;
       if (ch) setTimeout(function () { location.reload(); }, 1400);
     }).catch(function () { btn.textContent = '同步失敗'; toast('同步失敗，請確認網路，再按一次「同步」', 3600); })
-      .then(function () { setTimeout(function () { btn.disabled = false; btn.textContent = '同步'; }, 2600); });
+      .then(function () { setTimeout(function () { btn.disabled = false; btn.textContent = btn.getAttribute('data-l') || '同步'; }, 2600); });
   }
 
   /* ---------- 小提示 ---------- */
@@ -225,7 +243,7 @@
   function guard() {
     clearTimeout(guard.t); clearInterval(guard.k);
     var m = misGet(), L = pageIsle(location.pathname);
-    if (page === 'hatch' || inFrame || !auth() || !m) { drop('shx-lock'); drop('shx-ban'); return; }
+    if (page === 'hatch' || page === 'ext' || inFrame || !auth() || !m) { drop('shx-lock'); drop('shx-ban'); return; }
     if (!document.body) { document.addEventListener('DOMContentLoaded', guard, { once: true }); return; }
     gstyle();
     if (page === 'isle' && !okIsle(L, m)) {
@@ -251,7 +269,7 @@
   }
   /* 點到不能去的島：不跳過去，提示可以去哪裡 */
   document.addEventListener('click', function (e) {
-    if (page === 'hatch' || inFrame || !auth()) return;
+    if (page === 'hatch' || page === 'ext' || inFrame || !auth()) return;
     var m = misGet(); if (!m) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
     var L = pageIsle(a.getAttribute('href')); if (okIsle(L, m)) return;
@@ -283,6 +301,7 @@
 
   if ((!API && !LOCAL) || inFrame) return;
   function boot() {
+    if (page === 'ext') { bootExt(); return; }
     if (page === 'hatch') return;
     var a = auth();
     /* 沒登入就回對戰吧登入 */
@@ -296,6 +315,18 @@
         sessionStorage.removeItem('shx-r'); push();
       }).catch(function (e) { if (/PIN|班級|沒有/.test(e.message)) { ls(AK, null); location.replace('index.html'); } });
     } else { push(); miniSync(); }
+  }
+  /* 外連小遊戲：沒登入也能玩；有登入就先拿雲端的進度，再存回去；左下角「☁ 存檔」一鍵存 */
+  function bootExt() {
+    style(); var c = document.createElement('div'); c.className = 'shx shx-chip hb'; c.id = 'shx-mini';
+    c.innerHTML = '<button type="button" class="o" data-l="☁ 存檔" title="把這個遊戲的進度存到我的帳號">☁ 存檔</button>';
+    document.body.appendChild(c); var b = c.firstChild;
+    b.onclick = function () { var a = auth(); if (!a) { toast('要先到「對戰吧」用自己的帳號登入，才能存檔<br><small><a href="' + (EXT.home || '../index.html') + '" style="color:#ffd27a">前往登入</a></small>', 4600); return; } syncNow(b); };
+    var a = auth(); if (!a) return;
+    pull(a).then(function (ch) {
+      if (unpackExt() && !sessionStorage.getItem('shx-x-' + EXT.id)) { sessionStorage.setItem('shx-x-' + EXT.id, '1'); location.reload(); return; }
+      sessionStorage.removeItem('shx-x-' + EXT.id); push();
+    }).catch(function () {});
   }
   /* 島上頁面：左下角一顆小小的「同步」按鈕 */
   function miniSync() {

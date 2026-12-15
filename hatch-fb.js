@@ -942,6 +942,12 @@ API.isleSave = function (S, p) {
         var ilT = function (s) { try { return Number(JSON.parse(s).t) || 0; } catch (e) { return 0; } };
         if (typeof data['sciIsles.ironlab'] !== 'string' || ilT(pd['sciIsles.ironlab']) > ilT(data['sciIsles.ironlab'])) data['sciIsles.ironlab'] = pd['sciIsles.ironlab'];
       }
+      /* 外連小遊戲的存檔包：這次沒帶上來就保留雲端的；兩份都有時留時間比較新的 */
+      Object.keys(pd).forEach(function (k) {
+        if (k.indexOf('sciIsles.x.') !== 0 || typeof pd[k] !== 'string') return;
+        var xt = function (s) { try { return Number(JSON.parse(s).t) || 0; } catch (e) { return 0; } };
+        if (typeof data[k] !== 'string' || xt(pd[k]) > xt(data[k])) data[k] = pd[k];
+      });
       if (pd['sciIsles.avatar'] && (Number(pd['sciIsles.avT']) || 0) > (Number(data['sciIsles.avT']) || 0)) { data['sciIsles.avatar'] = pd['sciIsles.avatar']; data['sciIsles.avT'] = pd['sciIsles.avT']; }
       if (pd['sciIsles.gearq']) {
         var gl = JSON.parse(data['sciIsles.gearq'] || '{}') || {}, gr = JSON.parse(pd['sciIsles.gearq']) || {}, go = {};
