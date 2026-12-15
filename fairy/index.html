@@ -5409,7 +5409,7 @@ Object.assign(GUEST,{
   witch:{hero:'謠言海巫',short:'海巫',atk:24,hp:100,spd:9,move:3,rng:4,atkName:'謠言浪潮',ultName:'流言風暴'},
   giant:{hero:'糊塗巨人',short:'巨人',atk:17,hp:100,spd:6,move:3,rng:2,def:.9,atkName:'糊塗踏地',ultName:'迷糊大地震'},
   seaking:{hero:'海王',short:'海王',atk:30,hp:100,spd:7,move:3,rng:2,def:.85,atkName:'三叉戟貫穿',ultName:'怒海狂潮'}});
-if(typeof PICS!=='undefined'&&PICS.sea_king)PICS.seaking=PICS.sea_king;
+if(typeof PICS!=='undefined'&&PICS.sea_king){PICS.seaking=Object.assign({},PICS.sea_king,{h:1.85});}
 const BR_BIG={seaking:1,lightning:1,giant:1};
 // 角色解鎖：故事模式通關該島的最後一關（0 以下＝一開始就有）
 const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24};
