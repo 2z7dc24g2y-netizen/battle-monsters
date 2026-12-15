@@ -2433,22 +2433,22 @@ let WMAP=[
 '~~~T-..S-.TT.ffTAfA-S..-.T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~',
 '~~~T-T.f--..f--f..--...-T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~',
 '~~~T~~SfT-...--ff.-.fS~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~',
-'~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-s--~~~~~~~~~~~~~',
-'~~~~~~T......--f.....T~~T~~~~~~~~~~~~~~~~~~~~~~~--~------.T----~~~~~~~~~',
-'~~~TRTT..T...--f.ggg.TS-TT~~~~~~~~~~~~~~~~~~~~~~---SSSS--TTSST---~~~~~~~',
-'~~TT-..S.Tf------gggTTS-T~~~~~~~~~~~~~~~~~~~~~---TSTfTT----.TTfTS-~~~~~~',
-'~~~T-ff...f-.T.f..gg..T-S~~~~~~~~~~~~~~~~~~~s~-TT-.------.f----..--~~~~~',
-'~~TT-TT.Hff-.T.H...Hff.-TT~~~~~~~~~~~~~~~~~------------------------~~~~~',
-'~~TT--------------------TS~~~~~~~~~~~~~~~~~-------------------------~~~~',
-'~~~T-.Tf...-..--..-.TS.-TS~~~~~~~~~~~~~~~~~---------------------------~~',
+'~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-s--s~~~~~~~~~~~~',
+'~~~~~~T......--f.....T~~T~~~~~~~~~~~~~~~~~~~~~~s--s------.T----~~~~~~~~~',
+'~~~TRTT..T...--f.ggg.TS-TT~~~~~~~~~~~~~~~~~~~sss-..SSSS--TTSST---~~~~~~~',
+'~~TT-..S.Tf------gggTTS-T~~~~~~~~~~~~~~~~~~~~s-..TSTfTT----.TTfTS-~~~~~~',
+'~~~T-ff...f-.T.f..gg..T-S~~~~~~~~~~~~~~~~~~sssSTT..------.f----..--~~~~~',
+'~~TT-TT.Hff-.T.H...Hff.-TT~~~~~~~~~~~~~~~~~--SS--------------------~~~~~',
+'~~TT--------------------TS~~~~~~~~~~~~~~~~~-----------SS------------~~~~',
+'~~~T-.Tf...-..--..-.TS.-TS~~~~~~~~~~~~~~~~~R----------ff--------------~~',
 '~~~~-fffH.T-..--.H-ff.f-fS~~~~~~~~~~~~~~~~~~--------------------------~~',
-'~~ST-......--------fff.-.T~~~~~~~~~~~~~~~~~~------------------------~~~~',
-'~~~f-.TTfTT.fT--.ffTTf.-T~~~~~~~~~~~~~~~~~~~----------------------s~~~~~',
-'~~T.--TTTfT.TTTST.fTTf.-.S~~~~~~~~~~~~~~~~~~~-T.TT-------.----.TSTSs~~~~',
-'~~~TT--......STS.ff..---~~~~~~~~~~~~~~~~~~~~~--T--f.TTT---Tff.S----~~~~~',
-'~~~~~f----------------T~~~~~~~~~~~~~~~~~~~~~~~~s~-TTST.--TSTS---~~~~~~~~',
-'~~~~~~TTf~f.fTTTTT.TTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~sss--------~~-~~~~~~~~',
-'~~~~~~~~~~~T~~~~TTTSTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-~~-~~~~~~~~~~~',
+'~~ST-......--------fff.-.T~~~~~~~~~~~~~~~~~~---T--------------------ss~~',
+'~~~f-.TTfTT.fT--.ffTTf.-T~~~~~~~~~~~~~~~~~~~----------------------sss~~~',
+'~~T.--TTTfT.TTTST.fTTf.-.S~~~~~~~~~~~~~~~~~~~S--TT-------.----.TSTSss~~~',
+'~~~TT--......STS.ff..---~~~~~~~~~~~~~~~~~~~~~SS---f--TT---Tff.S----s~~~~',
+'~~~~~f----------------T~~~~~~~~~~~~~~~~~~~~~~SSss-TT-----TSTS---ssss~~~~',
+'~~~~~~TTf~f.fTTTTT.TTTT~~~~~~~~~~~~~~~~~~~~~~~~~sssss--------ssss~~~~~~~',
+'~~~~~~~~~~~T~~~~TTTSTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
 '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
 '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'];
 let WW=WMAP[0].length,WH=WMAP.length,WOX=5,WOY=5;
@@ -2465,7 +2465,7 @@ function islCur(){islInit();const i=islOf(P0.x,P0.y);if(i>=0)curIsl=i;if(curIsl<
 const islShow=(x,y)=>{const i=islOf(x,y);return i<0||i===curIsl||Math.max(Math.abs(x-P0.x),Math.abs(y-P0.y))<=6;};
 function wzMin(){const c=curIsl>=0?ISLn[curIsl]:400,tab=Math.min(innerWidth,innerHeight)>=600,fr=tab?.5:.33,base=Math.max(30,Math.min(60,Math.min(innerWidth,innerHeight)*.095));
   const hmin=Math.sqrt(innerWidth*innerHeight/(fr*1.12*c));return Math.max(.55,Math.min(1.6,hmin/base));}
-const BATTLE=[[11,32],[13,30],[2,26],[14,27],[7,21],[7,19],[10,11],[4,7],[12,9],[5,3],[10,2],[25,8],[30,11],[34,8],[30,5],[30,2],[46,8],[51,11],[55,8],[51,5],[51,2],[44,35],[57,35],[61,35],[51,40]];
+const BATTLE=[[11,32],[13,30],[2,26],[14,27],[7,21],[7,19],[10,11],[4,7],[12,9],[5,3],[10,2],[25,8],[30,11],[34,8],[30,5],[30,2],[46,8],[51,11],[55,8],[51,5],[51,2],[46,35],[57,35],[61,35],[51,40]];
 const NPCS=[
  {id:'mom',name:'媽媽',x:8,y:35,col:'#e07a5f'},
  {id:'smith',name:'鐵匠阿鐵',x:11,y:30,col:'#5a6b7a'},
@@ -2474,7 +2474,7 @@ const NPCS=[
  {id:'gym',name:'獵人',x:14,y:29,col:'#4f7a3a'}];
 // q 有 q 的寶箱要答對一題才打得開
 const CHESTS=[
- {x:2,y:37,gold:30},{x:12,y:38,item:'pie',q:1},{x:2,y:29,item:'eraser'},{x:15,y:32,gold:60,q:1},{x:6,y:27,item:'glass',q:1},{x:2,y:23,gold:80,q:1},{x:14,y:22,item:'pie'},{x:5,y:19,gold:120,q:1},{x:5,y:30,basket:1},{x:2,y:4,gold:100,q:1},{x:14,y:3,item:'pie'},{x:2,y:10,item:'glass',q:1},{x:14,y:11,gold:90},{x:25,y:3,gold:150,q:1},{x:33,y:10,item:'pie',q:1},{x:23,y:7,item:'glass'},{x:47,y:3,gold:180,q:1},{x:56,y:10,item:'pie',q:1},{x:44,y:7,item:'glass'},{x:39,y:36,gold:200},{x:63,y:36,item:'pie'},{x:52,y:39,item:'glass'},{x:38,y:35,gold:250},{x:18,y:18,gold:150,sur:1},{x:18,y:30,gold:120,sur:1},{x:18,y:5,ham:1,sur:1},{x:39,y:10,crop:{rose:2,chamo:2,mint:2},sur:1},{x:42,y:5,gold:300,sur:1},{x:61,y:18,gold:350,sur:1},{x:53,y:23,item:'pie',n:3,sur:1},{x:61,y:40,gold:400,sur:1},{x:38,y:33,item:'glass',n:3,sur:1}];
+ {x:2,y:37,gold:30},{x:12,y:38,item:'pie',q:1},{x:2,y:29,item:'eraser'},{x:15,y:32,gold:60,q:1},{x:6,y:27,item:'glass',q:1},{x:2,y:23,gold:80,q:1},{x:14,y:22,item:'pie'},{x:5,y:19,gold:120,q:1},{x:5,y:30,basket:1},{x:2,y:4,gold:100,q:1},{x:14,y:3,item:'pie'},{x:2,y:10,item:'glass',q:1},{x:14,y:11,gold:90},{x:25,y:3,gold:150,q:1},{x:33,y:10,item:'pie',q:1},{x:23,y:7,item:'glass'},{x:47,y:3,gold:180,q:1},{x:56,y:10,item:'pie',q:1},{x:44,y:7,item:'glass'},{x:39,y:36,gold:200},{x:64,y:37,item:'pie'},{x:52,y:39,item:'glass'},{x:38,y:32,gold:250},{x:18,y:18,gold:150,sur:1},{x:18,y:30,gold:120,sur:1},{x:18,y:5,ham:1,sur:1},{x:39,y:10,crop:{rose:2,chamo:2,mint:2},sur:1},{x:42,y:5,gold:300,sur:1},{x:61,y:18,gold:350,sur:1},{x:53,y:23,item:'pie',n:3,sur:1},{x:61,y:40,gold:400,sur:1},{x:40,y:30,item:'glass',n:3,sur:1}];
 const ITEM={pie:['🥧','蘋果派',30,'戰鬥中回復一位勇者一半體力'],eraser:['🧽','橡皮擦',25,'答題時刪掉兩個錯誤選項'],glass:['⏳','沙漏',20,'答題時間加 30 秒']};
 const TALK=[
  [['媽媽','走大路，別在路上耽擱，也別隨便相信陌生人。'],['小紅帽','我記住了！咦，小兵擋在村口……']],
@@ -3757,18 +3757,18 @@ function beachTint(W,H,now){
 // ===== v150：第五島夜市 =====
 const NMP=k=>{const p=PICS[k],i=p&&p.img;return i&&i.complete&&i.naturalWidth?i:null;};
 const NMS=[
- {id:'fish',x:40,y:34,n:'撈金魚',pic:'nm_s_fish',who:'撈金魚阿伯',per:'nm_p_fish',g:1,flip:1},
- {id:'dart',x:42,y:34,n:'射飛鏢',pic:'nm_s_dart',who:'射飛鏢老闆',g:1},
- {id:'marble',x:44,y:34,n:'打彈珠',pic:'nm_s_marble',who:'彈珠台阿姨',per:'nm_p_marble',g:1,flip:1},
+ {id:'fish',x:43,y:34,n:'撈金魚',pic:'nm_s_fish',who:'撈金魚阿伯',per:'nm_p_fish',g:1,flip:1},
+ {id:'dart',x:45,y:34,n:'射飛鏢',pic:'nm_s_dart',who:'射飛鏢老闆',g:1},
+ {id:'marble',x:47,y:34,n:'打彈珠',pic:'nm_s_marble',who:'彈珠台阿姨',per:'nm_p_marble',g:1,flip:1},
  {id:'ring',x:54,y:34,n:'套圈圈',pic:'nm_s_ring',who:'套圈圈老闆',g:1},
  {id:'dice',x:56,y:34,n:'骰子打香腸',pic:'nm_s_dice',who:'骰子攤老闆',g:1},
  {id:'sausage',x:59,y:37,n:'烤香腸',pic:'nm_s_sausage',who:'香腸老闆',food:'sausage'},
- {id:'chicken',x:43,y:37,n:'雞排',pic:'nm_s_chicken',who:'雞排老闆',food:'chicken',flip:1},
- {id:'steak',x:45,y:37,n:'夜市牛排',pic:'nm_s_steak',who:'牛排老闆',per:'nm_p_steak',food:'steak',ps:1.45},
+ {id:'chicken',x:45,y:37,n:'雞排',pic:'nm_s_chicken',who:'雞排老闆',food:'chicken',flip:1},
+ {id:'steak',x:47,y:37,n:'夜市牛排',pic:'nm_s_steak',who:'牛排老闆',per:'nm_p_steak',food:'steak',ps:1.45},
  {id:'boba',x:57,y:37,n:'珍珠奶茶',pic:'nm_s_boba',who:'手搖飲店員',per:'nm_p_boba',food:'boba',pox:-.78},
- {id:'potato',x:41,y:37,n:'地瓜球',pic:'nm_s_potato',who:'地瓜球老闆',food:'potato'},
+ {id:'potato',x:43,y:37,n:'地瓜球',pic:'nm_s_potato',who:'地瓜球老闆',food:'potato'},
  {id:'stinky',x:58,y:34,n:'臭豆腐',pic:'nm_s_stinky',who:'臭豆腐老闆',food:'stinky'}];
-const NM_TABLES=[[52,37],[62,36]];
+const NM_TABLES=[[55,37],[62,36]];
 const NM_FOOD={
  stinky:{n:'臭豆腐',p:35,eff:'heal',ic:'nm_i_stinky',
   intro:[['臭豆腐老闆','歡迎光臨！不用找，順著味道就能找到我。'],['小紅帽','這個味道……是從這裡擴散出去的嗎？'],['臭豆腐老闆','對，分子一直在亂動，我只是幫忙把它們送到你的鼻子。'],['傑克','聞起來臭，吃起來卻香，這是什麼魔法？'],['臭豆腐老闆','不是魔法，是發酵。微生物先替我加班了。']],
