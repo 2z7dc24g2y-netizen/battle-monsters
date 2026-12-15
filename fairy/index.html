@@ -3819,6 +3819,10 @@ function nmTint(W,H,now){
   ctx.save();ctx.fillStyle=`rgba(10,14,66,${.44*k})`;ctx.fillRect(0,0,W,H);
   ctx.globalCompositeOperation='lighter';
   for(const s of NMS){const [cx,cy]=wpos(s.x,s.y);if(cx<-250||cx>W+250||cy<-250||cy>H+250)continue;const r=W_h*2.3,gy=cy-W_h*1.4,gr=ctx.createRadialGradient(cx,gy,0,cx,gy,r);gr.addColorStop(0,`rgba(255,190,100,${.4*k})`);gr.addColorStop(1,'rgba(255,185,90,0)');ctx.fillStyle=gr;ctx.fillRect(cx-r,gy-r,r*2,r*2);}
+  {const L=NMP('nm_lantern'),h=W_h,v=W_h*.56;if(L){const w=8*h,hh=w*L.height/L.width,tw=.82+.18*Math.sin(now/420);
+    for(const x0 of [39.2,47.2,55.2]){const [ax,ay]=wpos(x0,35.5),sx=ax,sy=ay-h*3.3;if(sx>W+2*h||sx+w<-2*h)continue;
+      for(const u of [90,245,360,500,640,750,900]){const lx=u/1000*w,ly=(95/194-.5)*hh,px=sx+lx,py=sy+ly+lx*v/h,r=h*.95,gr=ctx.createRadialGradient(px,py,0,px,py,r);
+        gr.addColorStop(0,`rgba(255,60,40,${.34*k*(.88+.12*Math.sin(now/500+u))})`);gr.addColorStop(1,'rgba(255,60,40,0)');ctx.fillStyle=gr;ctx.fillRect(px-r,py-r,2*r,2*r);}}}}
   ctx.restore();
 }
 function nmUse(o){
@@ -5168,7 +5172,7 @@ const ISLES=[
  {n:'三隻小豬之島',x:52,y:118,done:()=>cleared(10),open:()=>isle2()},
  {n:'魔豆島',x:138,y:48,done:()=>cleared(15),open:()=>isle3()},
  {n:'小美人魚之島',x:238,y:96,done:()=>cleared(20),open:()=>isle4()},
- {n:'第五島',x:232,y:208,done:()=>false,open:()=>false}];
+ {n:'第五島',x:232,y:208,done:()=>false,open:()=>isle5()}];
 HB_ISLE=()=>{
   const C=[150,150],P=[...ISLES.map(i=>[i.x,i.y]),C];
   const bridge=(a,b)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#a9703f" stroke-width="5" stroke-dasharray="3 3" stroke-linecap="round"/>`+(PICS.isle_bridge?`<image href="${PICS.isle_bridge.src}" x="${mx-22}" y="${my-22}" width="44" height="44" transform="rotate(${Math.abs(ang)>90?ang-180:ang} ${mx} ${my})"/>`:'');};
