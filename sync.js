@@ -65,6 +65,10 @@
       if (window.IL_MERGE) { try { return window.IL_MERGE(loc, srv); } catch (e) {} }
       return (Number(J(srv).t) || 0) > (Number(J(loc).t) || 0) ? srv : loc;
     }
+    if (k === 'sciIsles.fairy') {   /* 童話勇者大戰無知獸：兩台都玩過，取進度比較多的一份 */
+      var fs = function (o) { return (o.level | 0) * 1e6 + (o.stars || []).reduce(function (x, y) { return x + (y | 0); }, 0) * 1e3 + (o.xp | 0); };
+      return fs(J(srv)) > fs(J(loc)) ? srv : loc;
+    }
     if (k === 'sciIsles.P.v1') return scoreP(J(srv)) > scoreP(J(loc)) ? srv : loc;
     if (k === 'sciIsles.cap.v1') {
       var L = J(loc), R = J(srv), base = Object.keys(R.a || {}).length > Object.keys(L.a || {}).length ? R : L;
