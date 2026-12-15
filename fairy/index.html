@@ -429,7 +429,7 @@ const ultName=u=>u.guest?GUEST[u.guest].ultName:ULTS[u.type].name;
 const st0=u=>u.guest?{...ELEM[u.type],...GUEST[u.guest],hp:Math.round(GUEST[u.guest].hp*boost()),atk:Math.round(GUEST[u.guest].atk*boost())}
   :u.kind?{...ELEM[u.type],...FOE[u.kind],...(isBoss(u)&&LV.bossHp?{hp:LV.bossHp}:{}),...(LV.tough&&!isBoss(u)?{hp:Math.round(FOE[u.kind].hp*LV.tough)}:{}),...(LV.soft?{atk:Math.round(FOE[u.kind].atk*LV.soft)}:{})}:{...ELEM[u.type],hp:Math.round(ELEM[u.type].hp*boost()*(LV.brave||1)),atk:Math.round(ELEM[u.type].atk*boost())+save.forge*2};
 function st(u){
-  const b=(LV.brawl&&!u.kind&&!u.guest)?brBase(u):st0(u),g=gearOf(u);
+  const b=(LV.brawl&&!u.kind)?brBase(u):st0(u),g=gearOf(u);
   if(g==='cloak'){b.hp=Math.round(b.hp*1.35);b.atk=Math.round(b.atk*1.25);b.move++;}
   else if(g==='hammer'){b.atk=Math.round(b.atk*1.45);b.rng++;}
   else if(g==='trident'){b.atk=Math.round(b.atk*1.4);b.hp=Math.round(b.hp*1.2);b.rng++;}
@@ -2420,7 +2420,7 @@ function init(){
   terr.clear();for(const [t,x0,y0,x1,y1] of LV.z)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)terr.set(key(x,y),t);
   units=[];over=false;
   LV.h.forEach(([t,x,y,g])=>units.push(mkUnit(t,'P',x,y,null,g)));
-  LV.e.forEach(([t,x,y,k])=>units.push(mkUnit(t,'E',x,y,k)));
+  LV.e.forEach(([t,x,y,k,g])=>units.push(mkUnit(t,'E',x,y,k,g)));
   herbs.clear();chests.clear();if(LV.brawl)brSetup();
   active=null;actState=null;sel=null;reachKeys=new Set();
   moved=false;undo=null;atkKeys=new Set();quizUnit=null;quiz=null;streak=0;fever=0;canAtk=true;deck=[];stats={right:0,total:0,best:0,start:performance.now(),wrong:new Map()};$('eEnd').style.display='none';$('eTip').style.display='none';pops=[];fx=[];busy=0;fxD=0;over=false;eQuiz.style.display='none';
@@ -5363,7 +5363,7 @@ async function cloudLogin(){
 }
 async function cloudOut(){try{await CLOUD.fb.au.signOut(CLOUD.fb.auth);}catch(e){}localStorage.removeItem('fairy.cloud.on');CLOUD.user=null;CLOUD.msg='已登出（本機存檔還在）';cloudRedraw();}
 // ===== 大亂鬥（單機版）：沿用原本戰鬥引擎，只換大地圖、雙方各 3 位英雄 =====
-var brA=null,brOpt={hero:'fire',diff:0};const herbs=new Set(),chests=new Set();
+var brA=null,brOpt={hero:'fire',diff:0,mates:['water','wood'],foes:['earth','lightning','hunter']};const herbs=new Set(),chests=new Set();
 const BR_MAXLV=8,BR_NEED=l=>40+22*l;
 function brHeroLv(u){return u.bl||1;}
 function brXp(u,n){
@@ -5375,7 +5375,19 @@ function brXp(u,n){
     popup(u.x,u.y,'升級 Lv.'+u.bl,'#7ff',true);try{SFX.ok();}catch(e){}
   }
 }
-function brBase(u){const e0=ELEM[u.type],L=(u.bl||1)-1,g=u.gr;return{...e0,hero:e0.hero+' Lv.'+(L+1)+(g?'・'+GEAR[g][1]:''),hp:Math.round(e0.hp*1.8*(1+.12*L)),atk:Math.round(e0.atk*(1+.1*L))};}
+const BR_ROST={
+  fire:{type:'fire',name:'小紅帽',hp:133,atk:32,rng:2,move:3,spd:8},
+  water:{type:'water',name:'小美人魚',hp:134,atk:26,rng:5,move:3,spd:10},
+  wood:{type:'wood',name:'傑克',hp:160,atk:22,rng:4,move:3,spd:9},
+  earth:{type:'earth',name:'磚屋小豬',hp:240,atk:21,rng:1,move:3,spd:6},
+  lightning:{type:'lightning',name:'長靴貓',hp:114,atk:28,rng:2,move:5,spd:12},
+  hunter:{type:'water',guest:'hunter',name:'獵人',hp:163,atk:23,rng:4,move:3,spd:9},
+  grandma:{type:'earth',guest:'grandma',name:'奶奶',hp:217,atk:20,rng:1,move:3,spd:8},
+  straw:{type:'wood',guest:'straw',name:'草屋小豬',hp:177,atk:25,rng:2,move:3,spd:9},
+  sticks:{type:'water',guest:'sticks',name:'木屋小豬',hp:179,atk:23,rng:3,move:3,spd:9}};
+const BR_KEYS=Object.keys(BR_ROST);
+function brBase(u){const k=u.guest||u.type,r=BR_ROST[k],L=(u.bl||1)-1,g=u.gr;
+  return{...ELEM[r.type],...(r.guest?GUEST[r.guest]:{}),hero:r.name+' Lv.'+(L+1)+(g?'・'+GEAR[g][1]:''),short:r.name.length>3?r.name.slice(0,3):r.name,hp:Math.round(r.hp*(1+.12*L)),atk:Math.round(r.atk*(1+.1*L)),rng:r.rng,move:r.move,spd:r.spd};}
 function brRoll(chest){const r=Math.random(),P=DROPS,pool=!chest?P.n:r<.03?P.e:r<.15?P.l:r<.5?P.r:P.n;return pool[Math.floor(Math.random()*pool.length)];}
 function brGear(u,g){const old=st(u).hp;u.gr=g;const nw=st(u).hp;u.hp=Math.min(nw,u.hp+Math.max(0,nw-old));}
 function brSetup(){
@@ -5449,49 +5461,67 @@ function brMap(){
   const z=[['grass',0,0,19,4],['grass',0,25,19,29],['soil',0,5,5,9],['soil',14,20,19,24],['water',1,11,6,14],['water',13,15,18,18],['rock',8,12,11,17],['mud',12,6,17,9],['mud',2,20,7,23],['grass',7,5,12,9],['grass',7,20,12,24]];
   return {cols:C,rows:R,obs:[...ob],traps:[...tr],herbs:[...hb],chests:[...ch],z};
 }
+function brTeams(hero){
+  const rest=shuffle(BR_KEYS.filter(k=>k!==hero)),mates=rest.slice(0,2),foes=rest.slice(2,5);
+  return {mates,foes};
+}
 function brBuild(o){
-  const mp=brMap(),all=['fire','water','wood','earth','lightning'];
-  const others=shuffle(all.filter(k=>k!==o.hero)),mine=[o.hero,others[0],others[1]],foe=shuffle(all.slice()).slice(0,3);
+  const mp=brMap(),mine=[o.hero,...o.mates],foe=o.foes;
+  const ent=(k,x,y,kind)=>{const r=BR_ROST[k];return [r.type,x,y,kind===undefined?(r.guest||null):kind,r.guest];};
   const px=[[9,27],[11,26],[8,26]],ex=[[10,2],[8,3],[12,3]];
-  const e=[];foe.forEach((t,i)=>e.push([t,ex[i][0],ex[i][1],null]));
+  const e=[];foe.forEach((k,i)=>{const r=BR_ROST[k];e.push([r.type,ex[i][0],ex[i][1],null,r.guest||null]);});
   [['fire',4,9],['water',15,9],['wood',3,15],['earth',16,14],['fire',6,19],['water',13,20],['wood',9,8],['earth',10,21]].forEach(p=>e.push([p[0],p[1],p[2],'minion']));
   e.push(['earth',9,14,'golem']);e.push(['earth',10,15,'golem']);
   return {name:'大亂鬥',goal:'brawl',cols:mp.cols,rows:mp.rows,obs:mp.obs,traps:mp.traps,herbs:mp.herbs,chests:mp.chests,z:mp.z,fog:5,brawl:true,bro:o,smart:o.diff>=1,soft:1,tough:1,
     tip:'你只操控一位英雄，另外兩位隊友由電腦操控。地圖有戰爭迷霧，看不到的敵人藏在暗處；停在草藥上回復體力，停在寶箱上換新裝備，小心紅色陷阱。每位英雄開場都有一件隨機裝備。',
-    h:mine.map((t,i)=>[t,px[i][0],px[i][1]]),e};
+    h:mine.map((k,i)=>{const r=BR_ROST[k];return [r.type,px[i][0],px[i][1],r.guest||null];}),e};
 }
 function brStart(o){
   brOpt=o;LEVELS[NCH]=brBuild(o);startLevel(NCH);
 }
+function brVs(o,done){
+  const root=document.createElement('div');root.id='eBrVs';
+  root.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;background:#070b16;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff';
+  const col=(keys,c,dir)=>`<div style="flex:1;display:flex;flex-direction:column;gap:12px;align-items:${dir>0?'flex-start':'flex-end'};padding:0 8px;z-index:2;min-width:0">${keys.map((k,i)=>`<div class="vc" style="animation:${dir>0?'brInL':'brInR'} .5s ${i*.12}s both;display:flex;align-items:center;gap:8px;flex-direction:${dir>0?'row':'row-reverse'}"><img src="${PICS[k]?PICS[k].src:''}" style="flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top;border:4px solid ${c};box-shadow:0 0 18px ${c}"><b style="font-size:16px;white-space:nowrap;text-shadow:0 2px 4px #000">${BR_ROST[k].name}</b></div>`).join('')}</div>`;
+  root.innerHTML=`<style>@keyframes brInL{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}@keyframes brInR{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}@keyframes brVs{0%{transform:scale(3);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}</style>
+   <div style="position:absolute;inset:0;background:linear-gradient(100deg,#1f4fa8 0%,#1f4fa8 49%,#fff 49.2%,#fff 50.8%,#b3202b 51%,#b3202b 100%);opacity:.55"></div>
+   ${col([o.hero,...o.mates],'#6bb5ff',1)}
+   <div style="z-index:3;font-size:64px;font-weight:900;font-style:italic;color:#ffd24a;text-shadow:0 4px 0 #8a3b00,0 0 28px #ff9a3c;animation:brVs .6s .5s both;letter-spacing:2px">VS</div>
+   ${col(o.foes,'#ff7b84',-1)}`;
+  document.body.appendChild(root);
+  try{SFX.ult();}catch(e){}
+  setTimeout(()=>{root.remove();done();},2100);
+}
 function brOpen(){
-  let pick=['fire'],diff=0;
-  const NM={fire:'小紅帽',water:'小美人魚',wood:'傑克',earth:'磚屋小豬',lightning:'長靴貓'};
+  let hero='fire',diff=0,teams=brTeams(hero);
   const old=document.getElementById('eBrMenu');if(old)old.remove();
   const root=document.createElement('div');root.id='eBrMenu';
-  root.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:radial-gradient(ellipse at 50% 20%,#3a5a8a,#101a2e 70%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:max(18px,env(safe-area-inset-top,0px)) 14px 24px;box-sizing:border-box;touch-action:pan-y;font-family:inherit';
-  const css='<style>#eBrMenu .t{flex:1;min-width:0;border-radius:16px;background:#ffffff14;border:2px solid #ffffff30;padding:10px 4px 8px;text-align:center;color:#fff;position:relative;cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#eBrMenu .t.on{background:#ffd24a26;border-color:#ffd24a;transform:translateY(-2px);box-shadow:0 6px 18px #ffd24a40}#eBrMenu .t img{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:top;background:#0003;display:block;margin:0 auto 4px;border:3px solid #fff4}#eBrMenu .t.on img{border-color:#ffd24a}#eBrMenu .t b{display:block;font-size:15px}#eBrMenu .t small{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;font-size:12px;color:#fff;font-weight:700}#eBrMenu .n{position:absolute;top:-9px;right:-6px;width:26px;height:26px;border-radius:50%;background:#ffd24a;color:#3a2a10;font-weight:900;font-size:15px;line-height:26px;box-shadow:0 2px 6px #0006}#eBrMenu .seg{display:flex;background:#0004;border-radius:14px;padding:4px;gap:4px}#eBrMenu .seg div{flex:1;text-align:center;padding:11px 0;border-radius:11px;color:#cfe;font-weight:700;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}#eBrMenu .seg div.on{background:#ffd24a;color:#3a2a10}#eBrMenu .go{display:block;width:100%;margin-top:18px;padding:16px 0;text-align:center;border-radius:18px;font-size:22px;font-weight:900;letter-spacing:4px;color:#fff;background:linear-gradient(#ff9a3c,#e8572a);box-shadow:0 6px 0 #a63a18,0 10px 24px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent}#eBrMenu .go:active{transform:translateY(4px);box-shadow:0 2px 0 #a63a18}#eBrMenu .go.dis{background:#6b7280;box-shadow:0 6px 0 #3f4651;opacity:.7}#eBrMenu h3{margin:18px 0 8px;color:#ffe9a8;font-size:16px;letter-spacing:1px}</style>';
-  root.innerHTML=css+`<div style="width:100%;max-width:430px;color:#fff">
-    <div style="text-align:center;margin-top:6px"><div style="font-size:30px;font-weight:900;letter-spacing:3px;text-shadow:0 3px 0 #0006">大亂鬥</div><div style="opacity:.8;font-size:14px;margin-top:2px">練習賽・3 對 3・你操控一位，隊友由電腦操控・只計勝負</div></div>
-    <h3>選擇你操控的英雄</h3><div id="brH" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  root.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:radial-gradient(ellipse at 50% 10%,#3a5a8a,#101a2e 70%);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top,0px)) 12px 28px;box-sizing:border-box;touch-action:pan-y;color:#fff';
+  const css='<style>#eBrMenu .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#eBrMenu .t{border-radius:16px;background:#ffffff14;border:2px solid #ffffff2a;padding:8px 4px 8px;text-align:center;position:relative;cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent;min-width:0}#eBrMenu .t.on{background:#ffd24a2a;border-color:#ffd24a;transform:translateY(-3px);box-shadow:0 8px 20px #ffd24a44}#eBrMenu .t img{width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:top;background:#0003;display:block;margin:0 auto 3px;border:3px solid #fff4}#eBrMenu .t.on img{border-color:#ffd24a}#eBrMenu .t b{display:block;font-size:15px;white-space:nowrap}#eBrMenu .t small{display:inline-block;margin:2px 0 4px;padding:0 8px;border-radius:10px;font-size:12px;color:#fff;font-weight:700}#eBrMenu .bar{display:flex;align-items:center;gap:3px;font-size:10px;margin:1px 6px;opacity:.9}#eBrMenu .bar i{flex:1;height:5px;background:#0005;border-radius:3px;overflow:hidden}#eBrMenu .bar i u{display:block;height:100%;border-radius:3px}#eBrMenu .bar span{width:20px;text-align:left}#eBrMenu .seg{display:flex;background:#0004;border-radius:14px;padding:4px;gap:4px}#eBrMenu .seg div{flex:1;text-align:center;padding:10px 0;border-radius:11px;color:#cfe;font-weight:700;font-size:17px;cursor:pointer}#eBrMenu .seg div.on{background:#ffd24a;color:#3a2a10}#eBrMenu .go{display:block;width:100%;margin-top:16px;padding:15px 0;text-align:center;border-radius:18px;font-size:22px;font-weight:900;letter-spacing:4px;color:#fff;background:linear-gradient(#ff9a3c,#e8572a);box-shadow:0 6px 0 #a63a18,0 10px 24px #0007;cursor:pointer}#eBrMenu .go:active{transform:translateY(4px);box-shadow:0 2px 0 #a63a18}#eBrMenu h3{margin:14px 0 7px;color:#ffe9a8;font-size:15px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}#eBrMenu h3 em{font-style:normal;font-size:13px;color:#fff;background:#ffffff26;border-radius:12px;padding:3px 12px;cursor:pointer}#eBrMenu .dt{background:#0004;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55;margin-top:8px}#eBrMenu .dt b{color:#ffd24a}#eBrMenu .sl{border-radius:14px;padding:6px 2px;text-align:center;background:#ffffff12;border:2px dashed #ffffff30}#eBrMenu .sl img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;display:block;margin:0 auto 2px;border:3px solid #6bb5ff}#eBrMenu .sl span{font-size:13px;display:block}</style>';
+  root.innerHTML=css+`<div style="width:100%;max-width:440px">
+    <div style="text-align:center"><div style="font-size:30px;font-weight:900;letter-spacing:3px;text-shadow:0 3px 0 #0006">大亂鬥</div><div style="opacity:.8;font-size:13px">選你操控的英雄　隊友與對手由電腦操控</div></div>
+    <h3>選擇英雄</h3><div class="g" id="brH"></div><div class="dt" id="brDt"></div>
+    <h3>你的隊伍<em id="brRe">換隊友</em></h3><div class="g" id="brTm"></div>
     <h3>電腦強度</h3><div class="seg" id="brD"></div>
     <div id="brGo" class="go">開戰</div>
-    <div id="brX" style="text-align:center;margin-top:16px;color:#cdd;font-size:16px;padding:10px;cursor:pointer">返回</div></div>`;
+    <div id="brX" style="text-align:center;margin-top:14px;color:#cdd;font-size:16px;padding:10px;cursor:pointer">返回</div></div>`;
   document.body.appendChild(root);
-  const H=root.querySelector('#brH'),D=root.querySelector('#brD'),G=root.querySelector('#brGo');
+  const H=root.querySelector('#brH'),D=root.querySelector('#brD'),T=root.querySelector('#brTm'),DT=root.querySelector('#brDt');
+  const mx={hp:245,atk:33,rng:5,move:5,spd:12},bars=[['體',k=>BR_ROST[k].hp/mx.hp,'#5fd36e',k=>BR_ROST[k].hp],['攻',k=>BR_ROST[k].atk/mx.atk,'#ff7b4a',k=>BR_ROST[k].atk],['射',k=>BR_ROST[k].rng/mx.rng,'#6bb5ff',k=>BR_ROST[k].rng],['移',k=>BR_ROST[k].move/mx.move,'#c58bff',k=>BR_ROST[k].move],['速',k=>BR_ROST[k].spd/mx.spd,'#ffd24a',k=>BR_ROST[k].spd]];
   const draw=()=>{
     H.innerHTML='';
-    Object.keys(NM).forEach(k=>{
-      const i=pick.indexOf(k),t=document.createElement('div');t.className='t'+(i>=0?' on':'');t.style.flex='0 0 calc(33.333% - 6px)';
-      t.innerHTML=`${i>=0?'<span class="n">你</span>':''}<img src="${PICS[k]?PICS[k].src:''}" alt=""><b>${NM[k]}</b><small style="background:${ELEM[k].color}">${ELEM[k].name}</small>`;
-      t.onclick=()=>{const j=pick.indexOf(k);pick=[k];draw();};
-      H.appendChild(t);});
+    BR_KEYS.forEach(k=>{const r=BR_ROST[k],t=document.createElement('div');t.className='t'+(k===hero?' on':'');
+      t.innerHTML=`<img src="${PICS[k]?PICS[k].src:''}" alt=""><b>${r.name}</b><small style="background:${ELEM[r.type].color}">${ELEM[r.type].name}</small>${bars.map(b=>`<div class="bar"><span>${b[0]}</span><i><u style="width:${Math.round(b[1](k)*100)}%;background:${b[2]}"></u></i></div>`).join('')}`;
+      t.onclick=()=>{if(hero!==k){hero=k;teams=brTeams(hero);}draw();};H.appendChild(t);});
+    const r=BR_ROST[hero],el=r.type,gs=r.guest?GUEST[r.guest]:null,an=gs?gs.atkName:ATK[el].name,un=gs?gs.ultName:ULTS[el].name;
+    DT.innerHTML=`<b>${r.name}（${ELEM[el].name}）</b>　體力 ${r.hp}　攻擊 ${r.atk}　射程 ${r.rng}　移動 ${r.move}<br><b>攻擊「${an}」</b>${ATK[el].desc}<br><b>必殺「${un}」</b>${ULTS[el].desc}<br><b>移動「${MOVE[el].name}」</b>${MOVE[el].desc}`;
+    T.innerHTML='';[hero,...teams.mates].forEach((k,i)=>{const s=document.createElement('div');s.className='sl';s.innerHTML=`<img src="${PICS[k]?PICS[k].src:''}" alt=""><b style="font-size:14px">${BR_ROST[k].name}</b><span style="color:${i?'#9cf':'#ffd24a'}">${i?'電腦隊友':'你'}</span>`;T.appendChild(s);});
     D.innerHTML='';['普通','困難','地獄'].forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;if(diff===i)d.className='on';d.onclick=()=>{diff=i;draw();};D.appendChild(d);});
-    G.className='go';
   };draw();
-  G.onclick=()=>{root.remove();brStart({hero:pick[0],diff});};
+  root.querySelector('#brRe').onclick=()=>{teams=brTeams(hero);draw();};
+  root.querySelector('#brGo').onclick=()=>{const o={hero,diff,mates:teams.mates.slice(),foes:teams.foes.slice()};root.remove();brVs(o,()=>brStart(o));};
   root.querySelector('#brX').onclick=()=>{root.remove();brHub();};
 }
-
 function brHub(){
   const old=document.getElementById('eBrHub');if(old)old.remove();
   const root=document.createElement('div');root.id='eBrHub';
