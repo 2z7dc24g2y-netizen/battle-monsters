@@ -265,7 +265,7 @@ button,b,h3,h4,th{font-weight:800}
 </div></div>
 <div id="eWorld"><canvas id="eWcv"></canvas>
   <div id="ePad" aria-label="方向鍵"><button data-d="-1,0" class="pu"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(-45 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="0,-1" class="pr"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(45 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="1,0" class="pd"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(135 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button><button data-d="0,1" class="pl"><svg viewBox="0 0 24 24" width="30" height="30"><polygon transform="rotate(-135 12 12)" points="12,2.5 21,12 15.5,12 15.5,21 8.5,21 8.5,12 3,12" fill="#c8643a" stroke="#8a3f22" stroke-width="1.2" stroke-linejoin="round"/></svg></button></div>
-  <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="display:none">存檔</button><button id="bWBr" aria-label="大亂鬥" style="font-size:14px;font-weight:bold">大亂鬥</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
+  <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="display:none">存檔</button><button id="bWBr" aria-label="大亂鬥" style="font-size:14px;font-weight:bold">大亂鬥</button><button id="bWHome" aria-label="回對戰吧" style="font-size:14px;font-weight:bold;display:none">理化獸</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
   <div id="eTalk"><img id="eFace" alt=""><b id="eWho"></b><div id="eSaid"></div><div id="eChoice"></div></div>
 </div>
 <div id="eStory"><div class="box">
@@ -5156,7 +5156,7 @@ function saveBackupUI(){
     b.querySelector('#svLoad').onclick=()=>restore(b.querySelector('#svIn').value);
 });
 }
-$('bWSave').onclick=saveBackupUI;$('bWBr').onclick=()=>brHub();
+$('bWSave').onclick=saveBackupUI;$('bWBr').onclick=()=>brHub();if(/github\.io$/.test(location.hostname)||location.hostname==='localhost'){$('bWHome').style.display='';$('bWHome').onclick=()=>{location.href='../';};}
 $('bWMute').onclick=()=>{$('bMute').click();$('bWMute').textContent=muted?'🔇':'🔊';};
 
 
@@ -5400,7 +5400,8 @@ const BR_ROST={
   witch:{type:'water',guest:'witch',name:'謠言海巫',hp:136,atk:24,rng:4,move:3,spd:9,vil:1},
   seaking:{type:'water',guest:'seaking',name:'海王',hp:262,atk:30,rng:2,move:3,spd:7,vil:1,big:1},
   lightning:{type:'lightning',name:'長靴貓',hp:114,atk:28,rng:2,move:5,spd:12,big:1},
-  giant:{type:'wood',guest:'giant',name:'糊塗巨人',hp:246,atk:17,rng:2,move:3,spd:6,vil:1,big:1}};
+  giant:{type:'wood',guest:'giant',name:'糊塗巨人',hp:246,atk:17,rng:2,move:3,spd:6,vil:1,big:1},
+  ignorance:{type:'earth',guest:'ignorance',name:'無知獸',hp:268,atk:28,rng:3,move:3,spd:8,vil:1,big:1}};
 Object.assign(GUEST,{
   boss:{hero:'迷信大野狼',short:'野狼',atk:24,hp:100,spd:9,move:3,rng:3,atkName:'迷信狼嚎',ultName:'謠言狂風'},
   golem:{hero:'死背石像',short:'石像',atk:18,hp:100,spd:6,move:3,rng:1,def:.8,atkName:'死背重拳',ultName:'滿書壓頂'},
@@ -5408,11 +5409,13 @@ Object.assign(GUEST,{
   braggart:{hero:'吹牛魔王',short:'魔王',atk:24,hp:100,spd:11,move:4,rng:3,atkName:'吹牛氣泡',ultName:'吹牛大會'},
   witch:{hero:'謠言海巫',short:'海巫',atk:24,hp:100,spd:9,move:3,rng:4,atkName:'謠言浪潮',ultName:'流言風暴'},
   giant:{hero:'糊塗巨人',short:'巨人',atk:17,hp:100,spd:6,move:3,rng:2,def:.9,atkName:'糊塗踏地',ultName:'迷糊大地震'},
+  ignorance:{hero:'無知獸',short:'無知獸',atk:28,hp:100,spd:8,move:3,rng:3,def:.85,atkName:'撕頁利爪',ultName:'無知風暴'},
   seaking:{hero:'海王',short:'海王',atk:30,hp:100,spd:7,move:3,rng:2,def:.85,atkName:'三叉戟貫穿',ultName:'怒海狂潮'}});
 if(typeof PICS!=='undefined'&&PICS.sea_king){PICS.seaking=Object.assign({},PICS.sea_king,{h:1.85});}
-const BR_BIG={seaking:1,lightning:1,giant:1};
+const BR_BIG={seaking:1,lightning:1,giant:1,ignorance:1};
+if(typeof PICS!=='undefined'&&PICS.ignorance)PICS.ignorance.h=1.9;
 // 角色解鎖：故事模式通關該島的最後一關（0 以下＝一開始就有）
-const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24};
+const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24,ignorance:24};
 const BR_ISN={5:0,10:1,15:2,20:3,24:4};
 const brOk=k=>{const n=BR_UNL[k];return n<0||!!save.open||((save.stars||[])[n]||0)>0;};
 const brIsle=k=>{const i=BR_ISN[BR_UNL[k]];return(typeof ISLES!=='undefined'&&ISLES[i]&&ISLES[i].n)||('第'+(i+1)+'章');};
@@ -5437,6 +5440,9 @@ const BRV={
       if(t&&t.alive&&t.side===d.side&&!t.neu){hit(t,Math.round(st(a).atk*.6));popup(t.x,t.y,'貫穿','#6bd7ff',false);}
       knock(a,d);},
     ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.1));e.mul=Math.min(e.mul,.6);knock(u,e);}});u.shield=(u.shield||0)+25;popup(u.x,u.y,'盾+25','#6bd7ff',true);}},
+  ignorance:{ad:'撕頁利爪：打中目標後削弱他的防護，並撕掉他三成的行動條。',ud:'無知風暴：3 格內敵人受到重傷害、防護減弱、行動條歸零，自己吸收書頁回復 15% 體力。',
+    atk(a,d){if(d.alive){d.weak=true;d.gauge*=.7;popup(d.x,d.y,'防護減弱','#c58bff',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.15));e.weak=true;interrupt(e);}});const h=Math.round(st(u).hp*.15);u.hp=Math.min(st(u).hp,u.hp+h);popup(u.x,u.y,'+'+h,'#3fb950',true);}},
   giant:{ad:'踏地震到目標周圍的敵人。',ud:'迷糊大地震：3 格內敵人重傷害，行動條全部歸零。',
     atk(a,d){alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(st(a).atk*.55)));addFx('ring',d.x,d.y,fxD,650);},
     ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.3));interrupt(e);}});}}};
@@ -5616,11 +5622,16 @@ function brHub(){
   <div style="width:100%;max-width:430px"><div style="text-align:center;margin-top:6px"><div style="font-size:32px;font-weight:900;letter-spacing:4px;text-shadow:0 3px 0 #0006">大亂鬥</div><div style="opacity:.8;font-size:14px;margin-top:2px">累計勝 ${rec.w}　負 ${rec.l}</div></div>
   <div class="m go" id="brM1"><b>3 對 3 練習賽</b><p>你操控一位英雄，隊友和對手都由電腦操控。大地圖、戰爭迷霧、寶箱、莓果和陷阱，只計勝負。</p></div>
   <div class="m go" id="brM2"><b>真人分隊</b><p>同班同學開房間，自己選藍隊或紅隊對戰，人數不足時由電腦補位。打完一整場：勝 理化獸經驗 +30、敗 +5。</p></div>
+  ${brHome()?'<div id="brHome" style="text-align:center;margin-top:16px;padding:12px;border-radius:14px;background:#ffffff1c;border:2px solid #ffffff38;font-size:16px;font-weight:700;cursor:pointer">回到「對戰吧！理化獸」</div>':''}
   <div id="brBk" style="text-align:center;margin-top:22px;color:#cdd;font-size:17px;padding:12px;cursor:pointer">返回</div></div>`;
   document.body.appendChild(root);
   root.querySelector('#brM1').onclick=()=>{root.remove();brOpen();};root.querySelector('#brM2').onclick=()=>{root.remove();netLobby();};
   root.querySelector('#brBk').onclick=()=>root.remove();
+  const hm=root.querySelector('#brHome');if(hm)hm.onclick=()=>{location.href='../';};
 }
+
+function brHome(){return /github\.io$/.test(location.hostname)||location.hostname==='localhost';}
+if(/[?&]brawl=1/.test(location.search)){let n=0;const iv=setInterval(()=>{n++;const b=document.getElementById('bWBr');if(b&&b.offsetParent&&!document.getElementById('eBrHub')){clearInterval(iv);b.click();}else if(n>120)clearInterval(iv);},500);}
 
 // ===== 大亂鬥・真人分隊（同班連線）=====
 // 開房的人（房主）跑戰鬥、決定結果；其他同學的手機只送出自己的行動，並照房主傳來的戰況播放。
