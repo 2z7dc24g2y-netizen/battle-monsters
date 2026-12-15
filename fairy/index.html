@@ -5410,7 +5410,7 @@ Object.assign(GUEST,{
 if(typeof PICS!=='undefined'&&PICS.sea_king)PICS.seaking=PICS.sea_king;
 const BR_BIG={seaking:1,lightning:1,giant:1};
 // 角色解鎖：故事模式通關該島的最後一關（0 以下＝一開始就有）
-const BR_UNL={fire:-1,grandma:5,hunter:5,boss:5,earth:10,straw:10,sticks:10,bear:10,golem:10,wood:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24};
+const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24};
 const BR_ISN={5:0,10:1,15:2,20:3,24:4};
 const brOk=k=>{const n=BR_UNL[k];return n<0||!!save.open||((save.stars||[])[n]||0)>0;};
 const brIsle=k=>{const i=BR_ISN[BR_UNL[k]];return(typeof ISLES!=='undefined'&&ISLES[i]&&ISLES[i].n)||('第'+(i+1)+'章');};
@@ -5521,7 +5521,9 @@ function brMap(){
   return {cols:C,rows:R,obs:[...ob],traps:[...tr],herbs:[...hb],chests:[...ch],z};
 }
 function brTeams(hero,n){
-  n=n||3;const rest=shuffle(BR_KEYS.filter(k=>k!==hero)),mates=rest.slice(0,n-1),foes=rest.slice(n-1,2*n-1);
+  n=n||3;const rest=shuffle(BR_KEYS.filter(k=>k!==hero)),foes=rest.slice(0,n);
+  const pool=shuffle(BR_KEYS.filter(k=>k!==hero&&brOk(k))),mates=[];
+  for(let i=0;i<n-1;i++)mates.push(pool.length?pool[i%pool.length]:hero);
   return {mates,foes};
 }
 function brDeco(obs){const T=['tree','tree_s','tree_f','tree_apple','bush','tree_apple','tree'],d={};
@@ -5750,7 +5752,7 @@ function netHostStart(){
   if(t.A.length>size||t.B.length>size){alert(`每隊最多 ${size} 人，請有人換隊。`);return;}
   const ht=mine.side;
   ['A','B'].forEach(s=>{t[s].sort((x,y)=>(y.seat===NET.seat)-(x.seat===NET.seat)||x.at-y.at);t[s].forEach(p=>delete p.at);
-    while(t[s].length<size)t[s].push({seat:0,name:'',hero:BR_KEYS[Math.floor(Math.random()*BR_KEYS.length)]});});
+    while(t[s].length<size)t[s].push({seat:0,name:'',hero:(a=>a[Math.floor(Math.random()*a.length)])(BR_KEYS.filter(brOk))});});
   const cfg={id:NET.id,size,ff:NET.lob.ff|0,ht,A:t.A,B:t.B,host:NET.seat};
   NET.cfg=cfg;NET.started=true;NET.seq=0;
   netRef('list/'+NET.id+'/open').set(false).catch(()=>{});
