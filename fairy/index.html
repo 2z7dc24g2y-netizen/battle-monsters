@@ -985,7 +985,7 @@ function startTurn(u){
     actState='enemy';
     if(visible(u))setMsg(`${st(u).hero}（${ELEM[u.type].name}）行動`);
     const g=game;
-    setTimeout(()=>{if(g!==game)return;if(u.alive&&!over){if(u.side==='P')allyAct(u);else aiAct(u);}endTurn(u);if(u.kind==='boss'&&u.alive)u.type=CYCLE[(CYCLE.indexOf(u.type)+1)%5];},LV.net?380:LV.brawl&&!visible(u)?120:700);
+    setTimeout(()=>{if(g!==game)return;if(u.alive&&!over){if(LV.brawl)brAct(u);else aiAct(u);}endTurn(u);if(u.kind==='boss'&&u.alive)u.type=CYCLE[(CYCLE.indexOf(u.type)+1)%5];},LV.net?380:LV.brawl&&!visible(u)?120:700);
   }
   showInfo(u);
 }
@@ -5496,20 +5496,39 @@ function brKill(d){
   else if(d.neu)brXp(a,20);
   else brXp(a,45);
 }
+// 電腦行動：英雄（我方隊友、敵方英雄）會打對面的英雄和中立怪；中立怪兩邊的英雄都打
+function brFoes(u){return units.filter(f=>f.alive&&f!==u&&(f.neu?!u.neu:(!u.neu&&f.side!==u.side)));}
+function brAct(u){if(u.neu)neuAct(u);else allyAct(u);}
+function neuAct(e){
+  if(e.conf)e.conf=0;
+  const foes=units.filter(f=>f.alive&&!f.neu);if(!foes.length)return;
+  const r=st(e),near=foes.some(f=>md(e,f)<=r.move+r.rng);if(!near)return;
+  const from=[e.x,e.y],cells=[from,...reach(e)];let best=null;
+  for(const[x,y]of cells){e.x=x;e.y=y;
+    for(const f of foes){if(Math.abs(f.x-x)+Math.abs(f.y-y)>r.rng)continue;
+      const dmg=dmgOf(e,f,r.atk),sc=dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0);
+      if(!best||sc>best.sc)best={sc,x,y,f};}}
+  e.x=from[0];e.y=from[1];
+  if(best){const mv=best.x!==e.x||best.y!==e.y;e.x=best.x;e.y=best.y;if(mv)trapEffect(e);if(e.alive)performAttack(e,best.f);return;}
+  let bc=from,bd=1e9;
+  for(const[x,y]of cells){const d=Math.min(...foes.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)))+(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?4:0);if(d<bd){bd=d;bc=[x,y];}}
+  const mv=bc[0]!==e.x||bc[1]!==e.y;e.x=bc[0];e.y=bc[1];if(mv)trapEffect(e);
+  if(e.alive){const t=foes.filter(f=>md(e,f)<=r.rng).sort((a,b)=>a.hp-b.hp)[0];if(t)performAttack(e,t);}
+}
 // 我方電腦隊友的行動
 function allyAct(u){
   if(u.conf)u.conf=0;
-  const foes=alive('E');if(!foes.length)return;
+  const foes=brFoes(u);if(!foes.length)return;
   const rng=st(u).rng,mx=st(u).hp,low=u.hp<mx*.55,from=[u.x,u.y],cells=[from,...reach(u)];
   let best=null;
   for(const[x,y]of cells){
     u.x=x;u.y=y;
     for(const f of foes){if(Math.abs(f.x-x)+Math.abs(f.y-y)>rng)continue;
-      const dmg=dmgOf(u,f,st(u).atk),sc=(f.bh?40:f.kind==='golem'?(u.bl>=3?25:5):15)+dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0)+(herbs.has(key(x,y))&&low?25:0)+(chests.has(key(x,y))?15:0)-(low&&f.bh?10:0);
+      const dmg=dmgOf(u,f,st(u).atk),sc=(!f.neu?40:f.kind==='golem'?(u.bl>=3?25:5):15)+dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0)+(herbs.has(key(x,y))&&low?25:0)+(chests.has(key(x,y))?15:0)-(low&&!f.neu?10:0);
       if(!best||sc>best.sc)best={sc,x,y,f};}}
   u.x=from[0];u.y=from[1];
   if(best){const mv=best.x!==u.x||best.y!==u.y;u.x=best.x;u.y=best.y;if(mv)trapEffect(u);if(u.alive)performAttack(u,best.f);return;}
-  const hs=foes.filter(f=>f.bh),goalList=hs.length?hs:foes;
+  const hs=foes.filter(f=>!f.neu),goalList=hs.length?hs:foes;
   let bc=from,bd=1e9;
   for(const[x,y]of cells){
     const d=Math.min(...goalList.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)))+(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?4:0)-(herbs.has(key(x,y))&&low?5:0)-(chests.has(key(x,y))?3:0);
@@ -5547,10 +5566,10 @@ function brTeams(hero,n){
 function brDeco(obs){const T=['tree','tree_s','tree_f','tree_apple','bush','tree_apple','tree'],d={};
   obs.forEach(k=>{const[x,y]=k.split(',').map(Number);if((x+y)%5===0)return;d[k]=T[(x*7+y*3)%T.length];});return d;}
 function brFF(){return (LV&&LV.brawl&&LV.bro&&LV.bro.ff)||0;}
-function brFFatk(a,d,main,p){const f=brFF();if(!f)return;
+function brFFatk(a,d,main,p){const f=brFF();if(!f||a.neu)return;
   if(!(p==='splash'||a.guest==='bear'||a.guest==='giant'))return;
   alive(a.side).filter(e=>e!==a&&!e.neu&&md(e,d)===1).forEach(e=>{hit(e,Math.round(main*.5*(f===1?.5:1)));popup(e.x,e.y,'誤傷','#ff8fa0',false);});}
-function brFFult(u,base){const f=brFF();if(!f)return;
+function brFFult(u,base){const f=brFF();if(!f||u.neu)return;
   alive(u.side).filter(e=>e!==u&&!e.neu&&md(u,e)<=3).forEach(e=>{hit(e,Math.round(ultDmg(u,e,base*.6)*(f===1?.5:1)));popup(e.x,e.y,'誤傷','#ff8fa0',false);});}
 function brBuild(o){
   const mp=brMap(),mine=[o.hero,...o.mates],foe=o.foes;
@@ -5847,7 +5866,7 @@ function netTurn(u){
 }
 function netAuto(u){
   clearTimeout(NET.waitT);NET.wait=null;NET.turnInfo=null;actState='enemy';
-  const g=game;setTimeout(()=>{if(g!==game)return;if(u.alive&&!over){if(u.side==='P')allyAct(u);else aiAct(u);}endTurn(u);},300);
+  const g=game;setTimeout(()=>{if(g!==game)return;if(u.alive&&!over){brAct(u);}endTurn(u);},300);
 }
 function netHostIn(seat,v){
   if(!v||typeof v!=='object')return;
