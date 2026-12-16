@@ -1065,7 +1065,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261216c"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261216a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2987,7 +2987,7 @@ function bfView(src) {
   var acts = [];
   if (src.k === 'wb') { if (RCs.side && phase !== 'battle') acts = [{ id: 'sw', label: '換到' + (RCs.side === 'A' ? '紅隊' : '藍隊') }, { id: 'out', label: '退出白板作戰' }]; }
   else if (phase === 'end' || DU.me.closed) acts = [{ id: 'out', label: '回研究室', big: 1 }];
-  else { if (DU.me.kind === 'team' && phase !== 'battle') acts.push({ id: 'sw', label: '換到' + (DU.me.side === 'A' ? '紅隊' : '藍隊') }); acts.push({ id: 'out', label: phase === 'battle' ? '離開（電腦會代打）' : '離開房間' }); }
+  else { if (DU.me.role === 'guest' && phase !== 'battle') acts.push({ id: 'form', label: '排我的站位' }); if (DU.me.kind === 'team' && phase !== 'battle') acts.push({ id: 'sw', label: '換到' + (DU.me.side === 'A' ? '紅隊' : '藍隊') }); acts.push({ id: 'out', label: phase === 'battle' ? '離開（電腦會代打）' : '離開房間' }); }
   var m = {
     t: 'cb-view', phase: phase, round: st ? st.round || 1 : 1, act: st ? st.act || '' : '', win: st ? st.win || '' : '', names: names, units: units, side: side || '', me: me,
     title: src.title + (phase === 'battle' ? '・第 ' + (st.round || 1) + ' 輪' : ''), hero: hero, heroSub: heroSub, heroImg: heroImg || '', stTxt: stTxt, stCls: stCls, lobby: lobby, acts: acts,
@@ -3004,6 +3004,7 @@ window.addEventListener('message', function (e) {
   var src = S.auth ? bfSrc() : null; if (!src) return;
   if (d.a === 'min') { if (src.k === 'duel') DU.min = true; else RCs.min = true; bfRender(); }
   else if (d.a === 'sw') { if (src.k === 'wb') wbJoin(RCs.side === 'A' ? 'B' : 'A'); else duSwitch(); }
+  else if (d.a === 'form') duForm();
   else if (d.a === 'out') { if (src.k === 'wb') wbJoin(''); else duClear(); }
 });
 
@@ -3372,6 +3373,32 @@ function guestEnter(o) {
   DU.me.stop = function () { w1(); w2(); clearInterval(hbChk); };
   bfRender(); duRender();
 }
+/* 被邀請的同學自己排站位：每隻理化獸選前排／中排／後排，選了就送給房主，房主的戰場上會即時換位置 */
+function duForm() {
+  var m = DU.me; if (!m || m.role !== 'guest' || !S.me) return;
+  var ms = S.me.mons || [], list = [];
+  if (m.kind === 'pk' || m.lg) ms.forEach(function (x, i) { if (x && x.hatched) list.push(i); });
+  else if (ms[S.me.lead] && ms[S.me.lead].hatched) list.push(S.me.lead);
+  if (!list.length) { toast('你還沒有孵化的理化獸。'); return; }
+  var RD = { fire: 'back', water: 'mid', wood: 'back', earth: 'front', elec: 'mid' }, RN = { front: '前排', mid: '中排', back: '後排' };
+  m.form = m.form || {};
+  list.forEach(function (i) { if (!m.form[i]) m.form[i] = RD[ms[i].element] || 'mid'; });
+  var send = function () {
+    var rows = {}; list.forEach(function (i) { rows[i] = m.form[i]; });
+    m.P.resp('rt' + mySeat() + '_f_' + Date.now().toString(36), { form: 1, rows: rows }).catch(function () { toast('站位沒送出去，請再按一次。'); });
+  };
+  var draw = function () {
+    rcShow('<div class="rc-head"><b>排我的站位</b></div><p class="small muted" style="margin:0">點一下選前排、中排或後排，房主的戰場上會馬上換。前排扛傷害，後排比較安全。</p>' +
+      list.map(function (i) {
+        var x = ms[i], e = EL[x.element] || {};
+        return '<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap"><b style="min-width:6.5em">' + esc((e.stages && e.stages[(x.stage || 1) - 1]) || '理化獸') + ' Lv' + (x.level || 1) + '</b>' +
+          ['front', 'mid', 'back'].map(function (r) { return '<button class="btn sm' + (m.form[i] === r ? ' orange' : ' ghost') + '" data-fi="' + i + '" data-fr="' + r + '">' + RN[r] + '</button>'; }).join('') + '</div>';
+      }).join('') + '<div class="row"><button class="btn big" id="fm-ok">完成</button></div>');
+    $('#rc-ov').querySelectorAll('[data-fi]').forEach(function (b) { b.onclick = function () { m.form[b.dataset.fi] = b.dataset.fr; send(); draw(); }; });
+    $('#fm-ok').onclick = function () { send(); rcClose(); };
+  };
+  draw(); send();
+}
 function duSwitch() {
   var m = DU.me; if (!m || m.role !== 'guest') return;
   var to = m.side === 'A' ? 'B' : 'A', n = Object.keys(m.all || {}).filter(function (s) { return (m.all[s] || {}).side === to; }).length;
@@ -3617,6 +3644,13 @@ function hostStart() {
   cfgP.then(function (r) {
     if (DU.me !== m) return;
     var pk = m.kind === 'pk', ch = Dx.host(m.id), res = null, ended = false;
+    /* 被邀請的同學從自己手機送來的站位（resp/rt{座號}_f_…）：記起來，同時轉給戰場；其餘照舊當連續攻擊的答題 */
+    m.formRows = m.formRows || {};
+    if (!m.rtOff) m.rtOff = ch.rt(function (list) {
+      var rest = [];
+      list.forEach(function (x) { if (x.v && x.v.form) { m.formRows[x.seat] = x.v.rows || {}; reply({ t: 'cb-form', seat: x.seat, rows: x.v.rows || {} }); } else rest.push(x); });
+      if (rest.length) reply({ t: 'cb-rt-in', list: rest });
+    });
     openBattle({ mode: 'duel', me: S.auth.seat, teamA: r.cfg.teamA, teamB: r.cfg.teamB, remote: true, turn: m.rt !== true, qsec: m.qs || 30, qsubj: r.cfg.qsubj, qpick: r.cfg.qpick, noNatural: r.cfg.noNatural, joined: guests,
       title: pk ? 'PK 對戰' : '私人組隊對戰', nameA: pk ? nm(S.auth.seat) : '藍隊', nameB: pk ? nm(B[0]) : '紅隊',
       note: m.lg ? '跨班 PK：對方用自己的手機操作。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : pk ? '對方用自己的手機操作。打完各用掉一次今天的挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : '同學用自己的手機操作。私人對戰不算每天 3 次挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' }, {
@@ -3635,7 +3669,8 @@ function hostStart() {
           reply({ t: 'cb-reward', html: '<span>' + esc(rewardTxt(x)) + '</span>' });
         }).catch(function (e) { reply({ t: 'cb-reward', html: '<span>' + esc(e.message) + '</span>' }); });
       },
-      'cb-rt-on': function () { if (!m.rtOff) m.rtOff = ch.rt(function (list) { reply({ t: 'cb-rt-in', list: list }); }); },
+      'cb-rt-on': function () {},
+      'cb-ready': function () { reply({ t: 'cb-form-all', rows: m.formRows || {} }); },
       close: function () {
         if (m.hbT) { clearInterval(m.hbT); m.hbT = null; }
         var done = function () { if (m.rtOff) m.rtOff(); if (m.stop) m.stop(); Dx.shut(m.id, m.to); if (DU.me === m) DU.me = null; renderLab(); revealAfter(res); };
