@@ -944,9 +944,9 @@ function ultimate(u){
   if(u.side==='P'&&!save.tutDone&&lv===0){save.tutDone=1;store();}
   const base=st(u).atk,enemies=alive(u.side==='E'?'P':'E'),area=enemies.filter(e=>md(u,e)<=3);
   addFx('cutin',u.x,u.y,0,1150,{c:ELEM[u.type].color,text:ultName(u),img:sprite(artOf(u),ELEM[u.type].color)});
-  const tg=u.type==='lightning'?[...enemies].sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):area;
-  tg.forEach((e,i)=>{if(!u.guest||fxLite())addFx(u.type,e.x,e.y,1150+i*70,850);addFx('impact',e.x,e.y,1230+i*70,450,{c:ELEM[u.type].color,shake:18});});
-  addFx('flash',u.x,u.y,1150,260);ultFx(u,tg);
+  const tg=u.guest==='vine'?alive(u.side).filter(x=>!x.neu&&md(u,x)<=st(u).rng):u.type==='lightning'?[...enemies].sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):area;
+  if(u.guest!=='vine')tg.forEach((e,i)=>{if(!u.guest||fxLite())addFx(u.type,e.x,e.y,1150+i*70,850);addFx('impact',e.x,e.y,1230+i*70,450,{c:ELEM[u.type].color,shake:18});});
+  addFx('flash',u.x,u.y,1150,260);if(u.guest==='vine')tg.forEach((e,i)=>{addFx('tint',e.x,e.y,1150+i*60,900,{c:'#7dff9a'});addFx('shock',e.x,e.y,1180+i*60,700,{c:'#7dff9a'});});else ultFx(u,tg);
   if(!tg.length)addFx(u.type,u.x,u.y,1150,850,{shake:18});
   busy=performance.now()+2400;fxD=1250;SFX.ult();SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);
   tg.forEach(e=>{e.lastHit=0;});
@@ -959,7 +959,7 @@ function ultimate(u){
   }
   brFFult(u,base);
   if(u.side==='P'||LV.net)[...tg].sort((p,q)=>md(u,q)-md(u,p)).forEach(e=>{if(e.alive&&e.lastHit>=st(e).hp*.2)knock(u,e);});
-  tg.forEach(e=>breakShield(e,2));enrage(units.find(isBoss));
+  if(u.guest!=='vine')tg.forEach(e=>breakShield(e,2));enrage(units.find(isBoss));
   fxD=0;
 }
 function computeReach(){const r=reach(sel);reachKeys=new Set(r.map(([x,y])=>key(x,y)));}
@@ -2104,7 +2104,7 @@ function drawFx(now){
 }
 // ===== v68：華麗戰鬥特效 =====
 const fxLite=()=>!!save.fxLite;
-const STYLE=u=>u.guest||(u.kind?(u.kind==='minion'?'minion':u.kind):u.type);
+const STYLE=u=>u.guest==='vine'?'wood':u.guest||(u.kind?(u.kind==='minion'?'minion':u.kind):u.type);
 // 遠程：蓄力時間、每格飛行毫秒、最短飛行
 const RANGED={water:{wind:230,per:85,min:260},fire:{wind:260,per:110,min:300},wood:{wind:200,per:75,min:280},lightning:{wind:170,per:0,min:110},
   hunter:{wind:330,per:55,min:200},sticks:{wind:200,per:95,min:300},straw:{wind:160,per:70,min:200},boss:{wind:280,per:90,min:320},braggart:{wind:300,per:110,min:360},witch:{wind:300,per:100,min:340}};
@@ -5588,14 +5588,14 @@ function allyAct(u){
   for(const[x,y]of cells){
     u.x=x;u.y=y;
     for(const f of foes){if(Math.abs(f.x-x)+Math.abs(f.y-y)>rng)continue;
-      const dmg=dmgOf(u,f,st(u).atk),sc=(!f.neu?40:f.kind==='golem'?(u.bl>=3?25:5):15)+dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0)+(herbs.has(key(x,y))&&low?25:0)+(chests.has(key(x,y))?15:0)-(low&&!f.neu?10:0);
+      const dmg=dmgOf(u,f,st(u).atk),sc=(u.guest==='vine'?(Math.abs(f.x-x)+Math.abs(f.y-y))*10:0)+(!f.neu?40:f.kind==='golem'?(u.bl>=3?25:5):15)+dmg+(dmg>=f.hp?120:0)+(1-f.hp/st(f).hp)*40-(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?30:0)+(herbs.has(key(x,y))&&low?25:0)+(chests.has(key(x,y))?15:0)-(low&&!f.neu?10:0);
       if(!best||sc>best.sc)best={sc,x,y,f};}}
   u.x=from[0];u.y=from[1];
   if(best){const mv=best.x!==u.x||best.y!==u.y;u.x=best.x;u.y=best.y;if(mv)trapEffect(u);if(u.alive)performAttack(u,best.f);return;}
   const hs=foes.filter(f=>!f.neu),goalList=hs.length?hs:foes;
   let bc=from,bd=1e9;
   for(const[x,y]of cells){
-    const d=Math.min(...goalList.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)))+(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?4:0)-(herbs.has(key(x,y))&&low?5:0)-(chests.has(key(x,y))?3:0);
+    const d0=Math.min(...goalList.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y))),d=(u.guest==='vine'?Math.abs(d0-rng):d0)+(traps.has(key(x,y))&&(x!==from[0]||y!==from[1])?4:0)-(herbs.has(key(x,y))&&low?5:0)-(chests.has(key(x,y))?3:0);
     if(d<bd){bd=d;bc=[x,y];}}
   const mv=bc[0]!==u.x||bc[1]!==u.y;u.x=bc[0];u.y=bc[1];if(mv)trapEffect(u);
 }
@@ -5633,7 +5633,7 @@ function brFF(){return (LV&&LV.brawl&&LV.bro&&LV.bro.ff)||0;}
 function brFFatk(a,d,main,p){const f=brFF();if(!f||a.neu)return;
   if(!(p==='splash'||a.guest==='bear'||a.guest==='giant'))return;
   alive(a.side).filter(e=>e!==a&&!e.neu&&md(e,d)===1).forEach(e=>{hit(e,Math.round(main*.5*(f===1?.5:1)));popup(e.x,e.y,'誤傷','#ff8fa0',false);});}
-function brFFult(u,base){const f=brFF();if(!f||u.neu)return;
+function brFFult(u,base){const f=brFF();if(!f||u.neu||u.guest==='vine')return;
   alive(u.side).filter(e=>e!==u&&!e.neu&&md(u,e)<=3).forEach(e=>{hit(e,Math.round(ultDmg(u,e,base*.6)*(f===1?.5:1)));popup(e.x,e.y,'誤傷','#ff8fa0',false);});}
 function brBuild(o){
   const mp=brMap(),mine=[o.hero,...o.mates],foe=o.foes;
