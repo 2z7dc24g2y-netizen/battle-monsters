@@ -12,6 +12,9 @@
  * ============================================================ */
 (function () {
   var REG = [
+    /* ---- 聲音（只管學生端；關掉就全部遊戲靜音）---- */
+    { id: 'snd', snd: 1, grp: '聲音', ico: '🔊', name: '學生端聲音', desc: '關掉＝學生手機所有遊戲的音效和音樂都靜音', def: 1 },
+    { id: 'sndlow', snd: 1, grp: '聲音', ico: '🔉', name: '小聲模式', desc: '開啟＝音量降到約三成（聲音開著時才有用）', def: 0 },
     /* ---- 練功 ---- */
     { id: 'train', study: 1, grp: '練功', ico: '📘', name: '每日訓練', desc: '每天 10 題歷屆會考題', def: 1 },
     { id: 'isle', study: 1, grp: '練功', ico: '🏝️', name: '自然科學島練功', desc: '15 座島散步、做實驗拿經驗', def: 1 },
@@ -39,7 +42,7 @@
     { id: 'fairy', grp: '更多遊戲', ico: '🧚', img: 'stand/logo-fairy.webp', name: '童話勇者大戰無知獸', desc: '童話勇者闖五座島・答題打無知獸（已開放）', url: 'fairy/index.html', def: 1, from: '2026-12-15T00:00:00+08:00' },
     { id: 'hub', grp: '更多遊戲', ico: '🎮', name: '辛巴王遊戲大廳', desc: '所有作品的入口', url: 'hub/index.html', def: 0 }
   ];
-  var GROUPS = ['練功', '對戰', '單機挑戰', '更多遊戲'];
+  var GROUPS = ['聲音', '練功', '對戰', '單機挑戰', '更多遊戲'];
   var P = { REG: REG, GROUPS: GROUPS, state: {}, timer: 0 };
   P.get = function (id) { for (var i = 0; i < REG.length; i++) if (REG[i].id === id) return REG[i]; return null; };
   P.on = function (id, st) {
@@ -55,6 +58,7 @@
     if (ch || P.force) { P.force = false; P.apply(); }
   };
   P.apply = function () {
+    try { var vv = !P.on('snd') ? 0 : P.on('sndlow') ? 0.3 : 1; localStorage.setItem('sciHatch.vol', String(vv)); if (window.CLASSVOL) window.CLASSVOL.refresh(); } catch (e) {}
     var d = document, i, els = d.querySelectorAll('[data-pn]');
     for (i = 0; i < els.length; i++) els[i].classList.toggle('pn-off', !P.on(els[i].getAttribute('data-pn')));
     P.more();
