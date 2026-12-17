@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121701"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=23"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121503"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=23"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121503"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -406,6 +406,10 @@ section.view{display:flex;flex-direction:column;gap:18px}
   padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .selbar b{font-family:var(--f-num);font-size:22px}
+.xpcus{display:inline-flex;gap:6px;align-items:center}.xpcus input{width:96px;min-height:40px;padding:6px 10px}.selbar .xpcus input{min-height:36px;width:84px;font-size:15px}
+.xprun{color:var(--ok)}
+#wb-ban{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:1950;max-width:620px;margin:0 auto;padding:14px 16px;border-radius:18px;background:rgba(23,18,41,.94);color:#fff;box-shadow:0 0 0 2px var(--accent,#f2c14e),0 20px 40px -14px #000;display:flex;flex-direction:column;gap:10px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#wb-ban[hidden]{display:none}#wb-ban h3{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}#wb-ban .row{justify-content:stretch}#wb-ban .row .btn{flex:1}
 
 /* Overlay */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(60,40,25,.55);display:flex;align-items:center;justify-content:center;
@@ -1117,7 +1121,7 @@ function renderWho(id) {
   var o = $('#w-out'); if (o) o.onclick = function () { wLogout(); };
   var c = $('#w-classes'); if (c) c.onclick = function () { S.select = false; S.picked = {}; renderSelbar(); teacherHome(); };
 }
-function wLogout() { bossClose(); if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
+function wLogout() { var wbb = $('#wb-ban'); if (wbb) wbb.hidden = true; bossClose(); if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
 function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
 function busy(btn, on, label) {
   if (!btn) return;
@@ -2044,26 +2048,50 @@ function renderSelbar() {
   if (!S.select || !S.board || $('#v-board').hidden) { if (bar) bar.remove(); document.body.style.paddingBottom = ''; return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'selbar'; bar.className = 'selbar'; document.body.appendChild(bar); }
   var n = Object.keys(S.picked).length;
+  var dis = n ? '' : ' disabled';
   bar.innerHTML = '<span>已選 <b>' + n + '</b> 人</span><button class="btn sm ghost" data-a="all">全選</button>' +
-    '<button class="btn sm orange" data-k="hatch" data-v="20"' + (n ? '' : ' disabled') + '>孵化 +20%</button>' +
-    '<button class="btn sm green" data-k="xp" data-v="20"' + (n ? '' : ' disabled') + '>經驗 +20</button>' +
-    '<button class="btn sm green" data-k="xp" data-v="50"' + (n ? '' : ' disabled') + '>經驗 +50</button>' +
-    '<button class="btn sm ghost" data-k="xpDown" data-v="20"' + (n ? '' : ' disabled') + '>經驗 −20</button>' +
-    '<button class="btn sm ghost" data-k="xpDown" data-v="100"' + (n ? '' : ' disabled') + '>經驗 −100</button>' +
-    '<button class="btn sm ghost" data-k="xpDown" data-v="500"' + (n ? '' : ' disabled') + '>經驗 −500</button>' +
-    '<button class="btn sm ghost" data-k="xpZero" data-v="0"' + (n ? '' : ' disabled') + '>經驗條歸零</button>' +
-    '<button class="btn sm red" data-a="reset"' + (n ? '' : ' disabled') + '>重設帳號</button>' +
+    '<button class="btn sm orange" data-k="hatch" data-v="20"' + dis + '>孵化 +20%</button>' +
+    XP_STEPS.map(function (v) { return '<button class="btn sm green" data-k="xp" data-v="' + v + '"' + dis + '>經驗 +' + v + '</button>'; }).join('') +
+    '<span class="xpcus"><input type="number" id="sb-xp" inputmode="numeric" min="1" max="' + XP_MAX + '" placeholder="自訂" aria-label="自訂經驗值"' + dis + '><button class="btn sm green" id="sb-xpgo"' + dis + '>加</button></span>' +
+    '<button class="btn sm ghost" data-a="more"' + dis + '>扣分・重設 ▾</button>' +
     '<button class="btn sm red" data-a="end">完成</button>';
   document.body.style.paddingBottom = bar.offsetHeight + 'px';
   bar.querySelector('[data-a=all]').onclick = function () { S.board.students.forEach(function (s) { S.picked[s.seat] = 1; }); renderBoard(); };
-  bar.querySelector('[data-a=reset]').onclick = function () {
-    var seats = Object.keys(S.picked).map(Number), names = seats.map(function (x) { var st = S.board.students.filter(function (q) { return q.seat === x; })[0]; return x + ' 號' + (st && st.name ? ' ' + st.name : ''); }).join('、');
+  bar.querySelector('[data-a=more]').onclick = function () { selMore(); };
+  bar.querySelector('[data-a=end]').onclick = function () { S.select = false; S.picked = {}; renderBoard(); };
+  bar.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { reward(Object.keys(S.picked).map(Number), b.dataset.k, Number(b.dataset.v), b); }; });
+  var sx = $('#sb-xp'), sg = $('#sb-xpgo');
+  sg.onclick = function () { var v = xpAmt(sx.value); if (v) reward(Object.keys(S.picked).map(Number), 'xp', v, sg); };
+  sx.onkeydown = function (e) { if (e.key === 'Enter') sg.click(); };
+}
+/* 加經驗的快捷值與自訂上限 */
+var XP_STEPS = [10, 20, 50, 100, 500], XP_MAX = 5000;
+function xpAmt(v) {
+  var n = Math.round(Number(v));
+  if (!(n >= 1 && n <= XP_MAX)) { toast('請輸入 1～' + XP_MAX + ' 的整數'); return 0; }
+  return n;
+}
+function seatNames(seats) { return seats.map(function (x) { var st = S.board.students.filter(function (q) { return q.seat === x; })[0]; return x + ' 號' + (st && st.name ? ' ' + st.name : ''); }).join('、'); }
+/* 扣分、歸零、重設：和加分分開，放在另一個視窗，每一項都先確認 */
+function selMore() {
+  var seats = Object.keys(S.picked).map(Number); if (!seats.length) return;
+  var names = seatNames(seats);
+  openOv('<div class="ov-head"><h2>扣分・重設</h2><button class="x" aria-label="關閉">×</button></div>' +
+    '<p class="small muted" style="margin:0">對象：' + esc(names) + '</p>' +
+    '<div class="stack" style="gap:6px"><b class="small">扣經驗（主力怪獸）</b><div class="row">' +
+      [20, 100, 500].map(function (v) { return '<button class="btn ghost" data-dn="' + v + '">經驗 −' + v + '</button>'; }).join('') + '</div></div>' +
+    '<div class="stack" style="gap:6px"><b class="small">其他</b><div class="row"><button class="btn ghost" id="sm-zero">經驗條歸零</button><button class="btn red" id="sm-reset">重設帳號</button></div></div>' +
+    '<p class="small muted" style="margin:0">每一項按下去都會再確認一次。重設帳號會清掉怪獸、等級和答題紀錄，無法復原。</p>');
+  var box = $('#ov-box'), done = function () { closeOv(); };
+  box.querySelectorAll('[data-dn]').forEach(function (b) {
+    b.onclick = function () { var v = Number(b.dataset.dn); if (!confirm('確定幫 ' + names + ' 扣經驗 ' + v + '？')) return; reward(seats, 'xpDown', v, b).then(done); };
+  });
+  $('#sm-zero').onclick = function () { if (!confirm('確定把 ' + names + ' 主力怪獸的經驗條歸零？')) return; reward(seats, 'xpZero', 0, this).then(done); };
+  $('#sm-reset').onclick = function () {
     if (!confirm('確定重設 ' + names + ' 的帳號？\n怪獸、等級、經驗、答題紀錄會全部清掉，從一顆新的蛋重新開始，無法復原。（座號、姓名、密碼保留）')) return;
     var btn = this; busy(btn, true, '重設中');
-    call('resetStudent', { tok: S.tok, code: S.board.cls.code, seats: seats }).then(function (d) { S.board = d; S.picked = {}; renderBoard(); toast('已重設 ' + names); }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
+    call('resetStudent', { tok: S.tok, code: S.board.cls.code, seats: seats }).then(function (d) { S.board = d; S.picked = {}; closeOv(); renderBoard(); toast('已重設 ' + names); }).catch(function (e) { toast(e.message); busy(btn, false); });
   };
-  bar.querySelector('[data-a=end]').onclick = function () { S.select = false; S.picked = {}; renderBoard(); };
-  bar.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { if (b.dataset.k === 'xpZero' && !confirm('確定把所選同學主力怪獸的經驗條歸零？')) return; reward(Object.keys(S.picked).map(Number), b.dataset.k, Number(b.dataset.v), b); }; });
 }
 function reward(seats, kind, amount, btn) {
   busy(btn, true, '加分中');
@@ -2072,8 +2100,8 @@ function reward(seats, kind, amount, btn) {
     var words = kind === 'xp' ? '經驗 +' + amount : kind === 'hatch' ? '孵化 +' + amount + '%' : kind === 'xpDown' ? '經驗 −' + amount : kind === 'xpZero' ? '經驗歸零' : kind === 'egg' ? '拿到新的蛋' : '孵化';
     toast(seats.length + ' 位同學 ' + words);
     var q = d.events.filter(function (e) { return e.hatchedNow || e.evolved; });
-    return playEvents(q);
-  }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
+    return playEvents(q).then(function () { return true; });
+  }).catch(function (e) { toast(e.message); return false; }).then(function (ok) { busy(btn, false); return ok; });
 }
 function playEvents(list) {
   if (!list || !list.length) return Promise.resolve();
@@ -2146,19 +2174,32 @@ function monCardHtml(m) {
   }
   return '<div class="mcard"><div class="art">' + artOf(m) + '</div><div class="stack" style="gap:10px">' + right + '</div></div>';
 }
-function studentDetail(seat) {
+var XPRUN = { seat: 0, total: 0 };
+function studentDetail(seat, keep) {
+  if (!keep || XPRUN.seat !== seat) XPRUN = { seat: seat, total: 0 };
   var st = S.board.students.filter(function (s) { return s.seat === seat; })[0]; if (!st) return;
   var acc = st.answered ? Math.round(st.correct / st.answered * 100) + '%' : '–', hasEgg = st.mons.some(function (x) { return !x.hatched; });
   openOv('<div class="ov-head"><h2>' + seat + ' 號 ' + esc(st.name) + '</h2><button class="x" aria-label="關閉">×</button></div>' +
     st.mons.map(function (m, i) { return '<div class="stack" style="gap:6px">' + (st.mons.length > 1 ? '<div class="small"><b>第 ' + (i + 1) + ' 隻</b>' + (i === st.lead ? '　<span class="pill">夥伴：訓練經驗給牠</span>' : '') + '</div>' : '') + monCardHtml(m) + '</div>'; }).join('') +
     '<div class="small muted">怪獸編號 <span class="idtag">' + esc(st.id) + '</span>・今日訓練 ' + st.todayCount + '/' + st.todayTotal + '・累積作答 ' + st.answered + ' 題・正確率 ' + acc + '・連續 ' + st.streak + ' 天・對戰 ' + st.wins + ' 勝 ' + st.losses + ' 敗</div>' +
+    '<div class="stack" style="gap:6px"><div class="row" style="justify-content:space-between"><b class="small">夥伴經驗</b><span class="small xprun" id="sd-run">' + (XPRUN.total ? '這次已加 <b class="num">+' + XPRUN.total + '</b>' : '') + '</span></div>' +
+    '<div class="row">' + XP_STEPS.map(function (v) { return '<button class="btn green" data-k="xp" data-v="' + v + '">+' + v + '</button>'; }).join('') +
+    '<span class="xpcus"><input type="number" id="sd-xp" inputmode="numeric" min="1" max="' + XP_MAX + '" placeholder="自訂" aria-label="自訂經驗值"><button class="btn green" id="sd-xpgo">加</button></span></div></div>' +
     '<div class="row"><button class="btn orange" data-k="hatch" data-v="20"' + (hasEgg ? '' : ' disabled') + '>孵化 +20%</button>' +
-    '<button class="btn green" data-k="xp" data-v="20">夥伴經驗 +20</button><button class="btn green" data-k="xp" data-v="50">夥伴經驗 +50</button>' +
     (hasEgg ? '<button class="btn ghost" data-k="hatchNow" data-v="100">蛋立刻孵化</button>' : '') +
     (st.mons.length < MAX_MONS && !hasEgg ? '<button class="btn ghost" data-k="egg" data-v="0">送一顆新蛋</button>' : '') + '</div>');
+  var give = function (kind, v, b) {
+    reward([seat], kind, v, b).then(function (ok) {
+      if (ok && kind === 'xp' && XPRUN.seat === seat) XPRUN.total += v;
+      if (!$('#ov').hidden && !$('#ov').classList.contains('lock')) studentDetail(seat, true);
+    });
+  };
   $('#ov-box').querySelectorAll('[data-k]').forEach(function (b) {
-    b.onclick = function () { reward([seat], b.dataset.k, Number(b.dataset.v), b).then(function () { if (!$('#ov').hidden && !$('#ov').classList.contains('lock')) studentDetail(seat); }); };
+    b.onclick = function () { give(b.dataset.k, Number(b.dataset.v), b); };
   });
+  var cx = $('#sd-xp'), cg = $('#sd-xpgo');
+  cg.onclick = function () { var v = xpAmt(cx.value); if (v) give('xp', v, cg); };
+  cx.onkeydown = function (e) { if (e.key === 'Enter') cg.click(); };
 }
 
 /* 排行榜 */
@@ -2532,7 +2573,7 @@ function renderLab(keepArena) {
   $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
     (any ? '<div class="row" data-pn="mates"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>理化獸 PK</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王' + bossTag() + '</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><div class="row" data-pn="gs"><button class="btn big" id="a-gs"' + (any ? '' : ' disabled') + '>🌀 Go shoot!</button></div><div class="row"><button class="btn big" id="a-fbr">童話勇者大亂鬥</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
+    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王' + bossTag() + '</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><div class="row" data-pn="gs"><button class="btn big" id="a-gs"' + (any ? '' : ' disabled') + '>🌀 Go shoot!</button></div><div class="row" data-pn="fbr"><button class="btn big" id="a-fbr">童話勇者大亂鬥</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
     '<div class="row" data-pn="wbook"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-fbr').onclick = function () { location.href = 'fairy/?brawl=1'; };
@@ -2743,7 +2784,23 @@ function buzz() { if (navigator.vibrate) try { navigator.vibrate([120, 60, 120])
 /* 對戰裡我的座號：跨班 PK 加入的人用「座號＋100」，其餘都是自己的座號 */
 function mySeat() { return DU.me && DU.me.vs ? DU.me.vs : S.auth.seat; }
 function stateHas(st, seat) { return !!(st && st.units && st.units.some(function (u) { return u.seat === seat; })); }
+/* 白板作戰一開放：還沒加入的同學，畫面上方直接跳出加入按鈕 */
+function wbBanner() {
+  var el = $('#wb-ban');
+  if (!el) { el = document.createElement('div'); el.id = 'wb-ban'; el.hidden = true; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  if (!RCs.open) RCs.banX = false;
+  var can = !!(S.auth && S.me && S.me.hatchedCount > 0), show = RCs.open && can && !RCs.side && !RCs.inField && !RCs.banX;
+  if (!show) { el.hidden = true; return; }
+  if (el.hidden) buzz();
+  el.hidden = false;
+  el.innerHTML = '<h3><span class="dot on"></span>老師開放白板作戰了！</h3><p class="small" style="margin:0;color:#d9d0ee">選一隊加入。老師開始後，平板會一直出題：答對就攻擊，連對 5 題放大招。</p>' +
+    '<div class="row"><button class="btn" data-wbb="A">加入藍隊</button><button class="btn red2" data-wbb="B">加入紅隊</button><button class="btn ghost" data-wbb="x">等一下</button></div>';
+  el.querySelectorAll('[data-wbb]').forEach(function (b) {
+    b.onclick = function () { var v = b.dataset.wbb; if (v === 'x') { RCs.banX = true; el.hidden = true; return; } el.hidden = true; wbJoin(v); };
+  });
+}
 function rcLabel() {
+  wbBanner();
   var box = $('#a-wb');
   if (box) {
     if (!RCs.open) box.hidden = true;
@@ -3005,7 +3062,7 @@ window.addEventListener('message', function (e) {
   if (d.a === 'min') { if (src.k === 'duel') DU.min = true; else RCs.min = true; bfRender(); }
   else if (d.a === 'sw') { if (src.k === 'wb') wbJoin(RCs.side === 'A' ? 'B' : 'A'); else duSwitch(); }
   else if (d.a === 'form') duForm();
-  else if (d.a === 'out') { if (src.k === 'wb') wbJoin(''); else duClear(); }
+  else if (d.a === 'out') { if (src.k === 'wb') { RCs.banX = true; wbJoin(''); } else duClear(); }
 });
 
 $('#rc-bar').onclick = function () { RCs.min = false; DU.min = false; bfRender(); };
