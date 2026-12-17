@@ -747,7 +747,7 @@ var API = {
     /* 課堂監控：on 開始、pause 暫停、off 結束（學生頁面依這個決定要不要記錄離開） */
     /* 老師按「通知」：to 是座號，0 代表全班；學生端只在 3 分鐘內、還沒看過的通知才跳出 */
     if (p.nudge) { var nt = Math.round(Number(p.nudge.to) || 0); cls.nudge = { id: 'N' + Date.now().toString(36) + Math.floor(Math.random() * 100), to: nt >= 0 && nt <= 99 ? nt : 0, msg: String(p.nudge.msg || '請回到課堂畫面，專心上課。').slice(0, 40), at: window.fbNow ? window.fbNow() : Date.now() }; }
-    if (p.mon != null) cls.mon = p.mon === 'on' ? { on: true, at: Date.now() } : p.mon === 'pause' ? { on: false, paused: true, at: Date.now() } : null;
+    if (p.mon != null) { var mt = window.fbNow ? window.fbNow() : Date.now(); cls.mon = p.mon === 'on' ? { on: true, at: mt } : p.mon === 'pause' ? { on: false, paused: true, at: mt } : null; }   // 用伺服器時間，學生端才判斷得準
     if (p.count != null) {
       var n = Number(p.count);
       if (!(n >= 1 && n <= 60)) fail_('學生人數請輸入 1～60。');
@@ -983,14 +983,14 @@ API.isleSave = function (S, p) {
 /* ---------- 課堂監控：學生頁面每分鐘回報一次在哪裡、有沒有在動（存在快取，不寫試算表） ---------- */
 var LIVE_ON = 150000, LIVE_IDLE = 120000;   // 2.5 分鐘沒回報＝離線；2 分鐘沒操作＝發呆
 API.ping = function (S, p) {
-  var a = authStudent_(S, p), now = Date.now(), act = Math.max(0, Math.min(36e5, Number(p.act) || 0));
-  S.liveSet(a.cls.code, a.st.seat, { t: now, a: now - act, v: p.vis !== false, w: String(p.where || '').slice(0, 40) });
+  var a = authStudent_(S, p), now = window.fbNow ? window.fbNow() : Date.now(), act = Math.max(0, Math.min(36e5, Number(p.act) || 0));   // 伺服器時間：不受平板時鐘快慢影響
+  S.liveSet(a.cls.code, a.st.seat, { t: now, a: now - act, v: p.vis !== false, w: String(p.where || '').slice(0, 40) }, { pg: !!p.pg, nav: Number(p.nav) || 0 });
   a.cls._today = S.today();
   var mr = misCheck_(S, a.st, a.cls); if (mr) S.saveStudent(a.st);
   return { ok: true, mission: misPub_(a.st, a.cls), misGain: mr && mr.finished ? mr : null, me: mr ? pub_(a.st, a.cls) : undefined };
 };
 API.liveBoard = function (S, p) {
-  var who = authStaff_(S, p), cls = myClass_(S, who, p.code), list = S.listStudents(cls.code), now = Date.now(), today = S.today();
+  var who = authStaff_(S, p), cls = myClass_(S, who, p.code), list = S.listStudents(cls.code), now = window.fbNow ? window.fbNow() : Date.now(), today = S.today();
   var L = S.liveGet(cls.code, list.map(function (s) { return s.seat; })), out = {}, cnt = { g: 0, y: 0, x: 0 };
   list.forEach(function (st) {
     var l = L[st.seat], ans = st.todayDate === today ? st.todayAns || {} : {}, ks = Object.keys(ans), ok = ks.filter(function (k) { return ans[k] && ans[k].ok; }).length;
@@ -1312,22 +1312,33 @@ var FBX = (function () {
   /* ---------- 課堂監控（學生端）：老師開啟時，記錄這台裝置離開課堂頁面的時間 ----------
    * 時間用 Firebase 伺服器時間校正；離開超過 10 秒算逾時。只記離開與返回，不記其他內容。 */
   var SKEW = 0, MON_LIM = 10000;
+  /* 在網站裡換頁（例如從首頁進遊戲）：30 秒內回來就不算離開；離開時 w 寫「換頁中」讓老師端先等 30 秒 */
+  var NAV_GRACE = 30000, NAVW = '換頁中';
   function srvNow() { return Date.now() + SKEW; }
   window.fbNow = srvNow;
   function monKey(code, seat) { return 'sciHatch.mon.' + code + '-' + seat; }
   /* 老師端每 60 秒續約一次；超過 2.5 分鐘沒續約（例如老師關掉分頁沒按結束）就視為已結束，學生不再被提醒 */
   var MON_STALE = 150000;
   function monOn(code) { var c = C.classes[String(code)]; return !!(c && c.mon && c.mon.on && (srvNow() - Number(c.mon.at || 0)) < MON_STALE); }
-  function monStamp(code, seat, o) {
+  function monStamp(code, seat, o, x) {
+    x = x || {};
     var k = monKey(code, seat), r; try { r = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { r = null; }
     var d = today(); if (!r || r.d !== d) r = { d: d, ev: 0, late: 0, out: 0, lo: 0, bk: 0, dur: 0 };
     var vis = o.v !== false, now = srvNow(), back = null;
     if (monOn(code)) {
-      if (!vis && !r.out) { r.out = now; r.ev++; }
-      else if (vis && r.out) { r.lo = r.out; r.bk = now; r.dur = now - r.out; if (r.dur > MON_LIM) r.late++; r.out = 0; back = r; }
-    } else if (r.out) r.out = 0;
+      if (!vis) { if (!r.out) { r.out = now; r.ev++; r.pg = 0; } if (x.pg) r.pg = 1; }
+      else if (r.out) {
+        var dur = now - r.out, gap = x.nav > 0 ? (r.out - SKEW) - x.nav : NaN;
+        /* 換頁：離開時就知道是換頁，或新頁面的開始時間就在離開前後 */
+        var nav = dur <= NAV_GRACE && (r.pg || (gap > -2000 && gap < 20000));
+        if (nav) { r.ev = Math.max(0, r.ev - 1); r.lo = r.out; r.bk = 0; r.dur = 0; }
+        else { r.lo = r.out; r.bk = now; r.dur = dur; if (dur > MON_LIM) r.late++; back = r; }
+        r.out = 0; r.pg = 0;
+      }
+    } else if (r.out) { r.out = 0; r.pg = 0; }
     try { localStorage.setItem(k, JSON.stringify(r)); } catch (e) {}
     o.out = r.out; o.lo = r.lo; o.bk = r.bk; o.dur = r.dur; o.ev = r.ev; o.late = r.late; o.md = d;
+    if (r.out && r.pg) o.w = NAVW;
     /* 學生端保持安靜：只記錄離開與返回，不跳警告；要不要提醒由老師在白板按「通知」決定 */
   }
   var MONT = null;
@@ -1403,7 +1414,7 @@ var FBX = (function () {
     tokDel: function () {},
     lockCheck: function () { return 0; }, lockFail: function () {}, lockClear: function () {},
     pubFlag: function (k, v) { try { dbS.ref('pub/' + k).set(v).catch(function () {}); } catch (e) {} },
-    liveSet: function (code, seat, o) { monStamp(code, seat, o); PEND.push(dbT.ref('live/' + code + '/' + seat).set(o)); },
+    liveSet: function (code, seat, o, x) { monStamp(code, seat, o, x); PEND.push(dbT.ref('live/' + code + '/' + seat).set(o)); },
     liveGet: function (code, seats) { var m = C.live[code] || {}, out = {}; seats.forEach(function (s) { if (m[s]) out[s] = m[s]; }); return out; },
     listApps: function () { return Object.keys(C.apps || {}).map(function (k) { return clone(C.apps[k]); }); },
     saveApp: function (a) { C.apps[a.id] = clone(a); put('apps/' + a.id, a); },

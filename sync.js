@@ -356,8 +356,13 @@
     } catch (e) {}
     return w.slice(0, 40);
   }
-  function beat() { var a = auth(); if (!a || page === 'hatch') return; call('ping', { code: a.code, seat: a.seat, pin: a.pin, where: whereIsle(), act: Date.now() - lastAct, vis: !document.hidden }).then(function (r) { if (r) setMission(r.mission); if (r && r.misGain) misDone(r.misGain); }).catch(function () {}); }
-  setTimeout(beat, 600); setInterval(beat, 60000);
+  /* 換頁旗標：要離開這一頁（換頁、重新整理）時記下來，回報時一起送，老師端就不會把換頁當成離開 */
+  var pgAt = 0, navFirst = true;
+  function navStart() { try { return performance.timeOrigin || (performance.timing && performance.timing.navigationStart) || 0; } catch (e) { return 0; } }
+  window.addEventListener('beforeunload', function () { pgAt = Date.now(); });
+  window.addEventListener('pagehide', function () { pgAt = Date.now(); beat(); });
+  function beat() { var a = auth(); if (!a || page === 'hatch') return; var nv = navFirst ? navStart() : 0; navFirst = false; call('ping', { code: a.code, seat: a.seat, pin: a.pin, where: whereIsle(), act: Date.now() - lastAct, vis: !document.hidden, pg: pgAt && Date.now() - pgAt < 5000 ? 1 : 0, nav: nv }).then(function (r) { if (r) setMission(r.mission); if (r && r.misGain) misDone(r.misGain); }).catch(function () {}); }
+  setTimeout(beat, 0); setInterval(beat, 60000);
   document.addEventListener('visibilitychange', beat);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   setInterval(function () { push(); }, 60000);

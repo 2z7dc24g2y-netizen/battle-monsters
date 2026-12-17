@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=23"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121503"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=24"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -409,7 +409,8 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .xpcus{display:inline-flex;gap:6px;align-items:center}.xpcus input{width:96px;min-height:40px;padding:6px 10px}.selbar .xpcus input{min-height:36px;width:84px;font-size:15px}
 .xprun{color:var(--ok)}
 #wb-ban{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:1950;max-width:620px;margin:0 auto;padding:14px 16px;border-radius:18px;background:rgba(23,18,41,.94);color:#fff;box-shadow:0 0 0 2px var(--accent,#f2c14e),0 20px 40px -14px #000;display:flex;flex-direction:column;gap:10px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-#wb-ban[hidden]{display:none}#wb-ban h3{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}#wb-ban .row{justify-content:stretch}#wb-ban .row .btn{flex:1}
+#wb-ban[hidden]{display:none}
+#live-pill{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1900;display:inline-flex;gap:8px;align-items:center;box-shadow:0 10px 24px -10px #000}#live-pill[hidden]{display:none}#wb-ban h3{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}#wb-ban .row{justify-content:stretch}#wb-ban .row .btn{flex:1}
 
 /* Overlay */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(60,40,25,.55);display:flex;align-items:center;justify-content:center;
@@ -1121,7 +1122,7 @@ function renderWho(id) {
   var o = $('#w-out'); if (o) o.onclick = function () { wLogout(); };
   var c = $('#w-classes'); if (c) c.onclick = function () { S.select = false; S.picked = {}; renderSelbar(); teacherHome(); };
 }
-function wLogout() { var wbb = $('#wb-ban'); if (wbb) wbb.hidden = true; bossClose(); if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
+function wLogout() { var wbb = $('#wb-ban'); if (wbb) wbb.hidden = true; if (LIVE.on) stopLive(); bossClose(); if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
 function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
 function busy(btn, on, label) {
   if (!btn) return;
@@ -1841,19 +1842,25 @@ function misAnswer(q, k, btn, opts) {
 /* ---------- 課堂監控 ----------
  * 老師開始監控後：學生頁面切走（換分頁、回主畫面、鎖螢幕）會立刻回報；超過 10 秒沒回來，白板跳出通知並記錄。
  * 只是提醒與紀錄，由老師自己判斷怎麼處理；一般網頁看不出學生在別的分頁做什麼，也不能鎖住平板。 */
-var LIVE = { on: false, paused: false, timer: 0, d: null, log: [], open: {}, warned: {}, ok: 0, err: 0, gaps: [] };
+var LIVE = { on: false, paused: false, timer: 0, d: null, log: [], open: {}, warned: {}, ok: 0, err: 0, gaps: [], code: '', cname: '', stu: [] };
+/* 監控綁在開始監控的那一班：老師切到別頁或別班，監控照跑，畫面左下角留一顆「回到班級」 */
+var NAVW = '換頁中';
+function liveHere() { return !!(LIVE.on && S.board && String(S.board.cls.code) === String(LIVE.code) && !$('#v-board').hidden); }
+function liveLim(l) { return l && l.w === NAVW ? 30000 : 10000; }   // 換頁給 30 秒緩衝，其他離開 10 秒
+function liveNav(l) { return !!(l && l.out && l.w === NAVW && liveNow() - l.out <= 30000); }
 function fmtAgo(s) { return s == null ? '' : s < 60 ? s + ' 秒' : Math.round(s / 60) + ' 分鐘'; }
 function liveNow() { return window.fbNow ? window.fbNow() : Date.now(); }
 function liveToday() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
-function liveLogKey() { return 'sciHatch.monlog.' + (S.board ? S.board.cls.code : '') + '.' + liveToday(); }
+function liveLogKey() { return 'sciHatch.monlog.' + (LIVE.code || (S.board ? S.board.cls.code : '')) + '.' + liveToday(); }
 function liveLoad() { try { LIVE.log = JSON.parse(localStorage.getItem(liveLogKey()) || '[]') || []; } catch (e) { LIVE.log = []; } }
 function liveSave() { try { localStorage.setItem(liveLogKey(), JSON.stringify(LIVE.log.slice(-300))); } catch (e) {} }
-function stuName(seat) { var m = S.board && S.board.students.filter(function (x) { return x.seat === Number(seat); })[0]; return seat + ' 號' + (m && m.name ? ' ' + m.name : ''); }
+function stuName(seat) { var m = (LIVE.on && LIVE.stu.length ? LIVE.stu : S.board ? S.board.students : []).filter(function (x) { return x.seat === Number(seat); })[0]; return seat + ' 號' + (m && m.name ? ' ' + m.name : ''); }
 function hhmmss(t) { return t ? new Date(t).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '–'; }
 function liveTag(seat) {
   if (!LIVE.on || !LIVE.d) return '';
   var l = LIVE.d.live[seat]; if (!l) return '';
   var away = l.out && l.md === liveToday() ? Math.max(0, Math.round((liveNow() - l.out) / 1000)) : 0;
+  if (away && liveNav(l)) return '<span class="live ly"><i></i>換頁中 ' + away + ' 秒</span>';
   if (away) return '<span class="live ' + (away > 10 ? 'lr' : 'ly') + '"><i></i>離開中 ' + away + ' 秒' + (away > 10 ? '（逾時）' : '') + '</span>' + (l.ev ? '<span class="livea">今天離開 ' + l.ev + ' 次・逾時 ' + (l.late || 0) + ' 次</span>' : '');
   var txt = l.s === 'x' ? (l.seen == null ? '沒有上線' : fmtAgo(l.seen) + '前離線') : l.s === 'y' ? (l.hid ? '切到別的畫面' : '沒有動作 ' + fmtAgo(l.idle)) : (l.w || '上線中');
   return '<span class="live l' + l.s + '"><i></i>' + esc(txt) + '</span>' + (l.ev && l.md === liveToday() ? '<span class="livea">今天離開 ' + l.ev + ' 次・逾時 ' + (l.late || 0) + ' 次</span>' : l.n ? '<span class="livea">今天答 ' + l.n + ' 題・對 ' + Math.round(l.ok / l.n * 100) + '%</span>' : '');
@@ -1863,9 +1870,12 @@ function liveEvents(d) {
   var today = liveToday(), ch = false;
   Object.keys(d.live).forEach(function (seat) {
     var l = d.live[seat]; if (!l || l.md !== today) return;
-    var o = LIVE.open[seat];
-    if (l.out && (!o || o.out !== l.out)) { o = LIVE.open[seat] = { seat: Number(seat), out: l.out, back: 0, dur: 0, late: false }; LIVE.log.push(o); ch = true; }
-    if (l.out && o) { var away = liveNow() - l.out; if (away > 10000 && !LIVE.warned[l.out]) { LIVE.warned[l.out] = 1; o.late = true; ch = true; liveAlarm(stuName(seat) + ' 離開超過 10 秒'); } }
+    var o = LIVE.open[seat], lim = liveLim(l);
+    /* 換頁中的先不記，超過 30 秒還沒回來才算離開 */
+    if (l.out && (!o || o.out !== l.out) && !liveNav(l)) { o = LIVE.open[seat] = { seat: Number(seat), out: l.out, back: 0, dur: 0, late: false }; LIVE.log.push(o); ch = true; }
+    if (l.out && o && o.out === l.out) { var away = liveNow() - l.out; if (away > lim && !LIVE.warned[seat + ':' + l.out]) { LIVE.warned[seat + ':' + l.out] = 1; o.late = true; ch = true; liveAlarm(stuName(seat) + ' 離開超過 ' + lim / 1000 + ' 秒'); } }
+    /* 學生端判定是換頁（30 秒內回來）：拿掉這筆紀錄 */
+    if (!l.out && l.lo && !l.bk) { var n0 = LIVE.log.length; LIVE.log = LIVE.log.filter(function (x) { return !(x.seat === Number(seat) && x.out === l.lo && !x.back); }); if (LIVE.log.length !== n0) ch = true; delete LIVE.open[seat]; }
     if (!l.out && l.bk) {
       var e = LIVE.log.filter(function (x) { return x.seat === Number(seat) && x.out === l.lo; })[0];
       if (!e) { e = { seat: Number(seat), out: l.lo, back: l.bk, dur: l.dur, late: l.dur > 10000 }; LIVE.log.push(e); ch = true; if (e.late) liveAlarm(stuName(seat) + ' 剛剛離開了 ' + Math.round(l.dur / 1000) + ' 秒'); }
@@ -1880,11 +1890,16 @@ function liveAlarm(msg) {
   try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var c = LIVE.ac = LIVE.ac || new A(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .25); } catch (e) {}
 }
 function liveTick() {
-  if (!LIVE.on || !S.board || $('#v-board').hidden) return stopLive();
-  call('liveBoard', { tok: S.tok, code: S.board.cls.code }).then(function (d) {
+  if (!LIVE.on) return;
+  if (!S.tok) return stopLive(true);
+  call('liveBoard', { tok: S.tok, code: LIVE.code }).then(function (d) {
+    if (!LIVE.on) return;
     LIVE.d = d; var c = d.count;
     if (!LIVE.paused) liveEvents(d);
-    var away = Object.keys(d.live).filter(function (k) { var l = d.live[k]; return l.out && l.md === liveToday(); }).length, lateN = LIVE.log.filter(function (x) { return x.late; }).length;
+    livePill();
+    if (!liveHere()) { $('#b-livebar').hidden = true; return; }
+    LIVE.stu = S.board.students;
+    var away = Object.keys(d.live).filter(function (k) { var l = d.live[k]; return l.out && l.md === liveToday() && !liveNav(l); }).length, lateN = LIVE.log.filter(function (x) { return x.late; }).length;
     $('#b-livebar').hidden = false;
     $('#b-livebar').innerHTML = '<b>' + (LIVE.paused ? '課堂監控已暫停' : '課堂監控中') + '</b><span class="live lg"><i></i>在操作 <b>' + c.g + '</b></span><span class="live ly"><i></i>沒在動或切走 <b>' + c.y + '</b></span><span class="live lx"><i></i>沒上線 <b>' + c.x + '</b></span>' +
       (away ? '<span class="live lr"><i></i>離開中 <b>' + away + '</b></span>' : '') +
@@ -1903,7 +1918,7 @@ function liveNudge(to) {
   var now = Date.now(); LIVE.nz = LIVE.nz || {};
   if (now - (LIVE.nz[to] || 0) < 8000) return toast('剛剛已經通知過了');
   LIVE.nz[to] = now;
-  call('updateClass', { tok: S.tok, code: S.board.cls.code, nudge: { to: to } }).then(function (d) { S.board = d; toast(to ? '已通知 ' + stuName(to) : '已通知全班'); })
+  call('updateClass', { tok: S.tok, code: LIVE.code, nudge: { to: to } }).then(function (d) { liveBoardSet(d); toast(to ? '已通知 ' + stuName(to) : '已通知全班'); })
     .catch(function (e) { LIVE.nz[to] = 0; toast(e.message); });
 }
 (function () {
@@ -1940,33 +1955,51 @@ function liveLogOv() {
 }
 /* 老師端續約：學生端看到超過 2.5 分鐘沒續約就停止記錄，所以老師的畫面睡著或切走太久時，要偵測並提醒 */
 function liveBeat() {
-  if (!LIVE.on || LIVE.paused || !S.board) return;
+  if (!LIVE.on || LIVE.paused || !S.tok) return;
   var t0 = Date.now(), gap = LIVE.ok ? t0 - LIVE.ok : 0;
-  call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: 'on' }).then(function () {
+  call('updateClass', { tok: S.tok, code: LIVE.code, mon: 'on' }).then(function () {
     if (gap > 150000) { LIVE.gaps.push({ from: LIVE.ok, to: t0 }); liveAlarm('⚠ 監控中斷了約 ' + Math.max(1, Math.round(gap / 60000)) + ' 分鐘，這段時間學生的離開沒有被記錄'); }
     LIVE.ok = Date.now(); LIVE.err = 0;
   }).catch(function () { LIVE.err = 1; });
 }
 document.addEventListener('visibilitychange', function () { if (LIVE.on && !document.hidden) { liveBeat(); liveTick(); } });
 window.addEventListener('pageshow', function () { if (LIVE.on) liveBeat(); });
+/* updateClass 回傳的是監控那一班；老師正在看同一班才更新畫面上的資料 */
+function liveBoardSet(d) { if (d && d.cls && S.board && String(S.board.cls.code) === String(d.cls.code)) S.board = d; }
+/* 老師不在監控那一班的看板時：左下角提示監控還在跑，點一下回到那一班 */
+function livePill() {
+  var el = $('#live-pill'), b = $('#b-live');
+  if (b) b.setAttribute('aria-pressed', liveHere() ? 'true' : 'false');
+  if (!LIVE.on || liveHere()) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('button'); el.type = 'button'; el.id = 'live-pill'; el.className = 'btn sm'; document.body.appendChild(el); el.onclick = function () { closeOv(); openBoard(LIVE.code); }; }
+  var away = LIVE.d ? Object.keys(LIVE.d.live).filter(function (k) { var l = LIVE.d.live[k]; return l.out && l.md === liveToday() && !liveNav(l); }).length : 0;
+  el.hidden = false;
+  el.innerHTML = '<span class="dot on"></span>' + (LIVE.paused ? '課堂監控已暫停' : '課堂監控中') + '：' + esc(LIVE.cname) + (away ? '・<b>離開中 ' + away + '</b>' : '') + '・回到班級';
+}
 function liveMode(m) {
-  call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: m }).then(function (d) { S.board = d; if (m === 'on') { LIVE.ok = Date.now(); LIVE.err = 0; } LIVE.paused = m === 'pause'; liveTick(); toast(m === 'pause' ? '已暫停監控：學生離開不會被記錄' : m === 'on' ? '監控中：學生離開 10 秒會通知你' : '已結束課堂監控'); })
+  call('updateClass', { tok: S.tok, code: LIVE.code, mon: m }).then(function (d) { liveBoardSet(d); if (m === 'on') { LIVE.ok = Date.now(); LIVE.err = 0; } LIVE.paused = m === 'pause'; liveTick(); toast(m === 'pause' ? '已暫停監控：學生離開不會被記錄' : m === 'on' ? '監控中：學生離開 10 秒會通知你' : '已結束課堂監控'); })
     .catch(function (e) { toast(e.message); });
 }
 function stopLive(silent) {
-  if (LIVE.on && !silent && S.board) call('updateClass', { tok: S.tok, code: S.board.cls.code, mon: 'off' }).catch(function () {});
-  LIVE.on = false; clearInterval(LIVE.timer); clearInterval(LIVE.beat); var b = $('#b-live'); if (b) b.setAttribute('aria-pressed', 'false'); var bar = $('#b-livebar'); if (bar) bar.hidden = true;
+  if (LIVE.on && !silent && S.tok && LIVE.code) call('updateClass', { tok: S.tok, code: LIVE.code, mon: 'off' }).catch(function () {});
+  LIVE.on = false; var pl = $('#live-pill'); if (pl) pl.hidden = true; clearInterval(LIVE.timer); clearInterval(LIVE.beat); var b = $('#b-live'); if (b) b.setAttribute('aria-pressed', 'false'); var bar = $('#b-livebar'); if (bar) bar.hidden = true;
   document.querySelectorAll('#b-grid .live,#b-grid .livea,#b-grid .lvn').forEach(function (x) { x.remove(); }); document.querySelectorAll('#b-grid .lv-x').forEach(function (x) { x.classList.remove('lv-x'); });
 }
 $('#b-live').onclick = function () {
-  if (LIVE.on) { stopLive(); return; }
+  if (LIVE.on && liveHere()) { stopLive(); return; }
+  if (LIVE.on) { if (!confirm('正在監控「' + LIVE.cname + '」。要結束那一班，改成監控這一班嗎？')) return; stopLive(); toast('已結束「' + LIVE.cname + '」的課堂監控'); }
+  LIVE.code = S.board.cls.code; LIVE.cname = S.board.cls.name; LIVE.stu = S.board.students; LIVE.d = null; LIVE.warned = {};
   LIVE.on = true; LIVE.paused = false; LIVE.open = {}; LIVE.gaps = []; LIVE.ok = Date.now(); LIVE.err = 0; liveLoad(); this.setAttribute('aria-pressed', 'true');
   liveMode('on'); clearInterval(LIVE.timer); LIVE.timer = setInterval(liveTick, 3000);
   clearInterval(LIVE.beat); LIVE.beat = setInterval(liveBeat, 60000);
-  toast('課堂監控開始：學生切走 10 秒沒回來會通知你（學生頁面要開著才能回報）');
+  toast('課堂監控開始：學生切走 10 秒沒回來會通知你。你切到別頁也會繼續監控，要停請按「結束監控」');
 };
 /* 學生端：每分鐘回報一次在哪裡、有沒有在操作 */
-var BEAT = { last: Date.now(), timer: 0 };
+var BEAT = { last: Date.now(), timer: 0, pg: 0, first: true };
+/* 換頁旗標：要離開這一頁（進遊戲頁、重新整理）時記下來，老師端就不會把換頁當成離開 */
+function navStart() { try { return performance.timeOrigin || (performance.timing && performance.timing.navigationStart) || 0; } catch (e) { return 0; } }
+window.addEventListener('beforeunload', function () { BEAT.pg = Date.now(); });
+window.addEventListener('pagehide', function () { BEAT.pg = Date.now(); if (S.auth) beat(); });
 /* 單機大魔王放在這一頁裡的全螢幕框中打（不離開本頁），老師的課堂監控才不會顯示離線 */
 var BOSS = { frame: null };
 /* 全螢幕遊戲時鎖住外層頁：禁止縮放與捲動，避免連點放大、移動時畫面抖動 */
@@ -2019,7 +2052,8 @@ function whereNow() {
 }
 function beat() {
   if (!S.auth) return;
-  call('ping', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, where: whereNow(), act: Date.now() - BEAT.last, vis: !document.hidden }).then(function (r) {
+  var nv = BEAT.first ? navStart() : 0; BEAT.first = false;
+  call('ping', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, where: whereNow(), act: Date.now() - BEAT.last, vis: !document.hidden, pg: BEAT.pg && Date.now() - BEAT.pg < 5000 ? 1 : 0, nav: nv }).then(function (r) {
     if (r && window.SciSync && SciSync.setMission) SciSync.setMission(r.mission);
     if (!S.me || !r) return;
     if (r.me) { S.me = r.me; if (!$('#v-lab').hidden) renderLab(); }
