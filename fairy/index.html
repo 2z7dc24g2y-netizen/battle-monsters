@@ -185,6 +185,12 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eDeploy .go{flex:1;min-height:46px;font-size:20px}
 @media (orientation:landscape){#eDeploy{left:auto;right:10px;bottom:10px;width:min(380px,44vw);max-height:calc(100vh - 80px);border-radius:14px}}
 .tbtn{position:fixed;right:10px;bottom:10px;z-index:4}
+#gCard{display:none;width:100%;box-sizing:border-box;background:#fff8e8;border:2px solid #e8a04a;border-radius:12px;padding:6px 10px 7px;cursor:pointer;box-shadow:0 3px 0 #d9b27a;text-align:left}
+#eStory.title #gCard{display:block}
+#gCard .gl{display:flex;justify-content:space-between;align-items:center;font-size:3cqw;color:#9a7348}
+#gCard .gl b{background:#7a6bb8;color:#fff;border-radius:10px;padding:1px 9px;font-size:3.2cqw}
+#gCard .gn{font-size:4.4cqw;font-weight:bold;color:#5a3414;margin-top:1px}
+#gCard .gr{font-size:3cqw;line-height:1.35;color:#7a5a3a;margin-top:1px}
 #eStory .tbtn{position:static;margin-top:8px;background:#7a6bb8}
 
 #eStory{background:#f6e2b8;flex-direction:column}
@@ -271,11 +277,10 @@ button,b,h3,h4,th{font-weight:800}
 <div id="eStory"><div class="box">
   <img id="eStImg" alt="">
   <h1>童話勇者大戰無知獸</h1>
-  <div class="stfoot"><div id="eStText"></div>
+  <div class="stfoot"><div id="gCard" onclick="gradePick()"><div class="gl"><span>出題範圍</span><b>更換 ›</b></div><div class="gn" id="gName"></div><div class="gr" id="gRange"></div></div><div id="eStText"></div>
   <div class="stbtns"><button id="bNext">下一頁</button><button id="bSkip" style="background:#b8a58a">跳過</button></div></div></div>
   <div class="stunder">
-  <button class="tbtn" id="bGrade" onclick="gradePick()">題庫</button><span>作者：辛巴王</span></div>
-  <div id="gRange" style="text-align:center;font-size:13px;color:#7a5a3a;margin:4px 12px 8px;line-height:1.4"></div>
+  <span>作者：辛巴王</span></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -5405,9 +5410,10 @@ function setGrade(g,keep){
   gradeLabels();
 }
 function gradeLabels(){
-  const g=GRADES[gradeKey()],b=document.getElementById('bGrade'),r=document.getElementById('gRange');
-  if(b)b.textContent='題庫：'+g.s;
-  if(r)r.textContent='出題範圍：'+g.n+'（'+g.sub+'）'+g.range;
+  const k=gradeKey(),g=GRADES[k],a=document.getElementById('gName'),r=document.getElementById('gRange');
+  const SH={g9:'3-4 簡單機械、4-1～4-4 電學、7-1～7-4 宇宙與潮汐',g8:'第 5 章 熱與生活、第 6 章 元素與化合物',g7:'第 5 章 協調作用、第 6 章 生物體的恆定性'};
+  if(a)a.textContent=g.n+'（'+g.sub+'）';
+  if(r)r.textContent=SH[k]||g.range;
   try{if(typeof showWorldStat==='function')showWorldStat();}catch(e){}
 }
 function gradePick(after){
