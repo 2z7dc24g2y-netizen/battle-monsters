@@ -1959,7 +1959,7 @@ window.fbLeague = (function () {
     var k = f.code + '|' + f.since + '|' + (t.defW || '') + '|' + t.def.length + '|' + (t.name || '');
     if (PUBK === k) return Promise.resolve(false);
     PUBK = k;
-    return FBX.dbT.ref('league/pubChamp').set({ code: f.code, name: t.name || '', since: Number(f.since) || 0, def: t.def.map(function (m) { return { el: m.el, stage: m.stage, mon: m.mon, lv: m.lv, seat: m.seat || 0, nm: m.nm || '' }; }) }).then(function () { return true; }, function () { PUBK = ''; return false; });
+    return FBX.dbT.ref('league/pubChamp').set({ code: f.code, name: t.name || '', since: Number(f.since) || 0, def: t.def.map(function (m) { return { el: m.el, stage: m.stage, mon: m.mon, lv: m.lv, seat: m.seat || 0 }; }) }).then(function () { return true; }, function () { PUBK = ''; return false; });
   }
   function readChamp() { return FBX.dbT.ref('league/pubChamp').once('value').then(function (x) { return x.val(); }); }
   function acquire(target, slots, by) {

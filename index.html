@@ -1185,7 +1185,7 @@ function homeThrone(c) {
   var el = $('#home-orbs'); if (!el) return;
   var flag = typeof LG_FLAG !== 'undefined' ? LG_FLAG : '';
   var def = c && c.def && c.def.length ? c.def : null;
-  var figs = def ? def.map(function (m) { var e = EL[m.el]; if (!e) return ''; var who = m.seat ? m.seat + ' 號' + (m.nm ? ' ' + m.nm : '') : ''; return '<figure class="lgx-fig"><img src="' + STAND[m.el + m.stage] + '" alt="' + esc(m.mon) + '" draggable="false"><figcaption><b class="num">Lv' + (m.lv || '') + '</b><span>' + esc(who) + '</span></figcaption></figure>'; }).join('')
+  var figs = def ? def.map(function (m) { var e = EL[m.el]; if (!e) return ''; var who = m.seat ? m.seat + ' 號' : ''; return '<figure class="lgx-fig"><img src="' + STAND[m.el + m.stage] + '" alt="' + esc(m.mon) + '" draggable="false"><figcaption><b class="num">Lv' + (m.lv || '') + '</b><span>' + esc(who) + '</span></figcaption></figure>'; }).join('')
     : ORDER_.map(function (k) { return '<figure class="lgx-fig"><img src="' + STAND[k + 3] + '" alt="" draggable="false" style="filter:brightness(0) opacity(.5)"><figcaption><b>？</b></figcaption></figure>'; }).join('');
   el.className = 'hthrone';
   el.innerHTML = '<div class="lgx-throne" id="home-throne"><span class="lgx-tag">' + flag + '現任盟主</span>' +
@@ -3077,7 +3077,7 @@ function lgState(st, code, mine) {
   var foes = mine ? [] : window.fbLeague.foes(st, code, S.auth.code, by), left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft;
   var why = mine ? '' : !def.length ? '還沒有防守隊' : !st.open ? '不在開放時間' : !foes.length ? (foes.busy ? '挑戰中' : '已全部擊倒') : '';
   var busy = function (i) { return !mine && down.indexOf(i) < 0 && window.fbLeague.lockedBy(st, code, i, by); };
-  var who = function (m) { return (m.seat ? m.seat + ' 號' + (m.nm ? ' ' + m.nm : '') : '') ; };
+  var who = function (m) { return (m.seat ? m.seat + ' 號' : '') ; };
   var imgs = function (big) {
     return def.map(function (m, i) {
       var off = down.indexOf(i) >= 0, bz = busy(i), tip = esc(m.mon + ' Lv' + (m.lv || '') + (who(m) ? '・' + who(m) : '') + (m.gs ? '・服裝：' + m.gs : '') + (off ? '（已擊倒）' : bz ? '（挑戰中）' : ''));
