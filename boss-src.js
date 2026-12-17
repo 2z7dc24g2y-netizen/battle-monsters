@@ -680,7 +680,87 @@ function viewMain() {
     var sigC = JSON.stringify([m.hero, m.heroSub, m.stTxt, m.stCls, m.title, m.lobby, m.acts, m.foot, m.heroImg, m.side]);
     if (sigC !== last.c) { last.c = sigC; $('#console').innerHTML = consoleHtml(m); bindActs(m); }
   }
-  window.addEventListener('message', function (e) { var d = e.data || {}; if (d.t === 'cb-view') apply(d); });
+  /* ---- 跟房主一樣的畫面：房主送來的特效清單（m.fx）照原本的時間差重播，戰況快照也排在同一條時間線上 ---- */
+  try { Snd.fx = function () {}; snap = function () {}; } catch (e) {}
+  sideName = function (s) { return (V.names && V.names[s]) || (s === 'A' ? '藍隊' : '紅隊'); };
+  var SQ = [], SQN = 0, lastI = 0, sid = '', lats = [], OFFV = 0, BUF = 900, lastTs = 0, CON = '', curWx = '', conSig = '';
+  function sched(at, fn, keep) { SQ.push({ at: at, n: ++SQN, fn: fn, keep: keep }); }
+  setInterval(function () {
+    if (!SQ.length) return; var now = Date.now();
+    SQ.sort(function (a, b) { return a.at - b.at || a.n - b.n; });
+    while (SQ.length && SQ[0].at <= now) { var it = SQ.shift(); if (!it.keep && now - it.at > 1500) continue; try { it.fn(); } catch (er) {} }
+  }, 40);
+  function arr(e) { if (Array.isArray(e)) return e; if (e && typeof e === 'object') { var a = []; Object.keys(e).forEach(function (k) { a[+k] = e[k]; }); return a; } return null; }
+  var MISS = {};
+  function arg(x) {
+    if (x && typeof x === 'object') {
+      if (x.U) return S.units[x.U] || MISS;
+      if (Array.isArray(x)) return x.map(arg).filter(function (y) { return y !== MISS; });
+      return x;
+    }
+    return x;
+  }
+  var FXV = { banner: banner, flash: flash, shake: shake, particles: particles, lightning: lightning, projectile: projectile, act: act, floatTxt: floatTxt, koText: koText, cutin: cutin, vsIntro: vsIntro,
+    groundRing: groundRing, crack: crack, elemHit: elemHit, elemShot: elemShot, elemUlt: elemUlt, ultFx: function (u, ts) { return window.UltFX ? ultFx(u, ts || [], function () {}) : elemUlt(u, ts || []); } };
+  function hurt(u) { var p = players[u.uid]; if (p) try { p.play('hurt', { loop: false, then: null }); } catch (er) {} }
+  function runFx(e) {
+    var k = e[2];
+    if (k === 'R') {
+      var u = S.units[e[3]]; if (!u) return; var was = u.alive;
+      u.hp = +e[4] || 0; u.max = +e[5] || u.max; u.gauge = +e[6] || 0; u.alive = !!e[7]; u.shield = !!e[8]; u.slow = !!e[9]; if (e[10]) u.row = e[10]; u.slot = +e[11] || 0;
+      refresh(u); if (was && !u.alive) hurt(u); return;
+    }
+    var f = FXV[k]; if (!f) return;
+    var as = e.slice(3).map(arg); if (as.some(function (y) { return y === MISS; })) return;
+    f.apply(null, as);
+  }
+  function applySnap(m) {
+    var us = m.units || [], key = us.map(function (x) { return [x.u, x.s, x.el, x.st, x.r, x.sl].join('|'); }).join(',');
+    if (key !== sig) { sig = key; rebuild(us, key); }
+    us.forEach(function (x) {
+      var u = S.units[x.u]; if (!u) return; var was = u.alive;
+      u.max = x.mx || u.max; u.gauge = x.g || 0; u.alive = !!x.a; u.shield = !!x.sh; u.hp = x.hp; refresh(u); if (was && !u.alive) hurt(u);
+    });
+    if (m.act !== last.act) { Object.keys(S.units).forEach(function (k) { var e = el(S.units[k]); if (e) e.classList.toggle('acting', k === m.act); }); last.act = m.act; }
+    $('#nameA').textContent = (m.names && m.names.A) || '藍隊'; $('#nameB').textContent = (m.names && m.names.B) || '紅隊';
+    updateBars();
+    $('#round').textContent = m.rnd || (m.phase === 'battle' ? '第 ' + (m.round || 1) + ' 輪' : m.phase === 'end' ? '結束' : '排陣中');
+    var od = $('#order'); if (m.ord && m.phase === 'battle') { if (od.innerHTML !== m.ord) od.innerHTML = m.ord; od.hidden = false; } else od.hidden = true;
+    if (m.wx && m.wx !== curWx) { curWx = m.wx; try { BWX.scene($('#stage'), m.wx); } catch (er) {} }
+    if (m.con != null) CON = m.con;
+    if (m.phase === 'end' && last.phase !== 'end' && m.win && m.win !== 'draw') {
+      Object.keys(S.units).forEach(function (k) { var u = S.units[k]; if (u.side !== m.win || !u.alive) return; var p = players[u.uid]; if (p) try { p.play('victory', { loop: true }); } catch (er) {} else act(u, 'attack'); });
+    }
+    last.phase = m.phase; last.win = m.win;
+    drawCon();
+  }
+  function drawCon() {
+    var m = V, mirror = last.phase === 'battle' && CON;
+    var s = mirror ? JSON.stringify(['M', CON, m.stTxt, m.stCls, m.acts]) : JSON.stringify([m.hero, m.heroSub, m.stTxt, m.stCls, m.title, m.lobby, m.acts, m.foot, m.heroImg, m.side, last.phase, m.win]);
+    if (s === conSig) return; conSig = s; last.c = '';
+    if (mirror) {
+      $('#console').innerHTML = '<div class="vmirror" style="pointer-events:none">' + CON + '</div>' +
+        (m.stTxt ? '<div class="tip"' + (m.stCls === 'go' ? ' style="background:rgba(242,193,78,.3);font-weight:900"' : '') + '>' + m.stTxt + '</div>' : '') +
+        '<div class="row">' + (m.acts || []).map(function (a) { return '<button class="btn ' + (a.big ? 'gold' : 'ghost') + '" data-a="' + a.id + '">' + esc(a.label) + '</button>'; }).join('') + '</div>';
+    } else $('#console').innerHTML = consoleHtml(m);
+    bindActs(m);
+  }
+  function onView(m) {
+    if (!m.ts) { apply(m); return; }   /* 舊版房主（沒有特效清單）：照舊即時重畫 */
+    V = m;
+    if (m.sid !== sid) { sid = m.sid; lastI = 0; lats = []; SQ = []; }
+    if (m.ts !== lastTs) {
+      lastTs = m.ts; lats.push(Date.now() - m.ts); if (lats.length > 25) lats.shift(); OFFV = Math.min.apply(null, lats);
+      var fx = arr(m.fx) || [];
+      fx.map(arr).filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) {
+        if (!(e[0] > lastI)) return; lastI = e[0];
+        sched(e[1] + OFFV + BUF, function () { runFx(e); }, e[2] === 'R');
+      });
+      var snapM = m; sched(m.ts + OFFV + BUF, function () { applySnap(snapM); }, true);
+    }
+    drawCon();
+  }
+  window.addEventListener('message', function (e) { var d = e.data || {}; if (d.t === 'cb-view') onView(d); });
   sizeStage(); renderStage();
   post({ t: 'cb-vready' });
 }

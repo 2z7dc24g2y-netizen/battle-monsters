@@ -1069,7 +1069,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261217b"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261217c"></script>
 <script></script>
 <script></script>
 <script>
@@ -3048,6 +3048,7 @@ function bfView(src) {
   var m = {
     t: 'cb-view', phase: phase, round: st ? st.round || 1 : 1, act: st ? st.act || '' : '', win: st ? st.win || '' : '', names: names, units: units, side: side || '', me: me,
     title: src.title + (phase === 'battle' ? '・第 ' + (st.round || 1) + ' 輪' : ''), hero: hero, heroSub: heroSub, heroImg: heroImg || '', stTxt: stTxt, stCls: stCls, lobby: lobby, acts: acts,
+    ts: st && st.ts || 0, sid: st && st.sid || '', fx: st && st.fx || null, con: st ? st.con : undefined, wx: st && st.wx || '', rnd: st && st.rnd || '', ord: st && st.ord || '',
     arm: phase === 'battle' && src.k === 'duel', foot: phase === 'end' ? '' : '開戰後手機會一直出題：答對就選目標攻擊，答錯鎖 2 秒，連對 5 題放大招。手機請保持開著，不要鎖螢幕。'
   };
   BFV.last = m;
