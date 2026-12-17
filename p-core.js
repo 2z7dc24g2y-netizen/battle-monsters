@@ -2,7 +2,7 @@
 var PKEY='sciIsles.P.v1';
 var EL={
   earth:{name:'土',color:'#c79a6a',stages:['小岩狼','晶甲狼','晶甲狼王'],role:'坦克',row:'front',range:'melee',hp:136,atk:30,def:28,spd:10,beats:'elec',fx:'rock',
-    normal:'岩石撞擊',ult:{name:'岩盾壁壘',desc:'前排敵人承受一次完整攻擊，並讓全隊這一輪受到的傷害減 55%',kind:'shield',dmg:1},
+    normal:'岩石撞擊',ult:{name:'岩盾壁壘',desc:'前排敵人受到一次攻擊（約半力），並讓全隊這一輪受到的傷害減 55%',kind:'shield',dmg:.5},
     intro:'皮厚血多，站最前排替隊友擋攻擊。大招讓全隊一整輪都擋下一半以上的傷害。',why:'土能把電導入地下'},
   water:{name:'水',color:'#47a3f0',stages:['小水滴獸','水靈龍獸','潮汐龍王'],role:'平衡',row:'mid',range:'melee',hp:130,atk:28,def:24,spd:12,beats:'fire',fx:'splash',
     normal:'水刃',ult:{name:'潮汐衝擊',desc:'打一整排，被打到的下次防守球變快',kind:'row',mult:1.3},
@@ -14,7 +14,7 @@ var EL={
     normal:'火焰吐息',ult:{name:'烈焰風暴',desc:'攻擊對方全體',kind:'all',mult:0.75},
     intro:'攻擊力最高，一次燒一整排。血少防低，適合躲在後排。',why:'火能燃燒木材'},
   wood:{name:'木',color:'#5fbf5a',stages:['小芽精靈','花葉精靈','森林花神'],role:'治療',row:'back',range:'ranged',hp:125,atk:30,def:26,spd:10,beats:'earth',fx:'leaf',
-    normal:'藤蔓鞭',passive:'攻擊後替血最少的隊友回 4% 血',ult:{name:'光合作用',desc:'全隊回血，按得越準補越多（24%～45%）',kind:'heal'},
+    normal:'藤蔓鞭',passive:'攻擊後替血最少的隊友回 4% 血',ult:{name:'光合作用',desc:'全隊回血，按得越準補越多（16%～32%）',kind:'heal'},
     intro:'每次攻擊都順便幫隊友補血，大招全隊回血。隊伍裡有它會很耐打。',why:'植物的根能鑽開土壤'}
 };
 var EORDER=['water','fire','wood','earth','elec'];
