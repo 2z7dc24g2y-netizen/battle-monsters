@@ -78,6 +78,8 @@ function rnd_(n) { return Math.floor(Math.random() * n); }
 function shuffle_(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd_(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pad2_(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
 function fail_(msg) { throw new Error(msg); }
+/* 現在時間：用 Firebase 伺服器時間校正，學生改平板日期也不會讓每天的次數重來 */
+function now_() { return window.fbNow ? window.fbNow() : Date.now(); }
 function needXp(level) { return 60 + 15 * level; }
 function stageOf(level) { return level >= GAME.STAGE3 ? 3 : level >= GAME.STAGE2 ? 2 : 1; }
 function monsterId(code, seat) { return String(code) + pad2_(seat); }
@@ -201,8 +203,8 @@ function pubMon_(m, i) {
   return o;
 }
 /* ---------- 課堂任務：老師設定範圍、目標、獎賞與時限；學生在時限內答對指定題數就自動拿獎賞 ---------- */
-function duelOn_(cls) { var d = cls && cls.duel; return !!(d && (d.always || Number(d.until) > Date.now())); }
-function misOn_(cls) { var m = cls && cls.mission; return !!(m && m.id && Number(m.ends) > Date.now()); }
+function duelOn_(cls) { var d = cls && cls.duel; return !!(d && (d.always || Number(d.until) > now_())); }
+function misOn_(cls) { var m = cls && cls.mission; return !!(m && m.id && Number(m.ends) > now_()); }
 function misOf_(st, cls) { var x = ext_(st), m = cls.mission; if (!x.mis || x.mis.id !== m.id) x.mis = { id: m.id, ok: 0, n: 0, done: false, asked: [], cur: '' }; return x.mis; }
 function misPub_(st, cls) {
   if (!misOn_(cls)) return null;
@@ -359,6 +361,11 @@ function ensureDaily_(S, cls, st) {
 function monUnit_(st, ms, i, row) {
   var m = ms[i], stg = stageOf(m.level), u = { mi: i, seat: st.seat, sname: st.name || '', el: m.element, lv: m.level, stage: stg, mon: ELEMENTS[m.element].stages[stg - 1] };
   if (row) u.row = row; return u;
+}
+/* 結算時只算真的能出戰的理化獸（開戰時記下的隊伍；沒記到就用目前陣形＋夥伴），避免把沒上場的也算進經驗 */
+function usedOk_(st, ms, used, allow, max) {
+  if (!Array.isArray(allow) || !allow.length) { allow = teamOf_(st).map(function (u) { return u.mi; }); allow.push(leadOf_(st, ms)); }
+  return (used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k && allow.indexOf(i) >= 0; }).slice(0, max || 6);
 }
 function teamOf_(st) {
   var ms = monsOf_(st), f = formOf_(st, ms), out = [];
@@ -566,7 +573,7 @@ var API = {
       cfg.teamA.forEach(function (u) { if (gA) u.g = gA.sum; }); cfg.teamB.forEach(function (u) { if (gB) u.g = gB.sum; });
       cfg.note += '<br>服裝加成：你（' + gearTxt_(gA) + '）・對手（' + gearTxt_(gB) + '）';
     }
-    x.pend = { tok: String(Date.now()) + rnd_(1000), id: seat };
+    x.pend = { tok: String(Date.now()) + rnd_(1000), id: seat, mi: mine.map(function (u) { return u.mi; }) };
     S.saveStudent(st);
     /* 對戰題目用自然科學島的題庫（內建在對戰畫面裡），不用會考題 */
     cfg.tok = x.pend.tok;
@@ -589,12 +596,12 @@ var API = {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
     if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
     var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0;
-    if (bo && Date.now() < bo && p.g !== 'cc' && p.g !== 'gs') { var bt = new Date(bo + 288e5); fail_('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' ' + bt.getUTCHours() + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，到時候再來吧！'); }
+    if (bo && now_() < bo && p.g !== 'cc' && p.g !== 'gs') { var bt = new Date(bo + 288e5); fail_('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' ' + bt.getUTCHours() + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，到時候再來吧！'); }
     if (gLeft_(S, st, p.g) === 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
     var g = gKey_(p.g), diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x[g] && x[g].d === today ? x[g] : { d: today, n: 0 };
     b.n = (Number(b.n) || 0) + 1; x[g] = b;
     var mi = p.mi != null && ms[Number(p.mi)] && ms[Number(p.mi)].hatched ? Number(p.mi) : li;   /* Go shoot：經驗給出戰的那隻 */
-    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: Date.now(), g: g, mi: mi };
+    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: now_(), g: g, mi: mi };
     S.saveStudent(st);
     return { tok: x.bpend.tok, left: gLeft_(S, st, g) };
   },
@@ -602,7 +609,7 @@ var API = {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.bpend;
     if (!pd || String(p.tok) !== String(pd.tok)) return { gain: 0, left: gLeft_(S, st, p.g), me: pub_(st, a.cls) };
     delete x.bpend;
-    var win = p.win === true || p.win === 1, secs = (Date.now() - pd.t) / 1000;
+    var win = p.win === true || p.win === 1, secs = (now_() - pd.t) / 1000;
     if (win && secs < 40) win = false;   /* 太快打完不算勝利（防止直接送出結果） */
     var gain = win ? GAME.BOSS_WIN[pd.diff] : GAME.BOSS_LOSE[pd.diff];
     var ms = monsOf_(st), li = pd.mi != null && ms[pd.mi] ? pd.mi : leadOf_(st, ms), pre = stageOf(ms[li].level), ups = applyXp_(ms[li], gain);
@@ -615,10 +622,12 @@ var API = {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.pend;
     if (!pd || String(p.tok) !== String(pd.tok)) fail_('這場對戰已經結算過了。');
     delete x.pend;
-    var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go;
-    var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
+    var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go, over = false;
+    /* 沒按「開始戰鬥」就送出結果（正常畫面不會這樣）：結算時補扣一次；今天次數已用完就沒有經驗 */
+    if (!pd.go && !quit) { var td = S.today(); if (st.battleDate !== td) { st.battleDate = td; st.battleCount = 0; } if (st.battleCount >= GAME.BATTLES_PER_DAY) over = true; else st.battleCount++; }
+    var used = usedOk_(st, ms, p.used, pd.mi, 6);
     var left = quit || p.result === 'quit' || p.retreat === true;   /* 中途離開／撤退：沒有經驗，要完整打完（輸或贏）才有 */
-    var gain = left ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;
+    var gain = left || over ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;
     if (!quit) { if (win && !left) st.wins++; else st.losses++; }
     var ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
     st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
@@ -933,7 +942,7 @@ function notifyXp_(S, who, cls, p, seats) {
 }
 /* 單機場次：g = 'cc'（色塊對決）或預設（理化大魔王），各自每天計次 */
 function gKey_(g) { return g === 'cc' ? 'cc' : g === 'gs' ? 'gs' : 'bs'; }
-function gLimit_(g) { if (g === 'cc') return GAME.CC_PER_DAY; if (g === 'gs') return null; var lf = window.BOSS_LIMIT_FROM ? Date.parse(window.BOSS_LIMIT_FROM) : 0; return lf && Date.now() < lf ? null : GAME.BOSS_PER_DAY; }
+function gLimit_(g) { if (g === 'cc') return GAME.CC_PER_DAY; if (g === 'gs') return null; var lf = window.BOSS_LIMIT_FROM ? Date.parse(window.BOSS_LIMIT_FROM) : 0; return lf && now_() < lf ? null : GAME.BOSS_PER_DAY; }
 function gLeft_(S, st, g) { var lim = gLimit_(g); if (lim == null) return null; var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, lim - (Number(b.n) || 0)) : lim; }
 function bossLeft_(S, st) { return gLeft_(S, st, 'bs'); }
 function battlesLeft_(S, st) {
@@ -1068,7 +1077,7 @@ API.missionSet = function (S, p) {
   var cls = myClass_(S, authStaff_(S, p), p.code), min = Math.round(Number(p.minutes)), amt = Math.round(Number(p.amount)), kind = p.kind === 'hatch' ? 'hatch' : 'xp';
   if (!(min >= 5 && min <= 50)) fail_('時間請設定 5～50 分鐘。');
   if (!(amt >= 1 && amt <= (kind === 'xp' ? 200 : 50))) fail_('獎賞數量不正確。');
-  var now = Date.now(), title = String(p.title || '').trim().slice(0, 30), reward = { kind: kind, amount: amt };
+  var now = now_(), title = String(p.title || '').trim().slice(0, 30), reward = { kind: kind, amount: amt };
   if (p.type === 'isle') {
     var raw = Array.isArray(p.targets) ? p.targets : p.isle ? [{ isle: p.isle, unit: p.unit, need: p.need }] : [], seen = {}, ts = [];
     raw.slice(0, 40).forEach(function (t) {
@@ -1146,7 +1155,7 @@ API.missionA = function (S, p) {
 API.duelSet = function (S, p) {
   var cls = myClass_(S, authStaff_(S, p), p.code), min = Math.round(Number(p.minutes) || 0);
   if (min && !(min >= 5 && min <= 120)) fail_('開放時間請設定 5～120 分鐘。');
-  cls.duel = p.always ? { always: true, at: Date.now() } : min ? { until: Date.now() + min * 60000, at: Date.now() } : {};
+  var dn = now_(); cls.duel = p.always ? { always: true, at: dn } : min ? { until: dn + min * 60000, at: dn } : {};
   var save = {}; for (var k in cls) if (k.charAt(0) !== '_') save[k] = cls[k];
   S.saveClass(save); cls._today = S.today();
   return board_(S, cls);
@@ -1209,7 +1218,7 @@ API.gsPkEnd = function (S, p) {
     gain = p.left === true ? 0 : (res === 'win' && Number(p.secs) >= 40) ? GAME.XP_WIN : GAME.XP_LOSE;   /* 中途離開沒有經驗 */
     if (res === 'win') st.wins++; else st.losses++;
     var ms = monsOf_(st);
-    var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
+    var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; }).slice(0, 1);   /* Go shoot 一次只上一隻 */
     ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
     st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
@@ -1254,7 +1263,7 @@ API.duelEnd = function (S, p) {
     gain = p.left === true ? 0 : res === 'win' ? GAME.XP_WIN : GAME.XP_LOSE;   /* 中途離開沒有經驗 */
     if (res === 'win') st.wins++; else if (res === 'lose') st.losses++;
     var ms = monsOf_(st);
-    var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
+    var used = usedOk_(st, ms, p.used, null, 6);
     ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
     st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
@@ -1363,7 +1372,8 @@ var FBX = (function () {
   var cfg = window.FB_CONFIG;
   var appS = firebase.initializeApp(cfg, 'staff'), appT = firebase.initializeApp(cfg, 'stu'), appX = firebase.initializeApp(cfg, 'sec');
   var dbS = appS.database(), dbT = appT.database();
-  try { dbT.ref('.info/serverTimeOffset').on('value', function (s) { SKEW = Number(s.val()) || 0; }); } catch (e) {}
+  /* 伺服器時間差：學生用 stu、老師用 staff，哪個先連上就用哪個（兩個是同一台伺服器） */
+  [dbT, dbS].forEach(function (d) { try { d.ref('.info/serverTimeOffset').on('value', function (s) { var v = Number(s.val()) || 0; if (v || !SKEW) SKEW = v; }); } catch (e) {} });
   var C = { teachers: {}, apps: {}, classes: {}, students: {}, pins: {}, gear: {}, isle: {}, live: {}, co: {}, coIdx: {} };
   var ME = null;                          // 目前的老師／網管 { role, id, name }
   var STU = null;                         // 目前的學生 { code, seat, pin }
@@ -1373,7 +1383,7 @@ var FBX = (function () {
   var LISTEN = {};
 
   function today(off) {
-    var d = new Date(Date.now() + (off || 0));
+    var d = new Date(srvNow() + (off || 0));   /* 伺服器時間：改平板日期不會換日 */
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); }
   }
   function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
@@ -2237,7 +2247,7 @@ API.leagueStart = function (S, p) {
   var cfg = { mode: 'student', teamA: mine.map(function (u) { u.seat = 0; return u; }), teamB: foes, cpuAns: 0.62, cpuK: 0.25,
     foeName: String(p.foeName || '防守隊').slice(0, 20), title: '理化獸對戰聯盟',
     note: '聯盟戰用你自己的理化獸（等級不變、服裝加成有算），對手是對方班上等級最高的防守獸，比的是答題。擊倒的防守獸會記在班上，打下盟主班全部 ' + LEAGUE.DEF + ' 隻就換旗。勝利每隻出戰的理化獸 +' + GAME.XP_WIN + ' XP，輸了 +' + GAME.XP_LOSE + ' XP。開始戰鬥就算一場。' };
-  x.lpend = { tok: 'L' + Date.now() + rnd_(1000), target: String(p.target || ''), slots: foes.map(function (f) { return f.mi; }) };
+  x.lpend = { tok: 'L' + Date.now() + rnd_(1000), target: String(p.target || ''), slots: foes.map(function (f) { return f.mi; }), mi: mine.map(function (u) { return u.mi; }) };
   S.saveStudent(st);
   cfg.tok = x.lpend.tok;
   cfg.qsubj = Array.isArray(q.qsubj) ? q.qsubj.filter(function (k) { return SUBJ_KEYS.indexOf(k) >= 0; }) : [];
@@ -2256,7 +2266,9 @@ API.leagueEnd = function (S, p) {
   if (!pd || String(p.tok) !== String(pd.tok)) fail_('這場聯盟戰已經結算過了。');
   delete x.lpend;
   var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go;
-  var used = (p.used || []).map(Number).filter(function (i, k, arr) { return i >= 0 && i < ms.length && ms[i].hatched && arr.indexOf(i) === k; });
+  /* 沒按「開始戰鬥」就送出結果：結算時補算一場（和 leagueGo 一樣，每天前 3 場才有經驗） */
+  if (!pd.go && !quit) { var td = S.today(), g0 = x.lg && x.lg.d === td ? x.lg : { d: td, n: 0 }; g0.n = (Number(g0.n) || 0) + 1; x.lg = g0; pd.go = 1; pd.xp = g0.n <= LEAGUE.PER_DAY ? 1 : 0; }
+  var used = usedOk_(st, ms, p.used, pd.mi, 6);
   var ko = quit ? [] : (p.ko || []).map(Number).filter(function (i, k, arr) { return pd.slots.indexOf(i) >= 0 && arr.indexOf(i) === k; });
   var left = quit || p.result === 'quit' || p.retreat === true;   /* 中途離開／撤退沒有經驗 */
   var gain = quit || left || (pd.go && !pd.xp) ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;   /* 聯盟戰場數不限；每天前 3 場有經驗，之後照打照計分但沒有經驗 */
@@ -2273,7 +2285,7 @@ API.leagueEnd = function (S, p) {
  *   打下旗子（capture / week）的班，每位學生在任期開始時一次 +10 經驗。
  *   p.reigns = 本班的任期 [{ start, end（null＝還在任）, win }]；每位學生的進度存在 ext.lgr，同一段時間不會重複領。 */
 API.leagueBonus = function (S, p) {
-  var a = authStudent_(S, p), st = a.st, x = ext_(st), t = Date.now(), HOUR = 3600000;
+  var a = authStudent_(S, p), st = a.st, x = ext_(st), t = now_(), HOUR = 3600000;
   var ms = monsOf_(st), li = leadOf_(st, ms), L = ms[li];
   var lg = x.lgr || {}, gain = 0, list = Array.isArray(p.reigns) ? p.reigns.slice(0, 60) : [];
   var fresh = JSON.parse(JSON.stringify(lg));
