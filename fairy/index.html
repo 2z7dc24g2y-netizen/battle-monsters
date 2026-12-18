@@ -301,7 +301,7 @@ var STU=(function(){
   const host=location.hostname;
   if(!(host==='localhost'||/github\.io$/.test(host)))return {on:false};
   window.SCI_PAGE='hatch';
-  ['config.js?v=2','fbstub.js?v=20','sync.js?v=2026121501','live-beat.js?v=3'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
+  ['config.js?v=2','fbstub.js?v=20','sync.js?v=2026121501','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
   let a=null;try{a=JSON.parse(localStorage.getItem('sciHatch.auth')||'null');}catch(e){}
   if(!a||!a.code||!a.seat||!a.pin)return {on:false};
   const who=a.code+'-'+a.seat;
@@ -915,7 +915,7 @@ function breakShield(d,n){
   if(!d.layers||!d.alive)return;
   d.layers=Math.max(0,d.layers-n);
   if(d.layers){popup(d.x,d.y,'護盾 -'+n,'#d9b3ff',false);return;}
-  stopBlow(d);d.stun=true;d.gauge=0;popup(d.x,d.y,'護盾粉碎！','#fff200',true);SFX.shield();
+  stopBlow(d);d.stun=true;d.stunT=2;d.gauge=isBoss(d)?d.gauge*.5:0;popup(d.x,d.y,'護盾粉碎！','#fff200',true);SFX.shield();
   addFx('flash',d.x,d.y,fxD,300);addFx('impact',d.x,d.y,fxD+80,600,{c:'#c58bff',shake:20});
   tip('broken','敵人暈眩了！現在傷害提高，全力攻擊！');
 }
@@ -973,7 +973,7 @@ function computeReach(){const r=reach(sel);reachKeys=new Set(r.map(([x,y])=>key(
 function tickATB(dt){
   if(LV.net&&NET.guest)return;
   if(paused||active||over||!started||performance.now()<busy)return;
-  for(const u of units)if(u.alive)u.gauge=Math.min(100,u.gauge+st(u).spd*(u.mul||1)*(u.stun?.35:1)*dt*.012);
+  for(const u of units)if(u.alive)u.gauge=Math.min(100,u.gauge+st(u).spd*(u.stun?Math.min(u.mul||1,.4):(u.mul||1))*dt*.012);
   const ready=units.filter(u=>u.alive&&u.gauge>=100).sort((a,b)=>b.gauge-a.gauge)[0];
   if(ready){
     if(ready.burn){const b=ready.burn;ready.burn=0;hit(ready,b);}
@@ -1000,7 +1000,7 @@ function endTurn(u){
   if(LV.brawl&&u.alive)brStep(u);
   moved=false;undo=null;atkKeys=new Set();u.gauge=0;active=null;actState=null;quizUnit=null;sel=null;reachKeys=new Set();u.mul=1;u.weak=false;u.bound=false;u.stun=false;if(u.rage>0)u.rage--;
   if(u.side==='P'&&fever>0&&!--fever)streak=0;
-  if(u.side==='P'){acts++;
+  if(u.side==='P'){acts++;units.forEach(e=>{if(e.alive&&e.stun&&e.side!==u.side&&--e.stunT<=0){e.stun=false;popup(e.x,e.y,'恢復','#fff',false);}});
     if(u.alive&&pages.delete(key(u.x,u.y))){SFX.ok();popup(u.x,u.y,`收回${LV.itemName||'書頁'}！`,'#ffb300',true);}}
   showInfo(null);checkOver();if(LV.net&&NET.host)netAfter(u);
 }
@@ -2521,7 +2521,7 @@ const NPCS=[
  {id:'gym',name:'獵人',x:14,y:29,col:'#4f7a3a'}];
 // q 有 q 的寶箱要答對一題才打得開
 const CHESTS=[
- {x:2,y:37,gold:30},{x:12,y:38,item:'pie',q:1},{x:2,y:29,item:'eraser'},{x:15,y:32,gold:60,q:1},{x:6,y:27,item:'glass',q:1},{x:2,y:23,gold:80,q:1},{x:14,y:22,item:'pie'},{x:5,y:19,gold:120,q:1},{x:5,y:30,basket:1},{x:2,y:4,gold:100,q:1},{x:14,y:3,item:'pie'},{x:2,y:10,item:'glass',q:1},{x:14,y:11,gold:90},{x:25,y:3,gold:150,q:1},{x:33,y:10,item:'pie',q:1},{x:23,y:7,item:'glass'},{x:47,y:3,gold:180,q:1},{x:56,y:10,item:'pie',q:1},{x:44,y:7,item:'glass'},{x:39,y:36,gold:200},{x:64,y:37,item:'pie'},{x:52,y:39,item:'glass'},{x:38,y:32,gold:250},{x:18,y:18,gold:150,sur:1},{x:18,y:30,gold:120,sur:1},{x:18,y:5,ham:1,sur:1},{x:39,y:10,crop:{rose:2,chamo:2,mint:2},sur:1},{x:42,y:5,gold:300,sur:1},{x:61,y:18,gold:350,sur:1},{x:52,y:22,item:'pie',n:3,sur:1},{x:61,y:40,gold:400,sur:1},{x:40,y:30,item:'glass',n:3,sur:1}];
+ {x:2,y:37,gold:30},{x:12,y:38,item:'pie',q:1},{x:2,y:29,item:'eraser'},{x:15,y:32,gold:60,q:1},{x:6,y:27,item:'glass',q:1},{x:2,y:23,gold:80,q:1},{x:14,y:22,item:'pie'},{x:5,y:19,gold:120,q:1},{x:5,y:30,basket:1},{x:2,y:4,gold:100,q:1},{x:14,y:3,item:'pie'},{x:2,y:10,item:'glass',q:1},{x:14,y:11,gold:90},{x:25,y:3,gold:150,q:1},{x:33,y:10,item:'pie',q:1},{x:23,y:7,item:'glass'},{x:47,y:3,gold:180,q:1},{x:56,y:10,item:'pie',q:1},{x:44,y:7,item:'glass'},{x:39,y:36,gold:200},{x:64,y:37,item:'pie'},{x:52,y:39,item:'glass'},{x:38,y:32,gold:250},{x:18,y:18,gold:150,sur:1},{x:18,y:30,gold:120,sur:1},{x:18,y:5,ham:1,sur:1},{x:39,y:10,crop:{rose:2,chamo:2,mint:2},sur:1},{x:42,y:5,gold:300,sur:1},{x:61,y:18,gold:350,sur:1},{x:56,y:22,item:'pie',n:3,sur:1},{x:61,y:40,gold:400,sur:1},{x:40,y:30,item:'glass',n:3,sur:1}];
 const ITEM={pie:['🥧','蘋果派',30,'戰鬥中回復一位勇者一半體力'],eraser:['🧽','橡皮擦',25,'答題時刪掉兩個錯誤選項'],glass:['⏳','沙漏',20,'答題時間加 30 秒']};
 const TALK=[
  [['媽媽','走大路，別在路上耽擱，也別隨便相信陌生人。'],['小紅帽','我記住了！咦，小兵擋在村口……']],
@@ -3417,7 +3417,7 @@ function mazeUse(o){
 }
 function mazeDraw(o,cx,cy,h,v,bob,bubble,label){
   const dia=(c,k)=>P(c,[[cx,cy-v*k],[cx+h*k,cy],[cx,cy+v*k],[cx-h*k,cy]]);
-  if(o.kind==='maze'&&MAZES[o.i].pal){if(prop('palace_gate',cx+h*1.0,cy+v*3.0,h*2.2)){bubble(cx,cy-h*1.5+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);return;}const t=now_()/900;for(let i=0;i<5;i++){ctx.strokeStyle=`rgba(${120+i*20},${200+i*10},255,${.8-i*.12})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy-h*.2,h*(.75-i*.13),h*(.4-i*.07),t*(1+i*.2)+i,0,4.7);ctx.stroke();}
+  if(o.kind==='maze'&&MAZES[o.i].pal){if(prop('palace_gate',cx,cy+v*.5,h*2.2)){bubble(cx,cy-h*1.9+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);return;}const t=now_()/900;for(let i=0;i<5;i++){ctx.strokeStyle=`rgba(${120+i*20},${200+i*10},255,${.8-i*.12})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy-h*.2,h*(.75-i*.13),h*(.4-i*.07),t*(1+i*.2)+i,0,4.7);ctx.stroke();}
     bubble(cx,cy-h*1.1+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);}
   else if(o.kind==='maze'){if(!prop(MAZES[o.i]&&MAZES[o.i].id==='m4'&&picOK('mill_gate')?'mill_gate':'maze_gate',cx,cy+v*.7,h*1.7*(MAZES[o.i]&&MAZES[o.i].id==='m4'?1.75:1))){O('#7a5a3a',cx,cy-h*.35,h*.55,h*.7);O('#2b1b3a',cx,cy-h*.3,h*.38,h*.54);}
     bubble(cx,cy-h*1.85+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.75);}
@@ -5082,7 +5082,7 @@ function wtap(px,py){
   if(talking)return;
   const h=W_h,v=h*.56;
   const dd=o=>{const [cx,cy]=wpos(o.x,o.y);return Math.abs(px-cx)/h+Math.abs(py-cy)/v;};
-  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot')return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
+  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot')return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
   if(!hit){const pl=objects().filter(o=>o.kind==='plot'&&dd(o)<=1.25).sort((a,b)=>dd(a)-dd(b))[0];if(pl)hit=pl;}
   let cell=null,best=-1;
   for(let j=-WOY;j<WH-WOY;j++)for(let i=-WOX;i<WW-WOX;i++){const [cx,cy]=wpos(i,j);if(Math.abs(px-cx)/h+Math.abs(py-cy)/v<=1&&i+j>best){best=i+j;cell=[i,j];}}
