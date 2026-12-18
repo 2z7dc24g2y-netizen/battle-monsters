@@ -871,7 +871,7 @@ function drawSides(x,y){
 // ---- 規則 ----
 function reach(u){
   if(u.bound)return [];
-  const m=MOVE[u.type],mv=st(u).move,ox=u.x,oy=u.y,out=[];
+  const m=MOVE[u.type],mv=st(u).move+(u.dash?2:0),ox=u.x,oy=u.y,out=[];
   if(m.straight){
     for(const [dx,dy] of DIRS)for(let k=1;k<=mv;k++){
       const nx=ox+dx*k,ny=oy+dy*k;
@@ -1012,7 +1012,7 @@ function startTurn(u){
 function endTurn(u){
   if(LV.net&&NET.guest){netGuestEnd(u);return;}
   if(LV.brawl&&u.alive)brStep(u);
-  moved=false;undo=null;atkKeys=new Set();u.gauge=0;active=null;actState=null;quizUnit=null;sel=null;reachKeys=new Set();u.mul=1;u.weak=false;u.bound=false;u.stun=false;if(u.rage>0)u.rage--;
+  moved=false;undo=null;atkKeys=new Set();u.gauge=0;active=null;actState=null;quizUnit=null;sel=null;reachKeys=new Set();u.mul=1;u.weak=false;u.bound=false;u.stun=false;u.dash=false;if(u.rage>0)u.rage--;
   if(u.side==='P'&&fever>0&&!--fever)streak=0;
   if(u.side==='P'){acts++;units.forEach(e=>{if(e.alive&&e.stun&&e.side!==u.side&&--e.stunT<=0){e.stun=false;popup(e.x,e.y,'恢復','#fff',false);}});
     if(u.alive&&pages.delete(key(u.x,u.y))){SFX.ok();popup(u.x,u.y,`收回${LV.itemName||'書頁'}！`,'#ffb300',true);}}
@@ -1222,6 +1222,7 @@ function aiAct(e){
       popup(e.x,e.y,'大哈欠！','#c58bff',true);setMsg('大哈欠！附近的人行動變慢（小鬧鐘可以抵擋）');}
   }
   const ps=alive('P');if(!ps.length)return;
+  if(isBoss(e)&&!e.bound&&!ps.some(p=>md(e,p)<=st(e).rng+st(e).move)){e.dash=true;popup(e.x,e.y,'衝刺！','#ffb300',false);}
   const rng=st(e).rng,pig=p=>p.type==='earth'&&!p.guest;      // 磚屋小豬會吸引敵人
   const target=()=>alive('P').filter(p=>md(e,p)<=rng).sort((a,b)=>pig(b)-pig(a)||a.hp-b.hp)[0];
   if(LV.smart&&!e.bound){      // 聰明的敵人：挑最划算的站位和目標
