@@ -8,7 +8,9 @@ var TIERS=[
   {k:3,name:'難',col:'#d4483a',hex:0xd4483a,role:'島主・傳說培育家',lines:['我是這座島的島主。贏得了我，就送你島主勳章。','王冠只有一頂，能站上這座島頂點的人也只有一個。拿出全力吧！']}
 ];
 var NAMES={A:['原子學徒','元素研究員','物質島主'],B:['能量學徒','焦耳研究員','能量島主'],C:['結晶學徒','結構研究員','結構島主'],D:['細胞學徒','生物研究員','構造島主'],E:['槓桿學徒','力學研究員','系統島主'],F:['觀星學徒','地科研究員','環境島主'],G:['化石學徒','遺傳研究員','演化島主'],H:['地層學徒','化石研究員','歷史島主'],I:['板塊學徒','氣象研究員','地球島主'],J:['燒杯學徒','化學研究員','反應島主'],K:['回音學徒','光學研究員','聲光島主'],L:['生態學徒','保育研究員','生態島主'],M:['發明學徒','科技研究員','人文島主'],N:['綠能學徒','永續研究員','永續島主'],Q:['線圈學徒','電磁研究員','電磁島主']};
-var ISLE_NAMES={A:'物質組成島',B:'能量島',C:'結構功能島',D:'生物構造島',E:'物質系統島',F:'地球環境島',G:'演化島',H:'地球歷史島',I:'變動的地球島',J:'化學反應島',K:'聲光島',L:'生態島',M:'科技人文島',N:'永續島',Q:'電磁島'};
+var ISLE_NAMES={A:'物質組成島',B:'能量島',C:'結構功能島',D:'生物構造島',E:'物質系統島',F:'地球環境島',G:'演化島',H:'地球歷史島',I:'變動的地球島',J:'化學反應島',K:'聲光島',L:'生態島',M:'科技人文島',N:'永續島',Q:'電磁島',W:'嵐羽',w:'嵐羽'};
+/* 風系套裝不屬於單一座島：W＝風系神裝（3 件指定服裝），w＝風系套裝（任 3 件名稱帶風、雲、氣球的服裝） */
+function tname(I){return I==='W'?'風系神裝':I==='w'?'風系套裝':GEAR.tierName(I)}
 /* 三套浮誇造型（直接給 3D 外觀參數） */
 var LOOKS=[
   {sex:1,skin:16176051,style:3,hair:14263361,hat:'propeller',hatc:5210022,top:'chroma',shirt:9417075,bottom:'skirt',pants:5205903,neck:'rainbow',scarfc:5210022,acc:'balloon',back:'kite',glasses:'round',shoe:'#fffaf3'},
@@ -139,8 +141,8 @@ function pop(html,gold){var el=$('setPop');if(!el){el=document.createElement('di
   var st=document.createElement('style');st.textContent='#setPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:9999;max-width:min(92vw,380px);padding:12px 16px;border-radius:18px;background:#fffaf3;color:#2b2622;box-shadow:0 10px 30px rgba(0,0,0,.25);border:2px solid #e9c46a;font-size:14px;line-height:1.55;transition:transform .45s cubic-bezier(.2,.9,.2,1.2);pointer-events:none}#setPop.show{transform:translate(-50%,0)}#setPop.gold{background:linear-gradient(135deg,#fff3c4,#ffd978);border-color:#d9a21b}#setPop b.t{display:block;font-size:15.5px;font-weight:900;color:#8a5a00;margin-bottom:2px}#setPop .s{display:block;font-size:12.5px;color:#6b5a3a}';document.head.appendChild(st)}
   el.className=gold?'gold':'';el.innerHTML=html;void el.offsetWidth;el.classList.add('show');clearTimeout(pop.t);pop.t=setTimeout(function(){el.classList.remove('show')},gold?3600:2400)}
 function onDress(cat,idx){var tot=curTotal();if(!tot)return;var set=tot.set?tot.set.isl:null;
-  if(set&&set!==lastSet){try{SFX.done&&SFX.done()}catch(x){}pop('<b class="t">套裝效果啟動！'+(ISLE_NAMES[set]||set)+'套裝</b>同一座島的服裝穿了 '+tot.set.n+' 件：理化獸血量 +5%・攻擊 +2%<span class="s">目前總加成：'+GEAR.fmt(tot.sum)+'</span>',true)}
-  else if(!set&&lastSet){pop('<b class="t">套裝效果解除</b>'+(ISLE_NAMES[lastSet]||lastSet)+'的服裝少於 3 件了')}
+  if(set&&set!==lastSet){try{SFX.done&&SFX.done()}catch(x){}pop('<b class="t">套裝效果啟動！'+(/[Ww]/.test(set)?tot.set.name:(ISLE_NAMES[set]||set)+'套裝')+'</b>'+(/[Ww]/.test(set)?'風系服裝穿了 '+tot.set.n+' 件，加成給風系理化獸':'同一座島的服裝穿了 '+tot.set.n+' 件：理化獸血量 +5%・攻擊 +2%')+'<span class="s">目前總加成：'+GEAR.fmt(tot.sum)+'</span>',true)}
+  else if(!set&&lastSet){pop('<b class="t">套裝效果解除</b>'+(/[Ww]/.test(lastSet)?'風系':(ISLE_NAMES[lastSet]||lastSet)+'的')+'服裝少於 3 件了')}
   else{var o=AV_OPTS[cat],code=o&&o.lock&&o.lock[idx],b=code&&o.names?GEAR.itemBonus(cat,o.names[idx],code):null;
     if(b){var I=String(code)[0],c=islCount()[I]||0,nd=GEAR.need?GEAR.need(I,AV_OPTS):3,hint=!set&&c===nd-1&&nd>1?'<span class="s">再穿 1 件'+(ISLE_NAMES[I]||'')+'的服裝，就能湊成套裝</span>':'';pop('<b class="t">'+esc(o.names[idx])+'</b>理化獸加成：'+GEAR.fmt(b)+hint)}}
   lastSet=set}
@@ -150,7 +152,7 @@ function wireSetPop(){if(typeof GEAR==='undefined'||typeof AV_OPTS==='undefined'
 
 
 /* 換裝清單：同一座島的服裝用同一個顏色，正在湊套裝的標上「套」 */
-var ICOL={A:'#c4602f',B:'#b9790f',C:'#b2566a',D:'#5e8a40',E:'#3f6f99',F:'#3f8a84',G:'#6c9152',H:'#93704a',I:'#b05e12',J:'#c2463a',K:'#3d8fb5',L:'#4a874a',M:'#8a6646',N:'#3f7a55',Q:'#6a5fb0'};
+var ICOL={A:'#c4602f',B:'#b9790f',C:'#b2566a',D:'#5e8a40',E:'#3f6f99',F:'#3f8a84',G:'#6c9152',H:'#93704a',I:'#b05e12',J:'#c2463a',K:'#3d8fb5',L:'#4a874a',M:'#8a6646',N:'#3f7a55',Q:'#6a5fb0',W:'#1f9e8a',w:'#2fae98'};
 function paintCreator(){var rows=$('avRows');if(!rows||typeof AV_OPTS==='undefined')return;var cnt=islCount(),tot=curTotal(),sets=tot&&tot.sets?tot.sets:[],inSet=function(I){return sets.some(function(x){return x.isl===I})};
   rows.querySelectorAll('.avc.txt[data-k]').forEach(function(b){if(b.classList.contains('lock'))return;var o=AV_OPTS[b.dataset.k],code=o&&o.lock&&o.lock[+b.dataset.i],I=code?String(code)[0]:'';if(!ICOL[I])return;
     b.style.color=b.classList.contains('on')?'':ICOL[I];b.style.boxShadow='inset 3px 0 0 '+ICOL[I];
@@ -163,17 +165,20 @@ function wirePaint(){var rows=$('avRows');if(!rows)return;var busy=false;new Mut
 var SETMODE=false;
 function setsInfo(){var out={};Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat];if(!o.lock||!o.names)return;o.lock.forEach(function(code,i){if(!code)return;var I=String(code)[0];if(!ICOL[I])return;
     var s=out[I]||(out[I]={I:I,items:[],cats:{}});var lk=false;try{lk=isLocked(cat,i)}catch(e){}s.items.push({cat:cat,i:i,name:o.names[i],lock:lk});if(!lk)(s.cats[cat]=s.cats[cat]||[]).push(i)})});
-  return Object.keys(out).map(function(k){return out[k]})}
+  var WG=(GEAR.WIND_GOD||[]),W={I:'W',items:[],cats:{},nd0:WG.length||3},w={I:'w',items:[],cats:{},nd0:3};
+  if(GEAR.itemEl)Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat];if(!o.lock||!o.names)return;o.names.forEach(function(nm,i){if(!o.lock[i])return;var g=WG.indexOf(nm)>=0;if(!g&&GEAR.itemEl(nm,'')!=='wind')return;var s=g?W:w,lk=false;try{lk=isLocked(cat,i)}catch(e){}
+    s.items.push({cat:cat,i:i,name:nm,lock:lk});if(!lk)(s.cats[cat]=s.cats[cat]||[]).push(i)})});
+  var L=Object.keys(out).map(function(k){return out[k]});if(W.items.length)L.push(W);if(w.items.length)L.push(w);return L}
 function bestPick(cat,list){var best=list[0],bv=-1;list.forEach(function(i){var b=GEAR.itemBonus(cat,AV_OPTS[cat].names[i],AV_OPTS[cat].lock[i])||{},v=0;for(var k in b)v+=b[k];if(v>bv){bv=v;best=i}});return best}
 function wearSet(s,base){var av=Object.assign({},base||avatar),cats=Object.keys(s.cats);cats.forEach(function(cat){av[cat]=bestPick(cat,s.cats[cat])});return av}
 function renderSets(){var box=$('setPanel');if(!box)return;var cur=curTotal(),curSets=(cur&&cur.sets||[]).map(function(x){return x.isl}),list=setsInfo();
-  list.forEach(function(s){var nd=GEAR.need(s.I,AV_OPTS),have=Object.keys(s.cats).length;s.nd=nd;s.ok=have>=nd;var t=GEAR.total(wearSet(s),AV_OPTS);s.prev=t;s.unl=s.items.filter(function(x){return !x.lock}).length});
+  list.forEach(function(s){var nd=s.nd0||GEAR.need(s.I,AV_OPTS),have=Object.keys(s.cats).length;s.nd=nd;s.ok=have>=nd;var t=GEAR.total(wearSet(s),AV_OPTS);s.prev=t;s.unl=s.items.filter(function(x){return !x.lock}).length});
   list.sort(function(a,b){return (curSets.indexOf(b.I)>=0)-(curSets.indexOf(a.I)>=0)||(b.ok-a.ok)||(b.unl/b.items.length-a.unl/a.items.length)});
-  box.innerHTML='<p class="sp-cur">目前加成：<b>'+(cur&&GEAR.fmt(cur.sum)||'沒有')+'</b>'+(curSets.length?'<br>套裝效果生效中：'+curSets.map(function(I){return '<b style="color:'+ICOL[I]+'">'+(ISLE_NAMES[I]||I)+'・'+GEAR.tierName(I)+'</b>'}).join('、'):'')+'</p>'+
-   list.map(function(s){var c=ICOL[s.I],on=curSets.indexOf(s.I)>=0;return '<div class="sp-card'+(on?' on':'')+'" style="--c:'+c+'"><div class="sp-h"><b>'+(ISLE_NAMES[s.I]||s.I)+'・'+GEAR.tierName(s.I)+'</b><span>已解鎖 '+s.unl+'/'+s.items.length+'・穿 '+s.nd+' 件成套</span></div>'+
+  box.innerHTML='<p class="sp-cur">目前加成：<b>'+(cur&&GEAR.fmt(cur.sum)||'沒有')+'</b>'+(curSets.length?'<br>套裝效果生效中：'+curSets.map(function(I){return '<b style="color:'+ICOL[I]+'">'+(ISLE_NAMES[I]||I)+'・'+tname(I)+'</b>'}).join('、'):'')+'</p>'+
+   list.map(function(s){var c=ICOL[s.I],on=curSets.indexOf(s.I)>=0;return '<div class="sp-card'+(on?' on':'')+'" style="--c:'+c+'"><div class="sp-h"><b>'+(ISLE_NAMES[s.I]||s.I)+'・'+tname(s.I)+'</b><span>已解鎖 '+s.unl+'/'+s.items.length+'・穿 '+s.nd+' 件成套'+(/[Ww]/.test(s.I)?'・加成給風系理化獸':'')+'</span></div>'+
      '<div class="sp-it">'+s.items.map(function(x){return '<span class="'+(x.lock?'lk':'')+'">'+esc(x.name)+'</span>'}).join('')+'</div>'+
      (s.ok?'<div class="sp-ef">換上後：'+GEAR.fmt(s.prev.sum)+((s.prev.sets||[]).some(function(x){return x.isl===s.I})?'<em>含套裝效果</em>':'')+'</div><button class="sp-go" data-set="'+s.I+'">'+(on?'已穿上':'一鍵換上')+'</button>':
-       '<div class="sp-ef lk">還差 '+(s.nd-Object.keys(s.cats).length)+' 個部位的服裝，到'+(ISLE_NAMES[s.I]||'')+'蓋章就能解鎖</div>')+'</div>'}).join('');
+       '<div class="sp-ef lk">還差 '+(s.nd-Object.keys(s.cats).length)+' 個部位的服裝，'+(s.I==='W'?'到變動的地球島、地球環境島、物質系統島':s.I==='w'?'到各島':'到'+(ISLE_NAMES[s.I]||''))+'蓋章就能解鎖</div>')+'</div>'}).join('');
   box.querySelectorAll('[data-set]').forEach(function(b){b.onclick=function(){var s=list.filter(function(x){return x.I===b.dataset.set})[0];if(!s)return;
     var nv=wearSet(s);Object.keys(nv).forEach(function(k){avatar[k]=nv[k]});try{SFX.tick&&SFX.tick()}catch(e){}
     try{renderCreator()}catch(e){}onDress('',0);renderSets()}})}
