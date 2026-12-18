@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script src="../classvol.js?v=1"></script>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9,10 +9,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <!-- 對戰吧！理化獸的學生帳號（班級代碼＋座號＋PIN）：登入後紀錄會同步到帳號；沒登入就是免登入版 -->
-<script>window.SCI_PAGE = 'hatch';</script>
+<script>window.SCI_PAGE = 'hatch'; window.SCI_NO_PRELOAD = true;</script>
+<!-- 訪客用 Google 帳號存檔：另一個免費 Firebase 專案的設定（沒填就不會出現 Google 登入） -->
+<script src="ilconfig.js?v=1"></script>
 <script src="../config.js?v=2"></script>
-<script src="../fbstub.js?v=24"></script>
-<script src="../sync.js?v=2026121801"></script>
+<script src="../fbstub.js?v=20"></script>
+<script src="../sync.js?v=2026121201"></script>
 <title>Iron Lab</title>
 <script>
 /* =========================================================
@@ -518,6 +520,78 @@ body.is-dragging *{cursor:grabbing!important}
 .card.backup.warn .bk-ic{background:var(--accent);color:var(--accent-contrast)}
 .card.backup .btn{flex:0 0 auto;min-width:84px}
 .tips{margin:var(--sp-2) 0 0;padding-left:1.2em;line-height:1.7}
+/* 回合計時器 */
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.rt-grid .empty{grid-column:1/-1}
+.rt-card{position:relative;display:flex;align-items:stretch;min-height:92px;border-radius:var(--r-lg);overflow:hidden;background:rgba(var(--glass-rgb),calc(var(--g2a) + var(--gshift)));border:1px solid var(--glass-border);box-shadow:var(--hl),var(--shadow-1)}
+.rt-card.last{border-color:rgba(var(--accent-rgb),.5)}
+.rt-stripe{flex:0 0 6px}
+.rt-go{flex:1;min-width:0;border:0;background:none;color:var(--text-primary);text-align:left;padding:14px 4px 12px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit}
+.rt-name{display:flex;align-items:center;gap:8px;font-size:1.0625rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8125rem;color:var(--text-secondary)}
+.rt-meta b{color:var(--text-primary);font-weight:700;margin-right:3px}
+.rt-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:10px 12px 12px 4px}
+.rt-tot{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.rt-tot small{display:block;font-size:.6875rem;color:var(--text-tertiary);font-weight:500}
+.rt-f{padding:var(--sp-3) 0;border-top:1px solid var(--separator)}
+.rt-f .lbl{font-weight:600}.rt-f .hint{font-size:.75rem;color:var(--text-secondary);font-weight:400}
+.rt-f .fld.dur{margin:0}.rt-f .durbox{width:11.5rem}.rt-f .durbox input{text-align:center;padding:8px 2px;font-weight:700}
+.rt-num{width:5rem;text-align:center;font-weight:700}
+.rt-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rt-quick button{border:0;border-radius:999px;background:var(--fill);color:var(--text-secondary);font:600 .8125rem var(--font);min-height:32px;padding:0 12px;cursor:pointer}
+.rt-lbl{display:flex;gap:4px;margin-bottom:var(--sp-2)}
+.rt-lbl button{flex:1;border:0;border-radius:10px;background:var(--fill);color:var(--text-primary);font:600 .875rem var(--font);min-height:36px;cursor:pointer}
+.rt-lbl button.on{background:var(--accent);color:var(--accent-contrast)}
+.rt-totline{display:flex;justify-content:space-between;align-items:baseline;padding-top:var(--sp-3);border-top:1px solid var(--separator);color:var(--text-secondary)}
+.rt-totline b{font-size:1.5rem;color:var(--text-primary)}
+.login-card .btn-pair{margin-top:var(--sp-3)}
+.login-card .btn-pair .btn{white-space:normal;line-height:1.25;padding:6px 10px}
+.stopw.rt-wk{background:var(--accent-soft);color:var(--accent-text)}
+#rtOv{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;--rt:#1c2330;background:var(--rt);color:#fff;transition:background-color .45s ease;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 12px);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#rtOv.show{display:flex}
+#rtOv::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 70% at 50% 0%,rgba(255,255,255,.16),transparent 60%),linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.28))}
+#rtOv::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+#rtOv.flash::after{animation:rtFlash .5s ease-out}
+@keyframes rtFlash{from{opacity:.35}to{opacity:0}}
+#rtOv.pulse .rt-clock{animation:rtPulse 1s ease-in-out infinite}
+@keyframes rtPulse{0%,100%{opacity:1}50%{opacity:.8}}
+body.rt-on{overflow:hidden}
+.rt-top{position:relative;z-index:2;display:flex;align-items:center;gap:8px}
+.rt-btn{width:44px;height:44px;border:0;border-radius:14px;background:rgba(0,0,0,.22);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:22px}
+.rt-btn.off{opacity:.55}
+.rt-title{flex:1;text-align:center;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-bar{position:relative;z-index:2;height:4px;border-radius:4px;background:rgba(0,0,0,.25);margin:10px 4px 0;overflow:hidden}
+.rt-bar i{display:block;height:100%;width:0;background:rgba(255,255,255,.85);border-radius:4px}
+.rt-stage{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.rt-phase{font-weight:900;font-size:clamp(26px,6.5vmin,60px);letter-spacing:.32em;text-indent:.32em;line-height:1.2}
+.rt-clock{font-weight:800;font-variant-numeric:tabular-nums;line-height:.95;letter-spacing:-.02em;font-size:min(26vw,30vh);text-shadow:0 6px 30px rgba(0,0,0,.18);white-space:nowrap}
+.rt-round{font-size:clamp(17px,3.6vmin,30px);font-weight:700;letter-spacing:.08em;margin-top:4px}
+.rt-round b{font-size:1.35em;margin:0 .1em}
+.rt-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:min(92vw,560px);margin-top:12px;min-height:10px}
+.rt-dots i{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+.rt-dots i.d{background:#fff;border-color:#fff}
+.rt-dots i.c{background:#fff;border-color:#fff;transform:scale(1.35);box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.rt-hint{margin-top:14px;font-size:13px;opacity:.75;letter-spacing:.06em;min-height:18px}
+.rt-info{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;background:rgba(0,0,0,.2);border-radius:18px;padding:12px 10px;margin:0 0 12px;text-align:center}
+.rt-info small{display:block;font-size:12px;opacity:.75;letter-spacing:.1em;margin-bottom:2px}
+.rt-info b{display:block;font-size:clamp(20px,4.6vmin,34px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-info b.txt{font-size:clamp(15px,3.4vmin,22px);padding-top:.2em}
+.rt-ctrl{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(18px,6vw,44px)}
+.rt-c{width:64px;height:64px;border:0;border-radius:50%;background:rgba(0,0,0,.24);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:28px}
+.rt-main{width:96px;height:96px;background:#fff;color:#111;font-size:40px;box-shadow:0 12px 34px -10px rgba(0,0,0,.5)}
+.rt-main.ready{animation:rtBreathe 1.8s ease-in-out infinite}
+@keyframes rtBreathe{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+.rt-ov{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,10,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:24px}
+.rt-ov.show{display:flex}
+.rt-ov h3{margin:0 0 6px;font-size:30px;font-weight:900;letter-spacing:.3em;text-indent:.3em;color:#fff}
+.rt-sub{margin:-4px 0 10px;color:#d4d8e0;font-size:16px}.rt-sub b{font-size:28px;color:#fff;margin-left:6px}
+.rt-big{width:min(320px,80vw);min-height:58px;border:0;border-radius:18px;background:#fff;color:#111;font:700 19px var(--font);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.rt-sec{width:min(320px,80vw);min-height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:700 16px var(--font);cursor:pointer}
+.rt-stats{display:flex;gap:30px;margin:2px 0 14px;text-align:center;color:#fff}
+.rt-stats b{display:block;font-size:40px;font-weight:700}.rt-stats small{color:#c9ced8;font-size:13px;letter-spacing:.1em}
+@media (orientation:landscape) and (max-height:520px){.rt-phase{font-size:22px}.rt-round{font-size:16px}.rt-info{padding:8px}.rt-info b{font-size:20px}.rt-c{width:52px;height:52px}.rt-main{width:76px;height:76px}.rt-hint{display:none}}
+:root[data-motion="off"] #rtOv.flash::after,:root[data-motion="off"] #rtOv.pulse .rt-clock,:root[data-motion="off"] .rt-main.ready{animation:none}
 /* 圖解步驟（免登入版）：以圖為主、字越少越好 */
 .ill-steps{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:var(--sp-3);margin:var(--sp-4) auto;max-width:calc(var(--n,3) * 116px);text-align:center}
 .ill-pic{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:18px;background:var(--fill);color:var(--text-secondary)}
@@ -755,6 +829,11 @@ const ICONS = {
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   play: '<path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z" class="f"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2" class="f"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  pause: '<rect x="6.5" y="5.5" width="3.8" height="13" rx="1.1" class="f"/><rect x="13.7" y="5.5" width="3.8" height="13" rx="1.1" class="f"/>',
+  edit: '<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" class="f"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" class="f"/><path d="M16 9.5l5 5m0-5l-5 5"/>',
   timer: '<circle cx="12" cy="13.5" r="7.2"/><path d="M12 13.5V9.8M9.6 3.2h4.8M18.4 6.8l1.4-1.4"/>',
   warn: '<path d="M10.3 4.3L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2M12 17h.01"/>',
   sync: '<path d="M20 12a8 8 0 0 1-14.2 5M4 12a8 8 0 0 1 14.2-5"/><path d="M18.6 3.4v3.9h-3.9M5.4 20.6v-3.9h3.9"/>',
@@ -1725,15 +1804,61 @@ function backupDone(n, m) {
    ========================================================= */
 const CLOUD_KEY = 'sciIsles.ironlab';
 const HUB_URL = '../index.html';
-function stuAuth() { try { return window.SciSync && SciSync.auth ? SciSync.auth() : null; } catch (e) { return null; } }
-function stuWho(a) { a = a || stuAuth(); return a ? String(a.code) + '-' + Number(a.seat) : ''; }
-function stuLabel(a) { a = a || stuAuth(); return a ? a.code + ' 班 ' + a.seat + ' 號' + (a.name ? ' ' + a.name : '') : ''; }
-function cloudReady() { return !!(window.SciSync && window.fbCall); }
 const tmo = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('連線逾時')), ms))]);
+/* ---------- 學生：對戰吧帳號 ---------- */
+function stuAuth() { try { return window.SciSync && SciSync.auth ? SciSync.auth() : null; } catch (e) { return null; } }
+function cloudReady() { return !!(window.SciSync && window.fbCall); }
+/* ---------- 訪客：Google 帳號（另一個免費 Firebase 專案，ilconfig.js 填好才會出現） ---------- */
+const GG = { app: null, auth: null, db: null, user: null, loading: null };
+function ggReady() { const c = window.IL_GOOGLE; return !!(c && c.apiKey && c.databaseURL); }
+function ggHint() { try { const h = JSON.parse(lsGet('ironlab_gg') || 'null'); return h && h.uid ? h : null; } catch (e) { return null; } }
+function ggLoadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('載入失敗')); document.head.appendChild(s); }); }
+function ggInit() {
+  if (GG.loading) return GG.loading;
+  GG.loading = (async () => {
+    const B = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+    if (!window.firebase || !firebase.initializeApp) await ggLoadScript(B + 'app-compat.js');
+    if (!firebase.auth) await ggLoadScript(B + 'auth-compat.js');
+    if (!firebase.database) await ggLoadScript(B + 'database-compat.js');
+    GG.app = firebase.apps.find(a => a.name === 'ironlab') || firebase.initializeApp(window.IL_GOOGLE, 'ironlab');
+    GG.auth = GG.app.auth(); GG.db = GG.app.database(); GG.db.goOffline();   /* 平常不連線，同步時才連幾秒 */
+    return GG;
+  })();
+  GG.loading.catch(() => { GG.loading = null; });
+  return GG.loading;
+}
+function ggCurrentUser(ms) {
+  return ggInit().then(() => new Promise(res => { let done = false; const off = GG.auth.onAuthStateChanged(u => { if (done) return; done = true; off(); res(u); }); setTimeout(() => { if (!done) { done = true; off(); res(GG.auth.currentUser); } }, ms || 8000); }));
+}
+function ggLogin() {
+  if (!GG.auth) { toast('Google 登入準備中，請再按一次'); ggInit(); return; }
+  /* 要在按下的當下就開視窗，瀏覽器才不會擋 */
+  GG.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r => {
+    const u = r.user; lsSet('ironlab_gg', JSON.stringify({ uid: u.uid, name: u.displayName || '', email: u.email || '' }));
+    flushSaves(); setTimeout(() => location.reload(), 300);
+  }, e => { if (e && /popup-closed|cancelled/.test(e.code || '')) return; toast('Google 登入沒有成功' + (e && e.code === 'auth/popup-blocked' ? '：請允許彈出視窗' : ''), 'err', 4000); });
+}
+async function ggLogout() {
+  if (!await confirmBox('登出 Google 帳號後，這台裝置會回到「未登入」的紀錄；你的紀錄還在 Google 帳號裡，下次登入就會回來。', '登出', false)) return;
+  flushSaves(); await cloudSync();
+  try { await ggInit(); await GG.auth.signOut(); } catch (e) {}
+  lsDel('ironlab_gg'); location.reload();
+}
+/* ---------- 目前用哪一種帳號（學生優先） ---------- */
+function acct() {
+  const a = stuAuth();
+  if (a) return { kind: 'stu', who: String(a.code) + '-' + Number(a.seat), label: a.code + ' 班 ' + a.seat + ' 號' + (a.name ? ' ' + a.name : ''), a: a };
+  const g = GG.user ? { uid: GG.user.uid, name: GG.user.displayName, email: GG.user.email } : ggHint();
+  if (g && ggReady()) return { kind: 'gg', who: 'g-' + g.uid, label: g.name || g.email || 'Google 帳號', email: g.email || '', uid: g.uid };
+  return null;
+}
+function stuWho() { const x = acct(); return x ? x.who : ''; }
+function stuLabel() { const x = acct(); return x ? x.label : ''; }
+
 const CLOUD = { docs: null, dirty: false, timer: 0, first: 0, busy: null, at: 0, err: '' };
 function cloudEnc(docs, t) { return JSON.stringify({ v: 1, t: t || Date.now(), z: packBackup(JSON.stringify(docs)) }); }
 function cloudDec(s) {
-  try { const o = JSON.parse(s || 'null'); if (!o || typeof o.z !== 'string') return null;
+  try { const o = typeof s === 'string' ? JSON.parse(s || 'null') : s; if (!o || typeof o.z !== 'string') return null;
     const raw = unpackBackup(o.z); if (raw == null) return null; return { t: +o.t || 0, docs: JSON.parse(raw || '{}') || {} }; } catch (e) { return null; }
 }
 function docKeys(d) { return Object.keys(d || {}).filter(k => k === 'meta' || /^m-\d{4}-\d{2}$/.test(k)); }
@@ -1746,7 +1871,7 @@ function mergeDocMaps(a, b) {
   });
   return out;
 }
-/* sync.js 從雲端拉回存檔時用這個合併（兩台裝置都記過也不會互相蓋掉） */
+/* sync.js 從雲端拉回對戰吧存檔時用這個合併（兩台裝置都記過也不會互相蓋掉） */
 window.IL_MERGE = function (loc, srv) {
   const a = cloudDec(loc), b = cloudDec(srv);
   if (!a) return srv; if (!b) return loc;
@@ -1768,26 +1893,50 @@ async function cloudWriteLocal(docs) {
   return changed;
 }
 function cloudSent() { try { const s = JSON.parse(localStorage.getItem('sciHatch.sent') || '{}'); return s[CLOUD_KEY] === lsGet(CLOUD_KEY); } catch (e) { return false; } }
-/** 同步一次：先把這台的紀錄放進存檔，拉雲端合併，合併結果寫回這台，再上傳 */
+/* Firebase 同步完就斷線：免費方案同時最多 100 條連線，不能讓健身中的人一直佔著（對戰吧上課要用） */
+function fbAll(on) { try { (window.firebase && firebase.apps || []).forEach(app => { try { const d = app.database(); if (on) d.goOnline(); else d.goOffline(); } catch (e) {} }); } catch (e) {} }
+async function stuSync(x, opt) {
+  fbAll(true);
+  try {
+    const docs = await localDocs();
+    if (docKeys(docs).length) lsSet(CLOUD_KEY, cloudEnc(docs));
+    CLOUD.dirty = false;
+    await tmo(SciSync.pull(x.a), 20000);
+    const got = cloudDec(lsGet(CLOUD_KEY));
+    if (got) {
+      CLOUD.docs = got.docs;
+      if (await cloudWriteLocal(got.docs) && !(opt && opt.boot)) { REV.fullAt = 0; pullRemote(true); }
+      await tmo(SciSync.push(), 25000);
+      if (!cloudSent()) throw new Error('上傳失敗');
+    }
+  } finally { setTimeout(() => { if (!CLOUD.busy) fbAll(false); }, 1500); }
+}
+async function ggSync(x, opt) {
+  await ggInit();
+  if (!GG.user) GG.user = await ggCurrentUser(8000);
+  if (!GG.user || GG.user.uid !== x.uid) throw new Error('Google 帳號未登入');
+  const ref = GG.db.ref('ironlab/' + GG.user.uid);
+  GG.db.goOnline();
+  try {
+    const docs = await localDocs(); CLOUD.dirty = false;
+    const snap = await tmo(ref.once('value'), 15000);
+    const got = cloudDec(snap.val());
+    let merged = docs;
+    if (got) { merged = mergeDocMaps(docs, got.docs); if (await cloudWriteLocal(got.docs) && !(opt && opt.boot)) { REV.fullAt = 0; pullRemote(true); } }
+    CLOUD.docs = merged;
+    if (docKeys(merged).length) await tmo(ref.set({ v: 1, t: Date.now(), z: packBackup(JSON.stringify(merged)) }), 20000);
+  } finally { GG.db.goOffline(); }
+}
+/** 同步一次：拉雲端合併、寫回這台、再上傳 */
 function cloudSync(opt) {
   if (CLOUD.busy) return CLOUD.busy;
-  const a = stuAuth(); if (!a || !cloudReady()) return Promise.resolve(false);
+  const x = acct(); if (!x || (x.kind === 'stu' && !cloudReady())) return Promise.resolve(false);
   CLOUD.err = ''; clearTimeout(CLOUD.timer); CLOUD.timer = 0; CLOUD.first = 0;
   CLOUD.busy = (async () => {
     updateSync();
     try {
-      const docs = await localDocs();
-      if (docKeys(docs).length) lsSet(CLOUD_KEY, cloudEnc(docs));
-      CLOUD.dirty = false;
-      await tmo(SciSync.pull(a), 20000);
-      const got = cloudDec(lsGet(CLOUD_KEY));
-      if (got) {
-        CLOUD.docs = got.docs;
-        if (await cloudWriteLocal(got.docs) && !(opt && opt.boot)) { REV.fullAt = 0; pullRemote(true); }
-        await tmo(SciSync.push(), 25000);
-        if (!cloudSent()) throw new Error('上傳失敗');
-      }
-      CLOUD.at = Date.now(); lsSet('ironlab_cloudAt::' + stuWho(a), String(CLOUD.at));
+      if (x.kind === 'stu') await stuSync(x, opt); else await ggSync(x, opt);
+      CLOUD.at = Date.now(); lsSet('ironlab_cloudAt::' + x.who, String(CLOUD.at));
       return true;
     } catch (e) {
       CLOUD.err = (e && e.message) || '連線失敗'; CLOUD.dirty = true;
@@ -1796,21 +1945,25 @@ function cloudSync(opt) {
   })();
   return CLOUD.busy;
 }
-/* 每次存檔後排一次同步：停手 20 秒送出、最久 90 秒一定送一次（訓練中每組休息時才不會一直上傳） */
+/* 每次存檔後排一次同步：停手 30 秒送出、最久 3 分鐘一定送一次（訓練中不會一直連線） */
 window.__ilSaved = function (k, doc) {
-  if (!stuAuth()) return;
+  if (!acct()) return;
   if (CLOUD.docs && doc) CLOUD.docs[k] = doc;
   CLOUD.dirty = true;
   const t = Date.now(); if (!CLOUD.first) CLOUD.first = t;
   clearTimeout(CLOUD.timer);
-  CLOUD.timer = setTimeout(() => cloudSync(), Math.max(0, Math.min(20000, CLOUD.first + 90000 - t)));
+  CLOUD.timer = setTimeout(() => cloudSync(), Math.max(0, Math.min(30000, CLOUD.first + 180000 - t)));
 };
-/* 切到背景或關掉頁面：用手上的最新一份直接上傳（來不及先拉雲端；雲端會留時間比較新的那份） */
+/* 切到背景或關掉頁面：用手上的最新一份直接上傳 */
 function cloudFlushNow() {
-  if (!CLOUD.dirty || !CLOUD.docs || !stuAuth() || !cloudReady()) return;
-  try { lsSet(CLOUD_KEY, cloudEnc(CLOUD.docs)); SciSync.push(true); CLOUD.dirty = false; } catch (e) {}
+  const x = acct();
+  if (!CLOUD.dirty || !CLOUD.docs || !x) return;
+  try {
+    if (x.kind === 'stu' && cloudReady()) { fbAll(true); lsSet(CLOUD_KEY, cloudEnc(CLOUD.docs)); SciSync.push(true); CLOUD.dirty = false; }
+    else if (x.kind === 'gg' && GG.user && GG.db) { GG.db.goOnline(); GG.db.ref('ironlab/' + GG.user.uid).set({ v: 1, t: Date.now(), z: packBackup(JSON.stringify(CLOUD.docs)) }).then(() => GG.db.goOffline(), () => GG.db.goOffline()); CLOUD.dirty = false; }
+  } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) cloudFlushNow(); else if (stuAuth() && Date.now() - CLOUD.at > 120000) cloudSync(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) cloudFlushNow(); else if (acct() && Date.now() - CLOUD.at > 120000) cloudSync(); });
 window.addEventListener('pagehide', cloudFlushNow);
 function cloudWhen() {
   const at = CLOUD.at || +(lsGet('ironlab_cloudAt::' + stuWho()) || 0);
@@ -1829,42 +1982,48 @@ document.addEventListener('click', e => {
   const v = b.dataset.cloud;
   if (v === 'sync') { sfx('tap'); cloudSync().then(ok => toast(ok ? '已同步到你的帳號' : '同步失敗，請確認網路後再試', ok ? '' : 'err')); }
   else if (v === 'login' || v === 'hub') { flushSaves(); cloudFlushNow(); location.href = HUB_URL; }
+  else if (v === 'google') ggLogin();
+  else if (v === 'gout') ggLogout();
 });
+function loginButtonsHtml(cls) {
+  return (cloudReady() ? '<button class="btn ' + (cls || '') + '" data-cloud="login">學生帳號</button>' : '') +
+    (ggReady() ? '<button class="btn ' + (cls || '') + '" data-cloud="google">Google 帳號</button>' : '');
+}
 /* ---------- 畫面：登入時改成「雲端同步」，沒登入維持免登入版 ---------- */
 const guestBackupCard = backupCardHtml, guestIntro = showIntro, guestAfterWorkout = afterWorkoutBackup;
 backupCardHtml = function (where) {
-  const a = stuAuth();
-  if (!a) {
+  const x = acct();
+  if (!x) {
     const h = guestBackupCard(where);
-    if (where !== 'home' || !cloudReady() || S.mode !== 'db') return h;
-    return h + '<div class="card backup"><div class="bk-ic" aria-hidden="true">' + ic('sync') + '</div>' +
-      '<div class="grow"><b>有對戰吧帳號嗎？</b><div class="small muted">登入後紀錄自動存到帳號，換手機也不怕</div></div>' +
-      '<button class="btn" data-cloud="login">去登入</button></div>';
+    if (where !== 'home' || (!cloudReady() && !ggReady()) || S.mode !== 'db') return h;
+    return h + '<div class="card login-card"><div class="row"><div class="bk-ic" aria-hidden="true">' + ic('sync') + '</div>' +
+      '<div class="grow"><b>登入後自動存檔</b><div class="small muted">換手機也不怕，不用再自己備份</div></div></div>' +
+      '<div class="btn-pair">' + loginButtonsHtml() + '</div></div>';
   }
   if (S.mode !== 'db' || where === 'detail') return '';
   return '<div class="card backup"><div class="bk-ic" aria-hidden="true">' + ic('check') + '</div>' +
-    '<div class="grow"><b>' + esc(stuLabel(a)) + '</b><div class="small" data-cloud-state>' + cloudStateHtml() + '</div></div>' +
+    '<div class="grow"><b>' + esc(x.label) + '</b><div class="small" data-cloud-state>' + cloudStateHtml() + '</div></div>' +
     '<button class="btn" data-cloud="sync">同步</button></div>';
 };
 showIntro = async function () {
-  const a = stuAuth(); if (!a) return guestIntro();
+  const x = acct(); if (!x) return guestIntro();
   const body = '<div class="intro-step on center">' + fontPickHtml() +
     '<div class="ill-hero">' + illSvg('here') + '</div><h3>紀錄會存到你的帳號</h3>' +
-    '<p class="eph-must">' + esc(stuLabel(a)) + '</p><p class="small muted">換手機或電腦，登入同一個對戰吧帳號，紀錄就會回來。</p></div>';
+    '<p class="eph-must">' + esc(x.label) + '</p><p class="small muted">換手機或電腦，登入同一個' + (x.kind === 'stu' ? '對戰吧' : ' Google ') + '帳號，紀錄就會回來。</p></div>';
   await modal({ title: '', sticky: true, body: body, buttons: [{ t: '開始使用', v: 'new', cls: 'primary' }],
     onOpen: root => { root.classList.add('intro-mask', 'welcome'); bindFontPick(root); } });
   lsSet('ironlab_intro', 'done');
   rerender();
 };
 afterWorkoutBackup = async function () {
-  if (!stuAuth()) return guestAfterWorkout();
+  if (!acct()) return guestAfterWorkout();
   const ok = await cloudSync();
   await new Promise(r => setTimeout(r, 2600));
   toast(ok ? '這次的紀錄已同步到你的帳號' : '還沒同步，連上網路後會自動再試', ok ? '' : 'err', 3200);
 };
 /** 登入後第一次打開：這台裝置上「沒登入時」記的紀錄，問要不要搬進帳號 */
 async function offerGuestMove() {
-  if (!stuAuth() || lsGet('ironlab_guestAsked::' + stuWho()) || !window.indexedDB) return;
+  if (!acct() || lsGet('ironlab_guestAsked::' + stuWho()) || !window.indexedDB) return;
   let g = null;
   try {
     g = await new Promise((res, rej) => {
@@ -1886,6 +2045,13 @@ async function offerGuestMove() {
   const docs = {}; docKeys(g).forEach(k => { docs[k] = g[k]; });
   await cloudWriteLocal(docs); REV.fullAt = 0; await pullRemote(true);
   toast('已搬進你的帳號'); cloudSync();
+}
+/** 開始時決定用哪一個帳號：學生 > Google（要確認還登入著）> 未登入 */
+async function acctBoot() {
+  if (stuAuth() || !ggReady()) { if (!stuAuth() && ggReady()) ggInit().catch(() => {}); return; }
+  const h = ggHint();
+  if (!h) { ggInit().catch(() => {}); return; }   /* 先把 Google 登入準備好，按下去才能馬上開視窗 */
+  try { const u = await ggCurrentUser(8000); if (u && u.uid === h.uid) GG.user = u; else if (u === null) lsDel('ironlab_gg'); } catch (e) {}
 }
 /** 匯出：直接複製到剪貼簿；瀏覽器不允許時，顯示文字讓使用者自己全選複製 */
 function copyExport() {
@@ -2651,11 +2817,12 @@ function render() {
     case 'detail': html = viewDetail(); break;
     case 'charts': html = viewCharts(); break;
     case 'settings': html = viewSettings(); break;
+    case 'timer': html = viewTimer(); break;
     default: html = viewHome();
   }
-  const wide = ['home', 'programs', 'charts', 'detail'].indexOf(S.view) >= 0;
+  const wide = ['home', 'programs', 'charts', 'detail', 'timer'].indexOf(S.view) >= 0;
   main.innerHTML = '<div class="page' + (wide ? ' wide' : '') + '">' + html + '</div>';
-  const navKey = { edit: 'programs', picker: S.picker.from === 'workout' ? 'workout' : 'programs', detail: 'home' }[S.view] || S.view;
+  const navKey = { edit: 'programs', picker: S.picker.from === 'workout' ? 'workout' : 'programs', detail: 'home', timer: 'home' }[S.view] || S.view;
   $$('#nav button').forEach(b => {
     b.classList.toggle('on', b.dataset.v === navKey);
     const dot = b.querySelector('.dot');
@@ -2821,9 +2988,10 @@ function viewHome() {
   const todays = S.programs.filter(p => p.weekdays.indexOf(code) >= 0);
   const nd = new Date();
   let h = '<div class="hero"><div class="eyebrow">' + (nd.getMonth() + 1) + ' 月 ' + nd.getDate() + ' 日・星期' + WD_LABEL[code] + '</div><div class="row between"><h1>Iron Lab</h1>' + syncHtml() + '</div><div class="sub">Strong body strong mind</div>' +
-    '<div class="who">' + (S.mode !== 'db' ? '試用中' : stuAuth() ? '對戰吧帳號・紀錄同步到帳號' : '未登入・紀錄存在這支手機') + '</div></div>';
+    '<div class="who">' + (S.mode !== 'db' ? '試用中' : acct() ? (acct().kind === 'stu' ? '對戰吧帳號' : 'Google 帳號') + '・紀錄同步到帳號' : '未登入・紀錄存在這支手機') + '</div></div>';
   h += noticeHtml();
   h += backupCardHtml('home');
+  h += '<div class="card backup rt-entry"><div class="bk-ic" aria-hidden="true">' + ic('timer') + '</div><div class="grow"><b>回合計時器</b><div class="small muted">拳擊・Tabata・HIIT・EMOM</div></div><button class="btn" data-act="nav" data-v="timer">開啟</button></div>';
   if (S.active) h += '<div class="banner"><div><b>訓練進行中</b><div class="small">' + esc(S.active.programName) + '</div></div><button class="btn sm" data-act="nav" data-v="workout">繼續訓練</button></div>';
   h += '<div class="cols"><div class="card tint"><h3>今天排定</h3>' + (todays.length ? todays.map(p => '<div class="today-item"><div><b>' + esc(p.name) + '</b><div class="small muted">' + p.items.length + ' 個動作</div></div><button class="btn sm primary" data-act="startProg" data-id="' + esc(p.id) + '">開始訓練</button></div>').join('') : '<div class="empty">今天沒有排定的課程。可以在「課程」設定星期幾練，或從下方任選一套開始。</div>') + '</div>';
   h += '<div class="card">' + calendarHtml() + '</div></div>';
@@ -3130,7 +3298,7 @@ function exCardHtml(i) {
         return '<input class="wk-in" id="' + id + '" type="number" inputmode="decimal" min="0" step="any" data-i="' + i + '" data-u="' + u + '" data-f="' + k0 + '" value="' + esc(d[k0] != null ? String(d[k0]) : nf(def[k0])) + '" aria-label="' + lab + '">';
       }).join('') +
       '<button class="wk-ck" data-act="setRow" data-i="' + i + '" data-u="' + u + '" aria-label="完成第 ' + (k + 1) + ' 組">' + ic('check') + '</button></div>';
-    if (u === 0) h += '<div class="wk-grid wk-adj"' + gc + '><span></span><span></span>' + m.fields.map(f => isDur(f[0]) ? '<span>' + swBtnHtml(i, f[0]) + '</span>' :
+    if (u === 0) h += '<div class="wk-grid wk-adj"' + gc + '><span></span><span></span>' + m.fields.map(f => isDur(f[0]) ? '<span>' + (it.rt && rtFind(it.rt) ? rtBtnHtml(i) : swBtnHtml(i, f[0])) + '</span>' :
       '<span class="pm"><button type="button" class="stp" data-act="step" data-i="' + i + '" data-f="' + f[0] + '" data-d="-1" aria-label="' + f[1] + '減少 ' + STEP[f[0]] + '">−</button><button type="button" class="stp" data-act="step" data-i="' + i + '" data-f="' + f[0] + '" data-d="1" aria-label="' + f[1] + '增加 ' + STEP[f[0]] + '">＋</button></span>').join('') + '<span></span></div>';
   }
   h += '<button class="wk-addset" data-act="addSet" data-i="' + i + '">＋ 新增一組</button></div>';
@@ -3205,6 +3373,362 @@ function swStop(fill) {
   sfx('star'); toast('計時 ' + fmtDur(sec) + '，已填入');
 }
 /* 訓練中讓螢幕保持亮著（手機不支援或不允許時就照原本方式） */
+/* =========================================================
+   回合計時器（ROUND TIMER）：拳擊、Tabata、HIIT、EMOM
+   - 工具頁「回合計時器」：內建課表＋自己的課表（存在這台裝置）
+   - 訓練中：計時動作可以改用回合計時，做完自動記成一組
+   ========================================================= */
+const RT_BUILTIN = [
+  { id: 'b-boxing', name: '拳擊', label: '開打', prep: 10, work: 180, rest: 60, rounds: 12, warn: 10, color: '#dc2626' },
+  { id: 'b-amateur', name: '業餘拳擊', label: '開打', prep: 10, work: 120, rest: 60, rounds: 3, warn: 10, color: '#dc2626' },
+  { id: 'b-mma', name: 'MMA', label: '開打', prep: 10, work: 300, rest: 60, rounds: 5, warn: 10, color: '#b91c1c' },
+  { id: 'b-muaythai', name: '泰拳', label: '開打', prep: 10, work: 180, rest: 120, rounds: 5, warn: 10, color: '#c2410c' },
+  { id: 'b-tabata', name: 'Tabata', label: '衝刺', prep: 10, work: 20, rest: 10, rounds: 8, warn: 0, color: '#7c3aed' },
+  { id: 'b-hiit', name: 'HIIT 40/20', label: '訓練', prep: 10, work: 40, rest: 20, rounds: 10, warn: 0, color: '#db2777' },
+  { id: 'b-emom', name: 'EMOM', label: '動作', prep: 10, work: 60, rest: 0, rounds: 10, warn: 10, color: '#0891b2' },
+  { id: 'b-spar', name: '對打 2 分', label: '對打', prep: 10, work: 120, rest: 30, rounds: 6, warn: 10, color: '#ea580c' }
+];
+const RT_COLORS = ['#22c55e', '#0ea5e9', '#eab308', '#f43f5e', '#a855f7', '#14b8a6'];
+const RT_LABELS = ['訓練', '開打', '對打', '衝刺', '動作'];
+const RT_PHASE_BG = { ready: '#1c2330', prep: '#6d4aff', work: '#dc2626', warn: '#ea580c', rest: '#2563eb', done: '#15a34a' };
+function rtMine() { try { const a = JSON.parse(lsGet('ironlab_rt') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function rtSaveMine(a) { lsSet('ironlab_rt', JSON.stringify(a)); }
+function rtAll() { return rtMine().concat(RT_BUILTIN); }
+function rtFind(id) { return rtAll().find(p => p.id === id) || null; }
+function rtOpt() { let o = {}; try { o = JSON.parse(lsGet('ironlab_rtset') || '{}') || {}; } catch (e) {} return Object.assign({ sound: true, voice: false, tick: 'last', count5: true }, o); }
+function rtSaveOpt(o) { lsSet('ironlab_rtset', JSON.stringify(o)); }
+function rtSegs(p) {
+  const s = [];
+  if (p.prep > 0) s.push({ type: 'prep', dur: p.prep, round: 1 });
+  for (let n = 1; n <= p.rounds; n++) { s.push({ type: 'work', dur: p.work, round: n }); if (p.rest > 0 && n < p.rounds) s.push({ type: 'rest', dur: p.rest, round: n }); }
+  return s;
+}
+function rtTotal(p) { return rtSegs(p).reduce((t, x) => t + x.dur, 0); }
+function rtClock(sec) { sec = Math.max(0, Math.ceil(sec - 1e-6)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(s).padStart(2, '0'); }
+function rtShort(sec) { return sec < 60 ? '0:' + String(sec).padStart(2, '0') : Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+const RT_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+function rtZh(n) { return n <= 10 ? RT_ZH[n] : n < 20 ? '十' + (n % 10 ? RT_ZH[n % 10] : '') : RT_ZH[Math.floor(n / 10)] + '十' + (n % 10 ? RT_ZH[n % 10] : ''); }
+
+/* ---------- 聲音：鐘聲、打板、倒數（Web Audio 即時合成） ---------- */
+function rtTone(f, t0, dur, type, gain) { const c = audio(); if (!c || !rtOpt().sound) return; voice(c, { f: f, t0: t0, dur: dur, type: type || 'sine', gain: gain || .3, attack: .003 }); }
+function rtBell(t0, long) { [[1, 1], [2.76, .5], [5.4, .28], [8.9, .12]].forEach(x => rtTone(620 * x[0], t0, (long ? 2.2 : 1.4) * (1.1 - x[0] / 12), 'sine', .45 * x[1])); }
+function rtBellStart() { rtBell(0); rtBell(.26); rtBell(.52); }
+function rtBellRest() { rtBell(0, true); }
+function rtBellEnd() { for (let k = 0; k < 5; k++) rtBell(k * .24, k === 4); }
+function rtClap() { const c = audio(); if (!c || !rtOpt().sound) return; [0, .17].forEach(t => { noise(c, { t0: t, dur: .09, gain: .7, hp: 1, cut: 1200 }); voice(c, { f: 240, t0: t, dur: .07, type: 'triangle', gain: .35 }); }); }
+function rtBeep(n) { const f = { 5: 660, 4: 740, 3: 830, 2: 930, 1: 1050 }[n] || 880; rtTone(f, 0, n === 1 ? .3 : .16, 'square', n === 1 ? .22 : .17); rtTone(f / 2, 0, .12, 'triangle', .2); }
+function rtTick(n) { const odd = n % 2 === 1; rtTone(odd ? 2400 : 1700, 0, .03, 'square', .07); }
+let rtZhVoice = null;
+function rtSay(text) {
+  const o = rtOpt(); if (!o.voice || !o.sound || !window.speechSynthesis) return;
+  try {
+    if (!rtZhVoice) { const vs = speechSynthesis.getVoices(); rtZhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh/i.test(v.lang)) || null; }
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; if (rtZhVoice) u.voice = rtZhVoice; u.rate = 1.08;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function rtBuzz(p) { if (S.settings.vibrate !== false && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+
+/* ---------- 計時引擎 ---------- */
+const RT = { p: null, segs: [], i: 0, left: 0, endAt: 0, state: 'ready', iv: 0, lastSec: null, used: 0, runAt: 0, work: 0, ctx: null, lock: null };
+function rtPhase() {
+  if (RT.state === 'done') return 'done'; if (RT.state === 'ready') return 'ready';
+  const s = RT.segs[RT.i];
+  return s.type === 'work' && RT.p.warn > 0 && RT.left <= RT.p.warn && s.dur > RT.p.warn ? 'warn' : s.type;
+}
+async function rtAwake(on) {
+  try {
+    if (on && !RT.lock && navigator.wakeLock && document.visibilityState === 'visible') { RT.lock = await navigator.wakeLock.request('screen'); RT.lock.addEventListener('release', () => { RT.lock = null; }); }
+    else if (!on && RT.lock) { const w = RT.lock; RT.lock = null; await w.release(); }
+  } catch (e) { RT.lock = null; }
+}
+/** 打開計時畫面。ctx：從訓練中打開時 { i: 動作序號 }，做完可以直接記成一組 */
+function rtOpen(id, ctx) {
+  const p = rtFind(id); if (!p) { toast('找不到這個課表', 'err'); return; }
+  lsSet('ironlab_rtlast', id);
+  RT.p = p; RT.ctx = ctx || null;
+  let ov = document.getElementById('rtOv');
+  if (!ov) { ov = document.createElement('section'); ov.id = 'rtOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); }
+  ov.innerHTML =
+    '<div class="rt-top"><button class="rt-btn" data-rt="close" aria-label="結束計時">' + ic('x') + '</button><div class="rt-title">' + esc(p.name) + '</div>' +
+    '<button class="rt-btn" data-rt="sound" aria-label="聲音開關" id="rtSnd"></button></div>' +
+    '<div class="rt-bar"><i id="rtBar"></i></div>' +
+    '<div class="rt-stage" data-rt="toggle"><div class="rt-phase" id="rtPhase"></div><div class="rt-clock" id="rtClock"></div><div class="rt-round" id="rtRound"></div><div class="rt-dots" id="rtDots"></div><div class="rt-hint" id="rtHint"></div></div>' +
+    '<div class="rt-info"><div><small>已進行</small><b id="rtEl">00:00</b></div><div><small>下一段</small><b class="txt" id="rtNext">—</b></div><div><small>總剩餘</small><b id="rtRem">00:00</b></div></div>' +
+    '<div class="rt-ctrl"><button class="rt-c" data-rt="prev" aria-label="上一段">' + ic('chevLeft') + '</button><button class="rt-c rt-main" data-rt="play" id="rtPlay" aria-label="開始"></button><button class="rt-c" data-rt="next" aria-label="下一段">' + ic('chevRight') + '</button></div>' +
+    '<div class="rt-ov" id="rtPause"><h3>已暫停</h3><div class="rt-sub" id="rtPInfo"></div><button class="rt-big" data-rt="play">' + ic('play') + ' 繼續</button>' +
+    (RT.ctx ? '<button class="rt-sec" data-rt="log">結束並記錄已完成的部分</button>' : '') +
+    '<button class="rt-sec" data-rt="restart">從頭開始</button><button class="rt-sec" data-rt="quit">結束，不記錄</button></div>' +
+    '<div class="rt-ov" id="rtDone"><h3>完成</h3><div class="rt-stats"><div><b id="rtDR">0</b><small>回合</small></div><div><b id="rtDT">00:00</b><small>實際用時</small></div></div>' +
+    (RT.ctx ? '<button class="rt-big" data-rt="log">' + ic('check') + ' 記錄這一組</button><button class="rt-sec" data-rt="again">再來一次</button><button class="rt-sec" data-rt="quit">不記錄，關閉</button>'
+      : '<button class="rt-big" data-rt="again">再來一次</button><button class="rt-sec" data-rt="quit">回到課表</button>') + '</div>';
+  ov.classList.add('show'); document.body.classList.add('rt-on');
+  rtReset(); audio();
+}
+function rtReset() {
+  clearInterval(RT.iv); RT.iv = 0;
+  RT.segs = rtSegs(RT.p); RT.i = 0; RT.left = RT.segs[0].dur; RT.state = 'ready'; RT.lastSec = null; RT.used = 0; RT.work = 0;
+  $('#rtPause').classList.remove('show'); $('#rtDone').classList.remove('show');
+  rtDots(true); rtPaint();
+}
+function rtStart() {
+  audio();
+  if (RT.state === 'done') rtReset();
+  if (RT.state === 'running') return;
+  const first = RT.state === 'ready';
+  RT.state = 'running'; RT.endAt = performance.now() + RT.left * 1000; RT.runAt = performance.now(); RT.lastSec = Math.ceil(RT.left - 1e-6);
+  if (first) rtEnter(RT.segs[RT.i], false);
+  $('#rtPause').classList.remove('show');
+  clearInterval(RT.iv); RT.iv = setInterval(rtStep, 60); rtAwake(true); rtPaint();
+}
+function rtPause(showOv) {
+  if (RT.state !== 'running') return;
+  rtStep(); if (RT.state !== 'running') return;
+  rtAcc(); RT.state = 'paused'; clearInterval(RT.iv); RT.iv = 0; rtAwake(false);
+  if (showOv !== false) $('#rtPause').classList.add('show');
+  rtPaint();
+}
+/* 累計實際用時與「訓練」段的時間（記錄用） */
+function rtAcc() {
+  const t = performance.now(), d = (t - RT.runAt) / 1000; RT.runAt = t; RT.used += d;
+  const s = RT.segs[RT.i]; if (s && s.type === 'work') RT.work += Math.min(d, s.dur);
+}
+function rtStep() {
+  if (RT.state !== 'running') return;
+  const now = performance.now();
+  RT.left = (RT.endAt - now) / 1000;
+  while (RT.left <= 0 && RT.state === 'running') {
+    const late = -RT.left > 1.2;
+    const s = RT.segs[RT.i];
+    const d = (now - RT.runAt) / 1000 + RT.left; RT.used += d; if (s.type === 'work') RT.work += Math.min(Math.max(0, d), s.dur); RT.runAt = now + RT.left * 1000;
+    RT.i++;
+    if (RT.i >= RT.segs.length) { rtFinish(late); return; }
+    RT.endAt += RT.segs[RT.i].dur * 1000; RT.left = (RT.endAt - now) / 1000; RT.lastSec = Math.ceil(RT.left - 1e-6);
+    rtEnter(RT.segs[RT.i], late); rtDots();
+  }
+  const sec = Math.ceil(RT.left - 1e-6);
+  if (sec !== RT.lastSec) { RT.lastSec = sec; rtSecond(sec); }
+  rtPaint();
+}
+function rtEnter(seg, silent) {
+  const ov = $('#rtOv'); if (ov) { ov.classList.remove('flash'); void ov.offsetWidth; ov.classList.add('flash'); }
+  if (silent) return;
+  const p = RT.p;
+  if (seg.type === 'work') { rtBellStart(); rtBuzz([220, 90, 220]); rtSay(p.rounds > 1 ? (seg.round === p.rounds ? '最後一回合，開始' : '第' + rtZh(seg.round) + '回合，開始') : '開始'); }
+  else if (seg.type === 'rest') { rtBellRest(); rtBuzz(450); rtSay('休息，' + (seg.dur >= 60 ? rtZh(Math.floor(seg.dur / 60)) + '分鐘' + (seg.dur % 60 ? rtZh(seg.dur % 60) + '秒' : '') : rtZh(seg.dur) + '秒')); }
+  else if (seg.type === 'prep') rtSay('準備');
+}
+function rtSecond(sec) {
+  const s = RT.segs[RT.i], p = RT.p, o = rtOpt(); if (!s || sec < 1) return;
+  let done = false;
+  if (s.type === 'work' && p.warn > 0 && (p.warn > 5 || !o.count5) && sec === p.warn && s.dur > p.warn) { rtClap(); rtBuzz([70, 60, 70]); rtSay('剩' + rtZh(p.warn) + '秒'); done = true; }
+  if (o.count5 && sec <= 5 && s.dur > sec) { rtBeep(sec); rtSay(RT_ZH[sec]); done = true; }
+  if (!done && (o.tick === 'all' || (o.tick === 'last' && sec <= 10))) rtTick(sec);
+}
+function rtFinish(late) {
+  RT.state = 'done'; RT.left = 0; RT.i = RT.segs.length - 1;
+  clearInterval(RT.iv); RT.iv = 0; rtAwake(false);
+  if (!late) { rtBellEnd(); rtBuzz([300, 100, 300, 100, 600]); rtSay('訓練結束，辛苦了'); }
+  $('#rtDR').textContent = rtDoneRounds(); $('#rtDT').textContent = rtClock(RT.used);
+  rtDots(); rtPaint();
+  setTimeout(() => { if (RT.state === 'done') $('#rtDone').classList.add('show'); }, 600);
+}
+function rtDoneRounds() {
+  if (RT.state === 'done') return RT.p.rounds;
+  const s = RT.segs[RT.i]; if (!s || RT.state === 'ready') return 0;
+  return s.type === 'rest' ? s.round : s.type === 'work' ? s.round - 1 : 0;
+}
+function rtJump(dir) {
+  if (RT.state === 'done') return;
+  audio();
+  if (RT.state === 'running') rtAcc();
+  const s = RT.segs[RT.i], spent = s.dur - RT.left;
+  if (dir < 0) { if (spent <= 2 && RT.i > 0) RT.i--; }
+  else { if (RT.i >= RT.segs.length - 1) { if (RT.state !== 'running') { RT.state = 'running'; RT.runAt = performance.now(); } rtFinish(false); return; } RT.i++; }
+  RT.left = RT.segs[RT.i].dur; RT.lastSec = Math.ceil(RT.left - 1e-6);
+  if (RT.state === 'running') { RT.endAt = performance.now() + RT.left * 1000; rtEnter(RT.segs[RT.i], false); }
+  rtDots(); rtPaint();
+}
+function rtDots(force) {
+  const el = $('#rtDots'); if (!el) return;
+  const p = RT.p; if (p.rounds > 30) { el.innerHTML = ''; return; }
+  if (force || el.children.length !== p.rounds) el.innerHTML = '<i></i>'.repeat(p.rounds);
+  const s = RT.segs[RT.i], cur = RT.state === 'done' ? p.rounds + 1 : s.round, inRest = RT.state !== 'done' && s.type === 'rest';
+  [...el.children].forEach((d, k) => { const r = k + 1; d.className = r < cur || (r === cur && inRest) ? 'd' : r === cur && s.type === 'work' && RT.state !== 'ready' ? 'c' : ''; });
+}
+function rtPaint() {
+  const ov = $('#rtOv'); if (!ov || !RT.p) return;
+  const p = RT.p, s = RT.segs[RT.i], ph = rtPhase();
+  ov.style.setProperty('--rt', RT_PHASE_BG[ph]); ov.classList.toggle('pulse', ph === 'warn');
+  const label = RT.state === 'done' ? '完成' : RT.state === 'ready' ? '準備開始' : s.type === 'work' ? (p.label || '訓練') : s.type === 'rest' ? '休息' : '準備';
+  $('#rtPhase').textContent = label;
+  $('#rtClock').textContent = RT.state === 'done' ? '00:00' : rtClock(RT.left);
+  const r = RT.state === 'done' ? p.rounds : s.round;
+  $('#rtRound').innerHTML = RT.state !== 'done' && RT.state !== 'ready' && s.type === 'work' && r === p.rounds && p.rounds > 1 ? '最後一回合' : '第 <b>' + r + '</b> / ' + p.rounds + ' 回合';
+  let rem = 0; if (RT.state !== 'done') { rem = RT.left; for (let k = RT.i + 1; k < RT.segs.length; k++) rem += RT.segs[k].dur; }
+  const tot = rtTotal(p);
+  $('#rtRem').textContent = rtClock(rem); $('#rtEl').textContent = rtClock(tot - rem);
+  $('#rtBar').style.width = (tot ? (1 - rem / tot) * 100 : 100) + '%';
+  const nx = RT.segs[RT.i + 1];
+  $('#rtNext').textContent = RT.state === 'done' ? '全部完成' : nx ? (nx.type === 'work' ? '第 ' + nx.round + ' 回合' : nx.type === 'rest' ? '休息' : '準備') + ' ' + rtShort(nx.dur) : '最後一段';
+  const run = RT.state === 'running';
+  $('#rtPlay').innerHTML = ic(run ? 'pause' : 'play'); $('#rtPlay').setAttribute('aria-label', run ? '暫停' : '開始');
+  $('#rtPlay').classList.toggle('ready', RT.state === 'ready');
+  $('#rtHint').textContent = RT.state === 'ready' ? '點畫面任何地方開始' : run ? '點畫面任何地方暫停' : '';
+  $('#rtSnd').innerHTML = rtOpt().sound ? ic('vol') : ic('mute'); $('#rtSnd').classList.toggle('off', !rtOpt().sound);
+  if (RT.state === 'paused') $('#rtPInfo').innerHTML = (s.type === 'work' ? '第 ' + s.round + ' 回合' : s.type === 'rest' ? '休息' : '準備') + '　剩 <b>' + rtClock(RT.left) + '</b>';
+}
+function rtClose() {
+  clearInterval(RT.iv); RT.iv = 0; RT.state = 'ready'; rtAwake(false);
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  const ov = $('#rtOv'); if (ov) ov.classList.remove('show');
+  document.body.classList.remove('rt-on');
+}
+/** 從訓練中打開的：把做完的訓練時間填進目前這一組，按下勾勾記錄 */
+function rtLog() {
+  const ctx = RT.ctx, a = S.active;
+  if (RT.state === 'running' || RT.state === 'paused') { if (RT.state === 'running') rtAcc(); }
+  const sec = Math.max(1, Math.round(RT.state === 'done' ? RT.p.rounds * RT.p.work : RT.work));
+  rtClose();
+  if (!ctx || !a || !a.items[ctx.i]) return;
+  if (S.view !== 'workout') go('workout');
+  const it = a.items[ctx.i], f = modeOf(it.mode).fields.find(x => isDur(x[0]));
+  if (!f) return;
+  const mi = document.getElementById(inId(ctx.i, 0, f[0]) + '-m'), si = document.getElementById(inId(ctx.i, 0, f[0]) + '-s');
+  if (mi && si) { mi.value = Math.floor(sec / 60); si.value = String(sec % 60).padStart(2, '0'); saveDraft(mi); }
+  setDone.last = null; setRow(ctx.i, 0);
+}
+document.addEventListener('click', e => {
+  const ov = $('#rtOv'); if (!ov || !ov.classList.contains('show') || !ov.contains(e.target)) return;
+  const b = e.target.closest('[data-rt]'); if (!b) return;
+  const v = b.dataset.rt;
+  if (v === 'toggle') { if (RT.state === 'done') return; if (RT.state === 'running') rtPause(); else rtStart(); return; }
+  e.stopPropagation();
+  if (v === 'play') { if (RT.state === 'done') { rtReset(); rtStart(); } else if (RT.state === 'running') rtPause(); else rtStart(); }
+  else if (v === 'prev') rtJump(-1);
+  else if (v === 'next') rtJump(1);
+  else if (v === 'restart') rtReset();
+  else if (v === 'again') { rtReset(); rtStart(); }
+  else if (v === 'quit') rtClose();
+  else if (v === 'log') rtLog();
+  else if (v === 'sound') { const o = rtOpt(); o.sound = !o.sound; rtSaveOpt(o); audio(); rtPaint(); toast(o.sound ? '聲音已開啟' : '已靜音'); }
+  else if (v === 'close') {
+    if (RT.state === 'running' || RT.state === 'paused') { rtPause(true); return; }   /* 進行中先暫停，在暫停畫面選結束 */
+    rtClose();
+  }
+});
+document.addEventListener('keydown', e => {
+  const ov = $('#rtOv'); if (!ov || !ov.classList.contains('show') || document.querySelector('.modal-mask:not(.out)')) return;
+  if (e.code === 'Space') { e.preventDefault(); if (RT.state === 'running') rtPause(); else if (RT.state !== 'done') rtStart(); }
+  else if (e.key === 'ArrowRight') rtJump(1); else if (e.key === 'ArrowLeft') rtJump(-1);
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && RT.state === 'running') { rtAwake(true); rtStep(); } });
+
+/* ---------- 工具頁：課表清單 ---------- */
+function rtCardHtml(p, mine) {
+  const meta = ['<span><b>' + rtShort(p.work) + '</b>' + esc(p.label || '訓練') + '</span>'];
+  if (p.rest > 0) meta.push('<span><b>' + rtShort(p.rest) + '</b>休息</span>');
+  meta.push('<span><b>' + p.rounds + '</b>回合</span>');
+  const last = lsGet('ironlab_rtlast') === p.id;
+  return '<div class="rt-card' + (last ? ' last' : '') + '"><i class="rt-stripe" style="background:' + esc(p.color || '#dc2626') + '"></i>' +
+    '<button class="rt-go" data-act="rtGo" data-id="' + esc(p.id) + '"><span class="rt-name">' + esc(p.name) + (last ? '<span class="tag">上次使用</span>' : '') + '</span><span class="rt-meta">' + meta.join('') + '</span></button>' +
+    '<div class="rt-side"><button class="wk-more" data-act="rtEdit" data-id="' + esc(p.id) + '" aria-label="' + (mine ? '編輯' : '以此為範本新增') + '">' + ic('edit') + '</button><span class="rt-tot">' + rtClock(rtTotal(p)) + '<small>總時間</small></span></div></div>';
+}
+function viewTimer() {
+  const mine = rtMine();
+  let h = '<div class="hero"><div class="eyebrow">工具</div><div class="row between"><h1>回合計時器</h1><button class="btn sm" data-act="rtOpt">' + ic('vol') + ' 聲音</button></div><div class="sub">拳擊・Tabata・HIIT・EMOM</div></div>';
+  h += '<div class="row between" style="margin:var(--sp-2) 2px"><h3 style="margin:0">我的課表</h3><button class="btn sm primary" data-act="rtEdit" data-id="">' + ic('plus') + ' 新增</button></div>';
+  h += '<div class="rt-grid">' + (mine.length ? mine.map(p => rtCardHtml(p, true)).join('') : '<div class="card empty">還沒有自己的課表，按「新增」建立一個，或從下面的內建課表改。</div>') + '</div>';
+  h += '<h3 style="margin:var(--sp-4) 2px var(--sp-2)">內建課表</h3><div class="rt-grid">' + RT_BUILTIN.map(p => rtCardHtml(p, false)).join('') + '</div>';
+  h += '<p class="small muted center">點課表開始計時。訓練中的計時動作，可以點動作名稱，改用回合計時，做完會自動記成一組。</p>';
+  return h;
+}
+const RT_FIELDS = [
+  { k: 'work', label: '每回合時間', min: 5, max: 3600, quick: [20, 30, 45, 60, 90, 120, 180, 300] },
+  { k: 'rest', label: '休息時間', note: '0 就是不休息（EMOM）', min: 0, max: 1800, quick: [0, 10, 15, 20, 30, 60, 90, 120] },
+  { k: 'rounds', label: '回合數', min: 1, max: 99, count: true, quick: [1, 3, 5, 6, 8, 10, 12] },
+  { k: 'prep', label: '開始前準備', min: 0, max: 120, quick: [0, 5, 10, 15, 30] },
+  { k: 'warn', label: '回合結束前提醒', note: '打板聲；0 為關閉', min: 0, max: 60, quick: [0, 10, 15, 30] }
+];
+async function rtEdit(id) {
+  const base = id ? rtFind(id) : null, mine = rtMine(), isMine = !!(base && mine.some(p => p.id === id));
+  const f = base ? Object.assign({}, base) : { name: '', label: '訓練', prep: 10, work: 90, rest: 30, rounds: 6, warn: 10 };
+  if (base && !isMine) f.name = base.name + '（自訂）';
+  const fld = x => '<div class="rt-f"><div class="row between"><span class="lbl">' + x.label + (x.note ? '<div class="hint">' + x.note + '</div>' : '') + '</span>' +
+    (x.count ? '<input type="number" inputmode="numeric" min="1" max="99" class="rt-num" data-rk="rounds" value="' + f.rounds + '">' : durHtml('rt-' + x.k, 's', f[x.k], '', ' data-rk="' + x.k + '"').replace('<span></span>', '')) + '</div>' +
+    '<div class="rt-quick" data-qk="' + x.k + '">' + x.quick.map(v => '<button type="button" data-v="' + v + '">' + (x.count ? v : v ? rtShort(v) : '關') + '</button>').join('') + '</div></div>';
+  const body = '<label class="f" for="rtName">名稱</label><input id="rtName" maxlength="16" placeholder="例如：週三拳擊課" value="' + esc(f.name) + '">' +
+    '<label class="f">訓練時顯示</label><div class="seg rt-lbl">' + RT_LABELS.map(l => '<button type="button" data-l="' + l + '" class="' + (f.label === l ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+    RT_FIELDS.map(fld).join('') + '<div class="rt-totline">整套總時間 <b id="rtTot">' + rtClock(rtTotal(f)) + '</b></div>';
+  const read = root => {
+    const o = Object.assign({}, f);
+    RT_FIELDS.forEach(x => {
+      if (x.count) { const v = parseInt($('[data-rk="rounds"]', root).value, 10); o.rounds = Math.min(99, Math.max(1, isFinite(v) ? v : 1)); }
+      else { const box = $('#rt-' + x.k + '-m', root).closest('.durbox'); const r = readDur(box, 's'); o[x.k] = Math.min(x.max, Math.max(x.min, r.err ? x.min : Math.round(r.sec))); }
+    });
+    return o;
+  };
+  const buttons = [{ t: '取消', v: null }];
+  if (isMine) buttons.unshift({ t: '刪除', v: 'del', cls: 'ghost-danger' });
+  buttons.push({ t: '儲存', v: 'save', cls: 'primary' });
+  const r = await modal({ title: isMine ? '編輯課表' : base ? '以「' + base.name + '」為範本新增' : '新增課表', body: body, buttons: buttons,
+    onOpen: root => {
+      root.addEventListener('click', e => {
+        const lb = e.target.closest('[data-l]'); if (lb) { f.label = lb.dataset.l; $$('[data-l]', root).forEach(x => x.classList.toggle('on', x === lb)); return; }
+        const q = e.target.closest('.rt-quick button'); if (!q) return;
+        const k = q.closest('.rt-quick').dataset.qk, v = +q.dataset.v;
+        if (k === 'rounds') $('[data-rk="rounds"]', root).value = v;
+        else { $('#rt-' + k + '-m', root).value = Math.floor(v / 60); $('#rt-' + k + '-s', root).value = v % 60; }
+        $('#rtTot', root).textContent = rtClock(rtTotal(read(root)));
+      });
+      root.addEventListener('input', () => { $('#rtTot', root).textContent = rtClock(rtTotal(read(root))); });
+      root._rtRead = () => read(root);
+    } });
+  if (!r.v) return;
+  if (r.v === 'del') {
+    if (!await confirmBox('刪除「' + base.name + '」？', '刪除')) return;
+    rtSaveMine(mine.filter(p => p.id !== id)); if (lsGet('ironlab_rtlast') === id) lsDel('ironlab_rtlast');
+    rerender(); toast('已刪除'); return;
+  }
+  const o = r.el && r.el._rtRead ? r.el._rtRead() : f;
+  o.name = (($('#rtName', r.el) || {}).value || '').trim() || '自訂課表'; o.label = f.label || '訓練';
+  if (isMine) { const k = mine.findIndex(p => p.id === id); mine[k] = Object.assign({}, mine[k], o); }
+  else mine.unshift(Object.assign(o, { id: 'c-' + Date.now().toString(36), color: RT_COLORS[mine.length % RT_COLORS.length] }));
+  rtSaveMine(mine); rerender(); toast('已儲存');
+}
+async function rtOptions() {
+  const o = rtOpt();
+  const sw = (k, label, hint) => '<div class="item"><span class="lbl">' + label + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</span><input type="checkbox" class="toggle" data-o="' + k + '"' + (o[k] ? ' checked' : '') + '></div>';
+  const body = '<div class="card group" style="margin:0">' + sw('sound', '聲音') + sw('count5', '最後 5 秒倒數聲', '5、4、3、2、1 音高逐秒升高') + sw('voice', '語音播報', '唸回合數、休息、剩幾秒') +
+    '<div class="item stack"><span class="lbl">每秒滴答聲</span><div class="segmented" id="rtTick">' + [['all', '全程'], ['last', '最後 10 秒'], ['off', '關']].map(x => '<button type="button" data-t="' + x[0] + '" class="' + (o.tick === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
+    '<p class="small muted">iPhone 開啟靜音模式時，網頁可能沒有聲音。計時中會盡量保持螢幕常亮。</p>';
+  await modal({ title: '聲音與提示', body: body, buttons: [{ t: '試聽', v: 'test', check: () => { audio(); rtBellStart(); return false; } }, { t: '完成', v: true, cls: 'primary' }],
+    onOpen: root => {
+      root.addEventListener('change', e => { const t = e.target.closest('[data-o]'); if (!t) return; const x = rtOpt(); x[t.dataset.o] = t.checked; rtSaveOpt(x); audio(); if (t.dataset.o === 'voice' && t.checked) rtSay('語音播報已開啟'); });
+      root.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (!t) return; const x = rtOpt(); x.tick = t.dataset.t; rtSaveOpt(x); $$('#rtTick button', root).forEach(b => b.classList.toggle('on', b === t)); });
+    } });
+}
+/* ---------- 訓練中：計時動作改用回合計時 ---------- */
+async function rtPickFor(i) {
+  const a = S.active, it = a && a.items[i]; if (!it) return;
+  let pick = null;
+  const body = '<div class="menu-list">' + rtAll().map(p => '<button class="rowbtn" data-p="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span class="small muted">　' + rtShort(p.work) + (p.rest ? ' / 休 ' + rtShort(p.rest) : '') + ' × ' + p.rounds + '</span></button>').join('') + '</div>';
+  await modal({ title: '用哪個回合課表？', body: body, buttons: [{ t: '取消', v: null }],
+    onOpen: root => root.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; pick = b.dataset.p; const c = $('[data-mi="0"]', root); if (c) c.click(); }) });
+  if (!pick) return;
+  rtRemember(i, pick);
+  patchWorkout([i], false);
+  rtOpen(pick, { i: i });
+}
+/** 記住這個動作用回合計時（這次訓練＋原本的課程，下次也一樣） */
+function rtRemember(i, id) {
+  const a = S.active, it = a.items[i]; it.rt = id || undefined; if (!id) delete it.rt; saveActiveLocal();
+  const prog = a.programId && S.programs.find(p => p.id === a.programId);
+  const pi = prog && prog.items.find(x => x.exId === it.exId);
+  if (pi) { if (id) pi.rt = id; else delete pi.rt; saveMeta(); }
+}
+function rtBtnHtml(i) { const it = S.active.items[i], p = rtFind(it.rt); return '<button type="button" class="stopw rt-wk" data-act="rtWk" data-i="' + i + '" aria-label="開始回合計時：' + esc(p ? p.name : '') + '">' + ic('timer') + ' 回合</button>'; }
+
 let wakeLock = null;
 function awakeWanted() { return (lsGet('ironlab_awake') || 'on') !== 'off'; }
 async function keepAwake(on) {
@@ -3310,11 +3834,15 @@ async function exMenu(i) {
   const body = '<div class="menu-list">' +
     '<a class="rowbtn" href="' + ytUrl(it.name) + '" target="_blank" rel="noopener">' + ic('play') + ' 看教學影片</a>' +
     '<div class="menu-rest"><span>休息時間</span><div class="seg">' + [60, 90, 120, 180].map(s => '<button data-x="rest" data-v="' + s + '" class="' + (s === rest ? 'on' : '') + '">' + (s < 120 ? s + ' 秒' : (s / 60) + ' 分') + '</button>').join('') + '</div></div>' +
+    (modeOf(it.mode).fields.some(f => isDur(f[0])) ? '<button class="rowbtn" data-x="rt">' + ic('timer') + ' 用回合計時（拳擊、Tabata…）</button>' +
+      (it.rt ? '<button class="rowbtn" data-x="rtoff">改回碼錶計時</button>' : '') : '') +
     (undone > 0 ? '<button class="rowbtn" data-x="less">少做一組（目前還有 ' + undone + ' 組沒做）</button>' : '') +
     '<button class="rowbtn danger" data-x="remove">從這次訓練移除</button></div>';
   const r = await modal({ title: it.name, body: body, buttons: [{ t: '關閉', v: null }],
     onOpen: root => root.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; pick = { x: b.dataset.x, v: b.dataset.v }; const c = $('[data-mi="0"]', root); if (c) c.click(); }) });
   if (!pick) return;
+  if (pick.x === 'rt') { rtPickFor(i); return; }
+  if (pick.x === 'rtoff') { rtRemember(i, null); patchWorkout([i], false); toast('已改回碼錶計時'); return; }
   if (pick.x === 'rest') { it.rest = +pick.v; saveActiveLocal(); toast('休息時間改成 ' + (it.rest < 120 ? it.rest + ' 秒' : it.rest / 60 + ' 分')); return; }
   if (pick.x === 'less') { it.sets = Math.max(n, (num(it.sets) || 0) - 1); if (it.drafts) it.drafts.length = Math.min(it.drafts.length, it.sets - n); saveActiveLocal(); patchWorkout([i], false); return; }
   if (pick.x === 'remove') {
@@ -3704,16 +4232,18 @@ function viewSettings() {
     '<div class="bk"><span>PR</span><span class="muted">破一組重量紀錄就拿滿分</span><span class="v">10</span></div>' +
     '<div class="bk"><span>自評</span><span class="muted">每顆星 4 分</span><span class="v">20</span></div></div></div>';
 
-  if (stuAuth()) {
+  const ax = acct();
+  if (ax) {
+    const stu = ax.kind === 'stu';
     h += '<div class="group-title">帳號與同步</div><div class="card group">' +
-      '<div class="item"><span class="lbl">對戰吧帳號<div class="hint">' + esc(stuLabel()) + '</div></span></div>' +
+      '<div class="item"><span class="lbl">' + (stu ? '對戰吧帳號' : 'Google 帳號') + '<div class="hint">' + esc(ax.label) + (!stu && ax.email && ax.email !== ax.label ? '・' + esc(ax.email) : '') + '</div></span></div>' +
       '<div class="item"><span class="lbl">雲端同步<div class="hint" data-cloud-state>' + cloudStateHtml() + '</div></span><button class="btn sm" data-cloud="sync">立即同步</button></div>' +
-      '<div class="item"><button class="rowbtn" data-cloud="hub">回對戰吧（登出、換帳號）</button></div></div>' +
-      '<div class="group-foot">紀錄存在這台裝置，也會同步到你的對戰吧帳號。換手機或電腦，登入同一個帳號就會回來。老師看不到你的健身紀錄內容。</div>';
+      '<div class="item">' + (stu ? '<button class="rowbtn" data-cloud="hub">回對戰吧（登出、換帳號）</button>' : '<button class="rowbtn" data-cloud="gout">登出 Google 帳號</button>') + '</div></div>' +
+      '<div class="group-foot">紀錄存在這台裝置，也會同步到你的' + (stu ? '對戰吧帳號。換手機或電腦，登入同一個帳號就會回來。老師看不到你的健身紀錄內容。' : ' Google 帳號。換手機或電腦，用同一個 Google 帳號登入就會回來。') + '</div>';
   } else {
     h += '<div class="group-title">資料存在哪裡</div><div class="card group"><div class="item stack"><span class="small">還沒登入：紀錄只存在<b>這支手機的這個瀏覽器</b>。這樣會不見：</span>' +
-      illSteps(ILL_LOST, true) + '<span class="small muted">請常按「備份」存到備忘錄，或登入對戰吧帳號自動同步。</span></div>' +
-      (cloudReady() ? '<div class="item"><button class="rowbtn" data-cloud="login">用對戰吧帳號登入</button></div>' : '') + '</div>';
+      illSteps(ILL_LOST, true) + '<span class="small muted">請常按「備份」存到備忘錄，或登入帳號自動存檔。</span></div>' +
+      ((cloudReady() || ggReady()) ? '<div class="item stack"><div class="btn-pair" style="margin-top:0">' + loginButtonsHtml() + '</div></div>' : '') + '</div>';
     h += backupCardHtml('settings');
   }
   if (S.mode === 'db') h += moveDataCard();
@@ -3775,6 +4305,10 @@ document.addEventListener('click', e => {
     case 'exMenu': exMenu(+b.dataset.i); break;
     case 'step': stepVal(+b.dataset.i, b.dataset.f, +b.dataset.d); break;
     case 'sw': swToggle(+b.dataset.i, b.dataset.f); break;
+    case 'rtGo': rtOpen(b.dataset.id); break;
+    case 'rtEdit': rtEdit(b.dataset.id); break;
+    case 'rtOpt': rtOptions(); break;
+    case 'rtWk': { const it = S.active && S.active.items[+b.dataset.i]; if (it && rtFind(it.rt)) rtOpen(it.rt, { i: +b.dataset.i }); else rtPickFor(+b.dataset.i); break; }
     case 'guide': showGuide(); break;
     case 'delSet': deleteSet(id, false); break;
     case 'delLog': deleteSet(id, true); break;
@@ -3901,9 +4435,10 @@ async function init() {
   main.innerHTML = '<div class="loading">Iron Lab 載入中…</div>';
   S.settings = { sound: 'double', vibrate: true, profile: {} };
   CAP.db = null; CAP.sample = null;
+  await acctBoot();
   window.IL_DBNAME = stuWho() ? 'ironlab-' + stuWho() : 'ironlab';
   let localOk = true; try { await LOCAL.open(); } catch (e) { localOk = false; }
-  if (localOk && stuAuth() && cloudReady()) {
+  if (localOk && acct() && (acct().kind === 'gg' || cloudReady())) {
     main.innerHTML = '<div class="loading">Iron Lab 載入中…<br><span class="small">正在同步 ' + esc(stuLabel()) + ' 的紀錄</span></div>';
     const ok = await cloudSync({ boot: true });
     if (!ok) setTimeout(() => toast('目前無法連到雲端，先用這台裝置上的紀錄；連上網路後會自動同步', 'err', 4500), 1200);
@@ -3921,7 +4456,7 @@ async function init() {
     S.email = ''; S.dbUrl = ''; S.appUrl = appUrl();
     CAP.uid = stuWho() ? 'stu-' + stuWho() : 'local';
     askPersist();
-    if (stuAuth()) setTimeout(offerGuestMove, 1500);
+    if (acct()) setTimeout(offerGuestMove, 1500);
     REV.last = String(d.rev || ''); REV.fullAt = Date.now();
     const docs = [{ id: 'meta', exists: true, data: () => d.meta || {} }];
     Object.keys(d.months || {}).forEach(ym => docs.push({ id: 'm-' + ym, exists: true, data: () => d.months[ym] }));

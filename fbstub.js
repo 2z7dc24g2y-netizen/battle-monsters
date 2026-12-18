@@ -26,5 +26,6 @@
   };
   window.fbCall = stub;
   /* 首頁（孵化吧）一定會用到：畫面畫完、閒下來再預先載入 */
-  if (/(^|\/)(index\.html)?$/.test(location.pathname)) window.addEventListener('load', function () { setTimeout(function () { window.fbLoad().catch(function () {}); }, 400); });
+  /* SCI_NO_PRELOAD：不需要一打開就連線的頁面（例如 Iron Lab），要用時才載入，避免一直佔著 Firebase 連線 */
+  if (/(^|\/)(index\.html)?$/.test(location.pathname) && !window.SCI_NO_PRELOAD) window.addEventListener('load', function () { setTimeout(function () { window.fbLoad().catch(function () {}); }, 400); });
 })();
