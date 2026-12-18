@@ -11,10 +11,11 @@ var GAME = {
   HATCH_RIGHT: 6,       // 蛋：答對孵化 +6%
   HATCH_WRONG: 2,
   HATCH_FINISH: 10,
-  BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
-  LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
+  BATTLES_PER_DAY: 5,     // 理化獸 PK（挑戰同學、一對一真人 PK）每天最多次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
+  LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天的理化獸 PK 次數）
   CC_PER_DAY: 5,        // 色塊對決：每天前幾場有經驗（之後照玩，不加經驗；null = 不限）
   GS_PER_DAY: 5,        // Go shoot 單機對戰：每天前幾場有經驗（之後照玩，不加經驗）
+  GSPK_PER_DAY: 5,      // Go shoot 真人 PK：每天前幾場有經驗（同一位對手仍最多 3 場）
   FPK_PER_DAY: 5,       // 童話勇者大亂鬥真人分隊：每天前幾場有經驗
   TEAM_PER_DAY: 5,      // 私人組隊對戰：每天前幾場有經驗
   BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每天場數上限（null = 不限）；開放時間見 config.js 的 BOSS_OPEN_AT
@@ -1154,7 +1155,7 @@ API.missionA = function (S, p) {
 };
 /* ---------- 同學對戰：PK 邀請與私人組隊（不上白板） ----------
  * 老師開放時段：cls.duel = { until } 或 { always: true }（一直開放）；私人組隊房間只在開放時能開
- * 私人組隊對戰不算每天 3 次挑戰，每場都拿經驗；一對一 PK 仍算挑戰次數
+ * 私人組隊對戰不算每天的 PK 次數，每天前 5 場有經驗；一對一 PK 仍算 PK 次數
  * 每場由開房的同學的裝置跑戰鬥，其他人用自己的手機操作；結束後每個人各自結算自己的經驗 */
 API.duelSet = function (S, p) {
   var cls = myClass_(S, authStaff_(S, p), p.code), min = Math.round(Number(p.minutes) || 0);
@@ -1216,9 +1217,9 @@ API.gsPkEnd = function (S, p) {
   dd.push(id); x.dd = dd.slice(-20);
   var res = p.result === 'win' ? 'win' : 'lose', opp = String(p.opp || '').slice(0, 20), today = S.today();
   var g = x.gsp && x.gsp.d === today ? x.gsp : { d: today, n: {} };
-  var cnt = Number(g.n[opp]) || 0, counted = !!opp && cnt < 3, gain = 0, ev = [], newEgg = -1;
+  var cnt = Number(g.n[opp]) || 0, tot = Number(g.t) || 0, full = tot >= GAME.GSPK_PER_DAY, counted = !!opp && cnt < 3 && !full, gain = 0, ev = [], newEgg = -1;   /* 每天前 GSPK_PER_DAY 場有經驗，同一位對手最多 3 場 */
   if (counted) {
-    g.n[opp] = cnt + 1; x.gsp = g;
+    g.n[opp] = cnt + 1; g.t = tot + 1; x.gsp = g;
     gain = p.left === true ? 0 : (res === 'win' && Number(p.secs) >= 40) ? GAME.XP_WIN : GAME.XP_LOSE;   /* 中途離開沒有經驗 */
     if (res === 'win') st.wins++; else st.losses++;
     var ms = monsOf_(st);
@@ -1228,7 +1229,7 @@ API.gsPkEnd = function (S, p) {
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
   }
   S.saveStudent(st);
-  return { xpGain: gain, counted: counted, left: Math.max(0, 3 - (counted ? cnt + 1 : cnt)), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
+  return { xpGain: gain, counted: counted, full: full, lim: GAME.GSPK_PER_DAY, left: Math.max(0, Math.min(3 - (counted ? cnt + 1 : cnt), GAME.GSPK_PER_DAY - (counted ? tot + 1 : tot))), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
 };
 /* 童話勇者大戰無知獸・大亂鬥真人分隊：打完一整場才結算（勝 +30、敗 +5，經驗給隊長理化獸）；同一場只算一次，中途離開不會呼叫 */
 API.fairyPkMe = function (S, p) { var a = authStudent_(S, p); return { name: a.st.name || '', seat: a.st.seat }; };

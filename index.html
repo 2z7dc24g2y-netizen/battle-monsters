@@ -1665,7 +1665,7 @@ function duelEditor() {
   var d = S.board && S.board.cls.duel, on = !!(d && d.always);
   openOv('<div class="ov-head"><h2>開放私人對戰</h2><button class="x" aria-label="關閉">×</button></div>' +
     '<p style="margin:0">開放時，學生可以在自己的手機開房間，找同學分成藍隊、紅隊對打（每隊最多 5 人），戰鬥不會出現在白板上。</p>' +
-    '<p class="small muted" style="margin:0">私人對戰不算每天 3 次挑戰，每場都拿經驗（贏 +15、輸 +5，每隻出戰的理化獸）。關閉之後就不能再開新房間，已經開打的那一場會打完。同學之間一對一的 PK 邀請照樣算每天 5 次，也不受這裡限制。</p>' +
+    '<p class="small muted" style="margin:0">私人對戰不算每天 5 次 PK，每天前 5 場有經驗（贏 +15、輸 +5，每隻出戰的理化獸）。關閉之後就不能再開新房間，已經開打的那一場會打完。同學之間一對一的 PK 邀請照樣算每天 5 次，也不受這裡限制。</p>' +
     '<div class="row" style="align-items:center"><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" id="dm-sw" aria-label="一直開放"><i></i></button><span><b>一直開放</b><span class="small muted">　不限時間、不限場數，直到你關掉</span></span></div>' +
     '<div class="row"><span class="small"><b>或只開放一段時間</b></span>' + [10, 15, 20, 30, 45].map(function (n) { return '<button class="btn" data-dm="' + n + '">' + n + ' 分鐘</button>'; }).join('') + '</div>', 'wide');
   $('#dm-sw').onclick = function () { duelSet(0, this, !on); };
@@ -3751,7 +3751,7 @@ function gsFromGame(d) {
     call('gsPkEnd', Object.assign({ id: id, result: d.win ? 'win' : 'lose', left: d.left === true, opp: String(m.opp), secs: d.secs || 0, used: d.used || [] }, S.auth)).then(function (r) {
       if (r.me) S.me = r.me;
       try { if (fr && fr.contentWindow) fr.contentWindow.postMessage({ bossxp: { gain: r.xpGain, win: !!d.win, up: !!(r.events && r.events[0] && r.events[0].levelUps > 0), left: r.left } }, location.origin); } catch (x) {}
-      if (!r.counted && !r.dup) toast('今天跟這位同學已經打滿 3 場，不再加經驗。');
+      if (!r.counted && !r.dup) toast(r.full ? '今天真人 PK 前 ' + r.lim + ' 場的經驗已經拿完，這場不加經驗。' : '今天跟這位同學已經打滿 3 場，不再加經驗。');
       if (!$('#v-lab').hidden) renderLab();
     }).catch(function () {});
   }
@@ -3864,7 +3864,7 @@ function duRender() {
   var rooms = DU.rooms.filter(function (r) { return r.kind === 'team' && !r.g && r.open && Number(r.host) !== S.auth.seat; });
   var can = S.me && S.me.hatchedCount > 0, ends = until - F.D.skew;
   box.innerHTML = '<h3><span class="dot on"></span>私人組隊對戰' + (open ? (F.D.always() ? '<span class="pill">一直開放</span>' : '<span class="pill num" data-ends="' + ends + '">' + mmss(ends) + '</span>') : '') + '</h3>' +
-    '<p class="small muted" style="margin:0">老師開放的時候，可以自己開房間、找同學分藍紅兩隊對打，不會出現在白板上。不算每天 3 次挑戰，每場都有經驗。</p>' +
+    '<p class="small muted" style="margin:0">老師開放的時候，可以自己開房間、找同學分藍紅兩隊對打，不會出現在白板上。不算每天 5 次 PK，每天前 5 場有經驗。</p>' +
     (mine ? (mine.role === 'host' ? '<div class="row"><button class="btn orange" id="du-mine">回到我的房間</button></div>' : '<p class="small" style="margin:0">你在 ' + mine.host + ' 號 ' + esc(mine.hn) + ' 的房間（' + (mine.side === 'A' ? '藍隊' : '紅隊') + '）。</p><div class="row"><button class="btn" id="du-view">打開戰場畫面</button></div>')
       : '<div class="row"><button class="btn orange" id="du-open"' + (can && open ? '' : ' disabled') + '>開一個房間</button>' + (can ? '' : '<span class="small muted">蛋孵化之後才能上場。</span>') + '</div>') +
     (mine ? '' : rooms.length ? rooms.map(function (r) {
