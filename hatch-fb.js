@@ -2051,7 +2051,7 @@ window.fbLeague = (function () {
   function publishChamp(st) {
     var f = st && st.flag, t = f && st.teams[f.code];
     if (!f || !t || !t.on || !(t.def || []).length) return Promise.resolve(false);
-    var k = f.code + '|' + f.since + '|' + (t.defW || '') + '|' + t.def.length + '|' + (t.name || '');
+    var k = f.code + '|' + f.since + '|' + (t.defW || '') + '|' + t.def.map(function (m) { return m.seat + ':' + m.el + m.lv; }).join(',') + '|' + (t.name || '');
     if (PUBK === k) return Promise.resolve(false);
     PUBK = k;
     return FBX.dbT.ref('league/pubChamp').set({ code: f.code, name: t.name || '', since: Number(f.since) || 0, def: t.def.map(function (m) { return { el: m.el, stage: m.stage, mon: m.mon, lv: m.lv, seat: m.seat || 0 }; }) }).then(function () { return true; }, function () { PUBK = ''; return false; });
@@ -2068,10 +2068,10 @@ window.fbLeague = (function () {
     return Promise.all((slots || []).map(function (i) { return D.ref('league/lock/' + target + '/' + i).transaction(function (cur) { if (cur === null || cur.by === by) return null; return; }); })).catch(function () {});
   }
   /* 防守隊每週選一次（換旗、換週才換）；還沒有防守隊時立刻補上 */
-  function publishDef(role, st, code, d) {
+  function publishDef(role, st, code, d, force) {
     var t = st.teams[code] || {};
-    var day = tp(now()).toISOString().slice(0, 10);   /* 防守隊每天第一次進來更新一次，讓同學練起來的等級反映在防守隊上 */
-    if (t.def && t.def.length && t.defW === day && t.defV === 2 && t.def.length >= Math.min(L.DEF, d.def.length)) return Promise.resolve(false);
+    var day = tp(now()).toISOString().slice(0, 10);   /* 防守隊每天第一次進來更新一次，讓同學練起來的等級反映在防守隊上；老師重設學生時 force 立刻更新 */
+    if (!force && t.def && t.def.length && t.defW === day && t.defV === 2 && t.def.length >= Math.min(L.DEF, d.def.length)) return Promise.resolve(false);
     var o = { def: d.def, defW: day, defV: 2, n: d.n };
     return db(role).ref('league/teams/' + code).update(o).then(function () { st.teams[code] = Object.assign(t, o); return true; });
   }

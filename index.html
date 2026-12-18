@@ -2129,8 +2129,18 @@ function selMore() {
   $('#sm-reset').onclick = function () {
     if (!confirm('確定重設 ' + names + ' 的帳號？\n怪獸、等級、經驗、答題紀錄會全部清掉，從一顆新的蛋重新開始，無法復原。（座號、姓名、密碼保留）')) return;
     var btn = this; busy(btn, true, '重設中');
-    call('resetStudent', { tok: S.tok, code: S.board.cls.code, seats: seats }).then(function (d) { S.board = d; S.picked = {}; closeOv(); renderBoard(); toast('已重設 ' + names); }).catch(function (e) { toast(e.message); busy(btn, false); });
+    call('resetStudent', { tok: S.tok, code: S.board.cls.code, seats: seats }).then(function (d) { S.board = d; S.picked = {}; closeOv(); renderBoard(); toast('已重設 ' + names); lgRefreshDef(d.cls ? d.cls.code : S.board.cls.code); }).catch(function (e) { toast(e.message); busy(btn, false); });
   };
+}
+/* 老師重設學生後，本班的聯盟防守隊和首頁盟主卡立刻換成最新的理化獸，不再顯示已清掉的舊怪獸 */
+function lgRefreshDef(code) {
+  if (!window.fbLeague || !code) return;
+  window.fbLeague.load('T').then(function (st) {
+    var t = st.teams[code]; if (!t || !t.on) return;
+    return call('leagueTDef', { tok: S.tok, code: code }).then(function (d) { return window.fbLeague.publishDef('T', st, code, d, true); }).then(function () {
+      if (st.flag && st.flag.code === code) { try { localStorage.removeItem('hatch-champ'); } catch (e) {} return window.fbLeague.publishChamp(st); }
+    });
+  }).catch(function () {});
 }
 function reward(seats, kind, amount, btn) {
   busy(btn, true, '加分中');
