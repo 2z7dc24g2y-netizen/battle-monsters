@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=26"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121901"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=26"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -2020,6 +2020,18 @@ function bossOpen(url) {
   document.body.appendChild(f); BOSS.frame = f; BEAT.last = Date.now(); beat();
 }
 /* 理化大魔王開放時間（config.js 的 BOSS_OPEN_AT）：還沒到的話，按鈕下方顯示幾月幾號幾點開放 */
+/* 對戰吧卡片：今天還有經驗的場數（每天 0:00 重新計算） */
+var XPD_NAME = { pk: ['理化獸 PK', 'mates'], bs: ['大魔王', 'boss'], cc: ['色塊對決', 'cc'], gs: ['Go shoot', 'gs'], gspk: ['Go shoot 真人 PK', 'gs'], fpk: ['大亂鬥', 'fbr'], team: ['組隊對戰', 'duel'], lgpk: ['跨班 PK', 'league'], lg: ['聯盟挑戰', 'league'] };
+function xpDayHtml() {
+  var rows = (S.me && S.me.xpd) || [];
+  var chips = rows.filter(function (r) { return XPD_NAME[r.k] && r.n; }).map(function (r) {
+    var left = Math.max(0, r.n - r.u), nm = XPD_NAME[r.k];
+    return '<span class="pill num" data-pn="' + nm[1] + '" style="' + (left ? '' : 'opacity:.55') + '">' + nm[0] + ' ' + left + '/' + r.n + '</span>';
+  }).join(' ');
+  return '<div class="stack" style="gap:6px">' +
+    (chips ? '<div class="small"><b>今天還有經驗的場數</b>（每天 0:00 重新計算）</div><div class="row" style="flex-wrap:wrap;gap:6px">' + chips + '</div>' : '') +
+    '<p class="small muted" style="margin:0">理化獸 PK 和大魔王打滿就要等明天；其他遊戲超過場數還能玩，只是不加經驗。PK 每隻出戰的理化獸贏 +15、輸 +5；大魔王標準 +30、地獄 +60，輸了 +5（地獄 +10）。</p></div>';
+}
 function bossTag() {
   var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0; if (!bo || Date.now() >= bo) return '';
   var bt = new Date(bo + 288e5);
@@ -2656,7 +2668,7 @@ function renderLab(keepArena) {
   $('#lab-arena').innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">對戰吧！</h2></div>' +
     (any ? '<div class="row" data-pn="mates"><button class="btn big" id="a-mates"' + (S.battlesLeft ? '' : ' disabled') + '>理化獸 PK</button><span class="small" id="a-online"></span></div>'
       : '<p class="muted small" style="margin:0">蛋孵化之後就能挑戰同學。</p>') +
-    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王' + bossTag() + '</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><div class="row" data-pn="gs"><button class="btn big" id="a-gs"' + (any ? '' : ' disabled') + '>🌀 Go shoot!</button></div><div class="row" data-pn="fbr"><button class="btn big" id="a-fbr">童話勇者大亂鬥</button></div><p class="small muted" style="margin:0" data-pn="boss">場數不限，地獄模式經驗值雙倍（標準 +30、地獄 +60），輸了也有 +5 XP。</p>' +
+    '<div class="row"><button class="btn big" id="a-boss" data-pn="boss">👑 挑戰理化大魔王' + bossTag() + '</button><button class="btn big" id="a-cc" data-pn="cc" style="margin-left:8px">色塊對決</button></div><div class="row" data-pn="gs"><button class="btn big" id="a-gs"' + (any ? '' : ' disabled') + '>🌀 Go shoot!</button></div><div class="row" data-pn="fbr"><button class="btn big" id="a-fbr">童話勇者大亂鬥</button></div>' + xpDayHtml() +
     '<div class="row" data-pn="wbook"><button class="btn ghost" id="a-wbook"' + (any ? '' : ' hidden') + '>📕 錯題本（' + wbLoad().length + '）</button></div>' + '<div class="ar-sec" id="a-wb" hidden></div><div class="ar-sec" id="a-duel" hidden></div>';
   if ($('#a-wbook')) $('#a-wbook').onclick = wbOpen;
   $('#a-fbr').onclick = function () { location.href = 'fairy/?brawl=1'; };
@@ -3223,8 +3235,8 @@ function renderLeagueCard() {
   var left = S.lgLeft == null ? window.fbLeague.L.PER_DAY : S.lgLeft, rk = lgRank(st, code), champ = st.flag && st.teams[st.flag.code] ? st.flag.code : '';
   var nameRow = me.name ? '<b>' + esc(me.name) + '</b>' : '<span class="muted">還沒有隊名</span>';
   if (me.pend) nameRow += '<span class="small muted">（「' + esc(me.pend) + '」等老師審核）</span>';
-  box.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">理化獸對戰聯盟</h2><span class="pill">場次不限</span></div>' +
-    '<div class="lg-champ">' + (champ ? LG_FLAG + '<span>盟主：<b>' + esc(lgName(st, champ)) + '</b>' + (champ === code ? '（就是我們班！每天每人 +' + window.fbLeague.L.CHAMP_XP + ' 經驗）' : '') + '</span>' : '<span>還沒有盟主：本週積分第一名的班級，週日結算後成為第一任盟主。</span>') + '</div>' +
+  box.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">理化獸對戰聯盟</h2><span class="pill">每天前 ' + window.fbLeague.L.PER_DAY + ' 場有經驗</span></div>' +
+    '<div class="lg-champ">' + (champ ? LG_FLAG + '<span>盟主：<b>' + esc(lgName(st, champ)) + '</b>' + (champ === code ? '（就是我們班！每人每小時 +5 經驗）' : '') + '</span>' : '<span>還沒有盟主：本週積分第一名的班級，週日結算後成為第一任盟主。</span>') + '</div>' +
     '<div class="small">我們的隊名：' + nameRow + ' <button class="btn ghost sm" id="lg-nm">' + (me.name || me.pend ? '改隊名' : '取隊名') + '</button></div>' +
     '<div class="small muted">本週 ' + lgMD(st.w) + '～' + lgMD(window.fbLeague.addDays(st.w, 6)) + '・' + (rk ? '我們班第 ' + rk.n + ' 名（' + rk.o.score + ' 分）' : '還沒有成績') + '・開放 ' + lgHours(st.cfg) + '・題目：' + esc(lgSubj(st.cfg)) + '</div>' +
     '<div class="row"><button class="btn big" id="lg-go">進入對戰聯盟</button>' + (st.open ? '' : '<span class="small muted">現在不是開放時間</span>') + '</div>';
@@ -3349,7 +3361,7 @@ function openLeague() {
     var endT = new Date(st.end + 'T00:00:00+08:00').getTime(), rem = Math.max(0, endT - (window.fbNow ? window.fbNow() : Date.now()));
     var dd = Math.floor(rem / 864e5), hh = Math.floor(rem % 864e5 / 36e5);
     openOv('<div class="lgx-hero"><button class="x" aria-label="關閉">×</button><div class="lgx-sub">SEASON ' + lgMD(st.w) + '</div><h2>理化獸對戰聯盟</h2>' +
-      '<div class="lgx-stats"><div class="lgx-stat hot"><b>∞</b><span>挑戰場數不限</span></div>' +
+      '<div class="lgx-stats"><div class="lgx-stat hot"><b>∞</b><span>場數不限・前 ' + L.PER_DAY + ' 場有經驗</span></div>' +
       '<div class="lgx-stat"><b>' + (dd ? dd + '<small style="font-size:13px">天</small>' : '') + hh + '<small style="font-size:13px">時</small></b><span>距離本週結算</span></div>' +
       '<div class="lgx-stat' + (st.open ? ' hot' : ' off') + '"><b style="font-size:18px;line-height:1.45">' + (st.open ? '開戰中' : '休戰中') + '</b><span>' + lgHours(st.cfg) + '</span></div></div></div>' +
       (last && last.champ ? '<div class="lgx-last">上週盟主：' + esc(lgName(st, last.champ)) + '</div>' : '') +
@@ -3357,7 +3369,7 @@ function openLeague() {
       (st.teams[mine] && st.teams[mine].on ? '<div class="lgx-h">跨班即時 PK</div><div id="lgp-box"></div>' : '') +
       '<div class="lgx-h">挑戰者</div><div class="lgx-list">' + (codes.length ? codes.map(function (c) { return lgCard(st, c, c === mine); }).join('') : '<p class="small" style="color:#b9aee0;margin:0">還沒有其他班級參賽。</p>') + '</div>' +
       '<details class="lgx-rules"><summary>規則說明</summary><ul>' +
-      '<li>每人每天可打 ' + L.PER_DAY + ' 場，每場最多面對 ' + L.FOES + ' 隻防守獸。</li>' +
+      '<li>場數不限，每人每天前 ' + L.PER_DAY + ' 場有經驗，之後照打照算分但不加經驗。每場最多面對 ' + L.FOES + ' 隻防守獸。</li>' +
       '<li>盟主隊是該班等級最高的 ' + L.DEF + ' 隻理化獸，顯示主人。你用自己的理化獸出戰，等級不變，服裝加成有算。</li>' +
       '<li>有人正在挑戰的防守獸會標示「挑戰中」，暫時打不到。</li>' +
       '<li>擊倒的防守獸算全班的；打下盟主班全部 ' + L.DEF + ' 隻就換旗。</li>' +

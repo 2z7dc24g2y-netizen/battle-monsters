@@ -269,6 +269,17 @@ function misCheck_(S, st, cls, stamps) {
   if (have >= m.goal) { mi.done = true; res.finished = true; var g = misGrant_(st, cls); for (var k in g) res[k] = g[k]; }
   return res.changed || res.finished ? res : null;
 }
+/* 學生頁面顯示「今天有經驗的場數」：k 代號、u 今天已用、n 每天場數（null＝不限） */
+function xpDay_(st, cls) {
+  var td = cls && cls._today; if (!td) return null;
+  var x = ext_(st), used = function (o, k) { return o && o.d === td ? Number(o[k || 'n']) || 0 : 0; };
+  return [
+    ['pk', st.battleDate === td ? Number(st.battleCount) || 0 : 0, GAME.BATTLES_PER_DAY],
+    ['bs', used(x.bs), gLimit_('bs')], ['cc', used(x.cc), GAME.CC_PER_DAY], ['gs', used(x.gs), GAME.GS_PER_DAY],
+    ['gspk', used(x.gsp, 't'), GAME.GSPK_PER_DAY], ['fpk', used(x.fpd), GAME.FPK_PER_DAY], ['team', used(x.tmd), GAME.TEAM_PER_DAY],
+    ['lgpk', used(x.lpk), GAME.LGPK_PER_DAY], ['lg', used(x.lg), LEAGUE.PER_DAY]
+  ].map(function (r) { return { k: r[0], u: r[1], n: r[2] }; });
+}
 function pub_(st, cls) {
   var ms = monsOf_(st), lead = leadOf_(st, ms), x = ext_(st);
   var o = {
@@ -281,7 +292,8 @@ function pub_(st, cls) {
     nextEgg: nrm_(ms) < GAME.MAX_MONS ? GAME.EGG_LV[nrm_(ms)] : 0,
     form: formOf_(st, ms), formSet: Array.isArray(x.form), hasWind: ms.some(isWind_),
     mission: misPub_(st, cls),
-    isle: { today: x.isle && cls && x.isle.d === cls._today ? x.isle.x : 0, cap: GAME.ISLE_DAY_CAP, q: GAME.ISLE_XP_Q, lab: GAME.ISLE_XP_LAB, stamp: GAME.ISLE_XP_STAMP }
+    isle: { today: x.isle && cls && x.isle.d === cls._today ? x.isle.x : 0, cap: GAME.ISLE_DAY_CAP, q: GAME.ISLE_XP_Q, lab: GAME.ISLE_XP_LAB, stamp: GAME.ISLE_XP_STAMP },
+    xpd: xpDay_(st, cls)
   };
   /* 夥伴（帶在身邊的那隻）的資料也放在最上層，白板與排行榜直接用 */
   var L = o.mons[lead];
