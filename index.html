@@ -1070,7 +1070,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261217c"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261218a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2884,10 +2884,10 @@ function rcSend(t, v, msg) {
   rcShow('<h2>' + esc(msg || '已送出') + '</h2><p class="muted">看戰場上的結果。</p>');
   setTimeout(function () { if (RCs.cur === t.id) rcClose(); }, 1500);
 }
-function rcTimer(t, sec, fn) {
+function rcTimer(t, sec, fn, tick) {
   var left = sec, el = function () { var n = $('#rc-t'); if (n) n.textContent = left; };
   el(); clearInterval(RCs.timer);
-  RCs.timer = setInterval(function () { left--; el(); if (left <= 0) { clearInterval(RCs.timer); fn(); } }, 1000);
+  RCs.timer = setInterval(function () { left--; el(); if (tick && left > 0 && left <= 3) gsFx('tick', left); if (left <= 0) { clearInterval(RCs.timer); fn(); } }, 1000);
 }
 function rcTurn(t) {
   RCs.handled[t.id] = 1; RCs.cur = t.id; RCs.curCh = t._ch; t._ch.ack(t.id).catch(function () {});
@@ -2898,7 +2898,7 @@ function rcTurn(t) {
     rcShow('<div class="rc-head"><b>輪到你答題了</b><span class="pill num" id="rc-t"></span></div><div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
       ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join(''));
     $('#rc-ov').querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { rcSend(t, { k: o.dataset.k }, '已送出答案 ' + o.dataset.k); }; });
-    rcTimer(t, sec, function () { rcClose(); });
+    rcTimer(t, sec, function () { rcClose(); }, true);
   } else if (t.kind === 'act') {
     var moves = d.moves || [];
     var pickTarget = function (mv) {
@@ -2926,19 +2926,49 @@ function rcTurn(t) {
     raf = requestAnimationFrame(frame);
     var stop = function () {
       if (stopped) return; stopped = true; cancelAnimationFrame(raf);
-      var a = Math.abs(x), z = a <= p.perfect ? 'perfect' : a <= p.good ? 'good' : 'miss';
+      var a = Math.abs(x), z = a <= p.perfect ? 'perfect' : a <= p.good ? 'good' : 'miss'; gsFx(z);
       rcSend(t, { zone: z }, { perfect: 'PERFECT！', good: 'GOOD', miss: '偏了' }[z]);
     };
     setTimeout(function () { $('#rc-ov').onpointerdown = function (e) { e.preventDefault(); $('#rc-ov').onpointerdown = null; stop(); }; }, 250);
     clearInterval(RCs.timer); RCs.timer = setTimeout(function () { if (!stopped) { stopped = true; cancelAnimationFrame(raf); rcClose(); } }, 12000);
   }
 }
+/* ---------- 同學平板的音效：預設關，在戰場畫面上方按「音效」打開（跟戰場畫面共用設定、音量） ---------- */
+var GS = { ac: null };
+function gsOn() { try { return localStorage.getItem('arena-gsnd') === 'on'; } catch (e) { return false; } }
+function gsAC() {
+  if (!gsOn()) return null;
+  try { if (!GS.ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; GS.ac = new A(); } if (GS.ac.state === 'suspended') GS.ac.resume(); } catch (e) { return null; }
+  return GS.ac;
+}
+['pointerdown', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { if (gsOn()) gsAC(); }, true); });
+function gsTone(c, f, dt, d, ty, v, f2) {
+  var t = c.currentTime + .01 + dt, o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02);
+}
+function gsFx(k, n) {
+  var c = gsAC(); if (!c) return;
+  var sv = 80; try { var x = parseInt(localStorage.getItem('arena-svol'), 10); if (!isNaN(x)) sv = x; } catch (e) {}
+  var cls = false; try { cls = localStorage.getItem('arena-cls') === '1'; } catch (e) {}
+  var v = Math.pow(sv / 80, 1.6) * .5 * (cls ? .7 : 1); if (v <= .001) return;
+  try {
+    if (k === 'correct') { var m = Math.pow(2, Math.min((n || 1) - 1, 7) * 2 / 12); gsTone(c, 784 * m, 0, .09, 'square', .2 * v); gsTone(c, 1175 * m, .09, .16, 'square', .2 * v); if ((n || 1) >= 3) gsTone(c, 1568 * m, .17, .2, 'triangle', .16 * v); }
+    else if (k === 'wrong') gsTone(c, 260, 0, .28, 'sawtooth', .18 * v, 110);
+    else if (k === 'gauge') { gsTone(c, 1319, 0, .07, 'square', .14 * v); gsTone(c, 1760, .06, .1, 'square', .14 * v); gsTone(c, 2093, .13, .16, 'square', .12 * v); }
+    else if (k === 'tick') gsTone(c, n === 1 ? 1760 : 1320, 0, .06, 'triangle', .3 * v);
+    else if (k === 'perfect') [1047, 1319, 1568].forEach(function (f, i) { gsTone(c, f, i * .04, .18, 'square', .14 * v); });
+    else if (k === 'good') gsTone(c, 784, 0, .12, 'square', .16 * v);
+    else if (k === 'miss') gsTone(c, 196, 0, .16, 'square', .16 * v, 150);
+  } catch (e) {}
+}
 /* ---------- 連續攻擊制（手機）：自己的題目 → 答對選目標 → 答錯鎖 2 秒；連對 5 題可以放大招 ---------- */
-var RT = { key: '', lockT: 0 };
+var RT = { key: '', lockT: 0, ult: false };
 function rtPhone(src) {
   var st = src && src.st, r = st && st.phase === 'battle' && st.rt ? st.rt[mySeat()] : null;
-  if (!r) { if (RT.key) { RT.key = ''; clearInterval(RT.lockT); var o = $('#rc-ov'); if (o && !RCs.cur) o.hidden = true; } return; }
+  if (!r) { RT.ult = false; if (RT.key) { RT.key = ''; clearInterval(RT.lockT); var o = $('#rc-ov'); if (o && !RCs.cur) o.hidden = true; } return; }
   var key = r.n + '|' + r.st; if (key === RT.key) return; RT.key = key; clearInterval(RT.lockT);
+  if (r.st === 'tg') { gsFx('correct', r.sk || 5); if (r.ult && !RT.ult) setTimeout(function () { gsFx('gauge'); }, 260); } else if (r.st === 'lock') gsFx('wrong');
+  RT.ult = !!r.ult;
   var ch = src.k === 'duel' ? DU.me.P : window.fbRoom.S, me = mySeat();
   var send = function (v, msg) { v.n = r.n; ch.resp('rt' + me + '_' + r.n + '_' + Date.now().toString(36), v).catch(function () { toast('連線不穩，請再按一次'); RT.key = ''; }); rcShow('<h2>' + esc(msg) + '</h2>'); };
   var head = '<div class="rc-head"><b>連續攻擊</b><span class="pill">' + (r.ult ? '大招就緒' : '連對 ' + r.sk + '/5') + '</span></div>';

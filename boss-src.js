@@ -44,11 +44,11 @@ function bossMain() {
 var AC=null;
 function au(){if(!Snd.on)return null;try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A()}if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
 function mf(m){return 440*Math.pow(2,(m-69)/12)}
-function tone(f,d,ty,v,t0,f2){var c=au();if(!c||SV.mute)return;var t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function tone(f,d,ty,v,t0,f2){var c=au();if(!c||SV.mute)return;var t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(Snd.out(c,'s'));o.start(t);o.stop(t+d+.02)}
 function arp(ms,d,v,t0,st,ty){ms.forEach(function(m,i){tone(mf(m),d,ty||'square',v,(t0||0)+i*st)})}
 var NBUF=null;
 function noise(d,v,t0){var c=au();if(!c||SV.mute)return;if(!NBUF){var n=c.sampleRate*1.5,a;NBUF=c.createBuffer(1,n,c.sampleRate);a=NBUF.getChannelData(0);for(var i=0;i<n;i++)a[i]=Math.random()*2-1}
-  var t=c.currentTime+(t0||0),s=c.createBufferSource(),g=c.createGain();s.buffer=NBUF;g.gain.setValueAtTime(v||.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(c.destination);s.start(t,Math.random()*.4,d+.05)}
+  var t=c.currentTime+(t0||0),s=c.createBufferSource(),g=c.createGain();s.buffer=NBUF;g.gain.setValueAtTime(v||.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(Snd.out(c,'s'));s.start(t,Math.random()*.4,d+.05)}
 var FX={ok:function(){tone(784,.07,'square',.12);tone(1175,.1,'square',.12,.06)},no:function(){tone(260,.28,'sawtooth',.16,0,110)},hit:function(){noise(.14,.4);tone(160,.16,'sine',.4,0,55)},
  boss:function(){noise(.3,.5);tone(90,.3,'sawtooth',.35,0,40)},blk:function(){tone(1200,.08,'triangle',.25);tone(1800,.12,'triangle',.18,.03)},
  up:function(){arp([60,64,67,72],.12,.16,0,.09)},win:function(){arp([72,76,79,84,79],.14,.18,0,.13);tone(mf(84),.6,'square',.18,.65)},lose:function(){tone(440,.6,'square',.2,0,90)},
@@ -89,7 +89,7 @@ var MU=(function(){
   function init(c){
     if(MG)return;
     CP=c.createDynamicsCompressor();CP.threshold.value=-14;CP.ratio.value=6;CP.attack.value=.003;CP.release.value=.12;
-    MG=c.createGain();MG.gain.value=.5;MG.connect(CP);CP.connect(c.destination);
+    MG=c.createGain();MG.gain.value=.5;MG.connect(CP);CP.connect(Snd.out(c,'m'));
     var n=c.sampleRate,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=Math.random()*2-1;NB=b;
   }
   function env(c,g,t,v,d,a){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+d)}
@@ -602,7 +602,7 @@ function viewMain() {
   S = { phase: 'view', mode: 'view', units: {}, teams: { A: [], B: [] }, round: 1, order: [], turn: 0, qUsed: {}, over: false, nid: 1, isles: [], stats: { A: newStats(), B: newStats() }, rows: {}, kick: {}, wx: 'clear' };
   try { window.snap = function () {}; } catch (e) {}
   players = {};
-  ['restart', 'music'].forEach(function (id) { var b = $('#' + id); if (b) b.hidden = true; });
+  ['restart'].forEach(function (id) { var b = $('#' + id); if (b) b.hidden = true; });
   $('#order').hidden = true;
   var sig = '', last = { act: '', phase: '', win: '', c: '' }, V = {};
   $('#quit').textContent = '縮小';
@@ -681,7 +681,7 @@ function viewMain() {
     if (sigC !== last.c) { last.c = sigC; $('#console').innerHTML = consoleHtml(m); bindActs(m); }
   }
   /* ---- 跟房主一樣的畫面：房主送來的特效清單（m.fx）照原本的時間差重播，戰況快照也排在同一條時間線上 ---- */
-  try { Snd.fx = function () {}; snap = function () {}; } catch (e) {}
+  try { snap = function () {}; } catch (e) {}
   sideName = function (s) { return (V.names && V.names[s]) || (s === 'A' ? '藍隊' : '紅隊'); };
   var SQ = [], SQN = 0, lastI = 0, sid = '', lats = [], OFFV = 0, BUF = 900, lastTs = 0, CON = '', curWx = '', conSig = '';
   function sched(at, fn, keep) { SQ.push({ at: at, n: ++SQN, fn: fn, keep: keep }); }
@@ -728,6 +728,7 @@ function viewMain() {
     var od = $('#order'); if (m.ord && m.phase === 'battle') { if (od.innerHTML !== m.ord) od.innerHTML = m.ord; od.hidden = false; } else od.hidden = true;
     if (m.wx && m.wx !== curWx) { curWx = m.wx; try { BWX.scene($('#stage'), m.wx); } catch (er) {} }
     if (m.con != null) CON = m.con;
+    if (m.phase === 'end' && last.phase !== 'end' && last.phase && m.win) Snd.fx(m.win === 'draw' ? 'draw' : V.side && m.win !== V.side ? 'lose' : 'win');
     if (m.phase === 'end' && last.phase !== 'end' && m.win && m.win !== 'draw') {
       Object.keys(S.units).forEach(function (k) { var u = S.units[k]; if (u.side !== m.win || !u.alive) return; var p = players[u.uid]; if (p) try { p.play('victory', { loop: true }); } catch (er) {} else act(u, 'attack'); });
     }
@@ -746,6 +747,7 @@ function viewMain() {
     bindActs(m);
   }
   function onView(m) {
+    Snd.side(m.side);
     if (!m.ts) { apply(m); return; }   /* 舊版房主（沒有特效清單）：照舊即時重畫 */
     V = m;
     if (m.sid !== sid) { sid = m.sid; lastI = 0; lats = []; SQ = []; }
