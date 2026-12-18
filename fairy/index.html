@@ -822,7 +822,9 @@ function setAngle(t,sx=innerWidth/2,sy=(innerHeight-170)/2){
 function geom(u){
   const k=u.kind==='boss'||u.kind==='braggart'||u.kind==='witch'||u.kind==='giant'?1.2:u.kind==='golem'?1.15:u.kind?.95:1;
   const cx=cX(u.dx,u.dy),base=cY(u.dx,u.dy)+HH*.3,figH=HW*1.18*k;
-  return{cx,base,figH,w:figH*.65,top:base-figH};
+  // 照片紙偶比 figH 高（PICS 的 h 最多 1.9 倍），名牌、暈眩字要放在真正的頭頂上，才不會擋到臉
+  const ps=SPR.get('pic:'+artOf(u)),top=base-figH*(ps?ps.pic*(ps.ph||480)/480:1);
+  return{cx,base,figH,w:figH*.65,top};
 }
 function unitAt(px,py,ok=()=>true){
   for(const u of units.filter(u=>u.alive&&ok(u)).sort((a,b)=>depth(b.x,b.y)-depth(a.x,a.y))){
@@ -1962,7 +1964,7 @@ function picSprite(art){
   for(let d=D;d>0;d-=2)x.drawImage(d>D-5?back:d>D*.45&&d<=D*.65?lite:mid,d,d*.38);   // 側面：深色背板＋瓦楞層
   x.drawImage(p.img,288-w/2,492-h,w,h);
   const sh=mk(),y=sh.getContext('2d');y.drawImage(out,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#2a1a30';y.fillRect(0,0,576,576);
-  out.pic=sh.pic=p.h*h/480;out.asp=w/h;out.sh=sh;SPR.set(k,out);return out;
+  out.pic=sh.pic=p.h*h/480;out.ph=sh.ph=h;out.asp=w/h;out.sh=sh;SPR.set(k,out);return out;
 }
 ART.giant=ART.bear;
 function sprite(art,color){
@@ -5533,8 +5535,8 @@ function brSetup(){
 const brTags=[];
 function brDrawTags(){
   const L=brTags.splice(0);
-  L.forEach(t=>{const fs=Math.max(16,Math.round(HW*.24)),txt=t.lab+(t.nm?' '+t.nm:'');
-    ctx.save();ctx.font='900 '+fs+'px sans-serif';const w=ctx.measureText(txt).width+fs*.9,h=fs*1.4,x=t.cx-w/2,y=t.top-h-fs*.5;
+  L.forEach(t=>{const fs=Math.max(12,Math.min(18,Math.round(HW*.2))),txt=t.lab+(t.nm?' '+t.nm:'');
+    ctx.save();ctx.font='900 '+fs+'px sans-serif';const w=ctx.measureText(txt).width+fs*.9,h=fs*1.4,x=t.cx-w/2,y=t.top-h-fs*.7;
     ctx.fillStyle=t.c;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2.5,fs*.16);ctx.lineJoin='round';
     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,h*.4);else ctx.rect(x,y,w,h);ctx.stroke();ctx.fill();
     ctx.beginPath();ctx.moveTo(t.cx-fs*.4,y+h-1);ctx.lineTo(t.cx+fs*.4,y+h-1);ctx.lineTo(t.cx,y+h+fs*.5);ctx.closePath();ctx.stroke();ctx.fill();

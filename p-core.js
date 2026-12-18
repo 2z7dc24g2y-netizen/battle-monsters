@@ -30,7 +30,7 @@ function lvProgress(xp){var lv=lvOf(xp);if(lv>=LV_MAX)return{lv:lv,cur:1,need:1,
 /* ---- 關卡：共 50 關。原本 16 關的代號不變（學生的通關紀錄照舊），中間加入聯合特訓；第 26～30 關是 Boss 戰 ---- */
 /* [代號, 題目來源島, 關卡名稱, 對手, 隊伍, 混合出題的島(選填), Boss] */
 /* 雙 Boss：五系兩兩配對共 10 關，依序解鎖（第一關要先通過「深海指揮艦」）；掉落的服裝跟兩隻 Boss 的屬性一樣 */
-var EL_NM={water:'水',fire:'火',wood:'木',earth:'土',elec:'電'};
+var EL_NM={water:'水',fire:'火',wood:'木',earth:'土',elec:'電',wind:'風'};
 var BOSS_OF={water:{img:'BS2',name:'深海指揮官 波賽',short:'波賽',role:'sup'},fire:{img:'BS1',name:'熔岩鍛造師 赫菲',short:'赫菲',role:'atk'},
   wood:{img:'BS3',name:'森林賢者 綠蒂',short:'綠蒂',role:'sup'},earth:{img:'BS4',name:'大地守護者 岩鐵',short:'岩鐵',role:'def'},elec:{img:'ALL',name:'雷霆元帥 辛巴王',short:'辛巴王',role:'atk'}};
 var DBL_ISL={water:['K','F'],fire:['J','B'],wood:['L','D'],earth:['H','I'],elec:['Q','A']};
@@ -84,6 +84,8 @@ DBX.forEach(function(d,i){MULTI_BOSS[d.id]={req:i?DBX[i-1].id:'DB10',pow:d.pow,e
 MULTI_BOSS.TB.els=['earth','wood','fire'];
 var BOSS_ROLE={atk:{name:'攻擊型',hp:1.6,atk:1.3,desc:'攻擊特別痛'},sup:{name:'輔助型',hp:1.5,atk:1,desc:'每 2 輪替血最少的 Boss 補 15% 血'},def:{name:'防禦型',hp:2.1,atk:.9,desc:'每 3 輪替全部 Boss 上護盾'}};
 STAGES.forEach(function(s){var m=MULTI_BOSS[s.id];if(m){s.bosses=m.list;s.req=m.req;s.combo=m.combo;s.img=m.list[0].img;s.els=m.els;s.pow=m.pow||1}});
+/* 風系服裝：跟颱風、暴風有關的 Boss 關也優先掉風系服裝（深海指揮艦、水電「雷暴巨浪」、火電「電漿風暴」） */
+STAGES.forEach(function(s){if(s.id==='BS2')s.els=['water','wind'];else if(s.els&&s.els.length===2&&s.els.indexOf('elec')>=0&&(s.els.indexOf('water')>=0||s.els.indexOf('fire')>=0))s.els=s.els.concat('wind')});
 function stageIsles(st){return st.id==='ALL'?null:(st.mix||[st.isl])}
 var ISLE_COL={A:'#de774c',B:'#e9a23b',C:'#c96a7a',D:'#7aa35a',E:'#4f7fa6',F:'#5aa6a0',G:'#8fb173',H:'#b08a62',I:'#c06a1a',J:'#d9574a',K:'#5fa8c8',Q:'#7a6fb8',L:'#5f9b5b',M:'#a07a5a',N:'#4e8a62',ALL:'#e0583a'};
 function stageCol(st){return ISLE_COL[st.id]||ISLE_COL[st.isl]||'#e0583a'}

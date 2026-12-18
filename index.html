@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=25"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=26"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -392,6 +392,8 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,104px),1fr));gap:8px}
 @media (min-width:1400px){.mons{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}}
 #b-grid .mon{padding:30px 6px 8px;border-radius:16px;gap:3px}
+#b-grid .mon .art.sm{width:40px;max-width:40px;margin:-4px auto 0;flex:none}
+@media (min-width:1400px){#b-grid .mon .art.sm{width:46px;max-width:46px}}
 .mon{position:relative;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;transition:transform .1s,border-color .1s;font:inherit;color:inherit}
 .mon:hover{transform:translateY(-3px)}
 .mon .seat{position:absolute;top:6px;left:8px;font-family:var(--f-num);font-weight:700;font-size:18px;color:var(--muted)}
@@ -1615,7 +1617,7 @@ function renderBoard() {
     var done = m.todayCount >= m.todayTotal && m.todayCount > 0;
     return '<button class="mon" data-seat="' + m.seat + '" aria-pressed="' + (!!S.picked[m.seat]) + '" aria-label="' + m.seat + ' 號">' +
       '<span class="seat">' + m.seat + '</span>' + (done ? '<span class="done" title="今日訓練完成">✓</span>' : '') +
-      '<div class="nm">' + esc(m.name || (m.hatched ? m.monName : '神祕的蛋')) + '</div>' + sub +
+      '<div class="art sm">' + artOf(m) + '</div><div class="nm">' + esc(m.name || (m.hatched ? m.monName : '神祕的蛋')) + '</div>' + sub +
       '<span class="today">今日 ' + m.todayCount + '/' + m.todayTotal + '</span>' + (m.mission ? '<span class="mistag' + (m.mission.done ? ' fin' : '') + '">' + (m.mission.done ? '任務完成' : '任務 ' + m.mission.ok + '/' + m.mission.goal) + '</span>' : '') + liveTag(m.seat) + '</button>';
   }).join('');
   $('#b-grid').querySelectorAll('.mon').forEach(function (b) {
