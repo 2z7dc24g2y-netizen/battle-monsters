@@ -12,13 +12,13 @@ var GAME = {
   HATCH_WRONG: 2,
   HATCH_FINISH: 10,
   BATTLES_PER_DAY: 5,     // 理化獸 PK（挑戰同學、一對一真人 PK）每天最多次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
-  LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天的理化獸 PK 次數）
+  LGPK_PER_DAY: 5,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天的理化獸 PK 次數）
   CC_PER_DAY: 5,        // 色塊對決：每天前幾場有經驗（之後照玩，不加經驗；null = 不限）
   GS_PER_DAY: 5,        // Go shoot 單機對戰：每天前幾場有經驗（之後照玩，不加經驗）
   GSPK_PER_DAY: 5,      // Go shoot 真人 PK：每天前幾場有經驗（同一位對手仍最多 3 場）
   FPK_PER_DAY: 5,       // 童話勇者大亂鬥真人分隊：每天前幾場有經驗
   TEAM_PER_DAY: 5,      // 私人組隊對戰：每天前幾場有經驗
-  BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每天場數上限（null = 不限）；開放時間見 config.js 的 BOSS_OPEN_AT
+  BOSS_PER_DAY: 5,      // 單機挑戰理化大魔王：每天場數上限（null = 不限）；開放時間見 config.js 的 BOSS_OPEN_AT
   BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）
   BOSS_LOSE: { easy: 5, norm: 5, hard: 10 },
   XP_WIN: 15,
@@ -41,7 +41,7 @@ var GAME = {
 };
 
 /* 理化獸對戰聯盟：統一等級、每天場數、防守隊隻數、每場對手數、班級計分人數、盟主每日經驗、隊名字數 */
-var LEAGUE = { LV: 20, PER_DAY: 3, DEF: 5, FOES: 3, TOP: 10, CHAMP_XP: 100, NAME: 12 };
+var LEAGUE = { LV: 20, PER_DAY: 5, DEF: 5, FOES: 3, TOP: 10, CHAMP_XP: 100, NAME: 12 };
 
 var ORDER = ['fire', 'water', 'wood', 'earth', 'elec'];
 
@@ -607,7 +607,7 @@ var API = {
     st.battleCount++; pd.go = 1; S.saveStudent(st);
     return { battlesLeft: battlesLeft_(S, st) };
   },
-  /* 單機挑戰理化大魔王：按開始扣一場（每天 3 場），結束時依難度給經驗給主力理化獸；色塊對決、Go shoot 每天前 5 場有經驗，之後照玩不加經驗 */
+  /* 單機挑戰理化大魔王：按開始扣一場（每天 5 場），結束時依難度給經驗給主力理化獸；色塊對決、Go shoot 每天前 5 場有經驗，之後照玩不加經驗 */
   bossGo: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
     if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
@@ -2285,12 +2285,12 @@ API.leagueEnd = function (S, p) {
   if (!pd || String(p.tok) !== String(pd.tok)) fail_('這場聯盟戰已經結算過了。');
   delete x.lpend;
   var ms = monsOf_(st), win = p.result === 'A', quit = p.result === 'quit' && !pd.go;
-  /* 沒按「開始戰鬥」就送出結果：結算時補算一場（和 leagueGo 一樣，每天前 3 場才有經驗） */
+  /* 沒按「開始戰鬥」就送出結果：結算時補算一場（和 leagueGo 一樣，每天前 LEAGUE.PER_DAY 場才有經驗） */
   if (!pd.go && !quit) { var td = S.today(), g0 = x.lg && x.lg.d === td ? x.lg : { d: td, n: 0 }; g0.n = (Number(g0.n) || 0) + 1; x.lg = g0; pd.go = 1; pd.xp = g0.n <= LEAGUE.PER_DAY ? 1 : 0; }
   var used = usedOk_(st, ms, p.used, pd.mi, 6);
   var ko = quit ? [] : (p.ko || []).map(Number).filter(function (i, k, arr) { return pd.slots.indexOf(i) >= 0 && arr.indexOf(i) === k; });
   var left = quit || p.result === 'quit' || p.retreat === true;   /* 中途離開／撤退沒有經驗 */
-  var gain = quit || left || (pd.go && !pd.xp) ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;   /* 聯盟戰場數不限；每天前 3 場有經驗，之後照打照計分但沒有經驗 */
+  var gain = quit || left || (pd.go && !pd.xp) ? 0 : win ? GAME.XP_WIN : GAME.XP_LOSE;   /* 聯盟戰場數不限；每天前 LEAGUE.PER_DAY 場有經驗，之後照打照計分但沒有經驗 */
   if (!quit) { if (win && !left) st.wins++; else st.losses++; }
   var ev = used.map(function (i) { var pre = stageOf(ms[i].level), ups = applyXp_(ms[i], gain); return { i: i, levelUps: ups, evolved: stageOf(ms[i].level) > pre }; });
   st.totalXp = (Number(st.totalXp) || 0) + gain * used.length;

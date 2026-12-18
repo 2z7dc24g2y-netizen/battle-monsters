@@ -804,7 +804,7 @@ function title(){
   }
   draw();
 }
-/* 從對戰吧進來（from=lab）打的場次：每天限 3 場，開始前先向上一層報到，結束後領經驗；單獨開啟＝練習，不計場數也沒有經驗 */
+/* 從對戰吧進來（from=lab）打的場次：每天限 5 場，開始前先向上一層報到，結束後領經驗；單獨開啟＝練習，不計場數也沒有經驗 */
 var XPM=EMB&&QS.from==='lab',XPRES=null,GOID=0,GOCB={};
 function askGo(cb){var id=++GOID;GOCB[id]=cb;parent.postMessage({boss:'go',id:id,diff:SV.df},location.origin);setTimeout(function(){if(GOCB[id]){delete GOCB[id];cb(false,'連線逾時，請再試一次。')}},12000)}
 window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;

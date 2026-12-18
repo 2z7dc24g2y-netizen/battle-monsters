@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121901"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=26"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121902"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=26"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -2030,7 +2030,7 @@ function xpDayHtml() {
   }).join(' ');
   return '<div class="stack" style="gap:6px">' +
     (chips ? '<div class="small"><b>今天還有經驗的場數</b>（每天 0:00 重新計算）</div><div class="row" style="flex-wrap:wrap;gap:6px">' + chips + '</div>' : '') +
-    '<p class="small muted" style="margin:0">理化獸 PK 和大魔王打滿就要等明天；其他遊戲超過場數還能玩，只是不加經驗。PK 每隻出戰的理化獸贏 +15、輸 +5；大魔王標準 +30、地獄 +60，輸了 +5（地獄 +10）。</p></div>';
+    '<p class="small muted" style="margin:0">每個遊戲都是每天前 5 場有經驗。理化獸 PK、大魔王、跨班 PK 打滿 5 場就要等明天；其他遊戲超過還能玩，只是不加經驗。PK 每隻出戰的理化獸贏 +15、輸 +5；大魔王標準 +30、地獄 +60，輸了 +5（地獄 +10）。</p></div>';
 }
 function bossTag() {
   var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0; if (!bo || Date.now() >= bo) return '';
@@ -2044,7 +2044,7 @@ window.addEventListener('message', function (e) {
   if (e.origin !== location.origin || !e.data || !e.data.boss) return;
   var fr = BOSS.frame, say = function (m) { try { fr && fr.contentWindow.postMessage(m, location.origin); } catch (x) {} };
   if (e.data.boss === 'close') bossClose(); else if (e.data.boss === 'gspk') { var gb = e.data; bossClose(); gsInviteBank(Number(gb.seat), String(gb.name || ''), (gb.bank || []).slice(0, 8), String(gb.lab || '題庫').slice(0, 6)); } else if (e.data.boss === 'act') BEAT.last = Date.now();
-  else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 3 場，按開始就算 1 場 */
+  else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 5 場，按開始就算 1 場 */
     var id = e.data.id;
     if (!S.auth) { say({ bossgo: { id: id, ok: false, msg: '請先登入。' } }); return; }
     call('bossGo', Object.assign({ diff: e.data.diff, g: e.data.g, mi: e.data.mi }, S.auth)).then(function (r) { BOSS.tok = r.tok; if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left, nx: r.nx, lim: r.lim } }); })
@@ -2674,7 +2674,7 @@ function renderLab(keepArena) {
   $('#a-fbr').onclick = function () { location.href = 'fairy/?brawl=1'; };
   $('#a-boss').onclick = function () {
     var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0;
-    if (bo && Date.now() < bo) { var bt = new Date(bo + 288e5); toast('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' 晚上 ' + (bt.getUTCHours() % 12 || 12) + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，每天 3 場。'); return; }
+    if (bo && Date.now() < bo) { var bt = new Date(bo + 288e5); toast('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' 晚上 ' + (bt.getUTCHours() % 12 || 12) + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，每天 5 場。'); return; }
     qmemBegin_('student');
     bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft, fun: PANEL.on('ccfun') ? 1 : 0 }).toString()); };
@@ -3303,7 +3303,7 @@ function lgpRender() {
   if (LP.fail) { box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0">跨班 PK 還沒啟用（網管要先更新資料庫規則）。</p>'; return; }
   var mine = S.auth.code, can = S.me && S.me.hatchedCount > 0, busyNow = !!DU.me;
   var rooms = LP.rooms.filter(function (r) { return r.open === true && r.hc !== mine; });
-  box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0 0 6px">和其他班同時在線的同學一對一 PK，各用自己的手機、帶全部的理化獸。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +15 XP、輸了 +5 XP。<b>上面「挑戰防守獸」不限場數，和這裡分開算</b>，' + (LP.left != null ? '跨班 PK 今天還剩 ' + LP.left + ' 場。' : '跨班 PK 今天還有 3 場。') + '</p>' +
+  box.innerHTML = '<p class="small" style="color:#b9aee0;margin:0 0 6px">和其他班同時在線的同學一對一 PK，各用自己的手機、帶全部的理化獸。每人每天最多 5 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +15 XP、輸了 +5 XP。<b>上面「挑戰防守獸」不限場數，和這裡分開算</b>，' + (LP.left != null ? '跨班 PK 今天還剩 ' + LP.left + ' 場。' : '跨班 PK 今天還有 3 場。') + '</p>' +
     '<div class="row"><button class="btn orange" id="lgp-open"' + (can && !busyNow ? '' : ' disabled') + '>開一個房間等對手</button>' + (can ? '' : '<span class="small" style="color:#b9aee0">蛋孵化之後才能上場。</span>') + '</div>' +
     (rooms.length ? rooms.map(function (r) {
       return '<div class="ar-room"><div class="pinfo"><b>' + esc(r.hcn || r.hc) + '・' + r.host + ' 號 ' + esc(r.hn) + '</b><br><span class="small muted">' + (r.tm || []).length + ' 隻理化獸等你挑戰</span></div>' +
@@ -3838,7 +3838,7 @@ function hostStart() {
     });
     openBattle({ mode: 'duel', me: S.auth.seat, teamA: r.cfg.teamA, teamB: r.cfg.teamB, remote: true, turn: m.rt !== true, qsec: m.qs || 30, qsubj: r.cfg.qsubj, qpick: r.cfg.qpick, noNatural: r.cfg.noNatural, joined: guests,
       title: pk ? 'PK 對戰' : '私人組隊對戰', nameA: pk ? nm(S.auth.seat) : '藍隊', nameB: pk ? nm(B[0]) : '紅隊',
-      note: m.lg ? '跨班 PK：對方用自己的手機操作。每人每天最多 3 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : pk ? '對方用自己的手機操作。打完各用掉一次今天的挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : '同學用自己的手機操作。私人對戰不算每天 3 次挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' }, {
+      note: m.lg ? '跨班 PK：對方用自己的手機操作。每人每天最多 5 場，不影響盟主旗和週積分，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : pk ? '對方用自己的手機操作。打完各用掉一次今天的挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' : '同學用自己的手機操作。私人對戰不算每天 3 次挑戰，勝利每隻出戰的理化獸 +' + r.xpWin + ' XP，輸了也有 +' + r.xpLose + ' XP。' }, {
       'cb-remote': function (d) { ch.turn(d).then(function (v) { reply({ t: 'cb-remote-res', id: d.id, v: v }); }); },
       'cb-state': function (d) {
         if (d && d.phase === 'battle') m.live = true;

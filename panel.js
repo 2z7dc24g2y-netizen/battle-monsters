@@ -25,7 +25,7 @@
     { id: 'mates', grp: '對戰', ico: '⚔️', name: '挑戰同學', desc: '和同學 PK，或由電腦代打（每天 5 次）', def: 1 },
     { id: 'league', grp: '對戰', ico: '🚩', name: '對戰聯盟', desc: '和其他班級比賽、搶盟主旗', def: 1, go: 'league', goTxt: '聯盟設定' },
     /* ---- 單機挑戰 ---- */
-    { id: 'boss', grp: '單機挑戰', ico: '👑', name: '理化大魔王', desc: '選一隻理化獸，用題目打倒魔王（12/11 起每天 3 場）', def: 1 },
+    { id: 'boss', grp: '單機挑戰', ico: '👑', name: '理化大魔王', desc: '選一隻理化獸，用題目打倒魔王（每天 5 場）', def: 1 },
     { id: 'cc', grp: '單機挑戰', ico: '🟦', name: '色塊對決', desc: '隊友與電腦對戰的色塊爭奪戰', def: 1 },
     { id: 'gs', grp: '單機挑戰', ico: '🌀', name: 'Go shoot！理化獸', desc: '用自己的理化獸當戰鬥陀螺，邊答題邊撞擊電腦', def: 1 },
     { id: 'fbr', grp: '單機挑戰', ico: '🧚', name: '童話勇者大亂鬥', desc: '童話勇者的對戰玩法，從學生的「對戰吧！」卡片進入', def: 1 },
