@@ -13,7 +13,10 @@ var GAME = {
   HATCH_FINISH: 10,
   BATTLES_PER_DAY: 3,     // 每天最多挑戰次數（台灣時間 00:00 重置；按下「開始戰鬥」才扣）
   LGPK_PER_DAY: 3,      // 聯盟跨班即時 PK：每人每天最多場數（不算每天 3 次挑戰）
-  CC_PER_DAY: null,     // 色塊對決：每天場數上限（null = 不限）
+  CC_PER_DAY: 5,        // 色塊對決：每天前幾場有經驗（之後照玩，不加經驗；null = 不限）
+  GS_PER_DAY: 5,        // Go shoot 單機對戰：每天前幾場有經驗（之後照玩，不加經驗）
+  FPK_PER_DAY: 5,       // 童話勇者大亂鬥真人分隊：每天前幾場有經驗
+  TEAM_PER_DAY: 5,      // 私人組隊對戰：每天前幾場有經驗
   BOSS_PER_DAY: 3,      // 單機挑戰理化大魔王：每天場數上限（null = 不限）；開放時間見 config.js 的 BOSS_OPEN_AT
   BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）
   BOSS_LOSE: { easy: 5, norm: 5, hard: 10 },
@@ -591,19 +594,20 @@ var API = {
     st.battleCount++; pd.go = 1; S.saveStudent(st);
     return { battlesLeft: battlesLeft_(S, st) };
   },
-  /* 單機挑戰理化大魔王：按開始扣一場（每天 3 場），結束時依難度給經驗給主力理化獸 */
+  /* 單機挑戰理化大魔王：按開始扣一場（每天 3 場），結束時依難度給經驗給主力理化獸；色塊對決、Go shoot 每天前 5 場有經驗，之後照玩不加經驗 */
   bossGo: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), ms = monsOf_(st), li = leadOf_(st, ms);
     if (!ms[li] || !ms[li].hatched) fail_('你的蛋還沒孵化，先完成每日訓練讓它孵出來吧！');
     var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0;
     if (bo && now_() < bo && p.g !== 'cc' && p.g !== 'gs') { var bt = new Date(bo + 288e5); fail_('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' ' + bt.getUTCHours() + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，到時候再來吧！'); }
-    if (gLeft_(S, st, p.g) === 0) fail_('今天的 ' + gLimit_(p.g) + ' 場' + (p.g === 'cc' ? '色塊對決' : '大魔王挑戰') + '已經打完，明天再來。');
+    var soft = p.g === 'cc' || p.g === 'gs', nx = gLeft_(S, st, p.g) === 0 ? 1 : 0;   /* 色塊對決、Go shoot：超過每天場數照玩，只是不加經驗 */
+    if (nx && !soft) fail_('今天的 ' + gLimit_(p.g) + ' 場大魔王挑戰已經打完，明天再來。');
     var g = gKey_(p.g), diff = GAME.BOSS_WIN[p.diff] ? p.diff : 'norm', today = S.today(), b = x[g] && x[g].d === today ? x[g] : { d: today, n: 0 };
     b.n = (Number(b.n) || 0) + 1; x[g] = b;
     var mi = p.mi != null && ms[Number(p.mi)] && ms[Number(p.mi)].hatched ? Number(p.mi) : li;   /* Go shoot：經驗給出戰的那隻 */
-    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: now_(), g: g, mi: mi };
+    x.bpend = { tok: 'B' + Date.now() + rnd_(1000), diff: diff, t: now_(), g: g, mi: mi, nx: nx };
     S.saveStudent(st);
-    return { tok: x.bpend.tok, left: gLeft_(S, st, g) };
+    return { tok: x.bpend.tok, left: gLeft_(S, st, g), nx: nx, lim: gLimit_(g) };
   },
   bossEnd: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.bpend;
@@ -611,12 +615,12 @@ var API = {
     delete x.bpend;
     var win = p.win === true || p.win === 1, secs = (now_() - pd.t) / 1000;
     if (win && secs < 40) win = false;   /* 太快打完不算勝利（防止直接送出結果） */
-    var gain = win ? GAME.BOSS_WIN[pd.diff] : GAME.BOSS_LOSE[pd.diff];
+    var gain = pd.nx ? 0 : win ? GAME.BOSS_WIN[pd.diff] : GAME.BOSS_LOSE[pd.diff];
     var ms = monsOf_(st), li = pd.mi != null && ms[pd.mi] ? pd.mi : leadOf_(st, ms), pre = stageOf(ms[li].level), ups = applyXp_(ms[li], gain);
     st.totalXp = (Number(st.totalXp) || 0) + gain;
     var ev = [{ i: li, levelUps: ups, evolved: stageOf(ms[li].level) > pre }], newEgg = grantEgg_(st, ms);
     setMons_(st, ms); S.saveStudent(st);
-    return { win: win, diff: pd.diff, gain: gain, events: ev, newEgg: newEgg, me: pub_(st, a.cls), left: gLeft_(S, st, pd.g), g: pd.g };
+    return { win: win, diff: pd.diff, gain: gain, nx: pd.nx ? 1 : 0, lim: gLimit_(pd.g), events: ev, newEgg: newEgg, me: pub_(st, a.cls), left: gLeft_(S, st, pd.g), g: pd.g };
   },
   battleEnd: function (S, p) {
     var a = authStudent_(S, p), st = a.st, x = ext_(st), pd = x.pend;
@@ -942,7 +946,7 @@ function notifyXp_(S, who, cls, p, seats) {
 }
 /* 單機場次：g = 'cc'（色塊對決）或預設（理化大魔王），各自每天計次 */
 function gKey_(g) { return g === 'cc' ? 'cc' : g === 'gs' ? 'gs' : 'bs'; }
-function gLimit_(g) { if (g === 'cc') return GAME.CC_PER_DAY; if (g === 'gs') return null; var lf = window.BOSS_LIMIT_FROM ? Date.parse(window.BOSS_LIMIT_FROM) : 0; return lf && now_() < lf ? null : GAME.BOSS_PER_DAY; }
+function gLimit_(g) { if (g === 'cc') return GAME.CC_PER_DAY; if (g === 'gs') return GAME.GS_PER_DAY; var lf = window.BOSS_LIMIT_FROM ? Date.parse(window.BOSS_LIMIT_FROM) : 0; return lf && now_() < lf ? null : GAME.BOSS_PER_DAY; }
 function gLeft_(S, st, g) { var lim = gLimit_(g); if (lim == null) return null; var b = ext_(st)[gKey_(g)]; return b && b.d === S.today() ? Math.max(0, lim - (Number(b.n) || 0)) : lim; }
 function bossLeft_(S, st) { return gLeft_(S, st, 'bs'); }
 function battlesLeft_(S, st) {
@@ -1234,7 +1238,8 @@ API.fairyPkEnd = function (S, p) {
   var dd = Array.isArray(x.dd) ? x.dd : [];
   if (dd.indexOf(id) >= 0) return { xpGain: 0, dup: true, events: [], newEgg: -1, me: pub_(st, a.cls) };
   dd.push(id); x.dd = dd.slice(-20);
-  var win = p.result === 'win', gain = p.left === true ? 0 : win ? 30 : 5, ev = [], newEgg = -1;
+  var win = p.result === 'win', gain = p.left === true ? 0 : win ? 30 : 5, ev = [], newEgg = -1, capped = false;
+  if (gain > 0) { var today = S.today(), fd = x.fpd && x.fpd.d === today ? x.fpd : { d: today, n: 0 }; fd.n = (Number(fd.n) || 0) + 1; x.fpd = fd; if (fd.n > GAME.FPK_PER_DAY) { gain = 0; capped = true; } }   /* 每天前 FPK_PER_DAY 場有經驗 */
   var f = x.fpk && typeof x.fpk === 'object' ? x.fpk : { w: 0, l: 0 }; if (win) f.w = (Number(f.w) || 0) + 1; else f.l = (Number(f.l) || 0) + 1; x.fpk = f;
   var ms = monsOf_(st), li = leadOf_(st, ms);
   if (!(gain > 0 && ms[li] && ms[li].hatched)) { var h = ms.findIndex(function (m) { return m.hatched; }); li = h; }
@@ -1245,7 +1250,7 @@ API.fairyPkEnd = function (S, p) {
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
   } else gain = 0;
   S.saveStudent(st);
-  return { xpGain: gain, result: win ? 'win' : 'lose', events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
+  return { xpGain: gain, capped: capped, lim: GAME.FPK_PER_DAY, quit: p.left === true, result: win ? 'win' : 'lose', events: ev, newEgg: newEgg, me: pub_(st, a.cls) };
 };
 /* 對戰結束：每個人結算自己（同一場只算一次）；今天還有挑戰次數才扣一次、拿經驗 */
 API.duelEnd = function (S, p) {
@@ -1255,12 +1260,13 @@ API.duelEnd = function (S, p) {
   if (dd.indexOf(id) >= 0) return { xpGain: 0, counted: false, dup: true, events: [], newEgg: -1, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
   dd.push(id); x.dd = dd.slice(-20);
   var res = p.result === 'win' ? 'win' : p.result === 'draw' ? 'draw' : 'lose';
-  var team = p.kind === 'team', lg = p.kind === 'lpk', counted = team || (lg ? lgpkLeft_(S, st) > 0 : battlesLeft_(S, st) > 0), gain = 0, ev = [], newEgg = -1;
+  var team = p.kind === 'team', lg = p.kind === 'lpk', counted = team || (lg ? lgpkLeft_(S, st) > 0 : battlesLeft_(S, st) > 0), gain = 0, ev = [], newEgg = -1, capped = false;
   if (counted) {
     var today = S.today();
     if (st.battleDate !== today) { st.battleDate = today; st.battleCount = 0; }
     if (lg) { var lx = x.lpk && x.lpk.d === today ? x.lpk : { d: today, n: 0 }; lx.n = (Number(lx.n) || 0) + 1; x.lpk = lx; } else if (!team) st.battleCount++;
     gain = p.left === true ? 0 : res === 'win' ? GAME.XP_WIN : GAME.XP_LOSE;   /* 中途離開沒有經驗 */
+    if (team && gain > 0) { var td = x.tmd && x.tmd.d === today ? x.tmd : { d: today, n: 0 }; td.n = (Number(td.n) || 0) + 1; x.tmd = td; if (td.n > GAME.TEAM_PER_DAY) { gain = 0; capped = true; } }   /* 私人組隊：每天前 TEAM_PER_DAY 場有經驗 */
     if (res === 'win') st.wins++; else if (res === 'lose') st.losses++;
     var ms = monsOf_(st);
     var used = usedOk_(st, ms, p.used, null, 6);
@@ -1269,7 +1275,7 @@ API.duelEnd = function (S, p) {
     newEgg = grantEgg_(st, ms); setMons_(st, ms);
   }
   S.saveStudent(st);
-  return { xpGain: gain, left: p.left === true, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
+  return { xpGain: gain, quit: p.left === true, capped: capped, lim: GAME.TEAM_PER_DAY, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
 var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, fairyPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, setForm: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 

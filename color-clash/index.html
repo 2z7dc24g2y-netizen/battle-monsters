@@ -585,25 +585,25 @@ const CFG = {
 const $ = s => document.querySelector(s);
 /* 擋掉 iOS 連點放大與雙指縮放 */
 (() => { ['gesturestart', 'gesturechange', 'dblclick'].forEach(k => document.addEventListener(k, e => e.preventDefault(), { passive: false })); })();
-if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name + (CC_ME.from && CC_ME.left !== '' ? '　・　今天還能打 ' + CC_ME.left + ' 場' : '');
+if (CC_ME.name) $('#ccWho').textContent = '玩家：' + CC_ME.name + (CC_ME.from && CC_ME.left !== '' ? '　・　今天還有經驗的場數 ' + CC_ME.left + ' 場' : '');
 if (CC_ME.from) { let _ta = 0; ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { const n = Date.now(); if (n - _ta > 5000) { _ta = n; try { parent.postMessage({ boss: 'act' }, location.origin); } catch (e) {} } }, { passive: true, capture: true })); }
 if (CC_ME.from) { const bl = $('.backlink'); bl.textContent = '✕ 關閉'; bl.addEventListener('click', e => { e.preventDefault(); parent.postMessage({ boss: 'close' }, location.origin); }); }
-/* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天 3 場，規則同大魔王），結束後回報勝負領經驗 */
+/* 嵌入對戰吧時的場次閘門：開打前向對戰吧報到（每天前 5 場有經驗，之後照玩不加經驗），結束後回報勝負領經驗 */
 const CC_GATE = { busy: false, counted: false, id: 0, cb: null };
 const CC_SRV = { easy: 'easy', normal: 'norm', hard: 'norm', hell: 'hard' };
 function ccGate(run, skip, dOv) {
   if (skip || !CC_ME.from) { CC_GATE.counted = false; run(); return; }
   if (CC_GATE.busy) return;
   const id = ++CC_GATE.id; CC_GATE.busy = true;
-  CC_GATE.cb = (ok, msg) => { CC_GATE.busy = false; if (!ok) { UI.toast(msg || '今天的場數已經用完了。', 'r'); return; } CC_GATE.counted = true; run(); };
+  CC_GATE.cb = (ok, msg, nx, lim) => { CC_GATE.busy = false; if (!ok) { UI.toast(msg || '今天的場數已經用完了。', 'r'); return; } if (nx) UI.toast('今天前 ' + (lim || 5) + ' 場的經驗已經拿完，這場照玩但不加經驗。', 'b'); CC_GATE.counted = true; run(); };
   const sel = document.querySelector('#segDiff .on'), d = dOv || (sel ? sel.dataset.v : 'normal');
   parent.postMessage({ boss: 'go', g: 'cc', id, diff: CC_SRV[d] || 'norm' }, location.origin);
   setTimeout(() => { if (CC_GATE.busy && CC_GATE.id === id) { CC_GATE.busy = false; CC_GATE.cb = null; UI.toast('連線逾時，請再試一次。', 'r'); } }, 12000);
 }
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
-  if (e.data.bossgo && CC_GATE.cb && e.data.bossgo.id === CC_GATE.id) { const cb = CC_GATE.cb; CC_GATE.cb = null; cb(e.data.bossgo.ok, e.data.bossgo.msg); }
-  if (e.data.bossxp) { const x = e.data.bossxp; UI.toast((x.win ? '勝利' : '挑戰') + ' +' + x.gain + ' XP' + (x.diff === 'hard' ? '（地獄雙倍）' : '') + (x.up ? '・升級了！' : '') + (x.left == null ? '' : '　今天還能打 ' + x.left + ' 場'), 'g'); }
+  if (e.data.bossgo && CC_GATE.cb && e.data.bossgo.id === CC_GATE.id) { const cb = CC_GATE.cb; CC_GATE.cb = null; cb(e.data.bossgo.ok, e.data.bossgo.msg, e.data.bossgo.nx, e.data.bossgo.lim); }
+  if (e.data.bossxp) { const x = e.data.bossxp; UI.toast(x.nx ? '今天前 ' + (x.lim || 5) + ' 場的經驗已經拿完，這場不加經驗' : (x.win ? '勝利' : '挑戰') + ' +' + x.gain + ' XP' + (x.diff === 'hard' ? '（地獄雙倍）' : '') + (x.up ? '・升級了！' : '') + (x.left == null ? '' : '　今天還有經驗的場數 ' + x.left + ' 場'), 'g'); }
 });
 const BLUE = 0, RED = 1, NEUTRAL = 2;
 const TEAM = ['藍', '紅'];

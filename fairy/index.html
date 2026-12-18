@@ -6044,17 +6044,17 @@ function netSend(a,u,t){
 function netGuestEnd(u){if(NET.myTurn&&u&&u.id===units[NET.me].id)netSend(u.guard?'guard':'wait',u);}
 function netHostLost(){
   if(NET.ended)return;NET.ended=true;netGuestCancel();
-  const w=NET.myTeam!==NET.cfg.ht;over=true;active=null;setMsg('房主離線了');finish(w);netSettle(w,'房主離線，');
+  over=true;active=null;setMsg('房主離線了，這場不算勝負');finish(false);netSettle(false,'房主離線，這場不算勝負，',true);   // 房主中途離開不算任何一隊贏，也沒有經驗
 }
 // ---------- 結算 ----------
 function netXpEl(){let el=document.getElementById('eNetXp');const box=$('eGot');
   if(!el&&box){el=document.createElement('div');el.id='eNetXp';el.style.cssText='margin-top:8px;font-weight:bold;color:#2f6b1f;font-size:17px';box.insertAdjacentElement('afterend',el);}return el;}
-function netSettle(win,pre){
+function netSettle(win,pre,quit){
   if(NET.settled||!NET.cfg)return;NET.settled=true;
   const el=netXpEl();if(el)el.textContent=(pre||'')+'理化獸經驗結算中…';
   const show=t=>{if(el)el.textContent=(pre||'')+t;else setMsg(t);};
-  NET.fb.call('fairyPkEnd',Object.assign({id:NET.cfg.id,result:win?'win':'lose'},NET.auth)).then(r=>{
-    if(r&&r.dup)show('這場已經結算過了');else if(r&&r.xpGain>0)show(`${win?'勝利':'雖敗猶榮'}！理化獸經驗 +${r.xpGain}`);else show('你還沒有孵化的理化獸，這次沒有經驗');
+  NET.fb.call('fairyPkEnd',Object.assign({id:NET.cfg.id,result:win?'win':'lose',left:quit===true||undefined},NET.auth)).then(r=>{
+    if(r&&r.dup)show('這場已經結算過了');else if(r&&r.xpGain>0)show(`${win?'勝利':'雖敗猶榮'}！理化獸經驗 +${r.xpGain}`);else if(quit||r&&r.quit)show('沒有經驗');else if(r&&r.capped)show(`今天大亂鬥前 ${r.lim||5} 場的經驗已經拿完，這場不加經驗`);else show('你還沒有孵化的理化獸，這次沒有經驗');
   },e=>show('經驗結算失敗：'+netErr(e)));
 }
 // ---------- 離開 ----------

@@ -2035,13 +2035,13 @@ window.addEventListener('message', function (e) {
   else if (e.data.boss === 'go') {   /* 大魔王開打前報到：每天 3 場，按開始就算 1 場 */
     var id = e.data.id;
     if (!S.auth) { say({ bossgo: { id: id, ok: false, msg: '請先登入。' } }); return; }
-    call('bossGo', Object.assign({ diff: e.data.diff, g: e.data.g, mi: e.data.mi }, S.auth)).then(function (r) { BOSS.tok = r.tok; if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left } }); })
+    call('bossGo', Object.assign({ diff: e.data.diff, g: e.data.g, mi: e.data.mi }, S.auth)).then(function (r) { BOSS.tok = r.tok; if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; say({ bossgo: { id: id, ok: true, left: r.left, nx: r.nx, lim: r.lim } }); })
       .catch(function (err) { say({ bossgo: { id: id, ok: false, msg: err.message } }); });
   } else if (e.data.boss === 'end') {   /* 打完領經驗 */
     if (!S.auth || !BOSS.tok) return; var tok = BOSS.tok; BOSS.tok = '';
     call('bossEnd', Object.assign({ tok: tok, win: !!e.data.win, g: e.data.g }, S.auth)).then(function (r) {
       if (e.data.g === 'cc') S.ccLeft = r.left; else S.bossLeft = r.left; if (r.me) S.me = r.me;
-      say({ bossxp: { gain: r.gain, win: r.win, diff: r.diff, left: r.left, up: r.events && r.events[0] && r.events[0].levelUps > 0 } });
+      say({ bossxp: { gain: r.gain, win: r.win, diff: r.diff, left: r.left, nx: r.nx, lim: r.lim, up: r.events && r.events[0] && r.events[0].levelUps > 0 } });
       if (!$('#v-lab').hidden) renderLab();
     }).catch(function () {});
   }
@@ -3575,12 +3575,12 @@ function duClear() {
   if (m.ev) revealAfter(m.ev);
   if (!$('#v-lab').hidden) renderLab();
 }
-/* 房主中途離開：這場由同學這台結算（藍隊判輸、紅隊判贏） */
+/* 房主中途離開：這場由同學這台結算（藍隊判輸、紅隊判贏）；私人組隊不算勝負、沒有經驗 */
 function duAbandon(m, msg) {
   if (!m || m.settled) return; m.settled = true;
-  var result = m.side === 'A' ? 'lose' : 'win';
-  call('duelEnd', Object.assign({ id: m.id, kind: m.lg ? 'lpk' : m.kind, result: result, used: m.myUsed || [] }, S.auth)).then(function (x) {
-    S.me = x.me; S.battlesLeft = x.battlesLeft; toast(msg + ' ' + rewardTxt(x));
+  var team = m.kind === 'team' && !m.lg, result = team ? 'draw' : m.side === 'A' ? 'lose' : 'win';
+  call('duelEnd', Object.assign({ id: m.id, kind: m.lg ? 'lpk' : m.kind, result: result, left: team || undefined, used: m.myUsed || [] }, S.auth)).then(function (x) {
+    S.me = x.me; S.battlesLeft = x.battlesLeft; toast(msg + ' ' + (team ? '這場不算勝負，沒有經驗。' : rewardTxt(x)));
   }, function (e) { toast(msg + ' ' + e.message); }).then(function () { if (DU.me === m) duClear(); });
 }
 /* 參加者自己結算（開房的人在戰鬥畫面裡結算） */
@@ -3596,7 +3596,8 @@ function duSettle() {
 }
 function rewardTxt(x) {
   if (x && x.lg && typeof LP !== 'undefined') LP.left = x.left;
-  if (x.left) return '中途離開沒有經驗，要完整打完才有';
+  if (x.quit) return '中途離開沒有經驗，要完整打完才有';
+  if (x.capped) return '今天組隊對戰前 ' + x.lim + ' 場的經驗已經拿完，這場不加經驗';
   if (!x.counted) return x.dup ? '這場已經結算過了' : x.lg ? '今天的跨班 PK 已經打滿了，這場不加經驗' : '今天的挑戰次數用完了，這場不加經驗';
   var ups = x.events.filter(function (e) { return e.levelUps; }).length;
   return '出戰的理化獸每隻 +' + x.xpGain + ' XP' + (ups ? '・' + ups + ' 隻升級了！' : '');

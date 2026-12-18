@@ -738,7 +738,7 @@ function result(win,how){
  if(end&&LOGIN&&!DUO){const p=document.createElement('p');p.id='xpline';p.textContent=XPGO&&XPGO.ok===false?'這場不計經驗：'+(XPGO.msg||''):'結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
 }
 function matchEnd(win,left){if(!MATCHON)return;MATCHON=false;if(WRONG.length)post({t:'cb-wrong',list:WRONG.slice()});WRONG=[];if(NETM){NET.done=1;post({gsnet:'end',left:!!left,win:!!win,secs:Math.round((now()-(NET&&NET.t0||now()))/1000),used:[MYMONS[0]?MYMONS[0].i:0]});return}if(!left&&LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
-function showXp(){const p=$('#xpline');if(!p||!XPRES)return;p.textContent=(XPRES.gain?'主力理化獸獲得 +'+XPRES.gain+' XP':'這場沒有拿到經驗')+(XPRES.up?'，升級了！':'')}
+function showXp(){const p=$('#xpline');if(!p||!XPRES)return;p.textContent=(XPRES.nx?'今天前 '+(XPRES.lim||5)+' 場的經驗已經拿完，這場不加經驗':XPRES.gain?'主力理化獸獲得 +'+XPRES.gain+' XP':'這場沒有拿到經驗')+(XPRES.up?'，升級了！':'')}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;
  if(e.data.bossgo&&XPGO&&e.data.bossgo.id===XPGO.id){XPGO.ok=!!e.data.bossgo.ok;XPGO.msg=e.data.bossgo.msg||''}
  if(e.data.bossxp){XPRES=e.data.bossxp;showXp()}
