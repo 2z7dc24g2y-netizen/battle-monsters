@@ -52,8 +52,14 @@ var ELEMENTS = {
   earth: { name: '土', trait: '坦克', row: 'front', stages: ['小岩狼', '晶甲狼', '晶甲狼王'], beats: 'elec',  why: '土能把電導入地下',
            hp: 136, atk: 30, def: 28, spd: 10, intro: '皮厚血多，站最前排替隊友擋攻擊。大招讓全隊一整輪都擋下一半以上的傷害。' },
   elec:  { name: '電', trait: '速度', row: 'mid', stages: ['小雷獸', '雷鬃獸', '雷霆神獸'], beats: 'water', why: '電能把水電解成氫和氧',
-           hp: 100, atk: 32, def: 15, spd: 22, intro: '速度最快、總是先出手，可以打任何位置。血比較少，要注意防守。' }
+           hp: 100, atk: 32, def: 15, spd: 22, intro: '速度最快、總是先出手，可以打任何位置。血比較少，要注意防守。' },
+  /* 第四隻：風系嵐羽。全破童話勇者才送，不在 ORDER 裡（不會隨機送蛋、不能換屬性）；沒有相剋 */
+  wind:  { name: '風', trait: '機動', row: 'mid', stages: ['風羽芽', '嵐翼精靈', '暴風女王'], beats: '', why: '風系不剋誰，也不被誰剋',
+           hp: 118, atk: 30, def: 18, spd: 19, intro: '速度僅次於電系，可以打任何位置。大招颯風之舞先用旋風打一隻，再讓全隊加速、下一次被打有機會閃開。' }
 };
+var WIND = 'wind';
+function isWind_(m) { return !!m && m.element === WIND; }
+function nrm_(ms) { return ms.filter(function (m) { return !isWind_(m); }).length; }
 
 /* 出題範圍裡章節的排列順序（依課本章次；題庫裡沒列到的章節排在後面） */
 var CH_ORDER = {
@@ -110,13 +116,46 @@ function leadOf_(st, ms) { var i = ext_(st).lead; return i < ms.length ? i : 0; 
 function eggIndex_(ms) { for (var i = 0; i < ms.length; i++) if (!ms[i].hatched) return i; return -1; }
 /* 達到等級就送下一顆蛋（屬性挑還沒有的） */
 function grantEgg_(st, ms, force) {
-  if (ms.length >= GAME.MAX_MONS || eggIndex_(ms) >= 0) return -1;
+  var nn = nrm_(ms);
+  if (nn >= GAME.MAX_MONS || eggIndex_(ms) >= 0) return -1;
   var top = ms.reduce(function (a, m) { return Math.max(a, m.hatched ? m.level : 0); }, 0);
-  if (!force && top < GAME.EGG_LV[ms.length]) return -1;
+  if (!force && top < GAME.EGG_LV[nn]) return -1;
   var have = {}; ms.forEach(function (m) { have[m.element] = 1; });
   var pool = ORDER.filter(function (k) { return !have[k]; }); if (!pool.length) pool = ORDER;
   ms.push({ element: pool[rnd_(pool.length)], eggColor: EGG_COLORS[rnd_(EGG_COLORS.length)], hatch: 0, hatched: false, level: 1, xp: 0, seenHatch: true, born: Date.now() });
   return ms.length - 1;
+}
+
+/* 全破童話勇者（第 25 關 5-5 糊塗巨人有星）就送風系嵐羽：Lv1、已孵化，下次進研究室播孵化動畫 */
+function fairyDone_(raw) {
+  try { var d = typeof raw === 'string' ? JSON.parse(raw) : raw; var f = d && d['sciIsles.fairy']; f = typeof f === 'string' ? JSON.parse(f) : f;
+    return !!(f && Array.isArray(f.stars) && Number(f.stars[24]) > 0); } catch (e) { return false; }
+}
+function grantWind_(st, ms, raw) {
+  if (ms.some(isWind_) || !fairyDone_(raw)) return -1;
+  ms.push({ element: WIND, eggColor: '#bff3e6', hatch: 100, hatched: true, level: 1, xp: 0, seenHatch: false, born: Date.now(), fy: 1 });
+  return ms.length - 1;
+}
+/* 出戰陣形：ext.form = [前排, 中排, 後排] 的理化獸編號（-1 = 空著）。沒設過就自動挑等級最高的 3 隻、照屬性排 */
+var FORM_ROWS = ['front', 'mid', 'back'];
+function autoForm_(ms) {
+  var hs = ms.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.hatched; })
+    .sort(function (a, b) { return (b.m.level - a.m.level) || (isWind_(a.m) - isWind_(b.m)) || (a.i - b.i); }).slice(0, 3);
+  var best = null, bs = -1;
+  [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].forEach(function (p) {
+    var sc = 0; hs.forEach(function (x, k) { if ((ELEMENTS[x.m.element] || {}).row === FORM_ROWS[p[k]]) sc++; });
+    if (sc > bs) { bs = sc; best = p; }
+  });
+  var f = [-1, -1, -1]; hs.forEach(function (x, k) { f[best[k]] = x.i; });
+  return f;
+}
+function formOf_(st, ms) {
+  var f = ext_(st).form;
+  if (Array.isArray(f) && f.length === 3) {
+    var seen = {}, ok = 0, g = f.map(function (i) { i = Number(i); if (i >= 0 && ms[i] && ms[i].hatched && !seen[i]) { seen[i] = 1; ok++; return i; } return -1; });
+    if (ok) return g;
+  }
+  return autoForm_(ms);
 }
 
 function newStudent_(code, seat) {
@@ -152,7 +191,7 @@ function inScope_(q, scope) {
 
 /* 公開給畫面的怪獸資料（不含 PIN、不含未孵化的屬性） */
 function pubMon_(m, i) {
-  var o = { i: i, eggColor: m.eggColor, hatch: m.hatch, hatched: !!m.hatched, level: m.level, xp: m.xp, need: m.level >= GAME.LV_MAX ? GAME.SWAP_COST : needXp(m.level), stage: stageOf(m.level) };
+  var o = { i: i, wind: isWind_(m) || undefined, eggColor: m.eggColor, hatch: m.hatch, hatched: !!m.hatched, level: m.level, xp: m.xp, need: m.level >= GAME.LV_MAX ? GAME.SWAP_COST : needXp(m.level), stage: stageOf(m.level) };
   if (m.level >= GAME.LV_MAX) { o.max = true; o.swapCost = GAME.SWAP_COST; }
   if (m.hatched) {
     var e = ELEMENTS[m.element];
@@ -233,7 +272,8 @@ function pub_(st, cls) {
     todayCount: st.todayDate === (cls && cls._today) ? Object.keys(st.todayAns || {}).length : 0,
     todayTotal: st.todayDate === (cls && cls._today) ? (st.todayQs || []).length : GAME.DAILY,
     mons: ms.map(pubMon_).map(function (o, i) { if (o.max && o.hatched) o.maxNew = !(x.mxs && x.mxs[i]); return o; }), lead: lead,
-    nextEgg: ms.length < GAME.MAX_MONS ? GAME.EGG_LV[ms.length] : 0,
+    nextEgg: nrm_(ms) < GAME.MAX_MONS ? GAME.EGG_LV[nrm_(ms)] : 0,
+    form: formOf_(st, ms), formSet: Array.isArray(x.form), hasWind: ms.some(isWind_),
     mission: misPub_(st, cls),
     isle: { today: x.isle && cls && x.isle.d === cls._today ? x.isle.x : 0, cap: GAME.ISLE_DAY_CAP, q: GAME.ISLE_XP_Q, lab: GAME.ISLE_XP_LAB, stamp: GAME.ISLE_XP_STAMP }
   };
@@ -315,11 +355,22 @@ function ensureDaily_(S, cls, st) {
 }
 
 /* ---------- 對戰共用 ---------- */
+/* 出戰隊伍 = 學生在研究室排好的陣形（每排一隻，最多 3 隻），row 告訴戰鬥畫面站哪一排 */
+function monUnit_(st, ms, i, row) {
+  var m = ms[i], stg = stageOf(m.level), u = { mi: i, seat: st.seat, sname: st.name || '', el: m.element, lv: m.level, stage: stg, mon: ELEMENTS[m.element].stages[stg - 1] };
+  if (row) u.row = row; return u;
+}
 function teamOf_(st) {
-  return monsOf_(st).map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.hatched; }).map(function (x) {
-    var stg = stageOf(x.m.level);
-    return { mi: x.i, seat: st.seat, sname: st.name || '', el: x.m.element, lv: x.m.level, stage: stg, mon: ELEMENTS[x.m.element].stages[stg - 1] };
-  });
+  var ms = monsOf_(st), f = formOf_(st, ms), out = [];
+  f.forEach(function (i, r) { if (i >= 0) out.push(monUnit_(st, ms, i, FORM_ROWS[r])); });
+  return out;
+}
+/* 老師端單隻出戰：用夥伴（已孵化），否則用陣形裡等級最高的 */
+function pickOne_(st, t) {
+  var ms = monsOf_(st), li = leadOf_(st, ms), r = t.filter(function (u) { return u.mi === li; })[0];
+  if (r) return r;
+  if (ms[li] && ms[li].hatched) return monUnit_(st, ms, li);
+  return t.slice().sort(function (a, b) { return b.lv - a.lv; })[0];
 }
 /* ---------- 服裝加成：讀學生在科學島的穿搭（學校網站版才有），算法與島上相同 ---------- */
 function gearOn_(cls) { return String(cls && cls.gear) !== '0'; }
@@ -389,6 +440,7 @@ var API = {
     var mr = misCheck_(S, st, a.cls); if (mr) S.saveStudent(st);
     var ms = monsOf_(st), newEgg = mr && mr.newEgg >= 0 ? mr.newEgg : grantEgg_(st, ms);
     if (newEgg >= 0 && !(mr && mr.newEgg >= 0)) { setMons_(st, ms); S.saveStudent(st); }
+    if (!ms.some(isWind_) && S.getIsle) { var sv0 = S.getIsle(st.key || (st.code + '-' + st.seat)); if (grantWind_(st, ms, sv0 && sv0.data !== undefined ? sv0.data : sv0) >= 0) { setMons_(st, ms); S.saveStudent(st); } }
     var unseen = ms.map(function (m, i) { return m.hatched && m.seenHatch === false ? i : -1; }).filter(function (i) { return i >= 0; });
     return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), ccLeft: gLeft_(S, st, 'cc'), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0, panel: a.cls.panel || {} };
   },
@@ -396,6 +448,15 @@ var API = {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
     if (!(i >= 0 && i < ms.length)) fail_('找不到這隻理化獸。');
     ext_(st).lead = i; S.saveStudent(st);
+    return { me: pub_(st, a.cls) };
+  },
+  /* 出戰陣形：form = [前排, 中排, 後排]（理化獸編號，-1 = 空著），至少要有一隻 */
+  setForm: function (S, p) {
+    var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), f = p.form, seen = {}, n = 0;
+    if (!Array.isArray(f) || f.length !== 3) fail_('陣形格式不正確。');
+    f = f.map(function (i) { i = Number(i); if (!(i >= 0)) return -1; if (!ms[i] || !ms[i].hatched) fail_('找不到這隻理化獸。'); if (seen[i]) fail_('同一隻不能站兩排。'); seen[i] = 1; n++; return i; });
+    if (!n) fail_('至少要派一隻上場。');
+    ext_(st).form = f; S.saveStudent(st);
     return { me: pub_(st, a.cls) };
   },
   /* 滿級（Lv40）看過換屬性說明後記下來，不再重複跳出 */
@@ -410,6 +471,7 @@ var API = {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i), m = ms[i], el = String(p.element || '');
     if (!m || !m.hatched) fail_('找不到這隻理化獸。');
     if (m.level < GAME.LV_MAX) fail_('要到 Lv' + GAME.LV_MAX + ' 才能換屬性。');
+    if (isWind_(m) || el === WIND) fail_('風系嵐羽目前不能換屬性。');
     if (!ELEMENTS[el] || el === m.element) fail_('請選一個不同的屬性。');
     if ((Number(m.xp) || 0) < GAME.SWAP_COST) fail_('滿級後的經驗還不夠，還差 ' + (GAME.SWAP_COST - (Number(m.xp) || 0)) + ' XP。');
     var from = m.element; m.xp -= GAME.SWAP_COST; m.element = el;
@@ -821,7 +883,7 @@ var API = {
     var cls = myClass_(S, authStaff_(S, p), p.code), roster = [], list = S.listStudents(cls.code), gm = gearOn_(cls) ? gearMap_(S, list) : {};
     list.sort(function (x1, x2) { return x1.seat - x2.seat; }).forEach(function (st) {
       var t = teamOf_(st); if (!t.length) return;
-      var ms = monsOf_(st), li = leadOf_(st, ms), pick = t.filter(function (u) { return u.mi === li; })[0] || t.slice().sort(function (a, b) { return b.lv - a.lv; })[0];
+      var pick = pickOne_(st, t);
       if (gm[st.key]) { pick.g = gm[st.key].sum; pick.gs = gearTxt_(gm[st.key]); }
       roster.push(pick);
     });
@@ -918,7 +980,7 @@ function isleAward_(S, st, data) {
 /* 學校版：島上的競技場直接用孵化吧的理化獸（只放已孵化的） */
 function isleTeam_(st) {
   var ms = monsOf_(st);
-  return ms.filter(function (m) { return m.hatched; }).map(function (m) {
+  return ms.filter(function (m) { return m.hatched && !isWind_(m); }).map(function (m) {
     return { el: m.element, lv: m.level, frac: Math.max(0, Math.min(0.999, (Number(m.xp) || 0) / needXp(m.level))),
              ci: ms.indexOf(m), ox: m.level >= GAME.LV_MAX ? Math.max(0, Number(m.xp) || 0) : 0, sc: GAME.SWAP_COST };
   });
@@ -971,6 +1033,7 @@ API.isleSave = function (S, p) {
   var at = Date.now();
   if (S.putIsle) S.putIsle(st.key || (st.code + '-' + st.seat), JSON.stringify(data), at);
   var r = isleAward_(S, st, data);
+  var wms = monsOf_(st), wi = grantWind_(st, wms, data); if (wi >= 0) { setMons_(st, wms); r.wind = wi; }
   var stp = stampsFromData_(data); ext_(st).stp = stp;
   var mr = misCheck_(S, st, a.cls, stp); if (mr) r.mission = mr;
   S.saveStudent(st);
@@ -1108,7 +1171,7 @@ API.duelCfg = function (S, p) {
     var out = [];
     list.forEach(function (st) {
       var t = teamOf_(st); if (!t.length) return;
-      if (!p.full) { var ms = monsOf_(st), li = leadOf_(st, ms); t = [t.filter(function (u) { return u.mi === li; })[0] || t.slice().sort(function (x, y) { return y.lv - x.lv; })[0]]; }
+      if (!p.full) t = [pickOne_(st, t)];
       var g = gm[st.key]; t.forEach(function (u) { if (g) { u.g = g.sum; u.gs = gearTxt_(g); } out.push(u); });
     });
     return out;
@@ -1199,7 +1262,7 @@ API.duelEnd = function (S, p) {
   S.saveStudent(st);
   return { xpGain: gain, left: p.left === true, counted: counted, team: team, lg: lg, left: lgpkLeft_(S, st), result: res, events: ev, newEgg: newEgg, me: pub_(st, a.cls), battlesLeft: battlesLeft_(S, st) };
 };
-var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, fairyPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
+var WRITE_ACTIONS = { resetStudent: 1, teacherLayout: 1, classCo: 1, duelSet: 1, duelEnd: 1, gsPkEnd: 1, fairyPkEnd: 1, missionSet: 1, missionEnd: 1, missionQ: 1, missionA: 1, teacherApply: 1, adminApprove: 1, adminReject: 1, teacherLogin: 1, changePin: 1, adminAddTeacher: 1, adminResetTeacher: 1, adminSetTeacher: 1, adminAssignClass: 1, isleSave: 1, studentLogin: 1, setLead: 1, setForm: 1, seenMax: 1, swapEl: 1, daily: 1, answer: 1, seenHatch: 1, battleStart: 1, battleGo: 1, battleEnd: 1, createClass: 1, updateClass: 1, resetPin: 1, reward: 1, teacherAward: 1 };
 
 function runApi_(S, action, payload) {
   try {

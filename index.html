@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=24"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121801"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=25"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026121801"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -227,7 +227,7 @@
   --sky:#d8eefa; --paper:#fff8ea; --card:#fffdf7; --card-2:#fbf1df; --line:#ead8bb; --grid:rgba(120,160,190,.13);
   --ink:#4a382c; --muted:#8d7865; --brand:#e0892f; --brand-deep:#b9651a; --brand-ink:#fff;
   --blue:#4f9ad8; --blue-deep:#2f74b3; --ok:#4ea86a; --ok-soft:#e3f4e6; --bad:#df5b4f; --bad-soft:#fde6e2;
-  --fire:#ef6a3a; --water:#3d93dd; --wood:#5aa852; --earth:#a8805a; --elec:#cf980c; --wind:#8b80d8;
+  --fire:#ef6a3a; --water:#3d93dd; --wood:#5aa852; --earth:#a8805a; --elec:#cf980c; --wind:#2fae98;
   --f-display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --f-num:"Fredoka","Noto Sans TC",system-ui,sans-serif;
@@ -389,8 +389,9 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .tdrag{position:fixed;z-index:9999;pointer-events:none;opacity:.9;transform:scale(1.05)}
 .tdrop{box-shadow:-4px 0 0 var(--orange,#f90)}
 @keyframes tjig{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
-.mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,128px),1fr));gap:12px}
-@media (min-width:1400px){.mons{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
+.mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,104px),1fr));gap:8px}
+@media (min-width:1400px){.mons{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}}
+#b-grid .mon{padding:30px 6px 8px;border-radius:16px;gap:3px}
 .mon{position:relative;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;transition:transform .1s,border-color .1s;font:inherit;color:inherit}
 .mon:hover{transform:translateY(-3px)}
 .mon .seat{position:absolute;top:6px;left:8px;font-family:var(--f-num);font-weight:700;font-size:18px;color:var(--muted)}
@@ -522,7 +523,7 @@ table.pins td.num{font-size:20px}
 .rank .r img,.rank .r svg{width:64px;height:64px}
 .rank .no{font-family:var(--f-num);font-weight:700;font-size:24px;color:var(--brand-deep);text-align:center}
 .tdots{display:flex;gap:2px;justify-content:center;margin-top:2px}.tdots i{width:26px;height:26px;display:grid;place-items:center}.tdots img,.tdots svg{width:100%;height:100%}
-.team{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.team{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slots.s4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.slots.s4 .sart{width:54px;height:54px}.slots.frows{margin-top:6px}.frow em{background:var(--wind)!important;color:#fff!important}.wslot .num{color:var(--wind)}
 .slot{all:unset;box-sizing:border-box;position:relative;cursor:pointer;background:#fff;border:3px solid var(--line);border-radius:16px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;text-align:center;line-height:1.3}
 .slot.on{border-color:var(--brand);background:#fff3df}.slot:focus-visible{outline:3px solid var(--blue)}.slot em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-style:normal;background:var(--brand);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
 .slot .sart{width:64px;height:64px;display:grid;place-items:center}.slot .sart img,.slot .sart svg{width:100%;height:100%;object-fit:contain;display:block}.slot .sart{overflow:hidden;flex:none}.slot.lock{cursor:default;background:var(--card-2);border-style:dashed;color:var(--muted)}.slot.lock .sart{font-family:var(--f-num);font-size:20px;color:var(--muted)}
@@ -546,7 +547,7 @@ header.top{padding-top:calc(28px + env(safe-area-inset-top,0px))}.sb-hub{positio
   --ink:#f6f1ff; --muted:#a99dc4;
   --brand:#f2c14e; --brand-deep:#f2c14e; --brand-ink:#2a1c05;
   --blue:#0a84ff; --blue-deep:#0a5fc0; --ok:#30d158; --ok-soft:rgba(48,209,88,.16); --bad:#ff5a4d; --bad-soft:rgba(255,90,77,.16);
-  --fire:#ff7a3d; --water:#47a3f0; --wood:#5fbf5a; --earth:#c79a6a; --elec:#f2c522;
+  --fire:#ff7a3d; --water:#47a3f0; --wood:#5fbf5a; --earth:#c79a6a; --elec:#f2c522; --wind:#4fd1b5;
   --f-display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --r:22px; --shadow:0 18px 40px -22px rgba(0,0,0,.7);
   --hair:inset 0 0 0 1px rgba(255,255,255,.09);
@@ -1070,7 +1071,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261218a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261218b"></script>
 <script></script>
 <script></script>
 <script>
@@ -1084,9 +1085,11 @@ var EL = {
   water: { name: '水', color: 'var(--water)', stages: ['小水滴獸', '水靈龍獸', '潮汐龍王'], beats: 'fire', why: '水能吸熱滅火', trait: '平衡・站中排', intro: '攻守平均，最好上手。大招打一整排，還會讓對手下次防守變難。', normal: '水刃：近戰，打最前排', ult: '潮汐衝擊：打一整排，被打到的下次防守球變快' },
   wood: { name: '木', color: 'var(--wood)', stages: ['小芽精靈', '花葉精靈', '森林花神'], beats: 'earth', why: '植物的根能鑽開土壤', trait: '治療・站後排', intro: '每次攻擊都順便幫隊友補血，大招全隊回血。隊伍裡有它會很耐打。', normal: '藤蔓鞭：遠程，攻擊後替血最少的隊友回 4% 血', ult: '光合作用：全隊回血，按得越準補越多' },
   earth: { name: '土', color: 'var(--earth)', stages: ['小岩狼', '晶甲狼', '晶甲狼王'], beats: 'elec', why: '土能把電導入地下', trait: '坦克・站前排', intro: '皮厚血多，站最前排替隊友擋攻擊。大招讓前排痛擊敵人一次，並讓全隊一整輪受到的傷害減少。', normal: '岩石撞擊：近戰，打最前排', ult: '岩盾壁壘：這一輪全隊自動擋下 55% 傷害' },
+  wind: { name: '風', color: 'var(--wind)', stages: ['風羽芽', '嵐翼精靈', '暴風女王'], beats: '', why: '風系不剋誰，也不被誰剋', trait: '機動・站中排', intro: '速度僅次於電系，可以打任何位置。全破童話勇者才會得到，目前不能換屬性。', normal: '羽刃：遠程，任何一隻', ult: '颯風之舞：旋風打血最少的一隻，全隊加速兩輪，每隻下一次被打有 60% 閃開' },
   elec: { name: '電', color: 'var(--elec)', stages: ['小雷獸', '雷鬃獸', '雷霆神獸'], beats: 'water', why: '電能把水電解成氫和氧', trait: '速度・站中排', intro: '速度最快、總是先出手，可以打任何位置。血比較少，要注意防守。', normal: '電擊：遠程，任何一隻', ult: '連鎖閃電：連打 3 下' }
 };
-var ORDER_ = ['water', 'fire', 'wood', 'earth', 'elec'];
+var ORDER_ = ['water', 'fire', 'wood', 'earth', 'elec', 'wind'];
+function beatTxt(k) { var e = EL[k]; return e.beats ? '剋' + EL[e.beats].name + '系（' + e.why + '）' : e.why; }
 var MAX_MONS = 3, EGG_LV = [0, 5, 10];
 
 /* ---------- 後端呼叫 ---------- */
@@ -1106,7 +1109,7 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem('h
 
 /* ---------- 共用畫面工具 ---------- */
 var S = { tok: '', role: '', staff: null, teachers: [], board: null, select: false, picked: {}, auth: null, me: null, daily: null, qi: 0, bank: null, clsName: '', battlesLeft: 5, cqSkip: [], cq: null, after: [] };
-function tint(el) { var r = document.documentElement.style; if (el && EL[el]) { r.setProperty('--accent', EL[el].color); r.setProperty('--accent-ink', el === 'wood' || el === 'elec' || el === 'earth' ? '#1b1405' : '#fff'); } else { r.removeProperty('--accent'); r.removeProperty('--accent-ink'); } }
+function tint(el) { var r = document.documentElement.style; if (el && EL[el]) { r.setProperty('--accent', EL[el].color); r.setProperty('--accent-ink', el === 'wood' || el === 'elec' || el === 'earth' || el === 'wind' ? '#1b1405' : '#fff'); } else { r.removeProperty('--accent'); r.removeProperty('--accent-ink'); } }
 function show(id) {
   ['v-home', 'v-tlogin', 'v-classes', 'v-board', 'v-slogin', 'v-lab', 'v-quiz'].forEach(function (v) { $('#' + v).hidden = v !== id; });
   window.scrollTo(0, 0); renderWho(id); if (id !== 'v-lab') tint(null);
@@ -1177,7 +1180,7 @@ function dexHtml() {
     return '<div class="card" id="dex-' + k + '"><div class="row" style="justify-content:space-between"><h3>' + e.stages[0] + '</h3>' + elPill(k) + '</div>' +
       '<div class="stages">' + [1, 2, 3].map(function (s) { return '<img class="el-' + k + '" src="' + STAND[k + s] + '" alt="' + e.stages[s - 1] + '">'; }).join('') + '</div>' +
       '<div class="small">' + e.intro + '</div>' +
-      '<div class="small muted">' + e.trait + '・Lv10 進化成「' + e.stages[1] + '」，Lv20 進化成「' + e.stages[2] + '」<br>大招 ' + e.ult + '<br>剋' + EL[e.beats].name + '系：' + e.why + '</div></div>';
+      '<div class="small muted">' + e.trait + '・Lv10 進化成「' + e.stages[1] + '」，Lv20 進化成「' + e.stages[2] + '」<br>大招 ' + e.ult + '<br>' + beatTxt(k) + '</div></div>';
   }).join('') + '</div>';
 }
 function openDex(k) {
@@ -1191,7 +1194,7 @@ function homeThrone(c) {
   var flag = typeof LG_FLAG !== 'undefined' ? LG_FLAG : '';
   var def = c && c.def && c.def.length ? c.def : null;
   var figs = def ? def.map(function (m) { var e = EL[m.el]; if (!e) return ''; var who = m.seat ? m.seat + ' 號' : ''; return '<figure class="lgx-fig"><img src="' + STAND[m.el + m.stage] + '" alt="' + esc(m.mon) + '" draggable="false"><figcaption><b class="num">Lv' + (m.lv || '') + '</b><span>' + esc(who) + '</span></figcaption></figure>'; }).join('')
-    : ORDER_.map(function (k) { return '<figure class="lgx-fig"><img src="' + STAND[k + 3] + '" alt="" draggable="false" style="filter:brightness(0) opacity(.5)"><figcaption><b>？</b></figcaption></figure>'; }).join('');
+    : ORDER_.slice(0, 5).map(function (k) { return '<figure class="lgx-fig"><img src="' + STAND[k + 3] + '" alt="" draggable="false" style="filter:brightness(0) opacity(.5)"><figcaption><b>？</b></figcaption></figure>'; }).join('');
   el.className = 'hthrone';
   el.innerHTML = '<div class="lgx-throne" id="home-throne"><span class="lgx-tag">' + flag + '現任盟主</span>' +
     '<div class="lgx-cname">' + (def ? esc(c.name || (c.code + ' 班')) : '虛位以待') + '</div>' +
@@ -1612,7 +1615,7 @@ function renderBoard() {
     var done = m.todayCount >= m.todayTotal && m.todayCount > 0;
     return '<button class="mon" data-seat="' + m.seat + '" aria-pressed="' + (!!S.picked[m.seat]) + '" aria-label="' + m.seat + ' 號">' +
       '<span class="seat">' + m.seat + '</span>' + (done ? '<span class="done" title="今日訓練完成">✓</span>' : '') +
-      '<div class="art">' + artOf(m) + '</div><div class="nm">' + esc(m.name || (m.hatched ? m.monName : '神祕的蛋')) + '</div>' + sub + teamDots(m) +
+      '<div class="nm">' + esc(m.name || (m.hatched ? m.monName : '神祕的蛋')) + '</div>' + sub +
       '<span class="today">今日 ' + m.todayCount + '/' + m.todayTotal + '</span>' + (m.mission ? '<span class="mistag' + (m.mission.done ? ' fin' : '') + '">' + (m.mission.done ? '任務完成' : '任務 ' + m.mission.ok + '/' + m.mission.goal) + '</span>' : '') + liveTag(m.seat) + '</button>';
   }).join('');
   $('#b-grid').querySelectorAll('.mon').forEach(function (b) {
@@ -2175,7 +2178,7 @@ function revealHatch(m, who) {
       if (shown) return; shown = true; clearTimeout(tm); var sk = $('#rv-skip'); if (sk) sk.remove();
       $('#rv').innerHTML = '<div class="burst"></div><img class="pop" src="' + spriteOf(m) + '" alt="' + esc(m.monName) + '">'; hanabiAt('hatch');
       $('#rv-t').outerHTML = '<div class="stack" style="align-items:center;gap:8px"><div class="row" style="justify-content:center">' + elPill(m.element) + '<b style="font-size:26px;font-family:var(--f-display)">' + esc(m.monName) + '</b></div>' +
-        '<p class="muted" style="margin:0">' + EL[m.element].trait + '・克制' + EL[m.beats].name + '系（' + EL[m.element].why + '）</p><button class="btn orange big" id="rv-ok">太棒了！</button></div>';
+        '<p class="muted" style="margin:0">' + EL[m.element].trait + '・' + beatTxt(m.element) + (m.wind ? '<br>全破童話勇者的獎勵！記得到研究室把牠排進出戰陣形。' : '') + '</p><button class="btn orange big" id="rv-ok">太棒了！</button></div>';
       rvBind(res);
     };
     tm = setTimeout(show, 1700);
@@ -2518,7 +2521,7 @@ function openLab() {
 /* ---- 滿級（Lv40）：說明視窗與換屬性 ---- */
 function labMaxHooks(m) {
   var b = $('#swap-open'); if (b) b.onclick = function () { openSwap(m); };
-  var x = S.me.mons.filter(function (o) { return o.maxNew; })[0];
+  var x = S.me.mons.filter(function (o) { return o.maxNew && !o.wind; })[0];
   if (x && $('#ov').hidden && !labMaxHooks.busy) {
     labMaxHooks.busy = true;
     call('seenMax', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, i: x.i }).then(function (d) { S.me = d.me; }).catch(function () {}).then(function () { labMaxHooks.busy = false; });
@@ -2532,7 +2535,7 @@ function labMaxHooks(m) {
 }
 function openSwap(m) {
   var need = m.swapCost || 1000, ok = m.xp >= need;
-  var keys = Object.keys(EL).filter(function (k) { return k !== m.element; });
+  var keys = Object.keys(EL).filter(function (k) { return k !== m.element && k !== 'wind'; });
   var cards = keys.map(function (k) {
     return '<button class="btn" data-el="' + k + '"' + (ok ? '' : ' disabled') + ' style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px"><img src="' + STAND[k + m.stage] + '" alt="" style="height:84px"><b>' + esc(EL[k].stages[m.stage - 1]) + '</b><span class="small">' + EL[k].name + '系・' + EL[k].trait + '</span></button>';
   }).join('');
@@ -2557,6 +2560,27 @@ function openSwap(m) {
     };
   });
 }
+/* 出戰陣形：點一排 → 挑一隻（或空著）。同一隻已經站別排就兩排互換 */
+function formPick(r) {
+  var me = S.me, FRN = ['前排', '中排', '後排'], RW = { front: 0, mid: 1, back: 2 }, form = (me.form || [-1, -1, -1]).slice(0, 3);
+  var hs = me.mons.filter(function (x) { return x.hatched; });
+  if (!hs.length) { toast('還沒有孵化的理化獸可以上場。'); return; }
+  var tip = function (x) { var w = form.indexOf(x.i); return w >= 0 ? '現在站' + FRN[w] : '在休息'; };
+  openOv('<div class="ov-head"><h2>' + FRN[r] + '派誰上場？</h2><button class="x" aria-label="關閉">×</button></div>' +
+    '<p class="small muted" style="margin:0">前排先挨打，適合血厚的土系；後排比較安全，適合火系、木系；中排適合水、電、風系。</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">' + hs.map(function (x) {
+      return '<button class="btn" data-fi="' + x.i + '"' + (form[r] === x.i ? ' disabled' : '') + ' style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px"><img src="' + spriteOf(x) + '" alt="" style="height:72px"><b>' + esc(x.monName) + ' Lv' + x.level + '</b><span class="small">' + EL[x.element].name + '系・' + EL[x.element].trait.split('・').pop() + '・' + tip(x) + '</span></button>';
+    }).join('') + (form[r] >= 0 ? '<button class="btn ghost" data-fi="-1">這排空著</button>' : '') + '</div>');
+  $('#ov-box').querySelectorAll('[data-fi]').forEach(function (b) {
+    b.onclick = function () {
+      var i = Number(b.dataset.fi), f = form.slice(), w = i >= 0 ? f.indexOf(i) : -1;
+      if (w >= 0) f[w] = f[r]; f[r] = i;
+      if (!f.some(function (v) { return v >= 0; })) { toast('至少要派一隻上場。'); return; }
+      busy(b, true);
+      call('setForm', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, form: f }).then(function (d) { S.me = d.me; closeOv(); renderLab(true); toast('陣形排好了，對戰會照這樣上場'); }).catch(function (e) { toast(e.message); busy(b, false); });
+    };
+  });
+}
 function renderLab(keepArena) {
   var me = S.me, m = me.mons[me.lead] || me.mons[0];
   tint(m && m.hatched ? m.element : null);
@@ -2565,25 +2589,37 @@ function renderLab(keepArena) {
   var body;
   if (m.hatched) {
     body = '<h2>' + esc(m.monName) + '</h2>' + head +
-      (m.max
+      (m.max && m.wind
+        ? '<div class="small muted">已滿級 Lv' + m.level + '・風系嵐羽目前不能換屬性</div>'
+        : m.max
         ? '<div style="width:100%"><div class="bar"><span style="width:' + pct(m.xp, m.swapCost) + '%"></span></div><div class="small muted num">已滿級 Lv' + m.level + '・換屬性經驗 ' + m.xp + ' / ' + m.swapCost + ' XP</div></div>' +
           '<button class="btn orange" id="swap-open">換屬性' + (m.xp >= m.swapCost ? '（可以換了）' : '（還差 ' + (m.swapCost - m.xp) + ' XP）') + '</button>'
         : '<div style="width:100%"><div class="bar"><span style="width:' + pct(m.xp, m.need) + '%"></span></div><div class="small muted num">' + m.xp + ' / ' + m.need + ' XP・再 ' + (m.need - m.xp) + ' XP 升級</div></div>') +
       '<div class="tiles" style="width:100%"><div class="tile">HP<b>' + m.stats.hp + '</b></div><div class="tile">攻擊<b>' + m.stats.atk + '</b></div><div class="tile">防禦<b>' + m.stats.def + '</b></div><div class="tile">速度<b>' + m.stats.spd + '</b></div></div>' +
-      '<div class="small muted">' + EL[m.element].trait + '・剋' + EL[m.beats].name + '系（' + EL[m.element].why + '）' + (m.stage < 3 ? '・Lv' + (m.stage === 1 ? 10 : 20) + ' 進化成「' + EL[m.element].stages[m.stage] + '」' : '・已是最終型態') + '</div>';
+      '<div class="small muted">' + EL[m.element].trait + '・' + beatTxt(m.element) + (m.stage < 3 ? '・Lv' + (m.stage === 1 ? 10 : 20) + ' 進化成「' + EL[m.element].stages[m.stage] + '」' : '・已是最終型態') + '</div>';
   } else {
     body = '<h2>神祕的蛋</h2>' + head + '<div style="width:100%"><div class="bar egg"><span style="width:' + m.hatch + '%"></span></div><div class="small muted num">孵化 ' + m.hatch + '%</div></div>' +
       '<div class="small muted">每答對一題孵化 +6%、完成當天 10 題再 +10%，上課表現好老師也會幫你加！</div>';
   }
   var egg = me.mons.filter(function (x) { return !x.hatched; })[0];
-  var slots = [0, 1, 2].map(function (i) {
-    var x = me.mons[i];
-    if (!x) return '<div class="slot lock"><div class="sart">' + (i === me.mons.length ? '<span class="num">Lv' + EGG_LV[i] + '</span>' : '') + '</div><span>' + (i === me.mons.length ? '任一隻 Lv' + EGG_LV[i] + ' 送蛋' : '還沒解鎖') + '</span></div>';
+  var nms = me.mons.filter(function (x) { return !x.wind; }), wm = me.mons.filter(function (x) { return x.wind; })[0];
+  var slotOf = function (x, i) {
     return '<button class="slot' + (i === me.lead ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === me.lead) + '"><div class="sart">' + artOf(x) + '</div><span>' + (x.hatched ? esc(x.monName) + ' <b class="num">Lv' + x.level + '</b>' : '蛋 ' + x.hatch + '%') + '</span>' + (i === me.lead ? '<em>夥伴</em>' : '') + '</button>';
+  };
+  var slots = [0, 1, 2].map(function (k) {
+    var x = nms[k];
+    if (!x) return '<div class="slot lock"><div class="sart">' + (k === nms.length ? '<span class="num">Lv' + EGG_LV[k] + '</span>' : '') + '</div><span>' + (k === nms.length ? '任一隻 Lv' + EGG_LV[k] + ' 送蛋' : '還沒解鎖') + '</span></div>';
+    return slotOf(x, x.i);
+  }).join('') + (wm ? slotOf(wm, wm.i) : '<div class="slot lock wslot"><div class="sart"><span class="num">風</span></div><span>全破童話勇者解鎖</span></div>');
+  var FRN = ['前排', '中排', '後排'], form = (me.form || [-1, -1, -1]).slice(0, 3);
+  var frows = FRN.map(function (nm, r) {
+    var x = form[r] >= 0 ? me.mons[form[r]] : null;
+    return '<button class="slot frow" data-r="' + r + '"><em>' + nm + '</em><div class="sart">' + (x ? artOf(x) : '<span class="num">＋</span>') + '</div><span>' + (x ? esc(x.monName) + ' <b class="num">Lv' + x.level + '</b>' : '空著') + '</span></button>';
   }).join('');
   var acc = me.answered ? Math.round(me.correct / me.answered * 100) + '%' : '–';
   $('#lab-mon').innerHTML = '<div class="art' + (m.hatched ? ' st' + (m.stage || 1) : ' st1') + '">' + artOf(m) + '</div>' + body +
-    '<div class="team"><div class="small"><b>我的隊伍</b>（最多 3 隻・點一隻設成夥伴，每日訓練的經驗都給牠' + (egg ? '；孵化點數會給蛋' : '') + '）</div><div class="slots">' + slots + '</div></div>' +
+    '<div class="team"><div class="small"><b>我的隊伍</b>（3 隻＋風系嵐羽・點一隻設成夥伴，每日訓練的經驗都給牠' + (egg ? '；孵化點數會給蛋' : '') + '）</div><div class="slots s4">' + slots + '</div></div>' +
+    '<div class="team"><div class="small"><b>出戰陣形</b>（對戰時直接派這幾隻、照這個站位上場・點一排換人' + (me.formSet ? '' : '；還沒排過，先自動派等級最高的') + '）</div><div class="slots frows">' + frows + '</div></div>' +
     '<div class="small">累積作答 <b class="num">' + me.answered + '</b> 題・正確率 <b class="num">' + acc + '</b>・連續 <b class="num">' + me.streak + '</b> 天・對戰 <b class="num">' + me.wins + '</b> 勝</div>';
   $('#lab-mon').querySelectorAll('.slot[data-i]').forEach(function (b) {
     b.onclick = function () {
@@ -2592,6 +2628,7 @@ function renderLab(keepArena) {
       call('setLead', { code: S.auth.code, seat: S.auth.seat, pin: S.auth.pin, i: i }).then(function (d) { S.me = d.me; renderLab(true); toast('換好夥伴了，接下來的訓練經驗都給牠'); }).catch(function (e) { toast(e.message); b.disabled = false; });
     };
   });
+  $('#lab-mon').querySelectorAll('.frow').forEach(function (b) { b.onclick = function () { formPick(Number(b.dataset.r)); }; });
 
   labMaxHooks(m);
   var d = S.daily, dots = '', total = d ? d.questions.length : GAME_DAILY, answered = 0, right = 0;
@@ -2618,7 +2655,7 @@ function renderLab(keepArena) {
     bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
   $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft, fun: PANEL.on('ccfun') ? 1 : 0 }).toString()); };
   if ($('#a-gs')) $('#a-gs').onclick = function () {
-    var btn = this, ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element; }), ld = (S.me && S.me.lead) || 0;
+    var btn = this, ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element && !x.wind; }), ld = (S.me && S.me.lead) || 0;
     ms.sort(function (a, b) { return (b.i === ld) - (a.i === ld); });
     var go = function (mates, err) {
       bossOpen('goshoot/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', fair: PANEL.on('gsfair') ? 1 : 0, mons: JSON.stringify(ms.map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: JSON.stringify(mates || []), merr: err ? 1 : '', mc: (mates || []).length }).toString());
@@ -2628,7 +2665,7 @@ function renderLab(keepArena) {
     call('arenaInfo', S.auth).then(function (d) {
       var on = (window.fbRoom && window.fbRoom.D && DU.ok && DU.on && DU.online) || {};
       go((d.mates || []).map(function (o) {
-        var t = o.team.slice().sort(function (a, b) { return b.lv - a.lv; })[0];
+        var t = o.team.filter(function (a) { return a.el !== 'wind'; }).sort(function (a, b) { return b.lv - a.lv; })[0];
         return t ? { s: o.seat, n: o.name, el: t.el, lv: t.lv, on: on[o.seat] !== undefined ? 1 : 0 } : null;
       }).filter(Boolean));
     }).catch(function () { go([], 1); }).then(function () { busy(btn, false); });
@@ -2731,7 +2768,7 @@ function qmemBegin_(mode) {
   return window.QMEM.begin(who);
 }
 function buildBT_(cfg, handlers) {
-  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 7; } catch (e) {} }
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 8; } catch (e) {} }
   var json = function (o) { return JSON.stringify(o).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe');
   f.className = 'btframe'; f.title = '理化獸對戰';
@@ -3071,7 +3108,7 @@ var BFV = { f: null, ready: false, sig: '', last: null };
 function bfViewFrame() {
   var o = $('#bf'); if (BFV.f && BFV.f.isConnected) return BFV.f;
   var cfg = { mode: 'view' };
-  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 7; } catch (e) {} }
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 8; } catch (e) {} }
   var json = function (x) { return JSON.stringify(x).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe'); f.id = 'bfv'; f.title = '理化獸戰場'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#1b1426';
   f.srcdoc = BATTLE_TPL.replace('/*__CFG__*/', 'var CFG=' + json(cfg) + ';var STAND=' + json(STAND) + ';');
@@ -3108,7 +3145,7 @@ function bfView(src) {
   var acts = [];
   if (src.k === 'wb') { if (RCs.side && phase !== 'battle') acts = [{ id: 'sw', label: '換到' + (RCs.side === 'A' ? '紅隊' : '藍隊') }, { id: 'out', label: '退出白板作戰' }]; }
   else if (phase === 'end' || DU.me.closed) acts = [{ id: 'out', label: '回研究室', big: 1 }];
-  else { if (DU.me.role === 'guest' && phase !== 'battle') acts.push({ id: 'form', label: '排我的站位' }); if (DU.me.kind === 'team' && phase !== 'battle') acts.push({ id: 'sw', label: '換到' + (DU.me.side === 'A' ? '紅隊' : '藍隊') }); acts.push({ id: 'out', label: phase === 'battle' ? '離開（電腦會代打）' : '離開房間' }); }
+  else { if (DU.me.kind === 'team' && phase !== 'battle') acts.push({ id: 'sw', label: '換到' + (DU.me.side === 'A' ? '紅隊' : '藍隊') }); acts.push({ id: 'out', label: phase === 'battle' ? '離開（電腦會代打）' : '離開房間' }); }
   var m = {
     t: 'cb-view', phase: phase, round: st ? st.round || 1 : 1, act: st ? st.act || '' : '', win: st ? st.win || '' : '', names: names, units: units, side: side || '', me: me,
     title: src.title + (phase === 'battle' ? '・第 ' + (st.round || 1) + ' 輪' : ''), hero: hero, heroSub: heroSub, heroImg: heroImg || '', stTxt: stTxt, stCls: stCls, lobby: lobby, acts: acts,
@@ -3498,6 +3535,7 @@ function guestEnter(o) {
 /* 被邀請的同學自己排站位：每隻理化獸選前排／中排／後排，選了就送給房主，房主的戰場上會即時換位置 */
 function duForm() {
   var m = DU.me; if (!m || m.role !== 'guest' || !S.me) return;
+  if (S.me.form) { toast('對戰照你在研究室排好的出戰陣形上場，要換請回研究室調整。'); return; }
   var ms = S.me.mons || [], list = [];
   if (m.kind === 'pk' || m.lg) ms.forEach(function (x, i) { if (x && x.hatched) list.push(i); });
   else if (ms[S.me.lead] && ms[S.me.lead].hatched) list.push(S.me.lead);
@@ -3618,7 +3656,7 @@ function pkInvite(seat, name) {
 var GSN = null;
 var GSSUBJ = [['自然', ['NAT']], ['數學', ['M7A', 'M7B', 'M8A', 'M8B']], ['英語', ['EN1']], ['棒球', ['BB']]];
 function gsUrl(m, role) {
-  var ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element; }), ld = (S.me && S.me.lead) || 0;
+  var ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element && !x.wind; }), ld = (S.me && S.me.lead) || 0;
   ms.sort(function (a, b) { return (b.i === ld) - (a.i === ld); });
   return 'goshoot/?' + new URLSearchParams({ from: 'lab', net: role, name: (myName() || '').slice(0, 8), mons: JSON.stringify(ms.slice(0, 1).map(function (x) { return { i: x.i, el: x.element, lv: x.level }; })), mates: '[]', bank: JSON.stringify(m.bank || []), opp: String(m.opp), pkbonus: PANEL.on('gspkbonus') ? 1 : 0 }).toString();
 }
