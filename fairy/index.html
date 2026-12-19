@@ -2753,7 +2753,8 @@ let WMAP=[
 '~~~~~~~~~~~TSSTSSTTTTTTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
 '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'];
 let WW=WMAP[0].length,WH=WMAP.length,WOX=5,WOY=5;
-const tile=(x,y)=>{const r=WMAP[y+WOY];return(r&&r[x+WOX])||'~';};
+var J9CLR=null,J9TR=null;
+const tile=(x,y)=>{const r=WMAP[y+WOY];const c=(r&&r[x+WOX])||'~';if(J9CLR&&'ARfg'.includes(c)&&J9CLR(x,y)){const q=J9CLR(x,y);return(J9TR&&J9TR.has(x+','+y))?'A':(q==='w'?'w':'.');}return c;};
 var ISL=null,ISLm=null,ISLn=[],ISLbb=[],curIsl=-1;
 function islInit(){if(ISLm===WMAP)return;ISLm=WMAP;ISL=new Int16Array(WW*WH).fill(-1);ISLn=[];ISLbb=[];let id=0;const land=c=>c&&!'~Bb=cdjklno'.includes(c);
   for(let y0=0;y0<WH;y0++)for(let x0=0;x0<WW;x0++){if(ISL[y0*WW+x0]>=0||!land(WMAP[y0][x0]))continue;const st=[[x0,y0]],bb=[x0,y0,x0,y0];let n=0;ISL[y0*WW+x0]=id;
@@ -6432,23 +6433,20 @@ const J9ORG=[[0,0],[30,0],[30,21],[0,21],[0,42]];
 const J9DW={g01:3.3,g02:3.3,g03:3.0,g04:3.3,g05:2.6,g06:2.6,g07:3.4,g08:3.2,g09:2.6,g10:3.6,g11:3.0,g12:3.4,
   b01:3.6,b02:2.8,b03:3.8,b04:3.0,b05:3.4,b06:3.6,b07:3.2,
   d01:1.0,d02:1.6,d03:1.4,d04:2.6,d05:2.0,d06:1.3,d08:2.4,d09:2.2,d10:2.4,d11:1.3,d12:1.8,c07:1.5,i19:1.4};
-// 空地模板（第 1 島座標，其他島加偏移）：大型＝庭園與建築，小型＝小物
-const J9BIG=[[5,52],[20,49],[7,55],[8,58],[19,56],[16,58],[7,61],[18,61],[3,60],[19,51],[10,48]];
-const J9SMALL=[[11,48],[22,59],[6,62],[10,63],[5,49],[3,54],[9,49],[21,57],[14,60],[10,60]];
-const J9BART_LIST=[
-  ['g01','g04','b02','b07','g10','g12','b06','g03','b01','g09','g05'],
-  ['g11','g08','b01','b05','g09','g04','g01','g07','g03','b06','g12'],
-  ['g06','b04','g09','g01','b01','g12','g04','g03','b06','g06','g09'],
-  ['g05','b01','g07','b02','g08','g01','g04','b07','g03','g12','g09'],
-  ['b03','b06','g01','g09','b01','g12','g11','g05','g03','b02','g04']];
-const J9SMALL_LIST=[
-  ['d08','d01','d06','d10','d03','d05','d11','d01','d08','d03'],
-  ['d02','d01','d03','i19','d04','d10','d05','d01','d02','d03'],
-  ['d09','d01','d03','d05','d08','d10','d04','d09','d01','d03'],
-  ['d04','d05','d08','d01','d10','d02','d03','d05','d08','d01'],
-  ['d12','c07','d01','d11','d05','d03','d08','c07','d12','d01']];
+// 九下島嶼規劃（第 1 島座標，其他島加偏移）：參道＋庭園街區＋主建築，全部貼齊格子
+const J9GARD=[   // 每島 2×2 庭園／池塘，依序放進 J9GSLOT
+  ['g02','g01','g04','g09','g05','g03','g07','g08','g01','g12','g04','g09'],
+  ['g08','g06','g01','g04','g09','g07','g03','g02','g04','g01','g09','g12'],
+  ['g06','g01','g09','g04','g03','g06','g01','g08','g09','g04','g12','g03'],
+  ['g06','g05','g08','g04','g07','g01','g09','g03','g05','g04','g12','g01'],
+  ['g09','g01','g04','g05','g03','g12','g01','g09','g04','g03','g12','g05']];
+const J9GSLOT=[[8,57,3],[19,50,3],[16,60,3],[6,61,3],[9,53,2],[5,54,2],[15,54,2],[21,54,2],[10,49,2],[16,48,2]];
+const J9BLD=[['b02','b06'],['b01','b04'],['b04','b01'],['b01','b07'],['b03','b06']];  // 3×3 主建築
+const J9BSLOT=[[18,55],[4,59]];
+const J9BANCH=[[18,55],[8,49],[19,49]];
 const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
 (function j9Build(){
+  J9CLR=(x,y)=>{if(!j9Show())return false;for(const [ox,oy] of J9ORG){const a=x-ox,b=y-oy;if(a>=3&&a<=22&&b>=49&&b<=62)return(ox===30&&oy===21)?'w':true;}return false;};
   const sol=new Set(),occ=[];
   const ok=(x,y)=>'.wfg'.includes(tile(x,y));
   const nearOcc=(x,y)=>occ.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1);
@@ -6459,20 +6457,37 @@ const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
     const a=x+dx,b=y+dy;if(ok(a,b)&&!nearOcc(a,b)){use(a,b);return [a,b];}}return null;};
   J9ORG.forEach(([ox,oy],k)=>{
     const E=J9X[k],T=(x,y)=>[x+ox,y+oy];
-    // 先保留固定用途：池塘＋釣魚點、市集、農田、果樹
-    const pond=put(...T(10,51),1),rod=pond&&(put2(pond[0]+1,pond[1]+1)||put2(pond[0]-1,pond[1]+1)||put2(pond[0]+1,pond[1]-1));
-    if(pond){E.dec.push({x:pond[0],y:pond[1],kind:'j9d',art:'g02',w:J9DW.g02});sol.add(pond[0]+','+pond[1]);}
-    if(rod)E.fish.push({x:rod[0],y:rod[1],kind:'fishspot',name:'池邊釣魚',i:500+k});
-    const mk=put(...T(18,55),1);if(mk){E.market.push({x:mk[0],y:mk[1],kind:'market',name:'町家市集'});sol.add(mk[0]+','+mk[1]);}
+    // 區塊規劃：先放 3×3 主建築，再放 2×2 庭園（貼齊格子），最後種參道與擺燈籠
+    const okc=(x,y)=>'.wfg'.includes(tile(x,y))&&!occ.some(([a,b])=>a===x&&b===y);
+    const free=(x0,y0,n)=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!okc(x0+i,y0+j))return false;}
+      for(let i=-1;i<=n;i++)for(let j=-1;j<=n;j++){if(i>=0&&i<n&&j>=0&&j<n)continue;if(fixed.some(([a,b])=>a===x0+i&&b===y0+j))return false;}return true;};
+    const fixed=J9OBJ[k]?[...J9OBJ[k].battle,...J9OBJ[k].walk,...J9OBJ[k].chest,...J9OBJ[k].house,J9OBJ[k].maze,J9OBJ[k].anchor]:[];
+    const block=(sx,sy,n,art,extra)=>{const [x0,y0]=T(sx,sy);if(!free(x0,y0,n))return null;
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){use(x0+i,y0+j);sol.add((x0+i)+','+(y0+j));}
+      const e=Object.assign({x:x0+n-1,y:y0+n-1,n,kind:'j9d',art},extra||{});E.dec.push(e);return [x0,y0];};
+    // 就近搜尋可放的位置（以錨點為中心由近到遠）
+    const near=(ax,ay,n,R)=>{const best=[];for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const [x0,y0]=T(ax+dx,ay+dy);if(free(x0,y0,n))best.push([Math.abs(dx)+Math.abs(dy),ax+dx,ay+dy]);}
+      best.sort((p,q)=>p[0]-q[0]);return best.length?[best[0][1],best[0][2]]:null;};
+    const put3=(ax,ay,n,art,extra)=>{const q=near(ax,ay,n,5);return q?block(q[0],q[1],n,art,extra):null;};
+    let bn=0;[[18,55],[5,50]].forEach(([a,b])=>{const art=J9BLD[k][bn];if(art&&put3(a,b,3,art))bn++;});
+    let pondDone=false,gi=0;
+    J9GSLOT.forEach(([a,b,n])=>{
+      if(!pondDone&&n===3){const pp=put3(a,b,3,'g02');if(pp){pondDone=true;
+        const rod=[[pp[0]+3,pp[1]+1],[pp[0]-1,pp[1]+1],[pp[0]+1,pp[1]+3],[pp[0]+1,pp[1]-1]].find(([x,y])=>okc(x,y));
+        if(rod){use(rod[0],rod[1]);E.fish.push({x:rod[0],y:rod[1],kind:'fishspot',name:'池邊釣魚',i:500+k});}return;}}
+      const art=J9GARD[k][gi%J9GARD[k].length];if(put3(a,b,n,art))gi++;});
+    // 市集（靠近十字路口）
+    const mk=put(...T(15,57),2)||put(...T(11,52),2);if(mk){E.market.push({x:mk[0],y:mk[1],kind:'market',name:'町家市集'});sol.add(mk[0]+','+mk[1]);}
     if(k!==2){
-      [[4,61],[5,61]].forEach(([a,b],j)=>{const p=j?put2(...T(a,b)):put(...T(a,b),1);if(p)E.plots.push({x:p[0],y:p[1],kind:'plot',i:8+k*2+j,name:'田地'});});
-      [[22,60,'apple'],[22,62,'berry'],[14,63,'apple'],[17,63,'berry']].forEach(([a,b,t],j)=>{const p=put(...T(a,b),2);if(p)E.fruit.push({x:p[0],y:p[1],t,kind:'fruit',i:700+k*10+j,name:t==='apple'?'蘋果樹':'莓果叢'});});
+      [[3,60],[4,60]].forEach(([a,b],j)=>{const p=put(...T(a,b),2);if(p)E.plots.push({x:p[0],y:p[1],kind:'plot',i:8+k*2+j,name:'田地'});});
+      [[22,59,'apple'],[22,62,'berry'],[14,62,'apple'],[17,62,'berry']].forEach(([a,b,t],j)=>{const p=put(...T(a,b),2);if(p)E.fruit.push({x:p[0],y:p[1],t,kind:'fruit',i:700+k*10+j,name:t==='apple'?'蘋果樹':'莓果叢'});});
     }
-    // 庭園與建築
-    J9BIG.forEach(([a,b],j)=>{const art=J9BART_LIST[k][j];if(!art)return;const p=put(...T(a,b),1);if(!p)return;
-      E.dec.push({x:p[0],y:p[1],kind:'j9d',art,w:J9DW[art]||3});sol.add(p[0]+','+p[1]);});
-    J9SMALL.forEach(([a,b],j)=>{const art=J9SMALL_LIST[k][j];if(!art)return;const p=put(...T(a,b),1);if(!p)return;
-      E.dec.push({x:p[0],y:p[1],kind:'j9d',art,w:J9DW[art]||1.5});sol.add(p[0]+','+p[1]);});
+    // 參道：大門＋兩排燈籠與行道樹（左右對稱）
+    [[52,'d01'],[58,'d01'],[62,'d01']].forEach(([y,art])=>[11,14].forEach(x=>{const [lx,ly]=T(x,y);if(okc(lx,ly)){use(lx,ly);E.dec.push({x:lx,y:ly,n:0,kind:'j9d',art,w:1.0});}}));
+    const TR=J9TR||(J9TR=new Set());
+    [[49],[55],[60]].forEach(([y])=>[11,14].forEach(x=>{const [tx2,ty2]=T(x,y);if(okc(tx2,ty2)){use(tx2,ty2);TR.add(tx2+','+ty2);}}));
+    // 小景：點綴在庭園之間
+    [[10,50,'d10'],[15,52,'d05'],[10,60,'d08'],[21,57,'d06'],[5,52,'d11'],[21,61,'d04']].forEach(([a,b,art])=>{const [sx,sy]=T(a,b);if(okc(sx,sy)&&free(sx,sy,1)){use(sx,sy);E.dec.push({x:sx,y:sy,n:0,kind:'j9d',art,w:J9DW[art]||1.5});sol.add(sx+','+sy);}});
     // 新增路人
     const wk=(a,b,w)=>{const p=put(...T(a,b),2);if(!p)return;WALKERS.push(Object.assign({x:p[0],y:p[1]},w,{when:()=>j9IslOpen(k)}));return 1;};
     [[16,56],[14,54],[18,58],[10,56],[8,52],[22,57]].some(([a,b])=>wk(a,b,{name:'武館師範',art:'j_c05',hue:0,fx:'j9dojo',say:['……']}));
@@ -6493,7 +6508,8 @@ function j9Objs(o){
     o.push(...E.dec,...E.fish,...E.plots,...E.fruit,...E.market);}
 }
 function j9DecorDraw(o,cx,cy,h,v){
-  prop(o.art,cx,cy+v*.8,h*(o.w||2.5));
+  if(o.n>=2)prop(o.art,cx,cy+v*1.05,h*2*o.n*1.07);
+  else prop(o.art,cx,cy+v*.8,h*(o.w||2.5));
 }
 function j9DojoFight(k,t){
   const base=LEVELS[25+6*k+[0,2,4][t]];
