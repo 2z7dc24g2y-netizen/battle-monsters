@@ -1003,12 +1003,13 @@ function isleAward_(S, st, data) {
   x.isle = r; out.todayXp = r.x;
   return out;
 }
-/* 學校版：島上的競技場直接用孵化吧的理化獸（只放已孵化的） */
+/* 學校版：島上的競技場直接用孵化吧的理化獸（只放已孵化的，風系嵐羽也算）；row＝在對戰吧排的陣形位置，競技場預設帶這幾隻、站這一排 */
 function isleTeam_(st) {
-  var ms = monsOf_(st);
-  return ms.filter(function (m) { return m.hatched && !isWind_(m); }).map(function (m) {
+  var ms = monsOf_(st), f = formOf_(st, ms);
+  return ms.filter(function (m) { return m.hatched; }).map(function (m) {
+    var ci = ms.indexOf(m), r = f.indexOf(ci), w = isWind_(m);
     return { el: m.element, lv: m.level, frac: Math.max(0, Math.min(0.999, (Number(m.xp) || 0) / needXp(m.level))),
-             ci: ms.indexOf(m), ox: m.level >= GAME.LV_MAX ? Math.max(0, Number(m.xp) || 0) : 0, sc: GAME.SWAP_COST };
+             ci: ci, row: r >= 0 ? FORM_ROWS[r] : '', ox: !w && m.level >= GAME.LV_MAX ? Math.max(0, Number(m.xp) || 0) : 0, sc: w ? 0 : GAME.SWAP_COST };
   });
 }
 API.isleLoad = function (S, p) {

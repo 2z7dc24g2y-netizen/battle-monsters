@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var MAXP = 1200;
-  var COL = { fire: '#ff682e', water: '#36caff', elec: '#b7e9ff', wood: '#72f29b', earth: '#d6b77c' };
+  var COL = { fire: '#ff682e', water: '#36caff', elec: '#b7e9ff', wood: '#72f29b', earth: '#d6b77c', wind: '#8ff5dc' };
   var RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function R(a, b) { return Math.random() * (b - a) + a; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -81,6 +81,7 @@
       if (q.type === 'dot') { var z = q.s * 3.2; x.drawImage(glow(q.c), q.x - z / 2, q.y - z / 2, z, z); continue; }
       x.save(); x.translate(q.x, q.y); x.rotate(q.rot); x.fillStyle = q.c;
       if (q.type === 'leaf') { x.beginPath(); x.ellipse(0, 0, q.s, q.s * .48, 0, 0, 6.28); x.fill(); }
+      else if (q.type === 'feather') { x.globalCompositeOperation = 'source-over'; x.globalAlpha *= .9; x.beginPath(); x.ellipse(0, 0, q.s * 1.5, q.s * .45, 0, 0, 6.28); x.fill(); x.strokeStyle = 'rgba(255,236,170,.9)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-q.s * 1.8, 0); x.lineTo(q.s * 1.5, 0); x.stroke(); }
       else if (q.type === 'diamond') { x.globalCompositeOperation = 'source-over'; x.beginPath(); x.moveTo(0, -q.s); x.lineTo(q.s * .7, 0); x.lineTo(0, q.s); x.lineTo(-q.s * .7, 0); x.closePath(); x.fill(); x.strokeStyle = 'rgba(80,55,30,.6)'; x.lineWidth = 1; x.stroke(); }
       else { x.fillRect(-q.s * .2, -q.s, q.s * .4, q.s * 2); x.fillRect(-q.s, -q.s * .2, q.s * 2, q.s * .4); }
       x.restore();
@@ -218,6 +219,42 @@
     await cracks;
   };
 
+  /* ---- 風：颯風之舞（旋風捲向一隻敵人，再化成風環替全隊加速、披上羽毛護身） ----
+   * targets[0] 是被旋風打的敵人，其餘是自己的隊友 */
+  E.wind = async function (o) {
+    var me = this, k = this.k, ts = o.targets, foe = ts[0], al = ts.slice(1), x0 = o.from.x, y0 = o.from.y, hit = false;
+    var feather = function (x, y, vx, vy) { me.add(x, y, { vx: vx, vy: vy, color: Math.random() > .35 ? '#f2fffb' : (Math.random() > .5 ? '#9ff2d8' : '#ffe9a8'), size: R(4, 8), type: 'feather', life: R(900, 1500), gravity: .02, drag: .975 }); };
+    if (foe) await this.layer(820, function (p, x) {
+      var e = eIO(p), cx = lerp(x0, foe.x, e), cy = lerp(y0, foe.y, e) - Math.sin(p * Math.PI) * 60 * k, H = 150 * k;
+      x.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < 9; i++) {                       /* 上寬下窄的旋風：一圈圈旋轉的橢圓 */
+        var f = i / 8, ry = cy + H * .5 - f * H, rw = (16 + f * 52) * k, sp = p * 26 + i * .9;
+        x.strokeStyle = i % 3 === 0 ? 'rgba(255,233,160,.55)' : 'rgba(150,250,222,' + (.35 + .4 * (1 - f)) + ')'; x.lineWidth = (3.5 - f * 1.5) * k;
+        x.beginPath(); x.ellipse(cx + Math.sin(sp) * 7 * k, ry, rw, rw * .28, 0, Math.sin(sp) * .6, Math.PI + 2.6 + Math.sin(sp) * .6); x.stroke();
+      }
+      var z = 120 * k; x.globalAlpha = .55; x.drawImage(glow('#8ff5dc'), cx - z / 2, cy - z / 2, z, z);
+      if (Math.random() < .7) { var a = R(0, 6.28); feather(cx + Math.cos(a) * 40 * k, cy + Math.sin(a) * 50 * k, -Math.sin(a) * 3 * k, Math.cos(a) * 2 * k - 1); }
+      if (!hit && p > .82) { hit = true; me.hit(foe.x, foe.y, COL.wind, 1.1); me.ring(foe.x, foe.y, '#ffe9a8', 90); for (var j = 0; j < 14; j++) feather(foe.x, foe.y, R(-5, 5) * k, R(-6, 1) * k); o.onHit(0); }
+    });
+    if (foe && !hit) o.onHit(0);
+    /* 全隊加速：腳下螺旋風環往上捲，羽毛繞身 */
+    al.forEach(function (t) { me.ring(t.x, t.y + 30 * k, '#8ff5dc', 85); for (var j = 0; j < 8; j++) feather(t.x + R(-30, 30) * k, t.y + 40 * k, R(-1.5, 1.5), R(-4, -1.5)); });
+    await this.layer(900, function (p, x) {
+      x.globalCompositeOperation = 'lighter';
+      al.forEach(function (t, n) {
+        for (var i = 0; i < 3; i++) {
+          var q = (p * 1.6 + i / 3) % 1, y = t.y + 45 * k - q * 110 * k, rw = (46 - q * 14) * k;
+          x.globalAlpha = Math.sin(q * Math.PI) * (1 - p * .5); x.strokeStyle = i === 1 ? '#ffe9a8' : '#9ff2d8'; x.lineWidth = 3 * k;
+          x.beginPath(); x.ellipse(t.x, y, rw, rw * .3, 0, p * 12 + n, p * 12 + n + 4.4); x.stroke();
+        }
+        x.globalAlpha = .9 - p * .6; x.strokeStyle = '#e8fff8'; x.lineWidth = 2 * k;   /* 往前的速度線 */
+        for (var m = 0; m < 3; m++) { var ly = t.y - 20 * k + m * 22 * k, lx = t.x - o.dir * (30 + m * 8) * k, ln = (40 + 50 * p) * k; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx - o.dir * ln, ly); x.stroke(); }
+      });
+      x.globalAlpha = 1;
+    });
+    al.forEach(function (t, i) { me.burst(t.x, t.y, '#c9fff0', 10, 4); o.onHit(i + 1); });
+  };
+
   E.play = async function (kind, o) {
     this.active = true; this.resize(); this.ps.length = 0; this.rings.length = 0; this.layers.length = 0; this.cv.style.opacity = 1;
     this.last = 0; this.raf = requestAnimationFrame(this.frame.bind(this));
@@ -249,3 +286,4 @@
     }
   };
 })();
+

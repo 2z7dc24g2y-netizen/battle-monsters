@@ -415,7 +415,7 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.imp,.cutin .burst,.vs .crack,.vs .shock{display:none}}
 </style>
 
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="config.js"></script><script src="fbstub.js?v=27"></script><script>window.SCI_PAGE="isle"</script><script src="sync.js?v=2026121801"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="config.js"></script><script src="fbstub.js?v=28"></script><script>window.SCI_PAGE="isle"</script><script src="sync.js?v=2026121901"></script>
 </head><body>
 <div class="game">
   <div class="hud">
@@ -462,7 +462,7 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
 <script>var MON_FILES=["earth1", "earth2", "earth3", "elec1", "elec2", "elec3", "fire1", "fire2", "fire3", "water1", "water2", "water3", "wood1", "wood2", "wood3"],MON_V=9;window.MON_ANIM=window.MON_ANIM||{};function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]&&MON_FILES.indexOf(k)>=0}),n=need.length;if(!n)return cb();need.forEach(function(k){var s=document.createElement("script");s.src="mon/"+k+".js?v="+MON_V;s.onload=s.onerror=function(){if(--n===0)cb()};document.head.appendChild(s)})}</script>
 <script src="p-qs.js?v=s12"></script>
 <script src="gear.js?v=s7"></script>
-<script src="p-core.js?v=s11"></script><script src="school-p.js?v=2"></script><script src="battle-wx.js?v=s3"></script><script src="hanabi.js?v=1"></script><script src="ultfx.js?v=1"></script><script src="ending.js?v=1"></script>
+<script src="p-core.js?v=s12"></script><script src="school-p.js?v=3"></script><script src="battle-wx.js?v=s3"></script><script src="hanabi.js?v=1"></script><script src="ultfx.js?v=2"></script><script src="ending.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -552,6 +552,9 @@ $('#music').onclick=function(){Snd.unlock();var on=Snd.toggle();this.setAttribut
 window.addEventListener('pointerdown',function(){Snd.unlock()},{once:true});
 
 /* 平衡 V2（2026-11 模擬 1 萬場）：血量 ×1.5、10 輪、岩盾 55%、木系被動 4% */
+/* 風系：不剋誰也不被誰剋。颯風之舞：加速＝速度 +8、還沒出手的隊友馬上接著行動；閃避一次性（被打一次就用掉）（和對戰吧相同） */
+var WIND_SPD=8,WIND_DODGE=.6,WIND_ROUNDS=2;
+function hasted(u){return (u.haste||0)>0}
 var DMG=2.8, ADV=1.2, DIS=0.85, LVK=0.015, HPK=1.275, MAXR=10, SHIELD_B=.55, WOOD_P=.04;
 var ROW_NAME={front:'前排',mid:'中排',back:'後排'}, ROWS=['front','mid','back'], ROW_TIP={front:'近戰只能先打這排',mid:'前排倒下才被近戰打到',back:'最安全，只怕遠程和範圍'};
 var RANGE_TXT={melee:'近戰・只能打最前面一排',ranged:'遠程・任何一隻',row:'範圍・打一整排（打到多隻時每隻 50%）'};
@@ -578,11 +581,11 @@ function nm(u){return u.mon}
 function reset(){
   Snd.stop();
   document.querySelectorAll('.result,.vs,.cutin,.confetti').forEach(function(e){e.remove()});
-  var bring=(S&&S.bring)||P.mons.map(function(m){return m.id});
+  var bring=(S&&S.bring)||(function(){var f=P.mons.filter(function(m){return ROWS.indexOf(m.row)>=0});return (f.length?f:P.mons).slice(0,3).map(function(m){return m.id})})();
   S={phase:'setup',mode:'cpu',size:3,units:{},teams:{A:[],B:[]},round:1,order:[],turn:0,qUsed:{},quiz:true,over:false,nid:1,
      isles:stageIsles(STG)||Object.keys(ISLANDS),wx:(S&&S.wx)||(window.BWX?BWX.roll():'clear'),stats:{A:newStats(),B:newStats()},cpuAns:STG.cpuAns,cpuK:STG.cpuK,bring:bring,rows:(S&&S.rows)||{}};
   players={};
-  P.mons.filter(function(m){return bring.indexOf(m.id)>=0}).forEach(function(m){var lv=lvOf(m.xp),u,pref=S.rows[m.id]||EL[m.el].row,sp=freeSpot('A',pref);
+  P.mons.filter(function(m){return bring.indexOf(m.id)>=0}).forEach(function(m){var lv=lvOf(m.xp),u,pref=S.rows[m.id]||(ROWS.indexOf(m.row)>=0?m.row:EL[m.el].row),sp=freeSpot('A',pref);
     u=addUnit('A',{el:m.el,lv:lv,stage:stageOf(lv),mon:monName(m.el,lv)},sp[0],sp[1]);u.mid=m.id;applyGear(u)});
   STG.team.slice(0,STG.bosses?STG.team.length:Math.max(1,S.teams.A.length)).forEach(function(t,i){var sp=freeSpot('B',EL[t.el].row),u=addUnit('B',{el:t.el,lv:t.lv,stage:stageOf(t.lv),mon:monName(t.el,t.lv)},sp[0],sp[1]);
     if(STG.bosses){var bd=STG.bosses[i],R=BOSS_ROLE[bd.role],pw=STG.pow||1;u.max=u.hp=Math.round(u.max*R.hp*pw);u.atk=Math.round(u.atk*R.atk*pw);u.boss=true;u.brole=bd.role;u.mon=bd.name.split(' ').pop();u.last=-9;u.enr=0}
@@ -648,7 +651,7 @@ function refresh(u){
   var pct=Math.max(0,Math.round(u.hp/u.max*100)),hp=e.querySelector('.hp');
   hp.classList.toggle('low',pct<35);hp.querySelector('.fill').style.width=pct+'%';hp.querySelector('.chip').style.width=pct+'%';
   e.querySelectorAll('.gauge i').forEach(function(i,k){i.classList.toggle('on',k<u.gauge)});e.querySelector('.gauge').classList.toggle('full',u.gauge>=3);
-  e.querySelector('.tags').innerHTML=(u.boss?'<span style="background:#c2185b">BOSS</span>':'')+(u.shield?'<span style="background:#a77a4a">盾</span>':'')+(u.slow?'<span style="background:#2f7fd0">濕</span>':'');
+  e.querySelector('.tags').innerHTML=(u.boss?'<span style="background:#c2185b">BOSS</span>':'')+(u.shield?'<span style="background:#a77a4a">盾</span>':'')+(u.slow?'<span style="background:#2f7fd0">濕</span>':'')+(u.alive&&hasted(u)?'<span style="background:#2a9d86">速</span>':'')+(u.alive&&u.dodge?'<span style="background:#c9a227">閃</span>':'');
   e.classList.toggle('dead',!u.alive);e.classList.toggle('near',u.slot===1);
   var p=posOf(u.side,u.row,u.slot);e.style.left=p.x+'%';e.style.top=p.y+'%';e.style.zIndex=u.slot===1?4:3;
   updateBars();
@@ -712,7 +715,7 @@ function renderPrep(){
     '<div class="tip">拖曳自己的理化獸可以和別的位置交換，點一下換到下一排。<button class="btn sm" id="autoForm" type="button">一鍵排陣</button> 屬性提示：'+tips.join('、')+'</div>'+
     '<div class="small muted">題目出自'+(STG.id==='ALL'?'全部島嶼':STG.mix?STG.mix.map(function(k){return esc(ISLE_NAMES[k])}).join('、'):esc(STG.isle))+'的例題・'+(STG.duel?'勝利':best?'再次勝利':'首次通關')+' 可得 <b style="color:var(--gold-2)">'+rw+'</b> 經驗能量・今天已領 '+tdy+' / '+DAILY_REWARDED+' 場獎勵'+(STG.duel?'':'（首次通關不限）')+'</div>'+
     gearHtml()+'<div class="row">'+(STG.duel?'<a class="btn ghost" href="'+STG.isl+'.html#ret='+STG.isl+(STG.tier+1)+'">回到島上</a>':'<a class="btn ghost" href="P.html#arena">回競技場</a>')+'<span class="small muted rotate">手機轉成橫向，戰場會更大。</span></div>';
-  c.querySelectorAll('.rchip').forEach(function(b){b.onclick=function(){var id=+b.dataset.id,i=S.bring.indexOf(id);if(i>=0){if(S.bring.length>1)S.bring.splice(i,1)}else S.bring.push(id);Snd.fx('click');reset()}});
+  c.querySelectorAll('.rchip').forEach(function(b){b.onclick=function(){var id=+b.dataset.id,i=S.bring.indexOf(id);if(i>=0){if(S.bring.length>1)S.bring.splice(i,1)}else{if(S.bring.length>=3)S.bring.shift();S.bring.push(id)}Snd.fx('click');reset()}});
   c.querySelectorAll('[data-qs]').forEach(function(b){b.onclick=function(){store('qs',b.dataset.qs);Snd.fx('click');c.querySelectorAll('[data-qs]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}});
   $('#start').onclick=startBattle;
   $('#autoForm').onclick=autoForm;
@@ -737,6 +740,7 @@ function particles(u,kind,n){
     else if(kind==='rock'){sz=7+Math.random()*10;bg='linear-gradient(135deg,#d9b48a,#7c5a3a)';br='3px';g=1.1}
     else if(kind==='bolt'){sz=4+Math.random()*6;bg='#fff59a';g=0;life=350+Math.random()*250}
     else if(kind==='heal'){sz=6+Math.random()*6;bg='radial-gradient(circle,#fff,#8ef59a)';g=-.6;ang=-Math.PI/2+(Math.random()-.5)*1.2;sp*=.6}
+    else if(kind==='feather'){sz=9+Math.random()*7;bg='linear-gradient(90deg,#ffffff,#bff5e6 60%,#ffe9a8)';br='50% 50% 50% 50%/100% 100% 0 0';g=.15;life+=300}
     else {sz=8;bg='#fff'}
     p.style.cssText='left:'+c.x+'px;top:'+c.y+'px;width:'+sz+'px;height:'+sz+'px;background:'+bg+';border-radius:'+br+';box-shadow:0 0 6px rgba(255,255,255,.4)';
     st.appendChild(p);
@@ -807,6 +811,7 @@ function elemHit(a,t,big){
   else if(el_==='wood'){tempCls(t,'grow',800);vines(t)}
   else if(el_==='earth'){tempCls(t,'quake',500);crack(t);if(big)shake()}
   else if(el_==='elec'){tempCls(t,'zap',600);sparks(t,big?9:5)}
+  else if(el_==='wind'){particles(t,'feather',big?12:7);groundRing(t,'#8ff5dc',big?2:1)}
 }
 async function elemShot(a,t){
   var e=EL[a.el],from=center(a),to=center(t),U=stageU(),dx=to.x-from.x,dy=to.y-from.y;
@@ -841,6 +846,10 @@ async function elemUlt(u,targets){
   else if(u.el==='wood'){for(var b=0;b<4;b++){var bm=document.createElement('div');bm.style.cssText='position:absolute;top:-10%;left:'+(10+b*24)+'%;width:14%;height:120%;background:linear-gradient(180deg,rgba(255,250,200,.65),rgba(255,250,200,0));transform:skewX(-14deg)';o.appendChild(bm);bm.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1100,delay:b*80,fill:'backwards'})}
     for(var p2=0;p2<22;p2++){var pt=document.createElement('span'),z=8+Math.random()*8;pt.style.cssText='position:absolute;left:'+Math.random()*W+'px;top:-20px;width:'+z+'px;height:'+z+'px;border-radius:0 70% 0 70%;background:'+(p2%3?'#ffd1dc':'#bff28a');o.appendChild(pt);
       pt.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+((Math.random()-.5)*80)+'px,'+H*(.6+Math.random()*.4)+'px) rotate(540deg)',opacity:0}],{duration:1200+Math.random()*500,delay:Math.random()*300,fill:'backwards'})}rm(1700)}
+  else if(u.el==='wind'){for(var w2=0;w2<5;w2++){var sw=document.createElement('div');sw.style.cssText='position:absolute;left:'+(-W*.3)+'px;top:'+(H*(.2+w2*.14))+'px;width:'+W*.5+'px;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(191,245,230,0),rgba(191,245,230,.9),rgba(255,233,168,0))';o.appendChild(sw);
+      sw.animate([{transform:'translateX(0)'},{transform:'translateX('+W*1.6*dir+'px)'}],{duration:700,delay:w2*90,fill:'backwards',easing:'ease-in'})}
+    for(var f2=0;f2<16;f2++){var ft=document.createElement('span'),z2=9+Math.random()*7;ft.style.cssText='position:absolute;left:'+Math.random()*W+'px;top:'+H*(.2+Math.random()*.6)+'px;width:'+z2+'px;height:'+z2*.45+'px;border-radius:50%;background:'+(f2%3?'#f2fffb':'#ffe9a8');o.appendChild(ft);
+      ft.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+(dir*(60+Math.random()*120))+'px,'+(-40-Math.random()*60)+'px) rotate(720deg)',opacity:0}],{duration:1000+Math.random()*400,delay:Math.random()*250,fill:'backwards'})}rm(1500)}
   await sleep(u.el==='wood'?500:450);
 }
 
@@ -854,7 +863,7 @@ async function startBattle(){
   await vsIntro();Snd.start();
   loop();
 }
-function newOrder(){S.order=Object.keys(S.units).map(function(k){return S.units[k]}).filter(function(u){return u.alive}).sort(function(a,b){return b.spd-a.spd||Math.random()-.5}).map(function(u){return u.uid});S.turn=0}
+function newOrder(){var sp=function(u){return u.spd+(hasted(u)?WIND_SPD:0)};S.order=Object.keys(S.units).map(function(k){return S.units[k]}).filter(function(u){return u.alive}).sort(function(a,b){return sp(b)-sp(a)||Math.random()-.5}).map(function(u){return u.uid});S.turn=0}
 function renderOrder(){
   var o=$('#order');o.hidden=false;
   var html='<span class="lbl">行動順序</span>';
@@ -868,7 +877,7 @@ async function loop(){
   while(!S.over){
     if(S.turn>=S.order.length){
       S.round++;if(S.round>maxR())return finish(null);
-      Object.keys(S.units).forEach(function(k){var u=S.units[k];if(u.shield){u.shield=false;refresh(u)}});
+      Object.keys(S.units).forEach(function(k){var u=S.units[k];if(u.shield){u.shield=false;refresh(u)}if(u.haste){u.haste--;refresh(u)}});
       newOrder();$('#round').textContent='第 '+S.round+' / '+maxR()+' 輪';await banner('第 '+S.round+' 輪'+(S.round===maxR()?'（最後一輪）':''),'#2b2039');
     }
     $('#round').textContent='第 '+S.round+' / '+maxR()+' 輪';
@@ -1038,6 +1047,7 @@ async function defensePress(targets){
 }
 function elemMult(a,d){return EL[a.el].beats===d.el?ADV:EL[d.el].beats===a.el?DIS:1}
 function damage(a,t,mult,az,blk){
+  if(t.dodge&&t.alive){var dg=t.dodge;t.dodge=0;refresh(t);if(Math.random()<dg){act(t,'hurt');particles(t,'feather',8);floatTxt(t,'閃避！','block',{t:'颯風',c:'#9ff2d8'});Snd.fx('block');return}}
   var b=t.shield?SHIELD_B:blk,em=elemMult(a,t);
   var crit=!!(a.crit&&Math.random()*100<Math.min(40,a.crit)),raw=DMG*a.atk*mult*ATK[az]*em*(1-t.def/220)*(.95+Math.random()*.1)*(crit?1.5:1);
   var dmg=Math.max(1,Math.round(raw*(1-b)));
@@ -1055,7 +1065,7 @@ function damage(a,t,mult,az,blk){
   floatTxt(t,'-'+dmg,'dmg'+(az==='perfect'&&b<.4?' big':''),label);
   if(b>=.4)setTimeout(function(){floatTxt(t,b>=.7?'完美格擋':'格擋','block');Snd.fx('block')},120);
   Snd.fx(az==='perfect'&&b<.4?'crit':'hit');if(az==='perfect'&&b<.4)shake();
-  if(t.hp<=0){t.hp=0;t.alive=false;setTimeout(function(){Snd.fx('ko');koText(t)},250);var p=players[t.uid];if(p)p.play('hurt',{loop:false,then:null})}
+  if(t.hp<=0){t.hp=0;t.alive=false;t.dodge=0;t.haste=0;setTimeout(function(){Snd.fx('ko');koText(t)},250);var p=players[t.uid];if(p)p.play('hurt',{loop:false,then:null})}
   refresh(t);
 }
 function heal(u,t,pct){if(u.healB)pct*=1+u.healB/100;var h=Math.min(t.max-t.hp,Math.round(t.max*pct));if(h<=0)return;t.hp+=h;u.heal+=h;S.stats[u.side].heal+=h;floatTxt(t,'+'+h,'heal');particles(t,'heal',10);refresh(t)}
@@ -1075,6 +1085,19 @@ async function perform(u,a){
     elemUlt(u,[]);flash('#9be38f');
     alive(u.side).forEach(function(t){heal(u,t,pct)});await sleep(1000);return;
   }
+  if(kind==='wind'){
+    var t=alive(foe).sort(function(x,y){return x.hp/x.max-y.hp/y.max})[0],al=alive(u.side);if(!t)return;
+    var r1=await attackPress(u,who+'・颯風之舞 → '+esc(nm(t))),r2=await defensePress([t]),hit=false;
+    act(u,'skill');if(players[u.uid])await sleep(450);
+    var strike=function(){if(hit)return;hit=true;if(t.alive&&!S.over)damage(u,t,mult,r1.zone,BLOCK[r2.zone])};
+    var buff=function(x){if(!x.alive)return;x.haste=WIND_ROUNDS;x.dodge=WIND_DODGE;refresh(x)};
+    if(window.UltFX)await ultFx(u,[t].concat(al),function(i){if(i===0)strike();else buff(al[i-1])});
+    else{await elemUlt(u,[t]);await elemShot(u,t);strike();al.forEach(function(x){particles(x,'feather',10);groundRing(x,'#8ff5dc',2)})}
+    strike();al.forEach(buff);
+    /* 加速：還沒出手的隊友插隊到最前面 */
+    var rest=S.order.slice(S.turn),mine=rest.filter(function(id){var x=S.units[id];return x&&x.side===u.side&&x.alive}),oth=rest.filter(function(id){return mine.indexOf(id)<0});
+    S.order=S.order.slice(0,S.turn).concat(mine,oth);renderOrder();
+    $('#console').innerHTML='<div class="chead">'+whoHtml(u,'颯風之舞')+'</div><h2 style="text-align:center;color:var(--gold-2)">全隊加速'+(mine.length?'，隊友馬上接著出手':'')+'！每隻下一次被打有機會閃開</h2>';await sleep(900);return}
   if(kind==='chain'){
     var total=0;
     if(!window.UltFX)await elemUlt(u,[]);

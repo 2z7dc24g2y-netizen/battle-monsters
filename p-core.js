@@ -15,7 +15,11 @@ var EL={
     intro:'攻擊力最高，一次燒一整排。血少防低，適合躲在後排。',why:'火能燃燒木材'},
   wood:{name:'木',color:'#5fbf5a',stages:['小芽精靈','花葉精靈','森林花神'],role:'治療',row:'back',range:'ranged',hp:125,atk:30,def:26,spd:10,beats:'earth',fx:'leaf',
     normal:'藤蔓鞭',passive:'攻擊後替血最少的隊友回 4% 血',ult:{name:'光合作用',desc:'全隊回血，按得越準補越多（16%～32%）',kind:'heal'},
-    intro:'每次攻擊都順便幫隊友補血，大招全隊回血。隊伍裡有它會很耐打。',why:'植物的根能鑽開土壤'}
+    intro:'每次攻擊都順便幫隊友補血，大招全隊回血。隊伍裡有它會很耐打。',why:'植物的根能鑽開土壤'},
+  /* 風系嵐羽：全破童話勇者才在對戰吧得到，競技島跟著對戰吧的隊伍出現；不在 EORDER（不能領養、不能換成風系），沒有相剋 */
+  wind:{name:'風',color:'#5fd6c0',stages:['風羽芽','嵐翼精靈','暴風女王'],role:'機動',row:'mid',range:'ranged',hp:118,atk:30,def:18,spd:19,beats:'',fx:'feather',
+    normal:'羽刃',ult:{name:'颯風之舞',desc:'旋風打血最少的一隻（0.6 倍），全隊加速兩輪，每隻下一次被打有 60% 閃開',kind:'wind',mult:.6},
+    intro:'速度僅次於電系，可以打任何位置。大招颯風之舞先用旋風打一隻，再讓全隊加速、下一次被打有機會閃開。',why:'風系不剋誰，也不被誰剋'}
 };
 var EORDER=['water','fire','wood','earth','elec'];
 var ROW_NAME={front:'前排',mid:'中排',back:'後排'};

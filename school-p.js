@@ -43,7 +43,7 @@
   function closeSw() { var o = document.getElementById('swapOv'); if (o) o.remove(); }
   function openSwap(m) {
     var lv = lvOf(m.xp), sc = m.sc || 1000, ox = m.ox || 0, ok = ox >= sc, st = stageOf(lv);
-    var keys = Object.keys(EL).filter(function (k) { return k !== m.el; });
+    var keys = Object.keys(EL).filter(function (k) { return k !== m.el && k !== 'wind'; });
     var o = ovBox('<h2 style="margin:0;font-size:20px">換屬性</h2><div>' + e2(EL[m.el].stages[st - 1]) + ' Lv' + lv + ' 要換成哪一種？<br>等級保留，扣 <b>' + sc + '</b> 經驗。</div><small style="color:#7a6c62">' + (ok ? '你有 ' + ox + ' 經驗，可以換。' : '你有 ' + ox + ' 經驗，還差 ' + (sc - ox) + '。') + '</small>' +
       '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">' + keys.map(function (k) {
         return '<button type="button" data-k="' + k + '"' + (ok ? '' : ' disabled') + ' style="border:2px solid #ece2d4;background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit' + (ok ? ';cursor:pointer' : ';opacity:.5') + '"><img src="' + NIMG(k, lv) + '" alt="" style="height:84px;object-fit:contain"><b>' + e2(EL[k].stages[st - 1]) + '</b><small>' + EL[k].name + '系・' + e2(EL[k].role) + '</small></button>';
@@ -76,8 +76,8 @@
       if (!P.mons.length) h += '<div class="howto">你的蛋還沒孵化。回對戰吧做訓練、在島上練功，蛋孵化後就能來競技場對戰。</div>';
       else h += '<div class="schoolTeam">' + P.mons.map(function (m, i) {
         var lv = lvOf(m.xp), e = EL[m.el], mx = lv >= LV_MAX, sc = m.sc || 1000, ox = m.ox || 0;
-        return '<div class="st"><img src="' + img(m.el, lv) + '" alt=""><b>' + e2(e.stages[stageOf(lv) - 1]) + '</b><span class="num">Lv' + lv + (mx ? '（滿級）' : '') + '</span><small>' + e.name + '系・' + e2(e.role) + '・站' + ROW_NAME[e.row] + '</small>' +
-          (mx ? '<small class="num">換屬性經驗 ' + ox + ' / ' + sc + '</small><button class="btn gold sm" type="button" data-swap="' + i + '">換屬性' + (ox >= sc ? '' : '（經驗不足）') + '</button>' : '') + '</div>';
+        return '<div class="st"><img src="' + img(m.el, lv) + '" alt=""><b>' + e2(e.stages[stageOf(lv) - 1]) + '</b><span class="num">Lv' + lv + (mx ? '（滿級）' : '') + '</span><small>' + e.name + '系・' + e2(e.role) + '・站' + ROW_NAME[m.row || e.row] + '</small>' +
+          (mx && m.el !== 'wind' ? '<small class="num">換屬性經驗 ' + ox + ' / ' + sc + '</small><button class="btn gold sm" type="button" data-swap="' + i + '">換屬性' + (ox >= sc ? '' : '（經驗不足）') + '</button>' : '') + '</div>';
       }).join('') + '</div>';
       document.getElementById('nurseryBody').innerHTML = CSS + h + rate() + BTN; bind();
       Array.prototype.forEach.call(document.querySelectorAll('[data-swap]'), function (b) { b.onclick = function () { openSwap(P.mons[Number(b.dataset.swap)]); }; });
