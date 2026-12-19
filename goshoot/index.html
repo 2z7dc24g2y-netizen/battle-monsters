@@ -284,19 +284,21 @@ const EL={
  water:{n:'水',top:'水龍',c:'#1fa3ff',c2:'#9ef0ff',ult:'海嘯漩渦',ud:'把對手沖到場邊，追加場外傷害'},
  wood:{n:'木',top:'木鹿',c:'#3fd34a',c2:'#d8ff7a',ult:'藤蔓束縛',ud:'鎖住對手兩題 3 秒'},
  earth:{n:'土',top:'土陸龜',c:'#d08a3a',c2:'#ffcf6a',ult:'大地壁壘',ud:'造成傷害，10 秒內擋下下一次撞擊'},
- volt:{n:'雷電',top:'雷電鷹',c:'#8a5cff',c2:'#ffe14a',ult:'雷霆連擊',ud:'三連擊，每一擊都判定暴擊'}};
+ volt:{n:'雷電',top:'雷電鷹',c:'#8a5cff',c2:'#ffe14a',ult:'雷霆連擊',ud:'三連擊，每一擊都判定暴擊'},
+ /* 風系嵐羽：全破童話勇者才有，只會出現在有嵐羽的學生；不剋誰也不被誰剋，電腦對手不會選 */
+ wind:{n:'風',top:'嵐羽旋風',c:'#1fbf9a',c2:'#d8fff2',ult:'颯風之舞',ud:'旋風重擊，10 秒內下一次被撞有 60% 機會閃開'}};
 const ORDER=['fire','water','wood','earth','volt'];
 const BEAT={fire:'wood',wood:'earth',earth:'volt',volt:'water',water:'fire'};
 /* 節奏：傷害整體乘上 PACE，讓一局拉長到約 1～2 分鐘（1＝舊版，數字越小越久） */
 const PACE=.45;
-const ULTD={fire:30,water:20,wood:18,earth:20,volt:8};
-const HALF={fire:15,water:10,wood:9,earth:10,volt:12};
+const ULTD={fire:30,water:20,wood:18,earth:20,volt:8,wind:22};
+const HALF={fire:15,water:10,wood:9,earth:10,volt:12,wind:11};
 const DIFF={easy:{t:9,acc:.6},normal:{t:6.5,acc:.75},hard:{t:4.5,acc:.88},hell:{t:3.4,acc:.95}};
 const ARENA={normal:{img:'arena_normal',cx:.498,cy:.423,r:.215},zone:{img:'arena_zone',cx:.498,cy:.485,r:.245}};
 const IMG={};
 const ld=(k,src)=>{const i=new Image();i.src=src;IMG[k]=i};
-ORDER.forEach(k=>{ld('top_'+k,'a/top_'+k+'.png');ld('fx_'+k,'a/fx_'+k+'.jpg')});
-ORDER.forEach(k=>{const i=new Image();i.onload=()=>i.ok=true;i.src='a/beast_'+k+'.png';IMG['beast_'+k]=i});
+ORDER.concat('wind').forEach(k=>{ld('top_'+k,'a/top_'+k+'.png');ld('fx_'+k,'a/fx_'+k+'.jpg')});
+ORDER.concat('wind').forEach(k=>{const i=new Image();i.onload=()=>i.ok=true;i.src='a/beast_'+k+'.png';IMG['beast_'+k]=i});
 const BCROP={};
 function beastImg(el){const real=IMG['beast_'+el];if(real.ok)return real;if(BCROP[el])return BCROP[el];const t=IMG['top_'+el];if(!t.complete||!t.naturalWidth)return null;
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),w=t.naturalWidth,f=.44;x.drawImage(t,w*(1-f)/2,w*(1-f)/2,w*f,w*f,0,0,256,256);
@@ -399,8 +401,8 @@ try{Object.assign(cfg,JSON.parse(localStorage.getItem('goshoot-proto')||'{}'))}c
 const save=()=>{try{localStorage.setItem('goshoot-proto',JSON.stringify(cfg))}catch(e){}};
 /* ---------- 對戰吧登入模式：用學生自己的理化獸 ---------- */
 const QS=new URLSearchParams(location.search),LAB=QS.get('from')==='lab',FAIR=QS.get('fair')==='1';
-const ELMAP={elec:'volt'},MONKEY={fire:'fire',water:'water',wood:'wood',earth:'earth',volt:'elec'};
-const STG={fire:['火羽雛','炎翼鳥','炎鷹獸'],water:['小水滴獸','水靈龍獸','潮汐龍王'],wood:['小芽精靈','花葉精靈','森林花神'],earth:['小岩狼','晶甲狼','晶甲狼王'],volt:['小雷獸','雷鬃獸','雷霆神獸']};
+const ELMAP={elec:'volt'},MONKEY={fire:'fire',water:'water',wood:'wood',earth:'earth',volt:'elec',wind:'wind'};
+const STG={fire:['火羽雛','炎翼鳥','炎鷹獸'],water:['小水滴獸','水靈龍獸','潮汐龍王'],wood:['小芽精靈','花葉精靈','森林花神'],earth:['小岩狼','晶甲狼','晶甲狼王'],volt:['小雷獸','雷鬃獸','雷霆神獸'],wind:['風羽芽','嵐翼精靈','暴風女王']};
 const stOf=lv=>lv>=20?3:lv>=10?2:1;
 let MYMONS=[];try{MYMONS=JSON.parse(QS.get('mons')||'[]')}catch(e){}
 MYMONS=(Array.isArray(MYMONS)?MYMONS:[]).filter(m=>m&&m.el).map(m=>{const el=ELMAP[m.el]||m.el,lv=Math.max(1,+m.lv||1);return{i:+m.i||0,el,lv,st:stOf(lv)}}).filter(m=>EL[m.el]);
@@ -424,8 +426,8 @@ if(LOGIN){const n=$('#labnote');n.hidden=false;n.textContent=(QS.get('name')||''
 const picks=$('#picks');
 const SL=LOGIN?MYMONS.map(m=>({k:m.el,m})):ORDER.map(k=>({k}));
 let sel=0;if(!LOGIN)sel=Math.max(0,ORDER.indexOf(cfg.el));else cfg.el=SL[0].k;
-picks.innerHTML=SL.map((o,i)=>{const k=o.k,e=EL[k],win=Object.keys(BEAT).find(x=>BEAT[x]===k),m=o.m,nm=m?STG[k][m.st-1]:e.top,bt=EL[BEAT[k]].top,wn=EL[win].top;
- return `<div class="pk${m?' lab':''}" data-i="${i}" style="--c:${e.c};--c2:${e.c2}">${m?'<canvas class="mp" width="200" height="200"></canvas>':''}<img src="a/top_${k}.png" alt="${nm}"><h3>${nm}${m?' Lv'+m.lv:''}</h3><i>${e.n}屬性</i><p>必殺技 <b>${e.ult}</b>：${e.ud}。<br>剋制 ${m?EL[BEAT[k]].n+'屬性':bt}（傷害 +30%），被 ${m?EL[win].n+'屬性':wn} 剋制。${m&&!FAIR?'<br>等級加成：攻擊 +'+tierOf(m.lv)*5+'%、受傷 −'+tierOf(m.lv)*4+'%、暴擊 '+(5+tierOf(m.lv)*3)+'%':''}</p></div>`}).join('');
+picks.innerHTML=SL.map((o,i)=>{const k=o.k,e=EL[k],win=Object.keys(BEAT).find(x=>BEAT[x]===k),m=o.m,nm=m?STG[k][m.st-1]:e.top,bt=BEAT[k]?EL[BEAT[k]].top:'',wn=win?EL[win].top:'';
+ return `<div class="pk${m?' lab':''}" data-i="${i}" style="--c:${e.c};--c2:${e.c2}">${m?'<canvas class="mp" width="200" height="200"></canvas>':''}<img src="a/top_${k}.png" alt="${nm}"><h3>${nm}${m?' Lv'+m.lv:''}</h3><i>${e.n}屬性</i><p>必殺技 <b>${e.ult}</b>：${e.ud}。<br>${BEAT[k]?`剋制 ${m?EL[BEAT[k]].n+'屬性':bt}（傷害 +30%），被 ${m?EL[win].n+'屬性':wn} 剋制。`:'不剋制誰，也不被誰剋制。'}${m&&!FAIR?'<br>等級加成：攻擊 +'+tierOf(m.lv)*5+'%、受傷 −'+tierOf(m.lv)*4+'%、暴擊 '+(5+tierOf(m.lv)*3)+'%':''}</p></div>`}).join('');
 $('#dots').innerHTML=SL.map(()=>'<span></span>').join('');
 function drawPick(){$('#dots').querySelectorAll('span').forEach((d,i)=>d.classList.toggle('on',i===sel));
  picks.querySelectorAll('.pk').forEach((p,i)=>{const c=p.querySelector('.mp'),o=SL[i];if(!c||!o.m)return;const fr=monFrame(monKey(o.k,o.m.st),'idle',0);if(!fr)return;const x=c.getContext('2d');x.clearRect(0,0,200,200);x.imageSmoothingEnabled=false;const sc=Math.min(200/fr.w,200/fr.h);x.drawImage(fr.img,fr.sx,0,fr.w,fr.h,(200-fr.w*sc)/2,200-fr.h*sc,fr.w*sc,fr.h*sc)})}
@@ -678,7 +680,7 @@ function startMatch(){
 function startRound(){
  vic=null;conf=[];BST=null;
  arenaKey=NETG?(NET.ar||'normal'):cfg.arena==='rand'?(Math.random()<.5?'normal':'zone'):cfg.arena;if(NETH)netEv({t:'rd',ar:arenaKey});
- P.forEach(p=>Object.assign(p,{hp:100,gauge:0,frozen:0,shield:0,ultPlan:0}));
+ P.forEach(p=>Object.assign(p,{hp:100,gauge:0,frozen:0,shield:0,dodge:0,ultPlan:0}));
  T=[0,1].map(i=>({x:i?1.7:-1.7,y:i?-.15:.15,vx:0,vy:0,ang:0,spin:0,trail:[],hidden:true,launching:true,dying:false,wob:0}));
  EVQ=[];ev=null;fxs=[];parts=[];rings=[];texts=[];frags=[];later=[];BST=null;bolts=[];slashes=[];vines=[];lines=0;tintA=0;Object.assign(cam,{z:1,tz:1,fx:0,fy:0,tx:0,ty:0});
  Q=[mkQ(0,false),mkQ(1,false)];Q.forEach(q=>{q.lock=[1e15,1e15];q.cpuAt=1e15});renderCard(0);renderCard(1);
@@ -779,6 +781,7 @@ function impact(){
  const crit=Math.random()<.05+.03*(P[a].tier||0);if(crit){dmg*=1.5}
  let blocked=false;
  if(!ult&&P[d].shield>t){dmg=0;blocked=true;P[d].shield=0}
+ let dodged=false;if(!ult&&!blocked&&P[d].dodge>t){P[d].dodge=0;if(Math.random()<.6){dmg=0;dodged=true}}
  if(ult&&e.full&&ae==='water'&&e.hits===1){dmg+=6*PACE;tags.push('場外重擊')}
  dmg=Math.round(dmg);if(!NETG)P[d].hp-=dmg;
  const last=e.hits===1;
@@ -789,6 +792,7 @@ function impact(){
  const kb=ult?(ae==='water'&&e.full?12:9):6.5;
  D.vx=nx*kb;D.vy=ny*kb;A.vx=-nx*1.4;A.vy=-ny*1.4;
  if(blocked){pop('壁壘擋下',D.x,D.y-.32,.15,'#ffcf6a')}
+ else if(dodged){pop('閃開！',D.x,D.y-.32,.15,'#9ff2d8');ring(D.x,D.y,'#9ff2d8',.8,.4)}
  else pop('-'+dmg,D.x+(Math.random()-.5)*.2,D.y-.3,crit?.24:.17,d===0?'#ff6a7a':'#ffe36a');
  if(crit){pop('CRITICAL!',mx,my-.55,.2,'#fff');slow=.4;flash=.7;flashC='#fff';sfx('crit')}
  tags.forEach((g,k)=>pop(g,D.x,D.y+.32+k*.16,.1,'#fff',.9));
@@ -796,6 +800,7 @@ function impact(){
  if(ult&&e.full&&e.hits===0){
   if(ae==='wood'){P[d].frozen=t+3000;ring(D.x,D.y,'#5dff6a',.6,.6);pop('束縛！',D.x,D.y+.35,.14,'#8dff8a')}
   if(ae==='earth'){P[a].shield=t+10000;pop('壁壘 10 秒',A.x,A.y-.35,.13,'#ffcf6a')}
+  if(ae==='wind'){P[a].dodge=t+10000;pop('颯風護身 10 秒',A.x,A.y-.35,.13,'#9ff2d8')}
  }
  hud();
  if(P[d].hp<=0&&!NETG){P[d].hp=0;hud();ko(d,ult?'burst':'stop');return}
@@ -819,6 +824,9 @@ function ultFx(el,x,y,nx,ny,s,fin,atk){
  if(el==='wood'){  for(let k=0;k<3;k++)later.push({t:gt+.15+k*.1,f:()=>addFx(el,x+(Math.random()-.5)*.6,y+(Math.random()-.5)*.5,1.2*s,.6)})}
  if(el==='earth'){for(let k=0;k<5;k++)later.push({t:gt+k*.06,f:()=>{const a=k/5*Math.PI*2;addFx(el,x+Math.cos(a)*.6,y+Math.sin(a)*.5,1*s,.65);shake=Math.max(shake,1.2)}});
   for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,v=2+Math.random()*4;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,age:0,life:.5+Math.random()*.5,c:k%3?'#8a5a2b':'#ffcf6a'})}shake=1.9*s}
+ if(el==='wind'){for(let k=0;k<6;k++)later.push({t:gt+k*.07,f:()=>{const a=k*1.05,r=.15+k*.1;addFx(el,x+Math.cos(a)*r,y+Math.sin(a)*r*.85,1*s,.6)}});
+  for(let k=0;k<36;k++){const a=Math.random()*Math.PI*2,v=1.5+Math.random()*3;parts.push({x,y,vx:-Math.sin(a)*v,vy:Math.cos(a)*v,age:0,life:.6+Math.random()*.5,c:k%3?'#d8fff2':E.c,leaf:1})}
+  later.push({t:gt+.35,f:()=>{ring(x,y,'#d8fff2',3*s,.7);ring(x,y,'#1fbf9a',2.4,.6)}})}
  if(el==='volt'){for(let k=0;k<(fin?3:2);k++){const ox=(Math.random()-.5)*.5;later.push({t:gt+k*.05,f:()=>{bolt(x+ox*2,y-2.2,x+ox*.2,y,k%2?'#ffe14a':'#b48cff');flash=Math.max(flash,.7);flashC='#fff'}})}}
 }
 function stepEvent(dt){
@@ -838,7 +846,7 @@ function stepEvent(dt){
 
 /* ---------- 物理 ---------- */
 /* 各屬性跑法（只影響動作，不影響傷害）：m 重量、e 彈性、mx 最高速 */
-const STY={fire:{m:1,e:.55,mx:11},water:{m:1,e:.25,mx:10},wood:{m:1.1,e:.15,mx:9},earth:{m:2,e:.1,mx:7},volt:{m:.7,e:.45,mx:13}};
+const STY={fire:{m:1,e:.55,mx:11},water:{m:1,e:.25,mx:10},wood:{m:1.1,e:.15,mx:9},earth:{m:2,e:.1,mx:7},volt:{m:.7,e:.45,mx:13},wind:{m:.8,e:.5,mx:12}};
 function aim(i,t,dt){
  const o=T[1-i],el=P[i].el,dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy)||1;let tx=0,ty=0,k=7,damp=2.4;
  if(P[i].frozen>now())return[(0-t.x)*2-t.vx*4,(0-t.y)*2-t.vy*4];
@@ -853,6 +861,9 @@ function aim(i,t,dt){
   const rr=Math.hypot(tx,ty);if(rr>.75){tx*=.75/rr;ty*=.75/rr}k=6;damp=2.6}
  else if(el==='earth'){/* 搶中心：佔住中間慢慢晃 */
   tx=Math.cos(gt*.8+i)*.09+dx/d*.05;ty=Math.sin(gt*.8+i)*.09+dy/d*.05;k=5;damp=3.2}
+ else if(el==='wind'){/* 旋風：繞著對手畫圈、越繞越近，一圈後切入 */
+  t.ph=(t.ph||0)+dt;if(t.ph>2.4)t.ph=0;const dir=i?-1:1,a=Math.atan2(t.y-o.y,t.x-o.x)+dir*1.1,r=t.ph<1.9?.55-.18*t.ph:.05;
+  tx=o.x+Math.cos(a)*r;ty=o.y+Math.sin(a)*r;const rr=Math.hypot(tx,ty);if(rr>.78){tx*=.78/rr;ty*=.78/rr}k=t.ph<1.9?9:13;damp=2.2}
  else{/* 閃擊：Z 字急轉，路線難預測 */
   t.ph=(t.ph||0)-dt;if(t.ph<=0||!t.wp){t.ph=.28+Math.random()*.3;if(Math.random()<.35)t.wp=[o.x,o.y];else{const a=Math.random()*Math.PI*2,r=.3+Math.random()*.45;t.wp=[Math.cos(a)*r,Math.sin(a)*r]}}
   tx=t.wp[0];ty=t.wp[1];k=16;damp=2.8}
@@ -865,6 +876,7 @@ function trailFx(i,t,sp){
  else if(el==='water')parts.push({x:bx+j(),y:by+j(),vx:-t.vy*.25+j()*3,vy:t.vx*.25+j()*3,age:0,life:.5,c:Math.random()<.5?'#bff4ff':E.c});
  else if(el==='wood')parts.push({x:bx+j(),y:by+j(),vx:j()*4,vy:j()*4+.3,age:0,life:.8,c:Math.random()<.5?'#b8ff7a':E.c,leaf:1});
  else if(el==='earth')parts.push({x:bx+j(),y:by+j(),vx:j()*3,vy:j()*3,age:0,life:.6,c:Math.random()<.5?'#c99a5b':'#ffcf6a',dust:1});
+ else if(el==='wind')parts.push({x:bx+j(),y:by+j(),vx:-t.vy*.3+j()*3,vy:t.vx*.3+j()*3,age:0,life:.6,c:Math.random()<.5?'#d8fff2':E.c,leaf:1});
  else parts.push({x:bx+j(),y:by+j(),vx:j()*12,vy:j()*12,age:0,life:.18,c:Math.random()<.5?'#fff36a':E.c});
 }
 function physics(dt){
@@ -925,6 +937,7 @@ function drawTop(i){
  if(t.dying){const w=t.wob;ctx.translate(Math.sin(tm/90)*R*.15*w,0);ctx.scale(1,1-.4*w);ctx.rotate(Math.sin(tm/150)*.2*w)}
  ctx.rotate(t.ang);if(img.complete&&img.naturalWidth){ctx.drawImage(img,-R,-R,2*R,2*R);if(t.spin>12){ctx.globalAlpha=.3;ctx.rotate(.4);ctx.drawImage(img,-R,-R,2*R,2*R);ctx.globalAlpha=1}}
  ctx.restore();
+ if(p.dodge>tm){ctx.strokeStyle='#9ff2d8';ctx.lineWidth=2.5;ctx.setLineDash([R*.25,R*.25]);ctx.lineDashOffset=tm/25;ctx.beginPath();ctx.arc(x,y,R*1.38,0,7);ctx.stroke();ctx.setLineDash([])}
  if(p.shield>tm){ctx.strokeStyle='#ffcf6a';ctx.lineWidth=3;ctx.setLineDash([R*.4,R*.18]);ctx.lineDashOffset=-tm/30;ctx.beginPath();ctx.arc(x,y,R*1.25,0,7);ctx.stroke();ctx.setLineDash([])}
  if(p.frozen>tm){ctx.strokeStyle='#5dff6a';ctx.lineWidth=4;ctx.setLineDash([R*.25,R*.12]);ctx.lineDashOffset=tm/40;ctx.beginPath();ctx.arc(x,y,R*1.15,0,7);ctx.stroke();ctx.setLineDash([])}
 }
@@ -1037,7 +1050,7 @@ function qpack(q){return q?{n:q.n,ult:q.ult?1:0,subj:q.subj,text:q.text,opts:q.o
 function netSnap(){
  const t=now();
  return{v:++NET.v,hi:NET.hi,go:NET.goInfo||null,ar:arenaKey,st:state,sc:score,by:NET.by?1:0,
-  p:P.map(p=>[+(p.hp||0).toFixed(1),p.gauge||0,Math.max(0,Math.round((p.frozen||0)-t)),Math.max(0,Math.round((p.shield||0)-t))]),
+  p:P.map(p=>[+(p.hp||0).toFixed(1),p.gauge||0,Math.max(0,Math.round((p.frozen||0)-t)),Math.max(0,Math.round((p.shield||0)-t)),Math.max(0,Math.round((p.dodge||0)-t))]),
   t:T.map(o=>[+o.x.toFixed(3),+o.y.toFixed(3),+o.vx.toFixed(2),+o.vy.toFixed(2)]),
   q:qpack(Q[1]),es:NET.es};
 }
@@ -1128,7 +1141,7 @@ function netIn(d){
  if(q&&(q.n!==NET.qn||(NET.pend&&now()>NET.pendT))){NET.qn=q.n;NET.pend=0;
   Q[1]={owner:1,ult:!!q.ult,subj:q.subj,text:q.text,opts:q.opts,ans:q.ans,lock:state==='fight'?[0,0]:[1e15,1e15],meta:q.meta,cpuAt:1e15,cpuStart:now(),n:q.n};renderCard(1)}
  if(state==='fight'&&d.st==='fight'){
-  d.p.forEach((a,i)=>{const p=P[i];p.hp=a[0];p.gauge=a[1];p.frozen=a[2]?now()+a[2]:0;p.shield=a[3]?now()+a[3]:0});
+  d.p.forEach((a,i)=>{const p=P[i];p.hp=a[0];p.gauge=a[1];p.frozen=a[2]?now()+a[2]:0;p.shield=a[3]?now()+a[3]:0;p.dodge=a[4]?now()+a[4]:0});
   score=d.sc.slice();
   d.t.forEach((a,i)=>{const o=T[i];if(!o)return;const dx=a[0]-o.x,dy=a[1]-o.y;if(Math.hypot(dx,dy)>.6){o.x=a[0];o.y=a[1]}else{o.x+=dx*.5;o.y+=dy*.5}o.vx=a[2];o.vy=a[3]})}
 }
