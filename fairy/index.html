@@ -6905,7 +6905,7 @@ function j9Cranes(W,H,now){
   if(!J9CRI){J9CRI=[1,2,3].map(n=>{const im=new Image();im.src='j9/img/crane'+n+'.webp';return im;});}
   if(J9CRI.every(im=>im.complete&&im.naturalWidth)){
     const t=now/1000;ctx.save();
-    J9CR.forEach((c,i)=>{const sp=c[3]*14,x=((c[0]*W+sp*t)%(W+160))-80,y=c[1]*H+Math.sin(t*.7+i)*10,sz=Math.max(48,W*c[2]*6),ph=Math.floor(t*5+i*1.7)%4,im=J9CRI[[0,1,2,1][ph]];
+    J9CR.forEach((c,i)=>{const sp=c[3]*14,x=((c[0]*W+sp*t)%(W+160))-80,y=c[1]*H+Math.sin(t*.3+i)*2,sz=Math.max(48,W*c[2]*6),cy=((t+i*1.1)%3.4),im=J9CRI[cy<2.5?2:[1,0,1,2][Math.min(3,Math.floor((cy-2.5)/.225))]];
       ctx.globalAlpha=.95;ctx.drawImage(im,x-sz/2,y-sz*im.naturalHeight/im.naturalWidth/2,sz,sz*im.naturalHeight/im.naturalWidth);});
     ctx.restore();return;}
   const t=now/1000;ctx.save();ctx.lineCap='round';
