@@ -412,6 +412,20 @@ const diffOK=i=>i===0||(i===1&&(save.open||cleared(20)||cleared(30)))||(i===2&&(
 const gTier=g=>GEAR[g][4]==='r'?' [稀有]':GEAR[g][4]==='e'?' ★★史詩':GEAR[g][2]?'':' ★傳說';
 const glvOf=g=>(save.glv&&save.glv[g])||0;
 const gLvTag=g=>glvOf(g)?` +${glvOf(g)}`:'';
+// 最終決戰（5-5 糊塗巨人）門檻：等級、裝備、答對率都要夠。lv 等級、g 裝備分數、heal 答錯時巨人回血比例
+const FINQ=[{lv:14,g:2,heal:.05},{lv:17,g:3,heal:.06},{lv:20,g:3.6,heal:.07}];
+const finReq=()=>FINQ[save.diff|0]||FINQ[0];
+const gScore=g=>!g?0:(GEAR[g][4]==='e'?4:GEAR[g][4]==='r'?2:GEAR[g][2]?1:3)+glvOf(g)*.2;
+const gNeedTxt=d=>['稀有以上','傳說以上','傳說 +3 以上或史詩'][d]||'稀有以上';
+function finPen(u){   // [打巨人的傷害倍率, 被巨人打的傷害倍率]
+  if(!LV||!LV.final||LV.brawl||LV.net||!u||u.kind)return[1,1];
+  const R=finReq(),lg=Math.max(0,R.lv-save.level),gg=Math.max(0,R.g-gScore(gearOf(u)));
+  return[Math.max(.2,1-0.3*lg)*Math.max(.3,1-0.65*gg),(1+0.1*lg)*(1+0.35*gg)];
+}
+function finLine(u){
+  const R=finReq(),d=save.diff|0,lg=save.level<R.lv,gg=gScore(gearOf(u))<R.g;
+  return `<div style="color:${lg||gg?'#c4122f':'#3f8f45'}"><b>最終決戰門檻（${DN[d]}）</b>：Lv.${R.lv} 以上、每人裝備${gNeedTxt(d)}、${LV.n} 次行動內打倒巨人；答錯一題，巨人回血又長回護盾。${lg?'<br>等級不夠：全隊打巨人都會變弱。':''}${gg?`<br>${st(u).short}的裝備不夠：打巨人變弱、被打更痛。`:''}</div>`;
+}
 const DROPS={n:['helmet','whet','boots','lens','clock'],r:['spear','shield','windboots','scope'],l:['crown','longboots'],e:['blade','armor','wing']};
 function rollDrop(rate){
   const guard=LV.maze==='guard',boss=!LV.maze&&[5,10,15,20,30].includes(lv)||guard;
@@ -651,14 +665,14 @@ const LEVELS=[
  {name:'搬走麵粉的守衛',goal:'pages',maxDown:2,pages:['0,3','7,4','2,1','5,0'],n:26,itemName:'麵粉袋',rec:11,deploy:true,smart:true,soft:2.6,tough:2.4,
   tip:'走到麵粉袋上結束行動就能撿起。把磨坊的東西全部搬回來！',
   h:[['earth',3,7],['fire',4,8],['wood',2,8],['water',5,9],['lightning',6,8]],e:[m('water',1,4),m('lightning',5,4),['earth',3,2,'golem'],m('fire',6,2),m('wood',1,1),m('earth',7,1)],obs:['2,3','5,3'],traps:['3,5','4,3','1,2'],z:Z2},
- {name:'糊塗巨人',goal:'kill',maxDown:2,kind:'giant',bossHp:1000,rec:12,deploy:true,smart:true,soft:2.7,tough:2.5,
-  tip:'巨人是土屬性，怕木（傑克）。他每 3 次行動會糊塗一次，護盾長回來。',
+ {name:'糊塗巨人',goal:'kill',maxDown:2,kind:'giant',bossHp:1500,get rec(){return finReq().lv;},final:1,n:75,deploy:true,smart:true,soft:3.6,tough:2.5,
+  tip:'最終決戰！巨人是土屬性，怕木（傑克）。每 3 次行動會糊塗一次，護盾長回來。答錯一題，巨人回血又長回護盾；等級或裝備不夠的勇者打不痛他。',
   h:[['earth',3,7],['fire',4,8],['wood',2,8],['water',5,9],['lightning',6,8]],e:[m('wood',1,3),m('lightning',6,3),m('fire',2,1),['earth',4,2,'giant']],obs:['2,4','5,4','0,6'],traps:['3,5','6,5'],z:Z2}
 ];
 const lvName=i=>i<6?`${i+1}`:i<11?`2-${i-5}`:i<16?`3-${i-10}`:i<21?`4-${i-15}`:i<25?`5-${i-20}`:`6-${i-24}`;
 let lv=0,LV=LEVELS[0],pages=new Set(),wave=0,acts=0;
 const goalText=()=>({brawl:`擊倒敵方英雄（剩 ${units.filter(u=>u.alive&&u.bh).length} 位）`,all:`擊倒所有敵人${LV.waves?`（第 ${wave+1}/${LV.waves.length+1} 波）`:''}`,
-  survive:`撐過 ${LV.n} 次行動（${Math.min(acts,LV.n)}/${LV.n}）`,kill:`打倒${FOE[LV.kind]?FOE[LV.kind].short:''}${LV.kind==='kettle'?j9Heat():''}`,
+  survive:`撐過 ${LV.n} 次行動（${Math.min(acts,LV.n)}/${LV.n}）`,kill:`打倒${FOE[LV.kind]?FOE[LV.kind].short:''}${j9Heat()}${LV.n?`　剩 ${Math.max(0,LV.n-acts)} 次行動`:''}`,
   escape:`小紅帽走到${LV.exitName||'出口'}${LV.n?`　剩 ${Math.max(0,LV.n-acts)} 次行動`:''}`,pages:`收回${LV.itemName||'書頁'} ${LV.pages?LV.pages.length-pages.size:0}/${LV.pages?LV.pages.length:0}　剩 ${Math.max(0,LV.n-acts)} 次行動`})[LV.goal];
 const visible=u=>u.side==='P'||!LV.fog||units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-u.x)+Math.abs(p.y-u.y)<=LV.fog);
 function mkUnit(type,side,x,y,kind,guest){
@@ -903,7 +917,7 @@ function formation(a,d){
   if(p.some(v=>md(v,d)===1))return[.8,'並肩'];
   return p.length&&!p.some(v=>md(v,d)<=2)?[1.25,'落單']:[1,''];
 }
-function dmgOf(a,d,base){let m=(BEATS[a.type]===d.type?1.25:1)*formation(a,d)[0];if(a.rage>0)m*=1.5;if(terrainAt(a.x,a.y)===OWN[a.type])m*=1.25;if(a.side==='P'&&fever>0)m*=1.4;
+function dmgOf(a,d,base){let m=(BEATS[a.type]===d.type?1.25:1)*formation(a,d)[0];if(LV&&LV.final){if(a.side==='P'&&isBoss(d))m*=finPen(a)[0];else if(d.side==='P'&&isBoss(a))m*=finPen(d)[1];}if(a.rage>0)m*=1.5;if(terrainAt(a.x,a.y)===OWN[a.type])m*=1.25;if(a.side==='P'&&fever>0)m*=1.4;
   const gap=lvl(a.x,a.y)-lvl(d.x,d.y);if(gap>=2)m*=1.15;else if(gap<=-2)m*=.9;
   if(farShot(a,d))m*=1.2;
   return Math.round(base*m);}
@@ -953,7 +967,7 @@ const ULTS={
   earth:{name:'磚屋崩落',kind:'廣域',desc:'範圍 3 格內敵人受到 ATK×1.0 傷害，並打斷行動條'},
   lightning:{name:'七里靴雷擊',kind:'控場',desc:'最近的敵人受到 ATK×2 傷害，並打斷行動條'}
 };
-function ultDmg(u,d,base){let m=1;if(LV.brawl&&BR_BIG[u.guest||u.type])m*=1.4;if(terrainAt(u.x,u.y)===OWN[u.type])m*=1.25;if(u.side==='P'&&fever>0)m*=1.4;return Math.round(base*m);}
+function ultDmg(u,d,base){let m=1;if(LV&&LV.final&&u.side==='P'&&isBoss(d))m*=finPen(u)[0];if(LV.brawl&&BR_BIG[u.guest||u.type])m*=1.4;if(terrainAt(u.x,u.y)===OWN[u.type])m*=1.25;if(u.side==='P'&&fever>0)m*=1.4;return Math.round(base*m);}
 function ultimate(u){
   brA=u;if(LV.net)netRec(u,'ult');
   if(u.side==='P'&&!save.tutDone&&lv===0){save.tutDone=1;store();}
@@ -1032,6 +1046,7 @@ function checkOver(){
   else if(g==='pages'&&acts>=LV.n)end(false,`時間到，${LV.itemName||'書頁'}沒收完…`);
   else if(g==='survive'&&(acts>=LV.n||!foes.length))end(true,LV.winText||'守住了！');
   else if(g==='kill'&&!foes.some(u=>u.kind===LV.kind))end(true,`${FOE[LV.kind].short}被打倒了！`);
+  else if(g==='kill'&&LV.n&&acts>=LV.n)end(false,`${LV.n} 次行動內沒打倒${FOE[LV.kind].short}…巨人把島踩得一團糊`);
   else if(g==='all'&&!foes.length)end(true,'敵人全部擊退！');
   return over;
 }
@@ -1099,6 +1114,9 @@ function answer(ok){
     tip('menu','先按「移動」靠近敵人，再按「攻擊」。紅色範圍打得到。');
   }else{
     if(!fever)streak=0;
+    if(LV.final&&!LV.net&&!LV.brawl){const b=units.find(x=>x.alive&&isBoss(x));
+      if(b){const mx=st(b).hp,h=Math.min(mx-b.hp,Math.round(mx*finReq().heal));b.hp+=h;b.layers=Math.min(3,(b.layers||0)+1);
+        popup(b.x,b.y,'答錯，巨人更糊塗'+(h?' +'+h:''),'#ffd27a',true);tip('finwrong','答錯一題，糊塗巨人就回血、護盾長回 1 層。最終決戰要盡量答對！');}}
     toMenu('這次只能移動或防禦');
   }
   const w=units.find(b=>b.alive&&b.charge);
@@ -1407,7 +1425,7 @@ function showDeploy(){
   const low=LV.rec&&save.level<LV.rec;
   box.innerHTML=`<b>佈陣：選勇者，再點藍色格子</b>　${LV.rec?`<span style="color:${low?'#c4122f':'#3f8f45'}">建議 Lv.${LV.rec}（你 Lv.${save.level}）</span>`:''}
   <div class="row" id="dTeam"></div>
-  <div>${e.hero}（${ELEM[u.type].name}）體力 ${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}${home?'　<b style="color:#d1742c">地利加成</b>':''}</div>
+  ${LV.final?finLine(u):''}<div>${e.hero}（${ELEM[u.type].name}）體力 ${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}${home?'　<b style="color:#d1742c">地利加成</b>':''}</div>
   <div class="row"><button id="dAuto">一鍵最佳裝備</button><button id="dGear">${g?GEAR[g][0]+' '+GEAR[g][1]+'：'+GEAR[g][3]:own.length?'🎒 點我換裝備':'🎒 還沒有裝備（找鐵匠買）'}</button></div>
   <div><small>並肩：夥伴相鄰受傷 -20%　落單：2 格內沒人受傷 +25%　夾擊：目標旁有夥伴傷害 +20%<br>道具 🥧${save.items.pie} 🧽${save.items.eraser} ⏳${save.items.glass}${save.items.pie?'':'（沒有蘋果派，先去雜貨店）'}</small></div>
   <div class="row"><button class="go" id="dGo">⚔️ 開戰</button><button id="dOut" class="off">回村莊</button></div>`;
