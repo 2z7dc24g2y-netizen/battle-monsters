@@ -6519,6 +6519,18 @@ function j9ApplyLayout(L){
       else if(m.t==='fruit'){const f=m.f==='berry'?'berry':'apple';E.fruit.push({x,y,t:f,kind:'fruit',i:700+k*10+fj++,name:f==='apple'?'蘋果樹':'莓果叢'});}
     });});
   J9SOL=sol;J9TR=tr;
+  // 版面擺完後，哪個島沒有武館師範，就在島上找一格空地補上（第 1 島原本擠不下）
+  J9ORG.forEach(([ox,oy],k)=>{if(!(L.islands[k]&&L.islands[k].items))return;
+    const inI=(x,y)=>x>=ox&&x<=ox+24&&y>=oy+47&&y<=oy+64;
+    if(WALKERS.some(w=>w.fx==='j9dojo'&&inI(w.x,w.y)))return;
+    const E=J9X[k],taken=new Set();
+    [...E.dec,...E.fish,...E.plots,...E.fruit,...E.market,...WALKERS,...HOUSES,...CHESTS].forEach(o=>taken.add(o.x+','+o.y));
+    BATTLE.forEach(([x,y])=>taken.add(x+','+y));MAZES.forEach(m=>taken.add(m.spot[0]+','+m.spot[1]));
+    const ok=(x,y)=>tile(x,y)==='.'&&!sol.has(x+','+y)&&!taken.has(x+','+y);
+    let s=[[21,55],[16,58],[22,57],[6,54],[10,58],[8,52]].map(([a,b])=>[a+ox,b+oy]).find(([x,y])=>ok(x,y));
+    for(let r=1;r<12&&!s;r++)for(let y=oy+49;y<=oy+62&&!s;y++)for(let x=ox+3;x<=ox+22;x++)if(Math.abs(x-ox-15)+Math.abs(y-oy-56)===r&&ok(x,y)){s=[x,y];break;}
+    if(s){WALKERS.push({x:s[0],y:s[1],name:'武館師範',art:'j_c05',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(k)});wander=null;}
+  });
 }
 if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);}).catch(()=>{});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
