@@ -1073,7 +1073,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261218b"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261219a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2888,7 +2888,7 @@ function wbBanner() {
   if (!show) { el.hidden = true; return; }
   if (el.hidden) buzz();
   el.hidden = false;
-  el.innerHTML = '<h3><span class="dot on"></span>老師開放白板作戰了！</h3><p class="small" style="margin:0;color:#d9d0ee">選一隊加入。老師開始後，平板會一直出題：答對就攻擊，連對 5 題放大招。</p>' +
+  el.innerHTML = '<h3><span class="dot on"></span>老師開放白板作戰了！</h3><p class="small" style="margin:0;color:#d9d0ee">選一隊加入。老師開始後，平板會跳出題目：回合制是每輪大家同時答一題，連續攻擊是答對就攻擊。</p>' +
     '<div class="row"><button class="btn" data-wbb="A">加入藍隊</button><button class="btn red2" data-wbb="B">加入紅隊</button><button class="btn ghost" data-wbb="x">等一下</button></div>';
   el.querySelectorAll('[data-wbb]').forEach(function (b) {
     b.onclick = function () { var v = b.dataset.wbb; if (v === 'x') { RCs.banX = true; el.hidden = true; return; } el.hidden = true; wbJoin(v); };
@@ -2906,7 +2906,7 @@ function rcLabel() {
         (!can ? '<p class="small muted" style="margin:0">蛋孵化之後才能上場。</p>'
           : sd ? '<p class="small" style="margin:0">你已加入<b>' + (sd === 'A' ? '藍隊' : '紅隊') + '</b>' + (inF ? '，已經站上戰場。' : '，等老師開始。') + '</p><div class="row"><button class="btn" id="wb-view">打開戰場畫面</button>' + (RCs.state && RCs.state.phase === 'battle' ? '' : '<button class="btn ghost" id="wb-sw">換到' + other + '</button>') + '<button class="btn ghost" id="wb-out">退出</button></div>'
           : inF ? '<p class="small" style="margin:0">老師把你排上戰場了。</p><div class="row"><button class="btn" id="wb-view">打開戰場畫面</button></div>'
-          : '<p class="small muted" style="margin:0">選一隊加入。老師開始後，手機會一直出題：答對就攻擊、連對 5 題放大招。</p><div class="row"><button class="btn" data-wbj="A">加入藍隊</button><button class="btn red2" data-wbj="B">加入紅隊</button></div>');
+          : '<p class="small muted" style="margin:0">選一隊加入。老師開始後，手機會跳出題目：回合制是每輪大家同時答一題，連續攻擊是答對就攻擊。</p><div class="row"><button class="btn" data-wbj="A">加入藍隊</button><button class="btn red2" data-wbj="B">加入紅隊</button></div>');
       box.querySelectorAll('[data-wbj]').forEach(function (b) { b.onclick = function () { wbJoin(b.dataset.wbj); }; });
       var v = $('#wb-view'); if (v) v.onclick = function () { RCs.min = false; bfRender(); };
       var w = $('#wb-sw'); if (w) w.onclick = function () { wbJoin(sd === 'A' ? 'B' : 'A'); };
@@ -3054,6 +3054,37 @@ function rtPhone(src) {
   } else rcShow(head + '<h2>攻擊中…</h2><p class="muted">馬上就有下一題</p>');
   if (navigator.vibrate && r.st === 'tg') try { navigator.vibrate(60); } catch (e) {}
 }
+/* ---------- 回合制（手機）：每輪開始大家同時答自己的題目，時間到依速度輪流出招 ---------- */
+var AQ = { key: '', t: 0 };
+function aqPhone(src) {
+  var st = src && src.st, r = st && st.phase === 'battle' && st.aq ? st.aq[mySeat()] : null;
+  if (!r) { if (AQ.key) { AQ.key = ''; clearInterval(AQ.t); var o = $('#rc-ov'); if (o && !RCs.cur) o.hidden = true; } return; }
+  var key = r.n + '|' + r.st + '|' + (r.done ? 1 : 0); if (key === AQ.key) return; AQ.key = key; clearInterval(AQ.t);
+  var ch = src.k === 'duel' ? DU.me.P : window.fbRoom.S, me = mySeat(), left = Math.max(0, Number(r.left) || 0);
+  var gain = '答對：' + (r.g > 1 ? '上場的 ' + r.g + ' 隻都' : '') + '集氣 +1';
+  var head = '<div class="rc-head"><b>大家同時答題</b><span class="pill num" id="aq-t">' + left + '</span></div>';
+  var tick = function () { AQ.t = setInterval(function () { left--; var e = $('#aq-t'); if (e) e.textContent = Math.max(0, left); if (r.st === 'q' && left > 0 && left <= 3) gsFx('tick', left); if (left <= 0) clearInterval(AQ.t); }, 1000); };
+  if (r.st === 'q' && r.q) {
+    var q = r.q;
+    rcShow(head + '<p class="small" style="margin:0">' + gain + '。時間到就依速度輪流出招。</p><div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
+      ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join(''));
+    $('#rc-ov').querySelectorAll('.opt').forEach(function (o) {
+      o.onclick = function () {
+        var k = o.dataset.k;
+        ch.resp('rt' + me + '_' + r.n + '_' + Date.now().toString(36), { n: r.n, k: k }).catch(function () { toast('連線不穩，請再按一次'); AQ.key = ''; });
+        $('#rc-ov').querySelectorAll('.opt').forEach(function (b) { b.disabled = true; if (b === o) b.style.outline = '3px solid #f2c14e'; });
+        var f = $('#aq-sent'); if (!f) { f = document.createElement('p'); f.id = 'aq-sent'; f.className = 'muted'; $('#rc-ov .rc-box').appendChild(f); } f.textContent = '已送出 ' + k + '，等結果…';
+      };
+    });
+    tick(); if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
+  } else {
+    var ok = r.st === 'ok';
+    if (!r.done) gsFx(ok ? 'correct' : 'wrong', 1);
+    rcShow(head + (ok ? '<h2 style="color:#8ef59a">答對了！集氣 +1</h2>' : '<h2 style="color:#ff8a7a">' + (r.st === 'to' ? '時間到' : '答錯了') + '</h2><p>答案是（' + esc(r.ans || '') + '），這輪沒有集氣，出招照常。</p>') +
+      (r.ex ? '<p class="small muted">' + esc(r.ex) + '</p>' : '') + '<p class="muted">' + (r.done ? '答題結束，依速度輪流出招！輪到你時手機會跳出按鈕。' : '等其他人作答，時間到就開始出招。') + '</p>');
+    if (!r.done) tick();
+  }
+}
 /* ---------- 戰場畫面（手機）：讓同學知道自己已經在戰場上 ---------- */
 function bfSrc() {
   if (DU.me && DU.me.role === 'guest') return { k: 'duel', st: DU.me.state, side: DU.me.side, all: DU.me.all || {}, title: DU.me.kind === 'pk' ? 'PK 對戰' : '私人組隊對戰' };
@@ -3115,7 +3146,7 @@ function bfBoss(src, st, me, units, mine) {
 function bfRender() {
   var o = $('#bf'), bar = $('#rc-bar'); if (!o || !bar) return;
   var src = S.auth ? bfSrc() : null, min = src && (src.k === 'duel' ? DU.min : RCs.min), busyBt = !!document.querySelector('.btframe');
-  rtPhone(src);
+  rtPhone(src); aqPhone(src);
   o.hidden = !src || min || busyBt;
   if (!src && (o.dataset.sk || o.dataset.m)) { delete o.dataset.sk; delete o.dataset.m; o.innerHTML = ''; BFS.el = null; BFS.u = {}; BFV.f = null; BFV.ready = false; BFV.sig = ''; }
   bar.hidden = !(src && min) || !!RCs.cur || busyBt;
@@ -3155,8 +3186,9 @@ function bfView(src) {
   } else if (phase === 'battle') {
     var a = units.filter(function (u) { return u.u === st.act; })[0];
     if (st.rt) { stTxt = '連續攻擊中：答對就出手，答錯鎖 2 秒'; stCls = 'go'; }
-    else if (a && a.seat === me) { stTxt = '輪到你了！看手機跳出來的題目和按鈕' + (st.qs ? '（每題 ' + st.qs + ' 秒）' : ''); stCls = 'go'; }
-    else stTxt = '第 ' + (st.round || 1) + ' 輪' + (a ? '・輪到' + (a.s === 'A' ? '藍隊' : '紅隊') + ' ' + a.seat + ' 號 ' + esc(a.m) : '') + (st.qs ? '・每題 ' + st.qs + ' 秒' : '');
+    else if (st.aq) { stTxt = '第 ' + (st.round || 1) + ' 輪・大家同時答題' + (st.qs ? '（' + st.qs + ' 秒）' : '') + '：看手機跳出來的題目，答對集氣'; stCls = st.aq[me] ? 'go' : ''; }
+    else if (a && a.seat === me) { stTxt = '輪到你出招了！看手機跳出來的按鈕'; stCls = 'go'; }
+    else stTxt = '第 ' + (st.round || 1) + ' 輪' + (a ? '・輪到' + (a.s === 'A' ? '藍隊' : '紅隊') + ' ' + a.seat + ' 號 ' + esc(a.m) : '') + (st.qs ? '・每輪答題 ' + st.qs + ' 秒' : '');
   } else {
     stTxt = src.k === 'wb' ? (mine.length ? '你已站上戰場，等老師按開始' : '你已加入' + sideTxt + '，等老師把你排上場')
       : (st ? '對方正在排陣，等他按開始' : '等房主按開始（目前 ' + Object.keys(src.all || {}).length + ' 人）');
@@ -3174,7 +3206,7 @@ function bfView(src) {
     t: 'cb-view', phase: phase, round: st ? st.round || 1 : 1, act: st ? st.act || '' : '', win: st ? st.win || '' : '', names: names, units: units, side: side || '', me: me,
     title: src.title + (phase === 'battle' ? '・第 ' + (st.round || 1) + ' 輪' : ''), hero: hero, heroSub: heroSub, heroImg: heroImg || '', stTxt: stTxt, stCls: stCls, lobby: lobby, acts: acts,
     ts: st && st.ts || 0, sid: st && st.sid || '', fx: st && st.fx || null, con: st ? st.con : undefined, wx: st && st.wx || '', rnd: st && st.rnd || '', ord: st && st.ord || '',
-    arm: phase === 'battle' && src.k === 'duel', foot: phase === 'end' ? '' : '開戰後手機會一直出題：答對就選目標攻擊，答錯鎖 2 秒，連對 5 題放大招。手機請保持開著，不要鎖螢幕。'
+    arm: phase === 'battle' && src.k === 'duel', foot: phase === 'end' ? '' : (st && st.tb ? '回合制：每輪開始大家同時答一題，答對集氣（3 格放大招），時間到依速度輪流出招，輪到你時手機會跳出按鈕。' : '開戰後手機會一直出題：答對就選目標攻擊，答錯鎖 2 秒，連對 5 題放大招。') + '手機請保持開著，不要鎖螢幕。'
   };
   BFV.last = m;
   if (BFV.ready) try { f.contentWindow.postMessage(m, '*'); } catch (e) {}
@@ -3631,15 +3663,15 @@ function revealAfter(x) {
   if (x.newEgg >= 0) chain = chain.then(function () { return revealEgg(x.me.mons[x.newEgg]); });
 }
 /* 私人對戰進場前：回合制（預設）或連續攻擊 */
-/* 開戰前設定的「每題答題時間」：開戰的人選，整場所有人都用同一個，並記住下次的選擇 */
+/* 開戰前設定的「每輪答題時間」：開戰的人選，整場所有人都用同一個，並記住下次的選擇 */
 function qsOf(m) { if (m && !m.qs) m.qs = Number(store('qs')) || 30; return m ? m.qs : 30; }
 function turnPickHtml(m) {
   var rt = m && m.rt === true;
   return '<div class="row" id="tp" style="gap:8px;align-items:center"><span class="small muted">戰鬥方式</span>' +
     '<button type="button" class="chip" data-tp="turn" aria-pressed="' + (!rt) + '">回合制</button>' +
     '<button type="button" class="chip" data-tp="rt" aria-pressed="' + rt + '">連續攻擊</button></div>' +
-    '<p class="small muted" id="tp-h" style="margin:0">' + (rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '依速度輪流出招，輪到的人答題，答對才能出招。') + '</p>' +
-    '<div class="row" id="qs-row" style="gap:8px;align-items:center"' + (rt ? ' hidden' : '') + '><span class="small muted">每題答題時間</span>' +
+    '<p class="small muted" id="tp-h" style="margin:0">' + (rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '每輪開始大家同時答題（答對集氣，3 格放大招），時間到再依速度輪流出招。') + '</p>' +
+    '<div class="row" id="qs-row" style="gap:8px;align-items:center"' + (rt ? ' hidden' : '') + '><span class="small muted">每輪答題時間</span>' +
     [20, 30, 45, 60, 90].map(function (v) { return '<button type="button" class="chip" data-qs="' + v + '" aria-pressed="' + (v === qsOf(m)) + '">' + v + ' 秒</button>'; }).join('') + '</div>';
 }
 function turnPickBind(m) {
@@ -3654,7 +3686,7 @@ function turnPickBind(m) {
     m.rt = b.dataset.tp === 'rt';
     var qr = $('#qs-row'); if (qr) qr.hidden = m.rt;
     box.querySelectorAll('[data-tp]').forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.tp === 'rt') === m.rt)); });
-    var h = $('#tp-h'); if (h) h.textContent = m.rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '依速度輪流出招，輪到的人答題，答對才能出招。';
+    var h = $('#tp-h'); if (h) h.textContent = m.rt ? '整場限時，答對就出手，答錯鎖 2 秒，連對 5 題放大招。' : '每輪開始大家同時答題（答對集氣，3 格放大招），時間到再依速度輪流出招。';
   };
 }
 /* 發 PK 邀請（我開房、對方加入就開打） */
