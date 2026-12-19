@@ -2677,7 +2677,7 @@ function renderLab(keepArena) {
     var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0;
     if (bo && Date.now() < bo) { var bt = new Date(bo + 288e5); toast('理化大魔王 ' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' 晚上 ' + (bt.getUTCHours() % 12 || 12) + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放挑戰，每天 5 場。'); return; }
     qmemBegin_('student');
-    bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '')); };
+    bossOpen('boss.html?from=lab' + (m && m.hatched && m.el ? '&el=' + m.el + '&st=' + (m.stage || 1) : '') + ((me.mons || []).some(function (x) { return x.wind && x.hatched; }) ? '&w=1' : '')); };
   $('#a-cc').onclick = function () { var a = S.auth || {}; bossOpen('color-clash/?' + new URLSearchParams({ from: 'lab', name: (S.me && S.me.name) || '', code: a.code || '', seat: a.seat || '', left: S.ccLeft == null ? '' : S.ccLeft, fun: PANEL.on('ccfun') ? 1 : 0 }).toString()); };
   if ($('#a-gs')) $('#a-gs').onclick = function () {
     var btn = this, ms = ((S.me && S.me.mons) || []).filter(function (x) { return x.hatched && x.element && !x.wind; }), ld = (S.me && S.me.lead) || 0;

@@ -165,9 +165,11 @@ var EL={
  water:{n:'水',c:'#47a3f0',st:['小水滴獸','水靈龍獸','潮汐龍王'],pn:'柔韌',pd:'答錯不會讓魔王蓄力加快'},
  wood:{n:'木',c:'#5fbf5a',st:['小芽精靈','花葉精靈','森林花神'],pn:'光合',pd:'每連續答對 3 題，回復 7 點血'},
  earth:{n:'土',c:'#c79a6a',st:['小岩狼','晶甲狼','晶甲狼王'],pn:'岩盾',pd:'每個階段，擋下魔王第一次攻擊'},
- elec:{n:'電',c:'#f2c522',st:['小雷獸','雷鬃獸','雷霆神獸'],pn:'雷速',pd:'連對 4 題就能放大招（一般是 5 題）'}
+ elec:{n:'電',c:'#f2c522',st:['小雷獸','雷鬃獸','雷霆神獸'],pn:'雷速',pd:'連對 4 題就能放大招（一般是 5 題）'},
+ /* 風系嵐羽：全破童話勇者才有，只有擁有的學生看得到這張卡；閃避 20%，整場大約和土系每階段擋一次差不多 */
+ wind:{n:'風',c:'#2fae98',st:['風羽芽','嵐翼精靈','暴風女王'],pn:'颯風',pd:'魔王每次攻擊有 20% 機會閃開'}
 };
-var EKEYS=['fire','water','wood','earth','elec'];
+var EKEYS=['fire','water','wood','earth','elec'];   /* 本週剋星只從這五系輪 */
 var DIFF={easy:{n:'輕鬆',s:'魔王較慢・題目簡單',hp:850,k:.65,lv:[[1],[1,2],[2]]},norm:{n:'標準',s:'建議先選這個',hp:1250,k:1,lv:[[1,2],[2],[2,3]]},hard:{n:'地獄',s:'又快又痛・最難題・經驗雙倍',hp:1500,k:1.2,lv:[[2],[2,3],[3]]}};
 var P={DMG:40,ULT:3,T:[8,6.5,5.2],HIT:[7,10,13],BULT:2.2,PEN:2,REL:1,P3:1.4,AFFIX:1.3,HP:200};
 var BOOK={1:['七上','生物'],2:['七下','生物'],3:['八上','理化'],4:['八下','理化'],5:['九上','理化・地科'],6:['九下','理化・地科']};
@@ -212,6 +214,7 @@ if(EMB){var _ta=0;['pointerdown','keydown'].forEach(function(ev){document.addEve
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="./"]');if(a){e.preventDefault();goHome()}},true)}
 var QS={};location.search.slice(1).split('&').forEach(function(x){var p=x.split('=');if(p[0])QS[p[0]]=decodeURIComponent(p[1]||'')});
 var MINE=EL[QS.el]&&+QS.st>=1&&+QS.st<=3?{el:QS.el,st:+QS.st}:null;if(MINE){SV.el=MINE.el;SV.stage=MINE.st}
+var HASW=QS.w==='1'||(MINE&&MINE.el==='wind')||SV.el==='wind',CKEYS=EKEYS.concat(HASW?['wind']:[]);
 function weekEl(){var d=Math.floor((Date.now()+8*3600e3)/864e5/7);return EKEYS[d%5]}
 function stageUnlocked(){return Math.max(MINE&&MINE.el===SV.el?MINE.st:1,SV.wins>=3?3:SV.wins>=1?2:1)}
 
@@ -421,7 +424,7 @@ function bossPt(){var c=ctr($('#bossbox'));return{x:c.x,y:c.y+FH*.02}}
 function mePt(){var c=ctr($('#mebox'));return{x:c.x+10,y:c.y+FH*.04}}
 function hitstop(ms){FZ=Math.max(FZ,performance.now()+ms)}
 function frozenNow(){return performance.now()<FZ}
-var EFX={fire:{cols:['#fff1a8','#ffb23d','#ff5a1f'],sh:'ember',g:-110},water:{cols:['#ffffff','#9fdcff','#3f94ea'],sh:'drop',g:300},wood:{cols:['#d6ff9e','#6fd45a','#2f9a3f'],sh:'leaf',g:80},earth:{cols:['#f0d9a8','#c79a6a','#7e5a36'],sh:'rock',g:620},elec:{cols:['#ffffff','#fff08a','#f2c522'],sh:'spark',g:0}};
+var EFX={fire:{cols:['#fff1a8','#ffb23d','#ff5a1f'],sh:'ember',g:-110},water:{cols:['#ffffff','#9fdcff','#3f94ea'],sh:'drop',g:300},wood:{cols:['#d6ff9e','#6fd45a','#2f9a3f'],sh:'leaf',g:80},earth:{cols:['#f0d9a8','#c79a6a','#7e5a36'],sh:'rock',g:620},elec:{cols:['#ffffff','#fff08a','#f2c522'],sh:'spark',g:0},wind:{cols:['#ffffff','#bff5e6','#5fd6c0'],sh:'leaf',g:-40}};
 function emit(x,y,n,o){n=Math.min(n,900-PT.length);for(var i=0;i<n;i++){var a=o.a0!=null?o.a0+(o.a1-o.a0)*Math.random():Math.random()*6.283,sp=o.s0+(o.s1-o.s0)*Math.random(),l=(o.l0||.4)+Math.random()*((o.l1||.8)-(o.l0||.4));
   PT.push({x:x+(o.jx||0)*(Math.random()-.5),y:y+(o.jy||0)*(Math.random()-.5),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:o.g||0,dr:o.dr==null?.92:o.dr,life:l,t:0,sz:(o.z0||3)+Math.random()*((o.z1||7)-(o.z0||3)),col:o.cols?o.cols[rnd(o.cols.length)]:(o.col||'#fff'),sh:o.sh||'dot',rot:Math.random()*6.28,vr:(Math.random()-.5)*12,txt:o.txt,add:o.add!==false&&o.sh!=='leaf'&&o.sh!=='rock'&&o.sh!=='paper'})}}
 function ring(x,y,col,r1,life,w){RG.push({x:x,y:y,r:6,r1:r1,t:0,life:life||.4,w:w||8,col:col})}
@@ -524,6 +527,7 @@ function hitBoss(d,ult,cr){
         if(G.el==='elec')for(var k=0;k<5;k++)bolt(bo.x+(k-2)*48,0,bo.x+(k-2)*14,bo.y,'#fff08a',.5,5);
         if(G.el==='earth')emit(bo.x,bo.y+60,26,{cols:f.cols,sh:'rock',a0:-2.6,a1:-.5,s0:240,s1:560,l0:.5,l1:1,z0:6,z1:14,g:900,add:false});
         if(G.el==='wood')emit(me.x,me.y,34,{cols:f.cols,sh:'leaf',a0:-.5,a1:.5,s0:300,s1:700,l0:.4,l1:.8,z0:5,z1:11,g:60});
+        if(G.el==='wind'){emit(bo.x,bo.y,40,{cols:f.cols,sh:'leaf',s0:300,s1:760,l0:.5,l1:1,z0:5,z1:11,g:-40});ring(bo.x,bo.y,'#8ff5dc',220,.6,8)}
       });
       /* 1.15–1.5s：連續 5 擊（每擊停格 + 斬擊線 + 小數字） */
       var per=Math.round(d*.12);
@@ -618,11 +622,12 @@ function bossAttack(){
     var m=G.me,res='';
     if(ult&&c.blk>=2)res='blk';
     else if(m.first&&G.el==='earth'){m.first=false;res='blk'}
+    else if(G.el==='wind'&&Math.random()<.2)res='dodge';
     else if(u.sh>0){u.sh--;res='blk'}
     c.blk=0;
     if(res){
       ring(me.x,me.y,'#9fd3ff',140,.5,10);ring(me.x,me.y,'#ffffff',90,.35,6);emit(me.x,me.y,26,{cols:['#ffffff','#9fd3ff'],sh:'spark',s0:160,s1:480,l0:.2,l1:.45,z0:8,z1:16});
-      floatAt(mb,'擋住！','blk');fx('blk');hitstop(70);camShake(.25);updMe();return;
+      floatAt(mb,res==='dodge'?'閃開！':'擋住！','blk');fx('blk');hitstop(70);camShake(.25);updMe();return;
     }
     m.hp=Math.max(0,m.hp-hitDmg);G.stats.taken+=hitDmg;
     emit(me.x,me.y,ult?60:26,{cols:['#ff5a4a','#ffb09e','#ffffff',V],s0:120,s1:ult?720:380,l0:.3,l1:.9,z0:3,z1:10,g:200});spark(me.x,me.y,ult?20:10);
@@ -784,7 +789,7 @@ function shareCard(win,rk,acc){
 function stopAll(){MU.stop(0);if(bossSpr)bossSpr.stop();if(meSpr)meSpr.stop();bossSpr=meSpr=null;$('#bossbox').innerHTML='';$('#mebox').innerHTML='';if(G)G.over=true}
 function title(){
   var ov=$('#ov');ov.hidden=false;var wk=weekEl(),maxS=stageUnlocked();if(!SV.stage||SV.stage>maxS)SV.stage=maxS;
-  function cards(){return EKEYS.map(function(k){return '<button class="mc" data-e="'+k+'" aria-pressed="'+(k===SV.el)+'"><img src="'+standSrc(k,SV.stage)+'" alt=""><span style="color:'+EL[k].c+'">'+(MINE&&MINE.el===k?'⭐':'')+EL[k].st[SV.stage-1]+'</span></button>'}).join('')}
+  function cards(){return CKEYS.map(function(k){return '<button class="mc" data-e="'+k+'" aria-pressed="'+(k===SV.el)+'"><img src="'+standSrc(k,SV.stage)+'" alt=""><span style="color:'+EL[k].c+'">'+(MINE&&MINE.el===k?'⭐':'')+EL[k].st[SV.stage-1]+'</span></button>'}).join('')}
   function draw(){
     maxS=stageUnlocked();if(!SV.stage||SV.stage>maxS)SV.stage=maxS;var e=EL[SV.el];
     ov.innerHTML='<h1>挑戰理化大魔王</h1><div class="hero"><img src="stand/boss.webp" alt="理化大魔王"></div>'+
