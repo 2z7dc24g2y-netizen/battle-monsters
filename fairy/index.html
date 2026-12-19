@@ -4880,7 +4880,7 @@ function harvestDone(o,sc){
   say([['系統',`採到 ${n} 顆${apple?'蘋果':'莓果'}！（共 ${f[o.t]} 顆）`],[apple?'小紅帽':'小紅帽',apple?'牛頓看到蘋果掉下來，想到了萬有引力。':'莓果的紅色是花青素，酸性會偏紅、鹼性會偏藍。']]);
   hud();
 }
-const objAt=(x,y)=>objects().find(o=>o.x===x&&o.y===y);
+const objAt=(x,y)=>objects().find(o=>o.x===x&&o.y===y&&o.kind!=='j9d');
 const solidAt=(x,y)=>x<-WOX||y<-WOY||x>=WW-WOX||y>=WH-WOY||'~THRWSAC'.includes(tile(x,y))||(x===31&&y===9&&isle3())||(x===49&&y===9&&isle4())||nmSolid(x,y)||j9Solid(x,y);
 // 河上的橋：守住磚窯（第 3 關）後才修好
 const walkable=(x,y)=>!solidAt(x,y)&&!(tile(x,y)==='='&&!unlocked(2))&&!(tile(x,y)==='B'&&!isle2())&&!(tile(x,y)==='b'&&!isle3())&&!(tile(x,y)==='c'&&!isle4())&&!(tile(x,y)==='d'&&!isle5())&&!j9BrBlock(tile(x,y))&&!(tile(x,y)==='B'&&j9Track());
@@ -4932,7 +4932,7 @@ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(iconize))).observe(doc
 iconize(document.body);
 function say(lines,choices,done){
   talking=true;path=[];let i=0;
-  if(lines.some(([w])=>w.startsWith('無知獸')||w==='傳言紙條'))cutscene=true;
+  if(lines.some(([w])=>typeof w==='string'&&(w.startsWith('無知獸')||w==='傳言紙條')))cutscene=true;
   const show=()=>{
     const [who,text]=lines[i],last=i===lines.length-1;
     $('eWho').textContent=who;const face=PICS[FACE[who]];$('eFace').style.display=face?'block':'none';if(face)$('eFace').src=face.src;$('eTalk').classList.toggle('dark',who.startsWith('無知獸'));$('eSaid').textContent=text;const box=$('eChoice');box.innerHTML='';
