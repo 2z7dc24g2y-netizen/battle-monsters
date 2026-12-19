@@ -2754,7 +2754,7 @@ let WMAP=[
 '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'];
 let WW=WMAP[0].length,WH=WMAP.length,WOX=5,WOY=5;
 var J9CLR=null,J9TR=null;
-const tile=(x,y)=>{const r=WMAP[y+WOY];const c=(r&&r[x+WOX])||'~';if(J9CLR&&'ARfg'.includes(c)&&J9CLR(x,y)){const q=J9CLR(x,y);return(J9TR&&J9TR.has(x+','+y))?'A':(q==='w'?'w':'.');}return c;};
+const tile=(x,y)=>{const r=WMAP[y+WOY];const c=(r&&r[x+WOX])||'~';if(J9CLR&&'ARfgTSs'.includes(c)&&J9CLR(x,y,c)){const q=J9CLR(x,y,c);return(J9TR&&J9TR.has(x+','+y))?'A':(q==='w'?'w':'.');}return c;};
 var ISL=null,ISLm=null,ISLn=[],ISLbb=[],curIsl=-1;
 function islInit(){if(ISLm===WMAP)return;ISLm=WMAP;ISL=new Int16Array(WW*WH).fill(-1);ISLn=[];ISLbb=[];let id=0;const land=c=>c&&!'~Bb=cdjklno'.includes(c);
   for(let y0=0;y0<WH;y0++)for(let x0=0;x0<WW;x0++){if(ISL[y0*WW+x0]>=0||!land(WMAP[y0][x0]))continue;const st=[[x0,y0]],bb=[x0,y0,x0,y0];let n=0;ISL[y0*WW+x0]=id;
@@ -6448,7 +6448,7 @@ const J9BSLOT=[[18,55],[4,59]];
 const J9BANCH=[[18,55],[8,49],[19,49]];
 const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
 (function j9Build(){
-  J9CLR=(x,y)=>{if(!j9Show())return false;for(const [ox,oy] of J9ORG){const a=x-ox,b=y-oy;if(a>=3&&a<=22&&b>=49&&b<=62)return(ox===30&&oy===21)?'w':true;}return false;};
+  J9CLR=(x,y,c)=>{if(!j9Show())return false;const tr='TSs'.includes(c);for(const [ox,oy] of J9ORG){const a=x-ox,b=y-oy;if((a>=3&&a<=22&&b>=49&&b<=62)||(tr&&a>=0&&a<=25&&b>=46&&b<=65))return(ox===30&&oy===21)?'w':true;}return false;};
   const sol=new Set(),occ=[];
   const ok=(x,y)=>'.wfg'.includes(tile(x,y));
   const nearOcc=(x,y)=>occ.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1);
