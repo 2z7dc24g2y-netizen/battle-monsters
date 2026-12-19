@@ -1395,12 +1395,12 @@ function showPage(){
   $('eStText').textContent=STORY[page].replace(/\n\n/g,'\n');$('bNext').textContent=!page?'開始冒險':page===STORY.length-1?'出戰！':'下一頁';
 }
 function store(){if(window.__freeze)return;try{const j=JSON.stringify(save);localStorage.setItem(SAVE,j);if(STU.on)localStorage.setItem('sciIsles.fairy',j);}catch(e){}try{cloudQueue();}catch(e){}}
-const unlocked=i=>save.open||i===0||(i===25&&j9Track())||(save.stars[i-1]>0&&mazeOK(i));
+const unlocked=i=>(i<25||i>=NCH||j9Show())&&(save.open||i===0||(i===25&&j9Track())||(save.stars[i-1]>0&&mazeOK(i)));
 function showMap(){
   mazeExit();leaveWorld();endDeploy();game++;started=false;quiz=null;quizUnit=null;sel=null;actState=null;
   for(const id of ['eStory','eEnd','eQuiz','eTip','eTalk','eHb'])$(id).style.display='none';
   const box=$('eLvList');box.innerHTML='';
-  LEVELS.slice(0,NCH).forEach((l,i)=>{
+  LEVELS.slice(0,j9Show()?NCH:25).forEach((l,i)=>{
     const b=document.createElement('button'),n=save.stars[i]||0;b.disabled=!unlocked(i);
     b.innerHTML=`<b>${unlocked(i)?lvName(i):'🔒'}</b><span>${l.name}</span><i>${'★'.repeat(n)}${'☆'.repeat(3-n)}</i>`;
     b.onclick=()=>startLevel(i);box.appendChild(b);
@@ -5364,7 +5364,7 @@ HB_ISLE=()=>{
 };
 
 let hbTab=0,hbWho=null;
-const hNext=()=>{const n=j9Next();return n<0?NCH-1:n;};
+const hNext=()=>{const n=j9Next();return n<0?(j9Show()?NCH-1:24):n;};
 // 目前這一章認識的夥伴；go＝下一場會出戰
 function party(){
   const idx=hNext(),from=j9From(idx),now=LEVELS[mz?mz.party:idx].h,id=([t,,,g])=>g||t,map=new Map();
@@ -5577,7 +5577,7 @@ const J9_PIG='九下的冒險在南邊！往小豬島的橋還不通，先過南
 let J9IDS=null;function j9Ids(){if(!ISLID)islBuild();if(!J9IDS)J9IDS=J9I.map(i=>ISLID.get(i.anchor)||-99);return J9IDS;}
 function j9IslId(){return j9Ids()[0];}
 function j9Closed(id){const k=j9Ids().indexOf(id);return k>=0&&!j9IslOpen(k);}
-function j9Next(){if(j9Track()){for(let i=25;i<25+6*J9READY;i++)if(!cleared(i))return i;return -1;}const n=BATTLE.findIndex((_,i)=>i<25&&!cleared(i));if(n>=0)return n;for(let i=25;i<25+6*J9READY;i++)if(!cleared(i))return i;return -1;}
+function j9Next(){const on=j9Show();if(on&&j9Track()){for(let i=25;i<25+6*J9READY;i++)if(!cleared(i))return i;return -1;}const n=BATTLE.findIndex((_,i)=>i<25&&!cleared(i));if(n>=0)return n;if(!on)return -1;for(let i=25;i<25+6*J9READY;i++)if(!cleared(i))return i;return -1;}
 function j9Lv(i){return i>=25&&i<NCH?i-25:i;}
 function j9From(idx){return idx>=25?25+6*j9IsOf(idx):idx<6?0:idx<11?6:idx<16?11:idx<21?16:21;}
 function j9GradeSwitch(g){
