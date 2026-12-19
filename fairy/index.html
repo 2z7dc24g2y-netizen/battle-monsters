@@ -5093,8 +5093,11 @@ function reward(win){
   const xp=(win?(lv===NCH?(cleared(5)?70:35):first?60+j9Lv(lv)*10:25):0)+stats.right*2;
   const gold=win?(lv===NCH?(cleared(5)?45:25):first?50+j9Lv(lv)*10:15):0;
   const mx=LEVELS[lv].maze,xp2=mx&&win?(mx==='guard'?120:40)+stats.right*2:xp,gold2=mx&&win?(mx==='guard'?100:30):gold;
-  save.gold+=gold2;const up=gain(xp2);if(up.length)try{SFX.levelup(.9);}catch(e){}
-  return `經驗 +${xp2}　💰+${gold2}${up.length?`　⬆ 升到 Lv.${save.level}！體力補滿、攻擊提升`:''}`;
+  let xpD=xp2,goldD=gold2,lootTxt='';
+  if(win&&LV.dojo){const t=LV.dojo;xpD=30+t*25+stats.right*2;goldD=25+t*25;const L=j9Loot(t-1);if(L.length)lootTxt='　🎁 '+L.join('、');}
+  else if(win&&lv>=25&&lv<NCH&&!mx){const L=j9Loot(0);if(L.length&&Math.random()<.6)lootTxt='　🎁 '+L.join('、');}
+  save.gold+=goldD;const up=gain(xpD);if(up.length)try{SFX.levelup(.9);}catch(e){}
+  return `經驗 +${xpD}　💰+${goldD}${lootTxt}${up.length?`　⬆ 升到 Lv.${save.level}！體力補滿、攻擊提升`:''}`;
 }
 // ---- 進出村莊 ----
 function showWorld(){if(typeof netQuit==='function'&&NET.on)netQuit();
@@ -6465,7 +6468,8 @@ const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
     J9SMALL.forEach(([a,b],j)=>{const art=J9SMALL_LIST[k][j];if(!art)return;const p=put(...T(a,b),1);if(!p)return;
       E.dec.push({x:p[0],y:p[1],kind:'j9d',art,w:J9DW[art]||1.5});sol.add(p[0]+','+p[1]);});
     // 新增路人
-    const wk=(a,b,w)=>{const p=put(...T(a,b),2);if(!p)return;WALKERS.push(Object.assign({x:p[0],y:p[1]},w,{when:()=>j9IslOpen(k)}));};
+    const wk=(a,b,w)=>{const p=put(...T(a,b),2);if(!p)return;WALKERS.push(Object.assign({x:p[0],y:p[1]},w,{when:()=>j9IslOpen(k)}));return 1;};
+    [[16,56],[14,54],[18,58],[10,56],[8,52],[22,57]].some(([a,b])=>wk(a,b,{name:'武館師範',art:'j_c05',hue:0,fx:'j9dojo',say:['……']}));
     wk(20,55,{name:'町家商人',art:'v_trader',hue:30,fx:'j9shop',say:['……']});
     if(k===1){wk(15,52,{name:'巫女小鈴',art:'j_c02',hue:0,say:['參拜前要先在手水舍洗手漱口。水從竹筒流下來，是重力在幫忙。','繪馬是把願望寫在木板上。你的願望，可以先寫成「九下要考滿分」。','紙垂折成閃電的形狀，是用來標示神聖的地方，不是真的會放電喔。']});}
     if(k===3){wk(15,52,{name:'巫女小鈴',art:'j_c02',hue:0,say:['櫻花樹下的神社，春天特別熱鬧。','花瓣掉下來的速度很慢，因為空氣阻力比重力大。']});
@@ -6485,12 +6489,31 @@ function j9Objs(o){
 function j9DecorDraw(o,cx,cy,h,v){
   prop(o.art,cx,cy+v*.8,h*(o.w||2.5));
 }
+function j9DojoFight(k,t){
+  const base=LEVELS[25+6*k+[0,2,4][t]];
+  LEVELS[NCH]={...base,name:'武館練功・'+['初級','中級','高級'][t],dojo:t+1,maze:undefined,goal:'all',tip:'練功場：可以重複挑戰，贏了有經驗、金幣和寶物。對手會中毒、擊昏，記得帶道具。',
+    tough:(base.tough||1)*(1+.12*t),soft:(base.soft||1)*(1+.1*t),smart:true};
+  startLevel(NCH);
+}
+function j9Loot(t){
+  const r=Math.random(),got=[];
+  if(r<.55+.1*t){const k=['pie','eraser','glass'][Math.floor(Math.random()*3)];save.items[k]=(save.items[k]||0)+1;got.push(ITEM[k][0]+ITEM[k][1]);}
+  if(Math.random()<.2+.1*t){save.items.pie=(save.items.pie||0)+1;got.push('🥧蘋果派');}
+  if(Math.random()<.05+.05*t){const gl=Object.keys(GEAR).filter(g=>!save.gear[g]);if(gl.length){const g=gl[Math.floor(Math.random()*gl.length)];save.gear[g]=1;got.push(GEAR[g][0]+GEAR[g][1]+'（稀有！）');}}
+  return got;
+}
+WFX.j9dojo=function(o){
+  const k=Math.max(0,Math.min(4,Math.floor((save.pos&&save.pos[1]>=47?(save.pos[1]-47)/21:0))));
+  const isl=Math.max(0,Math.min(4,[0,1,2,3,4].reduce((b,i)=>Math.abs(o.y-[52,52,73,73,94][i]-8)+Math.abs(o.x-[12,42,42,12,12][i]-8)<Math.abs(o.y-[52,52,73,73,94][b]-8)+Math.abs(o.x-[12,42,42,12,12][b]-8)?i:b,0)));
+  say([[o.name,'想變強就要練功！重複挑戰，贏了有經驗、金幣，還有機會掉寶物。對手會下毒、會擊昏，裝備和道具要帶好。']],
+    [['初級練功',()=>j9DojoFight(isl,0)],['中級練功',()=>j9DojoFight(isl,1)],['高級練功（掉寶多）',()=>j9DojoFight(isl,2)],['離開']]);
+};
 WFX.j9shop=function(o){
   say([[o.name,'歡迎光臨！釣到的魚、採到的果實、田裡收成的花，我都收。想買東西也可以。']],[['看市集',marketUse],['離開']]);
 };
 // 九下敵人：中毒與擊昏
 function j9Foe(a,d){
-  if(!(a&&d&&d.alive&&a.side==='E'&&d.side==='P'&&lv>=25&&lv<NCH)||LV.brawl||LV.net)return;
+  if(!(a&&d&&d.alive&&a.side==='E'&&d.side==='P'&&((lv>=25&&lv<NCH)||LV.dojo))||LV.brawl||LV.net)return;
   const boss=isBoss(a),t=a.type;
   const pP=boss?.4:(t==='wood'||t==='water')?.3:0,pS=boss?.26:(t==='earth'||t==='lightning')?.22:0;
   if(pP&&Math.random()<pP&&!(d.psn&&d.psn.t>0)){
