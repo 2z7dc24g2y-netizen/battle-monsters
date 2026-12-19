@@ -6900,7 +6900,14 @@ function j9Crane(){const n='丹頂鶴',q=save.quest;
     ['跟鶴一起跳舞',()=>say([['小紅帽','（張開雙手轉圈）'],[n,'（歪頭看著你）'],['小紅帽','你怎麼不跳？'],[n,'你那是求偶舞嗎？我已經有對象了。']])],
     ['鶴報恩呢？',()=>say([[n,'那是另一隻鶴的故事。牠為了報恩躲進房間織布，叫人千萬別偷看。'],['小紅帽','結果呢？'],[n,'結果人類就是會偷看。所以我決定不報恩，只收年糕。']])]]);}
 const J9CR=[[.12,.18,.018,.9],[.55,.10,.014,.7],[.82,.26,.016,1.1]];
+var J9CRI=null;
 function j9Cranes(W,H,now){
+  if(!J9CRI){J9CRI=[1,2,3].map(n=>{const im=new Image();im.src='j9/img/crane'+n+'.webp';return im;});}
+  if(J9CRI.every(im=>im.complete&&im.naturalWidth)){
+    const t=now/1000;ctx.save();
+    J9CR.forEach((c,i)=>{const sp=c[3]*14,x=((c[0]*W+sp*t)%(W+160))-80,y=c[1]*H+Math.sin(t*.7+i)*10,sz=Math.max(48,W*c[2]*6),ph=Math.floor(t*5+i*1.7)%4,im=J9CRI[[0,1,2,1][ph]];
+      ctx.globalAlpha=.95;ctx.drawImage(im,x-sz/2,y-sz*im.naturalHeight/im.naturalWidth/2,sz,sz*im.naturalHeight/im.naturalWidth);});
+    ctx.restore();return;}
   const t=now/1000;ctx.save();ctx.lineCap='round';
   J9CR.forEach((c,i)=>{const sp=c[3]*14,x=((c[0]*W+sp*t)%(W+120))-60,y=c[1]*H+Math.sin(t*.7+i)*10,sz=Math.max(18,W*c[2]*2.2),fl=Math.sin(t*2.2+i*2)*.5;
     ctx.globalAlpha=.9;ctx.fillStyle='#fff';ctx.strokeStyle='#23232b';ctx.lineWidth=1.2;
