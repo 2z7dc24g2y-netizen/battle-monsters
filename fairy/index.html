@@ -1037,6 +1037,12 @@ function checkOver(){
   if(!foes.length&&LV.waves&&wave<LV.waves.length){
     LV.waves[wave++].forEach(spawn);setMsg('敵人的援軍來了！');return false;
   }
+  if(LV.kind==='oniking'&&LV.goal==='kill'&&!units.some(u=>u.alive&&u.kind==='oniking')&&!units.some(u=>u.kind==='ignorance')){
+    const ob=units.find(u=>u.kind==='oniking');spawn(['earth',ob?ob.x:3,ob?ob.y:1,'ignorance']);
+    busy=performance.now()+2600;SFX.ult();popup(ob?ob.x:3,ob?ob.y:1,'面具碎了！','#ff6a6a',true);
+    setMsg('鬼王的面具裂開，無知獸現身！第二階段開始。');
+    try{say([['鬼王','不……不可能！'],['系統','啪！鬼王的面具裂開，掉了下來。'],['小紅帽','面具底下是……無知獸！'],['無知獸','只要有人不想弄懂，我就會一直戴著不同的面具出現……'],['桃太郎','那我們就一直弄懂下去！']]);}catch(e){}
+    return false;}
   const g=LV.goal,red=units.find(u=>u.side==='P'&&u.type==='fire'&&!u.guest);
   if(!alive('P').length||(LV.maxDown&&units.filter(u=>u.side==='P'&&!u.alive).length>=LV.maxDown))end(false,LV.maxDown&&alive('P').length?`倒下 ${LV.maxDown} 人，撤退了…`:'勇者全倒了…再挑戰一次');
   else if(g==='escape'&&!red.alive)end(false,'小紅帽倒下了…再試一次');
@@ -1045,7 +1051,7 @@ function checkOver(){
   else if(g==='pages'&&!pages.size)end(true,`${LV.itemName||'書頁'}全部收回！`);
   else if(g==='pages'&&acts>=LV.n)end(false,`時間到，${LV.itemName||'書頁'}沒收完…`);
   else if(g==='survive'&&(acts>=LV.n||!foes.length))end(true,LV.winText||'守住了！');
-  else if(g==='kill'&&!foes.some(u=>u.kind===LV.kind))end(true,`${FOE[LV.kind].short}被打倒了！`);
+  else if(g==='kill'&&!foes.some(u=>u.kind===LV.kind||(LV.kind==='oniking'&&u.kind==='ignorance')))end(true,LV.kind==='oniking'?'無知獸被打倒了！':`${FOE[LV.kind].short}被打倒了！`);
   else if(g==='kill'&&LV.n&&acts>=LV.n)end(false,`${LV.n} 次行動內沒打倒${FOE[LV.kind].short}…巨人把島踩得一團糊`);
   else if(g==='all'&&!foes.length)end(true,'敵人全部擊退！');
   return over;
@@ -1475,7 +1481,7 @@ function showInfo(u){
   const t=terrainAt(u.x,u.y);
   if(u===sel){eInfo.innerHTML=`<b>${e.hero}</b>（${el}）HP ${u.hp}/${e.hp}　移動 ${e.move}　射程 ${e.rng}　能量 ${'●'.repeat(u.energy)}${'○'.repeat(3-u.energy)}<br><small>${atkName(u)}：${atkDesc(u)}</small>`;return;}
   eInfo.innerHTML=`<b style="color:${e.color}">${e.hero}</b>（${el}）HP ${u.hp}/${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}`+
-    `<br><small>剋${beat}　怕${weak}　地形：${t?TNAME[t]:'平地'}（高${lvl(u.x,u.y)}）${t&&OWN[u.type]===t?'（加成）':''}　狀態：${statusList(u)}</small>`+
+    `<br><small>剋${beat}　怕${weak}　地形：${t?TNAME[t]+(LV&&LV.snow&&(t==='grass'||t==='soil'||t==='mud')?'（積雪）':''):(LV&&LV.snow?'雪地':'平地')}（高${lvl(u.x,u.y)}）${t&&OWN[u.type]===t?'（加成）':''}　狀態：${statusList(u)}</small>`+
     (u.side==='P'?`<br><small>移動「${MOVE[u.type].name}」${MOVE[u.type].desc}</small><br><small>攻擊「${atkName(u)}」${atkDesc(u)}</small><br><small>必殺「${ultName(u)}」${ultDesc(u)}</small>`
      :u.kind==='giant'?'<br><small>糊塗（護盾）：大幅減傷。每 3 次行動糊塗一次，護盾長回來並讓兩人聽錯。怕木屬性和必殺。</small>':u.kind==='witch'?'<br><small>謠言（護盾）：大幅減傷。每 3 次行動散播一次謠言，護盾長回來並騙住兩人。怕水屬性和必殺。</small>':u.kind==='braggart'?'<br><small>牛皮（護盾）：大幅減傷。每 3 次行動吹一次牛，護盾長回來並唬住兩人。怕土屬性和必殺。</small>':u.kind==='bear'?'<br><small>無知護盾：大幅減傷。打瞌睡：不叫醒就回血（用木屬性或必殺）。大哈欠：附近的人行動變慢。</small>':u.kind==='boss'?'<br><small>無知護盾：大幅減傷。答對後攻擊削 1 層，用剋制屬性或必殺削 2 層。每次行動後換屬性。<br>吹倒磚牆：先吸氣標出危險區，下次行動吹襲；用剋制屬性或必殺打牠可打斷。<br>散布謠言：題目上出現騙人的「聽說」。</small>':'');
 }
@@ -1590,7 +1596,8 @@ function drawCell(x,y,atk){
   tilePath(x,y);const tt=terrainAt(x,y);ctx.fillStyle=tt?TCOL[tt]:((x+y)%2?'#d9efb0':'#cfe9a2');ctx.fill();
   {const c=(a,b)=>[wx(a,b)-camX,wy(a,b)-camY-elev(x,y)];
    if(ground(tt||'grass',x,y,c(x,y),c(x+1,y),c(x,y+1))){
-     const wash=!tt?`rgba(255,255,255,${(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
+     const snowy=LV&&LV.snow&&(!tt||tt==='grass'||tt==='soil'||tt==='mud');
+     const wash=snowy?`rgba(244,249,255,${(x+y)%2?.86:.8})`:!tt?`rgba(255,255,255,${(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
      if(wash){tilePath(x,y);ctx.fillStyle=wash;ctx.fill();}}}
   if(chests.has(k)&&!brFogged(x,y)){const q=Math.sin(performance.now()/260)*HW*.04;ctx.save();ctx.fillStyle='rgba(255,210,74,.22)';tilePath(x,y);ctx.fill();ctx.restore();if(!prop('chest',cX(x,y),cY(x,y)+HH*.55+q,HW*1.25)){ctx.fillStyle='#b8862b';ctx.fillRect(cX(x,y)-HW*.3,cY(x,y)-HW*.2,HW*.6,HW*.4);}}
   if(herbs.has(k)&&!brFogged(x,y)){const hx=cX(x,y),hy=cY(x,y)+HH*.25,q=HW*.34,pu=.5+.5*Math.sin(performance.now()/300);ctx.save();ctx.fillStyle=`rgba(80,230,120,${.18+.12*pu})`;tilePath(x,y);ctx.fill();if(!prop('bush_berry',hx,cY(x,y)+HH*.58,HW*1.15)){ctx.fillStyle='#2f9e4f';[[-1,-.6],[1,-.6],[0,-1.1]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(hx+dx*q*.9,hy+dy*q,q*.5,q*.95,dx*.6,0,7);ctx.fill();});}ctx.restore();}
@@ -2440,7 +2447,7 @@ function loop(now){
     R('#fff',g.cx-w/2-2,y-14,w+4,24);R('#c4122f',g.cx-w/2,y-12,w,20);P('#c4122f',[[g.cx-7,y+10],[g.cx+7,y+10],[g.cx,y+19]]);
     ctx.fillStyle='#fff';ctx.fillText(label,g.cx,y-1.5);
   }
-  drawFx(now);drawPops(now);ctx.restore();drawOverlay(now,W,H);updateUI();
+  drawFx(now);drawPops(now);ctx.restore();if(LV&&LV.snow)j9SnowFx(W,H,now,LV.snow);drawOverlay(now,W,H);updateUI();
   requestAnimationFrame(loop);
 }
 
@@ -5153,6 +5160,7 @@ function wdraw(now){
   beachTint(W,H,now);nmTint(W,H,now);
   palaceFx(W,H,now);
   guideDraw(W,H,now);
+  {const sl=j9SnowLv();if(sl)j9SnowFx(W,H,now,sl);}
   if(mz)miniMap(W);
 }
 var wLast=0,wBusyAt=0,padDir=null;
@@ -5580,20 +5588,24 @@ Object.assign(GUEST,{
   turtle:{hero:'海龜',short:'海龜',atk:26,hp:130,spd:9,move:3,rng:5,def:.85,atkName:'龜殼水砲',ultName:'龍宮大浪'},
   jizo:{hero:'地藏',short:'地藏',atk:26,hp:160,spd:7,move:3,rng:1,def:.75,atkName:'石掌',ultName:'六地藏結界'},
   dog:{hero:'小白狗辛巴',short:'辛巴',atk:27,hp:110,spd:12,move:4,rng:1,atkName:'這裡汪汪',ultName:'開花灰滿天'},
-  momo:{hero:'桃太郎',short:'桃太郎',atk:30,hp:105,spd:11,move:4,rng:2,atkName:'黍糰子劍',ultName:'鬼退治'}});
+  momo:{hero:'桃太郎',short:'桃太郎',atk:30,hp:105,spd:11,move:4,rng:2,atkName:'黍糰子劍',ultName:'鬼退治'},
+  pheasant:{hero:'雉雞',short:'雉雞',atk:26,hp:120,spd:11,move:4,rng:4,def:.9,atkName:'俯衝啄擊',ultName:'潮汐羽雨'},
+  monkey:{hero:'猴子',short:'猴子',atk:26,hp:150,spd:9,move:4,rng:1,def:.8,atkName:'爬樹飛踢',ultName:'猴拳連打'}});
 Object.assign(FOE,{
   kettle:{hero:'燒過頭的茶釜',short:'茶釜',move:2,rng:2,atk:36,hp:500,spd:8,layers:3},
   octopus:{hero:'迷航大章魚',short:'章魚',move:2,rng:3,atk:34,hp:340,spd:7,layers:3},
   yukioni:{hero:'寒流雪鬼',short:'雪鬼',move:2,rng:3,atk:33,hp:420,spd:8,layers:3},
   neighbor:{hero:'貪心鄰居',short:'鄰居',move:2,rng:4,atk:32,hp:440,spd:8,layers:3},
-  oniking:{hero:'鬼王',short:'鬼王',move:2,rng:2,atk:36,hp:480,spd:7,layers:3}});
-const J9BOSS={kettle:1,octopus:1,yukioni:1,neighbor:1,oniking:1};
-Object.assign(HITFX,{tanuki:'fire',kettle:'fire',monk:'stars',turtle:'splash',jizo:'earth',dog:'wood',momo:'zap',octopus:'splash',yukioni:'zap',neighbor:'earth',oniking:'earth'});
-Object.assign(RANGED,{tanuki:RANGED.fire,turtle:RANGED.water,momo:RANGED.lightning,kettle:{wind:300,per:100,min:340},octopus:RANGED.witch,yukioni:RANGED.braggart,neighbor:RANGED.braggart});
+  oniking:{hero:'鬼王',short:'鬼王',move:2,rng:2,atk:36,hp:480,spd:7,layers:3},
+  ignorance:{hero:'無知獸',short:'無知獸',move:3,rng:3,atk:34,hp:420,spd:8,layers:3}});
+const J9BOSS={kettle:1,octopus:1,yukioni:1,neighbor:1,oniking:1,ignorance:1};
+Object.assign(HITFX,{tanuki:'fire',kettle:'fire',monk:'stars',turtle:'splash',pheasant:'splash',monkey:'earth',jizo:'earth',dog:'wood',momo:'zap',octopus:'splash',yukioni:'zap',neighbor:'earth',oniking:'earth',ignorance:'earth'});
+Object.assign(RANGED,{tanuki:RANGED.fire,turtle:RANGED.water,pheasant:RANGED.water,momo:RANGED.lightning,kettle:{wind:300,per:100,min:340},octopus:RANGED.witch,yukioni:RANGED.braggart,neighbor:RANGED.braggart,ignorance:RANGED.witch});
 Object.assign(GEAR,{chagama:['\uE00E','分福茶釜',0,'體力 +30%、攻擊 +40%、行動變快'],pearl:['\uE00F','龍宮明珠',0,'攻擊 +35%、體力 +35%、射程 +1'],
   kasa:['\uE010','地藏的斗笠',0,'體力 +60%、攻擊 +20%'],ash:['\uE011','開花灰',0,'攻擊 +45%、移動 +1、行動變快'],kanabo:['\uE012','鬼的金棒',0,'攻擊 +55%、體力 +25%']});
 Object.assign(FACE,{'文福狸貓':'tanuki','茂林寺和尚':'v_monk','燒過頭的茶釜':'kettle','收破爛商人':'v_trader','海龜':'turtle','浦島太郎':'urashima','乙姬':'otohime','迷航大章魚':'octopus',
   '地藏':'jizo','寒流雪鬼':'yukioni','小白狗辛巴':'dog','開花爺爺':'v_farmer','貪心鄰居':'neighbor','桃太郎':'momo','鬼王':'oniking','猴子':'monkey','雉雞':'pheasant'});
+if(!FACE['無知獸'])FACE['無知獸']='ignorance';
 function j9GearSt(g,b){
   if(g==='chagama'){b.hp=Math.round(b.hp*1.3);b.atk=Math.round(b.atk*1.4);b.spd+=3;}
   else if(g==='pearl'){b.atk=Math.round(b.atk*1.35);b.hp=Math.round(b.hp*1.35);b.rng++;}
@@ -5602,8 +5614,8 @@ function j9GearSt(g,b){
   else if(g==='kanabo'){b.atk=Math.round(b.atk*1.55);b.hp=Math.round(b.hp*1.25);}
 }
 // ---- 關卡 ----
-const J9H=(t,x,y,g)=>[t,x,y,g],TAN=J9H('fire',4,9,'tanuki'),MONK=J9H('earth',2,8,'monk');
-const J9PARTY=[RED,['fire',4,8,'tanuki'],['water',5,9,'turtle'],['earth',2,8,'jizo'],['wood',6,8,'dog'],['lightning',1,9,'momo']];
+const J9H=(t,x,y,g)=>[t,x,y,g],TAN=J9H('fire',4,9,'tanuki'),MOMO=J9H('lightning',4,9,'momo'),MONK=J9H('earth',2,8,'monk');
+const J9PARTY=[RED,['lightning',4,8,'momo'],['water',5,9,'pheasant'],['earth',2,8,'monkey'],['wood',6,8,'dog']];
 const ZI=[
  [['soil',2,6,4,8],['rock',5,4,6,5],['water',0,1,1,3],['grass',5,7,7,9],['mud',2,2,3,3],['soil',6,0,7,1]],
  [['water',0,0,2,3],['water',6,6,7,9],['grass',3,6,5,8],['mud',4,1,5,2],['soil',0,7,1,9],['rock',6,2,7,3]],
@@ -5611,33 +5623,33 @@ const ZI=[
  [['grass',0,0,3,3],['grass',4,6,7,9],['soil',5,1,7,3],['mud',0,6,2,8],['water',3,4,4,5],['rock',1,4,1,4]],
  [['rock',0,0,7,1],['mud',2,3,5,5],['soil',0,6,3,9],['grass',4,7,7,9],['water',6,3,7,4],['rock',0,3,1,4]]];
 const J9A=[
- {name:'茂林寺的怪茶壺',goal:'all',brave:2,soft:.55,tip:'文福狸貓（火）加入！火剋木，先打木屬性的小兵。',
-  h:[RED,TAN],e:[m('wood',3,4),m('earth',5,3)],obs:['2,5'],z:ZI[0]},
+ {name:'茂林寺的怪茶壺',goal:'all',brave:2,soft:.55,tip:'桃太郎（雷）加入！火剋木，小紅帽先打木屬性的小兵。土屬性小兵會剋雷，桃太郎別硬碰。',
+  h:[RED,MOMO],e:[m('wood',3,4),m('earth',5,3)],obs:['2,5'],z:ZI[0]},
  {name:'電線上的走鋼索',goal:'escape',exit:['3,0','4,0'],n:18,brave:2,soft:.65,tip:'22 次行動內讓小紅帽走到出口。不必打倒每個敵人！',
-  h:[RED,TAN],e:[m('wood',1,4),m('lightning',6,4),m('earth',3,2)],obs:['2,5','5,2'],traps:['3,5','4,3'],z:ZI[0]},
+  h:[RED,MOMO],e:[m('wood',1,4),m('lightning',6,4),m('earth',3,2)],obs:['2,5','5,2'],traps:['3,5','4,3'],z:ZI[0]},
  {name:'收破爛商人的燈泡',goal:'pages',pages:['0,3','7,4','2,1','5,0'],n:22,itemName:'燈泡',brave:1.8,soft:.75,tip:'走到燈泡上結束行動就能撿起。燈絲斷了的燈泡不會亮！',
-  h:[RED,TAN],e:[m('wood',1,4),m('earth',5,4),m('water',3,2)],obs:['2,3','5,3'],traps:['3,5','1,2'],z:ZI[0]},
+  h:[RED,MOMO],e:[m('wood',1,4),m('earth',5,4),m('water',3,2)],obs:['2,3','5,3'],traps:['3,5','1,2'],z:ZI[0]},
  {name:'守住總開關',goal:'survive',n:14,winText:'總開關守住了，屋子沒有過載！',brave:1.6,soft:.9,tip:'撐過 14 次行動。總開關接在幹路上，一關掉整間屋子都斷電。',
-  h:[RED,TAN],e:[m('lightning',1,3),m('earth',6,3),m('wood',3,2)],waves:[[m('water',0,0),m('wood',7,0)]],obs:['1,6','6,6'],z:ZI[0]},
+  h:[RED,MOMO],e:[m('lightning',1,3),m('earth',6,3),m('wood',3,2)],waves:[[m('water',0,0),m('wood',7,0)]],obs:['1,6','6,6'],z:ZI[0]},
  {name:'延長線大混戰',goal:'all',brave:1.35,soft:1.1,tip:'延長線接延長線，電流越來越大！打倒石像和小兵，把插頭拔掉。',
-  h:[RED,TAN],e:[m('wood',1,2),m('fire',4,2),m('earth',2,4),['earth',5,3,'golem']],waves:[[m('water',1,0),m('lightning',6,0)]],obs:['3,3','4,4'],traps:['2,5','5,5'],z:ZI[0]},
+  h:[RED,MOMO],e:[m('wood',1,2),m('fire',4,2),m('earth',2,4),['earth',5,3,'golem']],waves:[[m('water',1,0),m('lightning',6,0)]],obs:['3,3','4,4'],traps:['2,5','5,5'],z:ZI[0]},
  {name:'燒過頭的茶釜',goal:'kill',kind:'kettle',bossHp:400,deploy:true,brave:1.1,soft:1.3,tip:'茶釜每次行動溫度 +1，滿 4 格會過載爆炸。答對題目就能關掉電器降溫！',
-  h:[RED,TAN,MONK],e:[m('wood',1,3),m('earth',6,3),['fire',4,1,'kettle']],obs:['0,4','7,5','3,5'],traps:['2,5','5,5'],z:ZI[0]}];
+  h:[RED,MOMO,MONK],e:[m('wood',1,3),m('earth',6,3),['fire',4,1,'kettle']],obs:['0,4','7,5','3,5'],traps:['2,5','5,5'],z:ZI[0]}];
 J9A.forEach((d,k)=>{LEVELS[25+k]=d;});
 // 第 2～5 島：照原版第 2～5 章的敵人、陣形和難度（換成九下的隊伍、地形和魔王），中間多一關逃脫
 const J9SPEC=[null,
  {src:[6,12,8,7,9,10],kind:'octopus',btype:'fire',sea:1,
-  names:['海邊的欺負小孩','追著海龜跑','撿回龍宮的珍珠','守住龍宮大門','珊瑚礁大混戰','迷航大章魚'],item:'珍珠',
-  tips:['海龜（水）加入！水剋火，先打火屬性的小兵。小兵變聰明了，夥伴要站在一起。','22 次行動內讓小紅帽走到出口，海龜帶路。','走到珍珠上結束行動就能撿起。','守住龍宮大門！讓海龜站在前面擋。','珊瑚礁裡小兵一波接一波，全部打倒！','章魚是火屬性，怕水（海龜）。每 3 次行動放一次磁暴：指北針亂轉、大家被推開，護盾長回來。']},
+  names:['欺負海龜的青鬼','追著海龜跑','撿回龍宮的珍珠','守住龍宮大門','珊瑚礁大混戰','迷航大章魚'],item:'珍珠',
+  tips:['雉雞（水）加入！水剋火，先打火屬性的小兵。小兵變聰明了，夥伴要站在一起。','22 次行動內讓小紅帽走到出口，海龜帶路。','走到珍珠上結束行動就能撿起。','守住龍宮大門！讓桃太郎站在前面擋，雉雞在後面支援。','珊瑚礁裡小兵一波接一波，全部打倒！','章魚是火屬性，怕水（雉雞）。每 3 次行動放一次磁暴：指北針亂轉、大家被推開，護盾長回來。']},
  {src:[11,12,13,14,14,15],kind:'yukioni',btype:'lightning',
   names:['年末市集沒人買斗笠','風雪中趕路回家','撿回散落的斗笠','守住地藏堂','暴風雪大混戰','寒流雪鬼'],item:'斗笠',
-  tips:['地藏（土）加入！土剋雷，先打雷屬性的小兵。','暴風雪看不清楚，22 次行動內讓小紅帽走到出口。','走到斗笠上結束行動就能撿起。','守住地藏堂！地藏很耐打，讓他站前面。','雪地裡小兵一波接一波，全部打倒！','雪鬼帶著冬雷，是雷屬性，怕土（地藏）。每 4 次行動颳一次北風：落單的人會凍僵，夥伴靠在一起就不怕。']},
+  tips:['猴子（土）加入！土剋雷，先打雷屬性的小兵。','暴風雪看不清楚，22 次行動內讓小紅帽走到出口。','走到斗笠上結束行動就能撿起。','守住地藏堂！猴子很耐打，讓他站前面。','雪地裡小兵一波接一波，全部打倒！','雪鬼帶著冬雷，是雷屬性，怕土（猴子）。每 4 次行動颳一次北風：落單的人會凍僵，夥伴靠在一起就不怕。']},
  {src:[16,12,18,17,19,20],kind:'neighbor',btype:'earth',
   names:['這裡挖、這裡挖','跟著辛巴找寶','撿回開花灰','守住櫻花樹','枯樹林大混戰','貪心鄰居'],item:'灰袋',
   tips:['小白狗辛巴（木）加入！木剋土，先打土屬性的小兵。','22 次行動內讓小紅帽走到出口，辛巴鼻子最靈。','走到灰袋上結束行動就能撿起，撒灰枯樹就開花。','守住櫻花樹！別讓小兵把樹砍了。','枯樹林裡小兵一波接一波，全部打倒！','鄰居是土屬性，怕木（辛巴）。他每次行動黑煙 +1，煙越多越兇；答對題目就是種一棵樹，煙會變少。']},
  {src:[21,12,23,22,22,24],kind:'oniking',btype:'fire',
   names:['河裡漂來的大桃子','往鬼島出發','收回鬼搶走的寶物','守住鬼島碼頭','鬼城大混戰','鬼王'],item:'寶物',
-  tips:['桃太郎（雷）加入！雷剋水，先打水屬性的小兵。九下四章的題目都會出。','22 次行動內讓小紅帽走到出口，雉雞在天上看路。','走到寶物上結束行動就能撿起。','守住碼頭！別讓鬼把船搶走。','鬼城裡小兵一波接一波，全部打倒！','鬼王有四個型態，各對應九下一章。每打掉四分之一血就換型態和屬性，看清楚再出手！']}];
+  tips:['全員到齊！雷剋水，先打水屬性的小兵。九下四章的題目都會出。','22 次行動內讓小紅帽走到出口，雉雞在天上看路。','走到寶物上結束行動就能撿起。','守住碼頭！別讓鬼把船搶走。','鬼城裡小兵一波接一波，全部打倒！','鬼王有四個型態，各對應九下一章。每打掉四分之一血就換型態和屬性。打倒後面具會碎，無知獸現身，還有第二階段！']}];
 function j9Clone(o){return JSON.parse(JSON.stringify(o));}
 for(let k=1;k<5;k++){const sp=J9SPEC[k],party=J9PARTY.slice(0,2+k);
   sp.src.forEach((si,j)=>{const s=LEVELS[si],d={};
@@ -5652,37 +5664,38 @@ for(let k=1;k<5;k++){const sp=J9SPEC[k],party=J9PARTY.slice(0,2+k);
     if(d.tough)d.tough=Math.round(d.tough*.82*100)/100;if(j===4&&d.waves)d.waves=d.waves.slice(0,2);
     d.name=sp.names[j];d.tip=sp.tips[j];d.h=j9Clone(party);d.z=ZI[k];
     LEVELS[25+6*k+j]=d;});}
+[1,2,1,1,2,2].forEach((s,j)=>{LEVELS[37+j].snow=s;});
 const J9TALK=[
- [[['茂林寺和尚','我在舊貨攤買了一個茶壺，想燒水泡茶……結果一放上爐子，它竟然長出尾巴，大叫「好燙！」'],['文福狸貓','燙死我了！我是文福狸貓。和尚以前救過我，我變成茶壺想報恩，結果被拿去燒水！'],['小紅帽','你怎麼不早說……咦，茶室的插座怎麼插滿了電熱器？'],['文福狸貓','是無知小兵插的！他們說「電器一起開，水滾得比較快」。電流太大，電線都燙到冒煙了！'],['文福狸貓','我是火屬性，讓我跟你一起去！']],
-  [['文福狸貓','我以前在古道具屋表演走鋼索，大家都愛看。這次換成走電線！'],['小紅帽','電線很危險欸！'],['文福狸貓','鳥站在電線上不會觸電，是因為兩隻腳之間幾乎沒有電壓差。可是一腳踩電線、一腳碰電線桿就完蛋了。'],['小紅帽','小兵要把電線剪斷了，快走到出口！']],
-  [['收破爛商人','燈泡三文錢收一顆，轉手賣三百文！亮不亮都先收再說。'],['小紅帽','你收的燈泡丟得滿地都是，有的燈絲還斷了。'],['收破爛商人','燈絲斷了就是斷路嘛，電流過不去，當然不會亮。我是賣燈泡的，又不是修燈泡的。'],['文福狸貓','一顆一顆撿回來，別讓小兵拿去亂接。']],
-  [['電費阿伯','小兵說要把總開關鎖在「全部打開」，說這樣比較方便！'],['文福狸貓','總開關接在幹路上，一關掉，整間屋子的電都斷了，修電器才安全。'],['小紅帽','守住總開關！']],
-  [['延長線大嬸','延長線接延長線，再接一條延長線！插座越多越划算！'],['文福狸貓','插上去的電器越多，總電流就越大，電線會熱到起火！'],['延長線大嬸','咦？怎麼有燒焦味……'],['小紅帽','先把小兵打跑，再把延長線拔掉！']],
-  [['燒過頭的茶釜','咕嘟咕嘟……我是被插了一百條延長線的茶釜！越燒越熱，越熱越強！'],['文福狸貓','那是我的茶壺殼！無知獸把它接上一堆電器，燒過頭了！'],['茂林寺和尚','都怪我把它放上火……這次我來幫忙！'],['小紅帽','大家答對一題，就關掉一台電器。別讓溫度滿格！']]],
- [[['浦島太郎','住手！別欺負海龜！'],['無知小兵','海龜靠什麼認路？牠一定是亂游的！'],['海龜','我們海龜能感應地球的磁場，橫越大海也不會迷路。謝謝你們救我！'],['海龜','我是水屬性，讓我帶你們去龍宮！']],
-  [['海龜','龍宮的入口在海的那一頭，跟緊我。'],['小紅帽','可是小兵把指北針都弄壞了！'],['海龜','指北針的 N 極會指向地理北方，因為那裡附近是地磁的 S 極。沒壞的指北針還是可靠的。'],['小紅帽','22 次行動內衝到出口！']],
-  [['乙姬','龍宮的珍珠被小兵丟得到處都是……'],['海龜','鐵做的寶物可以用磁鐵吸，珍珠可不行，只能一顆一顆撿。'],['小紅帽','交給我們！']],
-  [['乙姬','龍宮的大門是用電磁鐵鎖住的，小兵想把電源切掉！'],['海龜','電磁鐵一斷電就沒有磁性，門就關不住了。'],['小紅帽','守住大門！']],
-  [['海龜','珊瑚礁裡小兵一直冒出來！'],['浦島太郎','鯛魚和比目魚跳舞跳到一半都嚇跑了。'],['小紅帽','全部打倒，讓舞會繼續！']],
-  [['迷航大章魚','嘿嘿，我放出磁暴，把大家的指北針都弄亂了！'],['海龜','磁暴會讓指南針亂轉，可是我們可以看太陽和星星。'],['小紅帽','你是火屬性的章魚？'],['迷航大章魚','我是吃了太多辣椒的章魚！'],['海龜','水剋火，交給我！']]],
- [[['老爺爺','年末市集一頂斗笠都沒賣掉，沒錢買年糕了……'],['無知小兵','看雲猜天氣都是迷信啦，今天絕對不會下雪！'],['地藏','（石像的聲音）……天上的雲越來越厚，冷氣團來了。'],['地藏','老爺爺把斗笠送給我們地藏戴，這份恩情要報。我是土屬性，跟你們一起走！']],
-  [['老爺爺','風雪越來越大，看不清楚路了。'],['地藏','寒流來的時候，北風很強，要趕快找地方避風。'],['小紅帽','18 次行動內帶老爺爺回到家！']],
-  [['老爺爺','風把剩下的斗笠都吹走了！'],['地藏','六尊地藏只有五頂斗笠，還少一頂……先把斗笠撿回來。'],['小紅帽','一頂一頂撿！']],
-  [['老婆婆','小兵說地藏堂擋到他們堆雪人，要把地藏推倒！'],['地藏','我們不怕冷，可是怕被推倒。'],['小紅帽','守住地藏堂！']],
-  [['天氣預報員','今天晴天！明天晴天！後天……咦，怎麼在下雪？'],['地藏','你只看昨天的天氣，沒看天氣圖上的冷鋒。'],['小紅帽','先把暴風雪裡的小兵打跑！']],
-  [['寒流雪鬼','呼——呼——我是寒流雪鬼！北風吹到哪，哪裡就結冰！'],['地藏','冷氣團南下，氣溫會一直降。大家靠在一起，就不怕北風。'],['小紅帽','雪鬼帶著冬雷，是雷屬性。地藏，交給你了！']]],
- [[['開花爺爺','我家小白狗一直叫「這裡挖、這裡挖」，挖出了一堆金幣！'],['小白狗辛巴','汪！我是辛巴，鼻子最靈。可是貪心鄰居學我們亂挖，挖出的都是垃圾和石油桶。'],['小紅帽','小兵還說「燒垃圾冒黑煙沒關係」，這不對吧？'],['小白狗辛巴','燒東西會放出二氧化碳和黑煙。我是木屬性，跟你們一起去！']],
-  [['小白狗辛巴','聞到了！枯樹林那頭有灰的味道。'],['開花爺爺','我們家的老樹被鄰居燒了，只剩一袋灰。'],['小紅帽','18 次行動內跟著辛巴走到出口！']],
-  [['開花爺爺','聽說撒灰枯樹就會開花……可是灰袋被小兵搶走了！'],['小白狗辛巴','灰可以當肥料，可是樹要長大，還是要靠陽光、水和二氧化碳行光合作用。'],['小紅帽','先把灰袋撿回來！']],
-  [['開花爺爺','京都的櫻花，一千兩百年來都有人記錄開花的日子，最近越開越早。'],['小白狗辛巴','那是氣溫變高的證據！小兵要把最後一棵櫻花樹砍掉當柴燒。'],['小紅帽','守住櫻花樹！']],
-  [['貪心鄰居的黑煙','咳咳咳……'],['小白狗辛巴','枯樹林裡全是小兵，還有人在燒輪胎！'],['小紅帽','全部打倒，把火熄掉！']],
+ [[["茂林寺和尚","我在舊貨攤買了一個茶壺，想燒水泡茶……結果一放上爐子，它竟然長出尾巴，大叫「好燙！」"],["文福狸貓","燙死我了！我是文福狸貓。和尚以前救過我，我變成茶壺想報恩，結果被拿去燒水！"],["小紅帽","你怎麼不早說……咦，茶室的插座怎麼插滿了電熱器？"],["紅鬼","嘿嘿，是我們插的！電器一起開，水滾得比較快！黑影大人說，電越多，力氣越大！"],["文福狸貓","電流太大，電線都燙到冒煙了！桃太郎、小紅帽，這座島我最熟，我來帶路！"],["桃太郎","拜託了，狸貓。打鬼之前，我們得先弄懂電是怎麼回事。"]],
+  [["文福狸貓","我以前在古道具屋表演走鋼索，大家都愛看。這次換成走電線！"],["小紅帽","電線很危險欸！"],["文福狸貓","鳥站在電線上不會觸電，是因為兩隻腳之間幾乎沒有電壓差。可是一腳踩電線、一腳碰電線桿就完蛋了。"],["桃太郎","原來電要看有沒有電壓差，不是看電線粗不粗。我記住了！"],["紅鬼","電線要被我們剪斷了！哈哈哈！"],["小紅帽","快走到出口，別碰到電線桿！"]],
+  [["收破爛商人","燈泡三文錢收一顆，轉手賣三百文！亮不亮都先收再說。"],["小紅帽","你收的燈泡丟得滿地都是，有的燈絲還斷了。"],["收破爛商人","燈絲斷了就是斷路嘛，電流過不去，當然不會亮。我是賣燈泡的，又不是修燈泡的。"],["紅鬼","這些破燈泡，我們要全部搶去亂接！"],["文福狸貓","一顆一顆撿回來，別讓鬼拿去亂接。"],["桃太郎","我撿右邊，小紅帽撿左邊！"]],
+  [["電費阿伯","紅鬼說要把總開關鎖在「全部打開」，說這樣比較方便！"],["文福狸貓","總開關接在幹路上，一關掉，整間屋子的電都斷了，修電器才安全。"],["桃太郎","總開關就像整個電路的大門。這扇門，我來守！"],["小紅帽","大家一起守住總開關！"]],
+  [["延長線大嬸","延長線接延長線，再接一條延長線！插座越多越划算！"],["文福狸貓","插上去的電器越多，總電流就越大，電線會熱到起火！"],["延長線大嬸","咦？怎麼有燒焦味……"],["紅鬼","電流越大越好玩！再多插幾台！"],["小紅帽","先把紅鬼打跑，再把延長線拔掉！"]],
+  [["紅鬼","這個茶釜是我們的了！黑影大人說，越燒越熱，就越強！"],["燒過頭的茶釜","咕嘟咕嘟……我被插了一百條延長線！越燒越熱，越熱越……好燙啊！"],["文福狸貓","那是我的茶壺殼！被你們燒成這樣！"],["茂林寺和尚","都怪我把它放上火……這次我來幫忙！"],["桃太郎","電越多不是越強，只是越危險！"],["小紅帽","大家答對一題，就關掉一台電器。別讓溫度滿格！"]]],
+ [[["浦島太郎","住手！別欺負海龜！"],["青鬼","海龜靠什麼認路？牠一定是亂游的！黑影大人說，看不見的東西都是騙人的！"],["海龜","我們海龜能感應地球的磁場，橫越大海也不會迷路。謝謝你們救我！"],["浦島太郎","我是浦島太郎，是個漁夫。海龜說要帶我去海底的龍宮，聽說那裡的時間過得特別慢。可是路被青鬼擋住了。"],["桃太郎","我們也要渡海去鬼島。一起走吧！來，分你一顆黍糰子。"],["雉雞","好吃！我是水屬性的雉雞，在天上幫你們看路，跟你們一起走！"]],
+  [["海龜","龍宮的入口在海的那一頭，跟緊我。"],["小紅帽","可是青鬼把指北針都弄壞了！"],["海龜","指北針的 N 極會指向地理北方，因為那裡附近是地磁的 S 極。沒壞的指北針還是可靠的。"],["雉雞","我在天上看到海面上有青鬼的船，從左邊繞過去！"],["小紅帽","22 次行動內衝到出口！"]],
+  [["乙姬","龍宮的珍珠被青鬼丟得到處都是……"],["海龜","鐵做的寶物可以用磁鐵吸，珍珠可不行，只能一顆一顆撿。"],["青鬼","磁鐵吸不到珍珠，哈哈，你們慢慢撿吧！"],["桃太郎","一顆都不能少！"],["小紅帽","交給我們！"]],
+  [["乙姬","龍宮的大門是用電磁鐵鎖住的，青鬼想把電源切掉！"],["海龜","電磁鐵一斷電就沒有磁性，門就關不住了。"],["浦島太郎","電磁鐵要通電才有磁力，電源就是這扇門的命。"],["小紅帽","守住大門！"]],
+  [["海龜","珊瑚礁裡青鬼一直冒出來！"],["浦島太郎","鯛魚和比目魚跳舞跳到一半都嚇跑了。"],["桃太郎","青鬼，把舞會還給大家！"],["小紅帽","全部打倒，讓舞會繼續！"]],
+  [["青鬼","這隻章魚吃了磁石！磁暴一放，所有指北針都會亂轉，看你們怎麼找路！"],["迷航大章魚","嘿嘿，我放出磁暴，把大家的指北針都弄亂了！"],["海龜","磁暴會讓指南針亂轉，可是我們可以看太陽和星星。"],["小紅帽","你是火屬性的章魚？"],["迷航大章魚","我是吃了太多辣椒的章魚！"],["雉雞","水剋火，交給我！"]]],
+ [[["老爺爺","小紅帽、桃太郎，雲越來越厚，一定要下大雪了！可是年末市集上，我的斗笠一頂都沒賣掉，沒錢買年糕了……"],["老爺爺","我是個賣斗笠的老爺爺。路邊有六尊地藏，頭上都積了雪，我想把賣不掉的斗笠送給他們戴。"],["青鬼","看雲猜天氣都是迷信啦！黑影大人說，今天絕對不會下雪！"],["桃太郎","天上的雲，真的越來越厚。"],["猴子","我在山裡看慣了天氣。烏雲壓低、風向轉北，冷氣團就要來了！我是土屬性的猴子，跟你們一起走！"]],
+  [["老爺爺","風雪越來越大，看不清楚路了。"],["猴子","寒流來的時候，北風很強，要趕快找地方避風。"],["小紅帽","22 次行動內帶老爺爺回到家！"]],
+  [["老爺爺","風把剩下的斗笠都吹走了！"],["地藏","（石像的聲音）六尊地藏只有五頂斗笠，還少一頂……先把斗笠撿回來。"],["青鬼","斗笠都是我們的了！哈哈！"],["小紅帽","一頂一頂撿！"]],
+  [["老婆婆","青鬼說地藏堂擋到他們堆雪人，要把地藏推倒！"],["地藏","（石像的聲音）我們不怕冷，可是怕被推倒。"],["猴子","我爬上屋頂幫忙守！"],["小紅帽","守住地藏堂！"]],
+  [["天氣預報員","今天晴天！明天晴天！後天……咦，怎麼在下雪？"],["猴子","你只看昨天的天氣，沒看天氣圖上的冷鋒。"],["桃太郎","天氣圖要一起看氣壓、鋒面和風向。"],["小紅帽","先把暴風雪裡的青鬼打跑！"]],
+  [["青鬼","寒流是我們請來的！黑影大人說，天氣都是騙人的，凍一凍最準！"],["寒流雪鬼","呼——呼——我是寒流雪鬼！北風吹到哪，哪裡就結冰！"],["猴子","冷氣團南下，氣溫會一直降。大家靠在一起，就不怕北風。"],["小紅帽","雪鬼帶著冬雷，是雷屬性。猴子，交給你了！"]]],
+ [[['開花爺爺','我是開花爺爺，一個很會種花的老爺爺。我的灰只要撒在枯樹上，枯樹就會開出滿樹的花！'],['開花爺爺','我家小白狗一直叫「這裡挖、這裡挖」，挖出了一堆金幣！'],['小白狗辛巴','汪！我是辛巴，鼻子最靈。隔壁的貪心鄰居看了眼紅，也學我們亂挖，挖出的都是垃圾和石油桶。'],['紅鬼','燒垃圾取暖最划算！黑影大人說，煙越多越暖和！'],['桃太郎','……這個紅鬼，好像不是從鬼島來的，是從垃圾場來的。'],['小紅帽','燒垃圾冒黑煙，這不對吧？'],['小白狗辛巴','燒東西會放出二氧化碳和黑煙。我是木屬性，我也一起去！']],
+  [['小白狗辛巴','聞到了！枯樹林那頭有灰的味道。'],['開花爺爺','我們家的老樹被鄰居燒了，只剩一袋灰。'],['桃太郎','我走前面，紅鬼交給我。'],['小紅帽','22 次行動內跟著辛巴走到出口！']],
+  [['開花爺爺','聽說撒灰枯樹就會開花……可是灰袋被紅鬼搶走了！'],['紅鬼','這袋灰拿來烤地瓜剛好！'],['小白狗辛巴','灰可以當肥料，可是樹要長大，還是要靠陽光、水和二氧化碳行光合作用。'],['小紅帽','先把灰袋撿回來！']],
+  [['開花爺爺','京都的櫻花，一千兩百年來都有人記錄開花的日子，最近越開越早。'],['小白狗辛巴','那是氣溫變高的證據！紅鬼要把最後一棵櫻花樹砍掉當柴燒。'],['小紅帽','守住櫻花樹！']],
+  [['貪心鄰居的黑煙','咳咳咳……'],['小白狗辛巴','枯樹林裡全是紅鬼，還有人在燒輪胎！'],['桃太郎','輪胎一燒就是黑煙加毒氣，比鬼還壞。'],['小紅帽','全部打倒，把火熄掉！']],
   [['貪心鄰居','我燒東西取暖、燒垃圾省事，關你們什麼事？煙越多我越強！'],['開花爺爺','溫室氣體太多，地球就像蓋了太厚的棉被，越來越熱。'],['小白狗辛巴','汪！木剋土，大家答對一題就種一棵樹，把煙吸回來！']]],
- [[['老婆婆','我在河邊洗衣服，一顆大桃子漂了下來，裡面跳出一個小男孩！'],['桃太郎','我是桃太郎！鬼把村子的寶物都搶走了，我要去鬼島。'],['桃太郎','聽說你們打敗過燒過頭的茶壺、迷路的章魚、雪鬼和貪心鄰居？太好了，我是雷屬性，一起去！'],['小紅帽','我們有黍糰子嗎？'],['小白狗辛巴','汪！小紅帽的蘋果派也可以吧？']],
-  [['桃太郎','往鬼島的路上，雉雞在天上幫我們看路。'],['雉雞','前面颳東北季風，從左前方繞過去！'],['小紅帽','22 次行動內衝到出口！']],
-  [['猴子','鬼搶走的寶物散落在海邊，我爬樹最快，可是搬不動。'],['桃太郎','大家一起撿！'],['猴子','你那隻狗一直搶我的位置！'],['小白狗辛巴','汪！是你先搶的！']],
+ [[['老婆婆','很久很久以前，我在河邊洗衣服，一顆大桃子漂了下來。我把它撈回家，一刀切下去——'],['桃太郎','——我就跳出來了！我是桃太郎。'],['小紅帽','等一下，人真的會從桃子裡生出來嗎？'],['桃太郎','……這個問題，我也想了十幾年。'],['老婆婆','別問我，我當時只是想吃桃子。'],['雉雞','桃子是果實，種子在果核裡，種下去只會長出桃樹，不會長出人。'],['桃太郎','我知道啦！可是故事就是這樣寫的嘛。'],['紅鬼','吵什麼吵！鬼島的寶物是我們的！'],['青鬼','黑影大人說，不懂的人最好騙！'],['桃太郎','我要去鬼島，把村子的寶物拿回來。大家陪我嗎？'],['小白狗辛巴','汪！有黍糰子就陪你！']],
+  [['桃太郎','往鬼島的路上，雉雞在天上幫我們看路。'],['雉雞','前面颳東北季風，從左前方繞過去！'],['紅鬼','前面是我們的地盤！'],['小紅帽','22 次行動內衝到出口！']],
+  [['猴子','鬼搶走的寶物散落在海邊，我爬樹最快，可是搬不動。'],['桃太郎','大家一起撿！'],['猴子','你那隻狗一直搶我的位置！'],['小白狗辛巴','汪！是你先搶的！'],['青鬼','寶物是我們的！']],
   [['桃太郎','鬼要搶我們的船逃走！'],['海龜','船沒了，我可以載大家……不過一次只能載一個。'],['小紅帽','守住碼頭！']],
-  [['雉雞','鬼城裡好熱……鬼把冷氣開到 16 度，門窗還全開！'],['開花爺爺','這樣多浪費電，又多排碳。'],['小紅帽','先把鬼城裡的小兵全部打倒！']],
-  [['鬼王','哈哈哈！我有四個型態：電流鬼、電磁鬼、天氣鬼、氣候鬼！九下學過的，我全都會！'],['桃太郎','我們也全都學過了！'],['文福狸貓','大家一起上！']]]];
+  [['雉雞','鬼城裡好熱……鬼把冷氣開到 16 度，門窗還全開！'],['鬼小兵','電費？鬼王付啦！'],['桃太郎','這樣多浪費電，又多排碳。'],['小紅帽','先把鬼城裡的小兵全部打倒！']],
+  [['鬼王','哈哈哈！我有四個型態：電流鬼、電磁鬼、天氣鬼、氣候鬼！九下學過的，我全都會！'],['桃太郎','我們也全都學過了！'],['紅鬼','鬼王大人，加油！'],['青鬼','鬼王大人，別輸！']]]];
 J9TALK.forEach((isl,k)=>isl.forEach((t,j)=>{TALK[25+6*k+j]=t;}));
 // ---- 地圖：關卡、迷宮、房子、居民、寶箱 ----
 const J9OBJ=[{"battle": [[13, 51], [19, 53], [6, 59], [13, 57], [19, 59], [13, 62]], "maze": [20, 62], "walk": [[10, 55], [16, 55], [21, 51], [22, 58]], "chest": [[2, 51], [23, 50], [3, 62], [23, 61]], "house": [[8, 50], [17, 50], [5, 56]], "anchor": [12, 52]}, {"battle": [[43, 51], [49, 53], [36, 59], [43, 57], [49, 59], [43, 62]], "maze": [50, 62], "walk": [[40, 55], [46, 55], [51, 51], [52, 58]], "chest": [[32, 51], [53, 50], [33, 62], [53, 61]], "house": [[38, 50], [47, 50], [35, 56]], "anchor": [42, 52]}, {"battle": [[43, 72], [49, 74], [36, 80], [43, 78], [49, 80], [43, 83]], "maze": [50, 83], "walk": [[40, 76], [46, 76], [51, 72], [52, 79]], "chest": [[32, 72], [53, 71], [33, 83], [53, 82]], "house": [[38, 71], [47, 71], [35, 77]], "anchor": [42, 73]}, {"battle": [[13, 72], [19, 74], [6, 80], [13, 78], [19, 80], [13, 83]], "maze": [20, 83], "walk": [[10, 76], [16, 76], [21, 72], [22, 79]], "chest": [[2, 72], [23, 71], [3, 83], [23, 82]], "house": [[8, 71], [17, 71], [5, 77]], "anchor": [12, 73]}, {"battle": [[13, 93], [19, 95], [6, 101], [13, 99], [19, 101], [13, 104]], "maze": [20, 104], "walk": [[10, 97], [16, 97], [21, 93], [22, 100]], "chest": [[2, 93], [23, 92], [3, 104], [23, 103]], "house": [[8, 92], [17, 92], [5, 98]], "anchor": [12, 94]}];
@@ -5708,21 +5721,21 @@ const J9MQ={
   ['破壞臭氧層的主要物質是？','氟氯碳化物',['二氧化碳','氧氣','水蒸氣'],'氟氯碳化物會破壞臭氧層。']]};
 J9MQ.m9=[...J9MQ.m5.slice(0,2),...J9MQ.m6.slice(0,2),...J9MQ.m7.slice(0,2),...J9MQ.m8.slice(0,2)];
 const J9MZD=[
- {id:'m5',name:'茶室電線迷宮',wall:'R',gn:'通電石像',gear:'chagama',who:'fire',loot:[{gold:150},{item:'pie'},{gold:220}],easy:1,
-  intro:[['文福狸貓','這裡是茂林寺茶室的地下倉庫，電線纏得像蜘蛛網。'],['小紅帽','有些門上裝著燈，燈不亮門就打不開？'],['文福狸貓','對！找到開關盤，弄懂電路是串聯還是並聯，燈亮的門才走得過。'],['文福狸貓','最深處放著我的寶貝「分福茶釜」。走過的路會記在地圖上，一步一步來。']],
-  end:[['文福狸貓','出來了！倉庫的電路都理清楚了。'],['小紅帽','走吧，去讓燒過頭的茶釜冷靜下來。']]},
- {id:'m6',name:'龍宮珊瑚迷宮',wall:'C',pal:1,gn:'珊瑚守衛',gear:'pearl',who:'turtle',loot:[{gold:200},{item:'glass'},{gold:320}],
-  intro:[['海龜','這裡就是龍宮！牆上都是珊瑚和珍珠。'],['小紅帽','好多鐵門……要用電磁鐵吸開？'],['海龜','對，找到開關盤，答對了電磁鐵才會通電。最深處有龍宮明珠。']],
-  end:[['乙姬','謝謝你們。要走了嗎？我送你們一個玉手箱——'],['小紅帽','（聽說打開會變老……）先放著好了。']]},
- {id:'m7',name:'暴風雪迷宮',wall:'T',gn:'雪地石像',gear:'kasa',who:'jizo',loot:[{gold:260},{item:'pie'},{gold:380}],
-  intro:[['地藏','暴風雪裡什麼都看不清楚，只看得到身邊幾步。'],['小紅帽','那要怎麼找路？'],['地藏','看天氣圖的等壓線，弄懂風往哪裡吹，就找得到避風的路。最深處有一頂特別的斗笠。']],
-  end:[['地藏','出來了。這頂斗笠，就送給第六尊地藏吧。'],['小紅帽','去找雪鬼！']]},
+ {id:'m5',name:'茶室電線迷宮',wall:'R',gn:'通電石像',gear:'chagama',who:'momo',loot:[{gold:150},{item:'pie'},{gold:220}],easy:1,
+  intro:[["文福狸貓","這裡是茂林寺茶室的地下倉庫，電線纏得像蜘蛛網。"],["小紅帽","有些門上裝著燈，燈不亮門就打不開？"],["文福狸貓","對！找到開關盤，弄懂電路是串聯還是並聯，燈亮的門才走得過。"],["桃太郎","要先看懂，門才打得開。這和打鬼一樣！"],["文福狸貓","最深處放著我的寶貝「分福茶釜」，是要送給你的，桃太郎。走過的路會記在地圖上，一步一步來。"]],
+  end:[["文福狸貓","出來了！倉庫的電路都理清楚了。"],["桃太郎","「分福茶釜」收下了，謝謝你，狸貓！"],["小紅帽","走吧，去讓燒過頭的茶釜冷靜下來。"]]},
+ {id:'m6',name:'龍宮珊瑚迷宮',wall:'C',pal:1,gn:'珊瑚守衛',gear:'pearl',who:'pheasant',loot:[{gold:200},{item:'glass'},{gold:320}],
+  intro:[["浦島太郎","這裡就是龍宮！牆上都是珊瑚和珍珠。"],["小紅帽","好多鐵門……要用電磁鐵吸開？"],["海龜","對，找到開關盤，答對了電磁鐵才會通電。最深處有龍宮明珠。"],["乙姬","那顆明珠是要送給雉雞的。有它在天上看路，就不會迷路。"]],
+  end:[["乙姬","歡迎來到龍宮！今天為你們辦一場宴會。"],["系統","鯛魚和比目魚在珊瑚間跳起舞來，桌上擺滿了海的味道。"],["桃太郎","好好吃！……不行，我們還要趕去鬼島。"],["浦島太郎","我也該回村子了。不知道我在龍宮待了幾天？"],["乙姬","龍宮的時間過得比較慢，這裡的一天，陸上可能已經過了很久。"],["小紅帽","那我們更要快點！"],["乙姬","這顆龍宮明珠送給雉雞，它會指向鬼島。浦島，這個玉手箱你帶著，千萬不要打開。"],["浦島太郎","我知道了，我不會打開。"],["雉雞","龍宮明珠收下了，謝謝乙姬！"],["系統","突然，龍宮外傳來轟隆聲，指北針全都轉了起來！"],["海龜","是章魚的磁暴！快去龍宮外面！"]]},
+ {id:'m7',name:'暴風雪迷宮',wall:'T',gn:'雪地石像',gear:'kasa',who:'monkey',loot:[{gold:260},{item:'pie'},{gold:380}],
+  intro:[["老爺爺","暴風雪裡什麼都看不清楚，只看得到身邊幾步。"],["小紅帽","那要怎麼找路？"],["地藏","（石像的聲音）看天氣圖的等壓線，弄懂風往哪裡吹，就找得到避風的路。"],["猴子","雪山的路我最熟！最深處有一頂特別的斗笠。"]],
+  end:[["地藏","（石像的聲音）出來了。這頂斗笠，請你們帶著，路上會很冷。"],["老爺爺","這頂斗笠，就請猴子戴著吧，爬雪山最需要保暖。"],["猴子","謝謝爺爺！暖呼呼的！"],["小紅帽","去找雪鬼！"]]},
  {id:'m8',name:'枯樹林迷宮',wall:'T',gn:'枯木石像',gear:'ash',who:'dog',loot:[{gold:280},{item:'eraser'},{gold:420}],
-  intro:[['小白狗辛巴','汪！枯樹林好暗，樹都死了。'],['開花爺爺','撒灰的地方，樹就會開花，開花的地方才看得清楚路。'],['小白狗辛巴','最深處有一袋神奇的開花灰，聞到了！']],
-  end:[['開花爺爺','整片枯樹林都開花了！'],['小紅帽','去找貪心鄰居！']]},
- {id:'m9',name:'鬼城迷宮',wall:'R',gn:'看門鬼',gear:'kanabo',who:'momo',loot:[{gold:320},{item:'pie'},{gold:500}],
+  intro:[['小白狗辛巴','汪！枯樹林好暗，樹都死了。'],['開花爺爺','撒灰的地方，樹就會開花，開花的地方才看得清楚路。'],['小白狗辛巴','最深處有一袋神奇的開花灰，聞到了！'],['桃太郎','辛巴，你的鼻子比我的黍糰子還值錢。']],
+  end:[['開花爺爺','整片枯樹林都開花了！這袋開花灰交給辛巴，牠最會找東西。'],['小白狗辛巴','汪！（把灰袋叼在嘴裡，打了個噴嚏，滿頭都是花瓣）'],['小紅帽','去找貪心鄰居！']]},
+ {id:'m9',name:'鬼城迷宮',wall:'R',gn:'看門鬼',gear:'kanabo',who:'fire',loot:[{gold:320},{item:'pie'},{gold:500}],
   intro:[['桃太郎','鬼城有四道城門，每一道都要用九下學過的本事打開。'],['猴子','我負責爬牆！'],['雉雞','我負責看路！'],['小白狗辛巴','我負責……汪！'],['桃太郎','最深處有鬼的金棒。走吧！']],
-  end:[['桃太郎','四道城門都開了。'],['小紅帽','鬼王就在前面！']]}];
+  end:[['桃太郎','四道城門都開了。這根金棒，小紅帽拿去吧。'],['小紅帽','鬼王就在前面！']]}];
 J9MZD.forEach((d,k)=>{const o=J9OBJ[k];MAZES.push(Object.assign({},d,{gate:J9I[k].boss,spot:o.maze,party:J9I[k].boss-1,map:J9MZ[k]}));});
 const J9HS=[
  [{name:'狸貓旅籠',art:'house_jinn',inn:1,who:'inn5',find:[]},{name:'茂林寺茶室',art:'house_tea',who:'monk',find:[{item:'pie',text:'茶櫃裡有一塊茶點，先帶著吧。'},{gold:40,text:'香油錢箱旁掉了幾枚硬幣。'}]},{name:'古道具屋',art:'house_jshop',who:'junk',find:[{item:'eraser',text:'一堆舊燈泡底下壓著一個橡皮擦。'},{gold:30,text:'破收音機裡居然有零錢。'}]}],
@@ -5762,26 +5775,26 @@ const J9_TALK={
   oniguard(){const n='看門的小鬼';if(cleared(54))return say([[n,'寶物都還給村子了……我現在在鬼島開冷氣維修店，冷氣請設 26 到 28 度。']]);
     return j9Quiz(n,Q9ALL,'j9o',250,[[n,'想拿寶物？先答對三題九下的題目！']],'嗚嗚，你們都會……寶物庫的鑰匙給你。','鬼王在城的最裡面。');}};
 const J9WK=[
- [{name:'電費阿伯',art:'j_ojisan',hue:40,say:['這個月電費比茶還貴！我只是電暖器、電鍋、吹風機一起開……','一度電是一千瓦用一小時。冷氣開一整天，帳單就嚇死人。']},
+ [{name:'電費阿伯',art:'j_ojisan',hue:40,say:['這個月電費比茶還貴！紅鬼說電器一起開比較強，害我電暖器、電鍋、吹風機全開……','一度電是一千瓦用一小時。冷氣開一整天，帳單就嚇死人。']},
   {name:'延長線大嬸',art:'j_obasan',hue:330,say:['延長線插滿才划算！……咦，插座怎麼燙燙的？','聽說插上去的電器越多，總電流越大。我還是分開插好了。']},
-  {name:'茶園少女',art:'j_girl',hue:90,say:['泡茶的水要燒開。電熱水壺比放在火上烤狸貓快多了。','我們島上的燈都換成 LED，省電又不燙手。']},
+  {name:'茶園少女',art:'j_girl',hue:90,act:j9Unplug,say:['泡茶的水要燒開。']},
   {name:'電線上的狸貓',art:'tanuki',when:()=>cleared(25),act:j9Rope,say:['看我走電線！']}],
  [{name:'救海龜的小孩',art:'j_boy',hue:190,act:j9TurtleFee,say:['看海龜要收觀賞費喔！']},
   {name:'乙姬',art:'otohime',when:()=>cleared(31),act:j9Box,say:['歡迎來龍宮。']},
   {name:'跳舞的鯛魚',art:'j_tai',hue:0,say:['鯛魚和比目魚跳舞……第二段我忘了！','龍宮的舞跳一次要三天，你要看完嗎？']},
-  {name:'撿貝殼的阿姨',art:'j_ama',hue:170,say:['鐵罐用磁鐵一吸就分出來了，鋁罐吸不起來。','海龜靠地球磁場認路，比我的手機導航還準。']}],
+  {name:'撿貝殼的阿姨',art:'j_ama',hue:170,act:j9Magnet,say:['撿貝殼～']}],
  [{name:'老婆婆',art:'j_baasan',hue:20,say:['又空手回來！斗笠一頂都沒賣掉？','寒流來了，多穿幾件，別硬撐。']},
   {name:'六尊地藏',art:'jizo',act:j9Jizo,say:['……']},
-  {name:'堆雪人的孩子',art:'j_boy',hue:210,say:['雪是天上的小冰晶長大，落下來沒融化才變成雪。','我的雪人戴了斗笠，比地藏還帥！']},
+  {name:'堆雪人的孩子',art:'j_boy',hue:210,act:j9Snow,say:['雪是天上的小冰晶長大，落下來沒融化才變成雪。','我的雪人戴了斗笠，比地藏還帥！']},
   {name:'賣年糕的商人',art:'j_shonin',hue:200,say:['年糕要趁熱吃！','冬天東北季風吹過來，迎風的北部比較容易下雨。']}],
  [{name:'小白狗辛巴',art:'dog',when:()=>cleared(43),act:j9Dig,say:['汪！這裡挖！']},
   {name:'櫻花紀錄看板',art:'j_sign',hue:330,act:j9Sakura,say:['櫻花開花日排行榜']},
-  {name:'燒落葉的大叔',art:'j_ojisan',hue:60,say:['落葉燒一燒最省事啦……咳咳咳。','聽說落葉拿去堆肥，還能讓土變肥沃？']},
+  {name:'賣烤地瓜的紅鬼',art:'j_koni',hue:0,act:j9Ash,say:['烤地瓜～']},
   {name:'種樹的少女',art:'j_girl',hue:120,say:['一棵樹一年能吸收不少二氧化碳，我每年都種一棵。','不要隨便砍樹喔！']}],
  [{name:'猴子',art:'monkey',act:j9Quarrel,say:['那隻狗又搶我的黍糰子！']},
   {name:'雉雞',art:'pheasant',say:['我在天上看，鬼城的冷氣排水管一直滴水。','雲很低，等一下可能下雨。']},
   {name:'鬼小兵',art:'j_koni',hue:0,say:['冷氣開 16 度才夠涼！門窗開著才通風！','電費？鬼王付啦。']},
-  {name:'河邊的大桃子',art:'j_peach',hue:340,when:()=>cleared(54),act:j9Peach,say:['……']}]];
+  {name:'河邊的大桃子',art:'j_peach',hue:340,act:j9Peach,say:['……']}]];
 J9WK.forEach((ws,k)=>ws.forEach((w,j)=>{const [x,y]=J9OBJ[k].walk[j],c=w.when;WALKERS.push(Object.assign({x,y},w,{when:()=>j9IslOpen(k)&&(!c||c())}));}));
 const J9CH=[[{gold:60,q:1},{item:'pie'},{item:'glass',q:1},{gold:80,sur:1}],[{gold:120,q:1},{item:'pie'},{item:'eraser',q:1},{gold:160,sur:1}],
   [{gold:150,q:1},{item:'pie',n:2},{item:'glass',q:1},{gold:200,sur:1}],[{gold:180,q:1},{item:'pie',n:2},{item:'eraser',q:1},{gold:240,sur:1}],[{gold:220,q:1},{item:'pie',n:2},{item:'glass',n:2,q:1},{gold:300,sur:1}]];
@@ -5814,11 +5827,186 @@ function j9Dig(){const k=dayKey(),q=save.quest;
   q.j9dig=k;const r=Math.random();
   if(r<.5){save.gold+=40;store();SFX.win();return say([['小白狗辛巴','汪！這裡挖、這裡挖！'],['系統','挖出了金幣！💰+40']]);}
   if(r<.8){store();return say([['小白狗辛巴','汪！這裡挖、這裡挖！'],['系統','挖出一個……石油桶？'],['開花爺爺','這是貪心鄰居亂埋的！石油漏出來會污染土地和地下水，要交給回收場。']]);}
+  if(r<.9){store();return say([['小白狗辛巴','汪！這裡挖、這裡挖！'],['系統','挖出一隻……襪子。'],['小白狗辛巴','汪……（一臉嫌棄地把襪子埋回去）'],['小紅帽','牠自己埋的吧！']]);}
   save.items.pie++;store();SFX.ok();return say([['小白狗辛巴','汪！'],['系統','挖出一個蘋果派……是誰埋的？🥧+1']]);}
 function j9Sakura(){say(j9Once('j9sakura',60,[['櫻花紀錄看板','京都櫻花滿開日紀錄（傳說版）\n西元 800 年代：約 4 月中旬\n西元 1800 年代：約 4 月中旬\n最近幾十年：越來越早，來到 3 月底'],
   ['開花爺爺','一千多年的紀錄，近代的開花日明顯提早。氣溫越高，櫻花越早開。'],['小白狗辛巴','汪！所以要少排碳！']]));}
 function j9Quarrel(){say([['猴子','黍糰子是我先拿到的！'],['小白狗辛巴','汪！明明是我先聞到的！'],['猴子','狗！'],['小白狗辛巴','猴子！'],['桃太郎','……這就是「犬猿之仲」。好了好了，一人一半。'],['雉雞','那我呢？']]);}
-function j9Peach(){say(j9Once('j9peach',200,[['系統','河面上又漂下來一顆大桃子，上面貼著一張紙條：'],['紙條','「下一篇，敬請期待。」'],['小紅帽','……下一篇是什麼？']]));}
+function j9Peach(){
+  if(!cleared(54)){const q=save.quest;
+    return say([['老婆婆','河裡又漂來好多桃子！要不要切切看？'],['雉雞','先說好，桃子裡面通常只有核。']],[['切桃子',()=>j9PeachGame((sc,baby)=>{
+      const L=[['老婆婆',baby?'怎麼又切出小孩？上次那個還在打鬼呢！':sc>=6?'今天運氣不錯，核都挖得很乾淨。':'都是核……回家種桃樹吧。'],['雉雞','桃子是果實，核裡的種子才會長成桃樹。人是受精卵長大的，不會從桃子出來。'],['桃太郎','……所以我到底是怎麼來的？']];
+      if(q.j9peachg===dayKey())L.push(['系統','今天的獎勵領過了，純粹玩開心！']);
+      else if(sc>0){q.j9peachg=dayKey();save.gold+=sc*4;store();hud();SFX.win();L.push(['系統',`獎勵：💰+${sc*4}`]);}
+      say(L);})],['不切了']]);}
+  say(j9Once('j9peach',200,[['系統','河面上又漂下來一顆大桃子，上面貼著一張紙條：'],['紙條','「下一篇，敬請期待。」'],['小紅帽','……下一篇是什麼？']]));}
+
+// ---- 笠地藏之島小遊戲：堆雪人、打雪球（找「堆雪人的孩子」）----
+function j9Snowball(done){
+  miniOpen('打雪球','12 秒內，點出現的青鬼丟雪球！別打到地藏。');
+  const A=$('mA');A.className='arena';A.style.background='linear-gradient(#cfe6ff,#f6fbff)';
+  let score=0,run=true,t0=performance.now(),last=t0,nextSp=0,list=[];
+  const show=()=>{$('mS').textContent=`${score} 分　${Math.max(0,Math.ceil((12000-(performance.now()-t0))/1000))} 秒`;};
+  function spawn(){
+    const friend=Math.random()<.22,d=document.createElement('div');
+    d.textContent=friend?'🗿':'👹';
+    d.style.cssText='position:absolute;width:52px;height:52px;margin-left:-26px;font-size:40px;line-height:52px;text-align:center;cursor:pointer;left:'+(10+Math.random()*80)+'%;top:'+(20+Math.random()*190)+'px;'+(friend?'':'filter:hue-rotate(200deg) saturate(1.5);');
+    const o={d,life:1100+Math.random()*500,dead:false};
+    d.onpointerdown=e=>{e.preventDefault();if(o.dead||!run)return;o.dead=true;score+=friend?-1:1;SFX[friend?'no':'step']();d.textContent='❄️';d.style.filter='none';setTimeout(()=>d.remove(),180);show();};
+    A.appendChild(d);list.push(o);
+  }
+  function tick(now){
+    if(!run)return;const dt=now-last;last=now;nextSp-=dt;
+    if(nextSp<=0){spawn();nextSp=380+Math.random()*320;}
+    for(const o of list)if(!o.dead){o.life-=dt;if(o.life<=0){o.dead=true;o.d.remove();}}
+    show();
+    if(now-t0>=12000){run=false;end();return;}
+    requestAnimationFrame(tick);
+  }
+  function end(){
+    list.forEach(o=>o.d.remove());$('mR').textContent=`時間到！得 ${score} 分。`;
+    const b=document.createElement('button');b.textContent='收下';b.onclick=()=>{miniStop=null;$('eMini').style.display='none';done(Math.max(0,score));};$('mB').appendChild(b);$('mX').style.display='none';
+  }
+  $('mX').style.display='';miniStop=()=>{run=false;};
+  show();requestAnimationFrame(t=>{t0=last=t;tick(t);});
+}
+function j9Snow(){
+  const n='堆雪人的孩子',q=save.quest;
+  const reward=(key,g,lines)=>{
+    if(q[key]===dayKey())return lines.concat([['系統','今天的獎勵領過了，純粹玩開心！']]);
+    if(g>0){q[key]=dayKey();save.gold+=g;store();hud();SFX.win();return lines.concat([['系統',`獎勵：💰+${g}`]]);}
+    return lines;};
+  const build=()=>gameTiming({title:'堆雪人',hint:'紅線跑進綠色區域時按下。滾兩個雪球，再插上斗笠，雪人就完成了！',
+    rounds:[{w:.3,speed:.9,btn:'滾',say:'先滾一個大雪球當身體。',good:'滾得圓圓的！',bad:'有點歪。'},
+      {w:.26,speed:1.1,btn:'滾',say:'再滾一個小一點的當頭。',good:'好圓！',bad:'有點歪。'},
+      {w:.22,speed:1.3,btn:'插',say:'最後插上斗笠！',good:'斗笠戴好了！',bad:'斗笠歪了。'}],
+    sum:h=>['雪人歪歪倒倒，不過還是個雪人。','雪人有模有樣！','雪人站得直挺挺！','超帥的雪人！比地藏還帥！'][h]},
+    h=>say(reward('j9snowman',h*15,[[n,['雪人歪歪倒倒……','還不錯！','很帥！','超帥！'][h]],[n,'氣溫低於 0 °C，雪人才不會融化。出太陽就要慢慢變小了。']])));
+  const fight=()=>j9Snowball(sc=>say(reward('j9snowball',sc*4,[[n,sc>=8?'你是雪球王！':sc>=4?'丟得不錯！':'再練練就會更準！']])));
+  say([[n,'雪是天上的小冰晶長大，落下來沒融化才變成雪。'],[n,'雪下這麼大，要不要一起玩？']],[['堆雪人',build],['打雪球',fight],['不玩了']]);
+}
+// ---- 開花爺爺之島小遊戲：撒灰讓枯樹開花（找「賣烤地瓜的紅鬼」）----
+function j9AshGame(done){
+  miniOpen('撒灰開花','12 秒內，點枯樹撒灰讓它開花！別撒到垃圾桶和貪心鄰居。');
+  const A=$('mA');A.className='arena';A.style.background='linear-gradient(#ffe9f1,#fff8fb)';
+  let score=0,run=true,t0=performance.now(),last=t0,nextSp=0,list=[];
+  const show=()=>{$('mS').textContent=`${score} 分　${Math.max(0,Math.ceil((12000-(performance.now()-t0))/1000))} 秒`;};
+  const BAD=[['🗑️','垃圾桶！',-1],['🛢️','石油桶！',-1],['🤡','貪心鄰居！',-2]];
+  function spawn(){
+    const r=Math.random(),bad=r<.35?BAD[Math.floor(Math.random()*3)]:null,d=document.createElement('div');
+    d.textContent=bad?bad[0]:'🌳';
+    d.style.cssText='position:absolute;width:52px;height:52px;margin-left:-26px;font-size:40px;line-height:52px;text-align:center;cursor:pointer;left:'+(10+Math.random()*80)+'%;top:'+(20+Math.random()*190)+'px;'+(bad?'':'filter:grayscale(1) sepia(.6) brightness(.8);');
+    const o={d,life:1100+Math.random()*500,dead:false};
+    d.onpointerdown=e=>{e.preventDefault();if(o.dead||!run)return;o.dead=true;
+      if(bad){score+=bad[2];SFX.no();d.textContent='💨';}else{score+=1;SFX.step();d.textContent='🌸';d.style.filter='none';}
+      setTimeout(()=>d.remove(),220);show();};
+    A.appendChild(d);list.push(o);
+  }
+  function tick(now){
+    if(!run)return;const dt=now-last;last=now;nextSp-=dt;
+    if(nextSp<=0){spawn();nextSp=380+Math.random()*320;}
+    for(const o of list)if(!o.dead){o.life-=dt;if(o.life<=0){o.dead=true;o.d.remove();}}
+    show();
+    if(now-t0>=12000){run=false;end();return;}
+    requestAnimationFrame(tick);
+  }
+  function end(){
+    list.forEach(o=>o.d.remove());$('mR').textContent=`時間到！開了 ${Math.max(0,score)} 棵花。`;
+    const b=document.createElement('button');b.textContent='收下';b.onclick=()=>{miniStop=null;$('eMini').style.display='none';done(Math.max(0,score));};$('mB').appendChild(b);$('mX').style.display='none';
+  }
+  $('mX').style.display='';miniStop=()=>{run=false;};
+  show();requestAnimationFrame(t=>{t0=last=t;tick(t);});
+}
+function j9Ash(){
+  const n='賣烤地瓜的紅鬼',q=save.quest;
+  const play=()=>j9AshGame(sc=>{
+    const lines=[[n,sc>=9?'你的灰撒得比我的火候還準！':sc>=4?'嗯，樹是開花了，地瓜也烤焦了……':'你撒到我的地瓜攤了啦！']];
+    if(q.j9ash===dayKey())lines.push(['系統','今天的獎勵領過了，純粹玩開心！']);
+    else if(sc>0){q.j9ash=dayKey();save.gold+=sc*5;store();hud();SFX.win();lines.push(['系統',`獎勵：💰+${sc*5}`]);}
+    say(lines);});
+  say([[n,'烤地瓜～烤地瓜～用輪胎燒的最香！'],['小紅帽','輪胎不能燒啦！會有毒氣！'],[n,'……那改用電烤箱，行了吧？吶，賠你一個地瓜。'],['系統','紅鬼遞來一個地瓜，上面還有橡膠味。'],[n,'要不要比賽？你負責撒灰讓枯樹開花，我就把輪胎收起來！']],[['比賽！',play],['我還是不吃地瓜了']]);
+}
+// ---- 鬼島小遊戲：切桃子（河邊的大桃子）----
+function j9PeachGame(done){
+  miniOpen('切桃子','12 秒內，點漂過來的桃子切開看看！裡面會是什麼？');
+  const A=$('mA');A.className='arena';A.style.background='linear-gradient(#cfeaff,#8fc8f0)';
+  let score=0,baby=0,run=true,t0=performance.now(),last=t0,nextSp=0,list=[];
+  const show=()=>{$('mS').textContent=`${score} 分　${Math.max(0,Math.ceil((12000-(performance.now()-t0))/1000))} 秒`;};
+  function spawn(){
+    const d=document.createElement('div');d.textContent='🍑';
+    d.style.cssText='position:absolute;width:56px;height:56px;font-size:44px;line-height:56px;text-align:center;cursor:pointer;left:-60px;top:'+(20+Math.random()*180)+'px;';
+    const o={d,x:-60,v:.05+Math.random()*.05,dead:false};
+    d.onpointerdown=e=>{e.preventDefault();if(o.dead||!run)return;o.dead=true;
+      const r=Math.random();let ic,pt;
+      if(r<.12){ic='👶';pt=5;baby++;}else if(r<.2){ic='🐟';pt=2;}else if(r<.35){ic='🐛';pt=0;}else{ic='🌰';pt=1;}
+      score+=pt;d.textContent=ic;SFX[pt?'step':'no']();setTimeout(()=>d.remove(),350);show();};
+    A.appendChild(d);list.push(o);
+  }
+  function tick(now){
+    if(!run)return;const dt=now-last;last=now;nextSp-=dt;
+    if(nextSp<=0){spawn();nextSp=450+Math.random()*350;}
+    const w=A.clientWidth||320;
+    for(const o of list)if(!o.dead){o.x+=o.v*dt;o.d.style.left=o.x+'px';if(o.x>w){o.dead=true;o.d.remove();}}
+    show();
+    if(now-t0>=12000){run=false;end();return;}
+    requestAnimationFrame(tick);
+  }
+  function end(){
+    list.forEach(o=>o.d.remove());$('mR').textContent=`時間到！得 ${score} 分${baby?`，切出 ${baby} 個小孩`:''}。`;
+    const b=document.createElement('button');b.textContent='收下';b.onclick=()=>{miniStop=null;$('eMini').style.display='none';done(score,baby);};$('mB').appendChild(b);$('mX').style.display='none';
+  }
+  $('mX').style.display='';miniStop=()=>{run=false;};
+  show();requestAnimationFrame(t=>{t0=last=t;tick(t);});
+}
+// ---- 第 1、2 島小遊戲：通用點擊遊戲（拔插頭、磁鐵撿垃圾）----
+function j9TapGame(c,done){
+  miniOpen(c.title,c.hint);
+  const A=$('mA');A.className='arena';A.style.background=c.bg;
+  let score=0,run=true,t0=performance.now(),last=t0,nextSp=0,list=[];
+  const show=()=>{$('mS').textContent=`${score} 分　${Math.max(0,Math.ceil((12000-(performance.now()-t0))/1000))} 秒`;};
+  function spawn(){
+    const bad=Math.random()<c.badRate?c.bad[Math.floor(Math.random()*c.bad.length)]:null,d=document.createElement('div');
+    d.textContent=bad?bad[0]:c.good[Math.floor(Math.random()*c.good.length)];
+    d.style.cssText='position:absolute;width:52px;height:52px;margin-left:-26px;font-size:40px;line-height:52px;text-align:center;cursor:pointer;left:'+(10+Math.random()*80)+'%;top:'+(20+Math.random()*190)+'px;';
+    const o={d,life:1100+Math.random()*500,dead:false};
+    d.onpointerdown=e=>{e.preventDefault();if(o.dead||!run)return;o.dead=true;
+      if(bad){score+=bad[1];SFX.no();d.textContent=bad[2]||'💥';}else{score+=1;SFX.step();d.textContent=c.hit;}
+      setTimeout(()=>d.remove(),220);show();};
+    A.appendChild(d);list.push(o);
+  }
+  function tick(now){
+    if(!run)return;const dt=now-last;last=now;nextSp-=dt;
+    if(nextSp<=0){spawn();nextSp=380+Math.random()*320;}
+    for(const o of list)if(!o.dead){o.life-=dt;if(o.life<=0){o.dead=true;o.d.remove();}}
+    show();
+    if(now-t0>=12000){run=false;end();return;}
+    requestAnimationFrame(tick);
+  }
+  function end(){
+    list.forEach(o=>o.d.remove());$('mR').textContent=`時間到！得 ${Math.max(0,score)} 分。`;
+    const b=document.createElement('button');b.textContent='收下';b.onclick=()=>{miniStop=null;$('eMini').style.display='none';done(Math.max(0,score));};$('mB').appendChild(b);$('mX').style.display='none';
+  }
+  $('mX').style.display='';miniStop=()=>{run=false;};
+  show();requestAnimationFrame(t=>{t0=last=t;tick(t);});
+}
+function j9Reward(key,g){const q=save.quest;
+  if(q[key]===dayKey())return [['系統','今天的獎勵領過了，純粹玩開心！']];
+  if(g>0){q[key]=dayKey();save.gold+=g;store();hud();SFX.win();return [['系統',`獎勵：💰+${g}`]];}
+  return [];}
+function j9Unplug(){
+  const n='茶園少女';
+  const play=()=>j9TapGame({title:'拔插頭大作戰',hint:'12 秒內，點會發燙的電器拔掉插頭！別拔到冰箱，也別去拔狸貓的尾巴。',bg:'linear-gradient(#fff3d6,#ffe0a8)',
+    good:['🍞','♨️','🔥','🧇'],hit:'🔌',badRate:.35,bad:[['🧊',-1,'🥶'],['🦝',-2,'💢']]},sc=>
+    say([[n,sc>=9?'電費省下一大筆！你是節電高手！':sc>=4?'插座沒那麼燙了，謝謝你。':'呃……冰箱好像也被你拔了。']].concat(j9Reward('j9unplug',sc*5))));
+  say([[n,'泡茶的水要燒開。電熱水壺比放在火上烤狸貓快多了。'],[n,'可是茶室的插座插太多了，一個插座同時插烤吐司機、電暖爐、熱水壺，插頭都燙手了！'],[n,'幫我拔掉會發燙的，好嗎？']],[['拔！',play],['先不要']]);
+}
+function j9Magnet(){
+  const n='撿貝殼的阿姨';
+  const play=()=>j9TapGame({title:'磁鐵撿垃圾',hint:'12 秒內，用磁鐵吸起鐵罐和鐵釘！鋁罐吸不起來，也別吸海龜。',bg:'linear-gradient(#dff3ff,#9fd6ee)',
+    good:['🥫','🔩','🧲'],hit:'🧲',badRate:.35,bad:[['🥤',-1,'🙄'],['🐢',-2,'😡']]},sc=>
+    say([[n,sc>=9?'沙灘乾淨了！你比我的磁鐵還厲害！':sc>=4?'撿得不錯，鋁罐再拿去回收。':'哎呀，鋁罐吸不起來啦。']].concat(j9Reward('j9magnet',sc*5))));
+  say([[n,'鐵罐用磁鐵一吸就分出來了，鋁罐吸不起來。'],[n,'海龜靠地球磁場認路，比我的手機導航還準。'],[n,'要不要幫我撿沙灘上的垃圾？只能吸鐵的喔。']],[['幫忙撿',play],['改天']]);
+}
 // ---- 魔王招式 ----
 function j9BossAct(e){
   if(e.kind==='kettle'){e.heat=e.heat||0;
@@ -5842,6 +6030,10 @@ function j9BossAct(e){
   if(e.kind==='neighbor'){e.smoke=Math.min(5,(e.smoke||0)+1);popup(e.x,e.y,'黑煙 '+e.smoke+'/5','#777',true);
     if(e.smoke>=3){e.rage=1;setMsg('⚠ 黑煙太多，貪心鄰居變兇了！答對題目種樹，或用木屬性打他，讓煙變少');}
     tip('neigh1','貪心鄰居每次行動黑煙 +1，3 格以上攻擊變強。答對一題＝種一棵樹，黑煙 -1。');return false;}
+  if(e.kind==='ignorance'){const step=(e.step=(e.step||0)+1)%3;if(step)return false;
+    e.layers=Math.max(e.layers||0,2);shuffle(alive('P')).slice(0,2).forEach(p=>{p.rumor=true;popup(p.x,p.y,'被撕掉一頁','#c58bff',true);});
+    popup(e.x,e.y,'撕頁！','#ff6a6a',true);setMsg('無知獸撕掉書頁：護盾回來，兩人被唬住了！答對題目才能打破護盾。');
+    tip('ign1','無知獸每 3 次行動撕一次書頁：護盾回來、兩人被唬住。用剋制它的木屬性（辛巴）加上答題最有效。');return true;}
   if(e.kind==='oniking'){const r=e.hp/st(e).hp,f=r>.75?0:r>.5?1:r>.25?2:3;
     if(f!==(e.form|0)){e.form=f;e.type=['fire','lightning','water','earth'][f];e.layers=3;const nm=['電流鬼','電磁鬼','天氣鬼','氣候鬼'][f];
       popup(e.x,e.y,'變身：'+nm+'！','#ff6a6a',true);setMsg(`鬼王變成「${nm}」（${ELEM[e.type].name}屬性）！護盾全滿，換用剋制它的屬性。`);
@@ -5859,8 +6051,8 @@ function j9Cool(b){
 function j9Heat(){const b=units.find(u=>u.alive&&J9BOSS[u.kind]);if(!b)return '';
   if(b.kind==='kettle'){const h=b.heat||0;return `　溫度 ${'■'.repeat(h)}${'□'.repeat(4-h)}`;}
   if(b.kind==='neighbor'){const h=b.smoke||0;return `　黑煙 ${'■'.repeat(h)}${'□'.repeat(5-h)}`;}
-  if(b.kind==='oniking')return `　型態：${['電流鬼','電磁鬼','天氣鬼','氣候鬼'][b.form|0]}`;return '';}
-const J9END={30:'九下第一島完成！茶釜冷靜下來了',36:'九下第二島完成！章魚不再迷航',42:'九下第三島完成！寒流過去了',48:'九下第四島完成！櫻花又開了',54:'九下全破！鬼王的面具掉下來了'};
+  if(b.kind==='oniking')return `　型態：${['電流鬼','電磁鬼','天氣鬼','氣候鬼'][b.form|0]}`;if(b.kind==='ignorance')return '　第二階段：無知獸';return '';}
+const J9END={30:'九下第一島完成！紅鬼逃走，茶釜冷靜下來了',36:'九下第二島完成！青鬼不再迷航',42:'九下第三島完成！寒流過去了',48:'九下第四島完成！櫻花又開了',54:'九下全破！鬼王的面具掉下來了'};
 // ---- 迷宮：開關盤與燈門 ----
 function j9MazeUse(o,S,done){
   if(o.kind==='ldoor')return say([['燈門','門上的燈沒亮，門打不開。附近應該有開關盤。']]);
@@ -5879,24 +6071,43 @@ function j9MazeDraw(o,cx,cy,h,v,bob,bubble,label){
 }
 // ---- 回村時的劇情 ----
 const J9EPI=[
- [['燒過頭的茶釜','嘶——……我、我涼下來了。'],['文福狸貓','我的茶壺殼回來了！和尚，以後燒水別再拿我放火上烤啦。'],['茂林寺和尚','對不起對不起，我以後用電熱水壺，而且一次只插一台。'],['收破爛商人','那這個茶壺……可以賣我嗎？三文錢！'],['小紅帽','不行！'],['無知獸的黑影','哼，電流的力量也被你們看穿了……'],['無知獸的黑影','不過海的那一邊，有隻海龜正在迷路。指北針全都在亂轉喔……'],['系統','九下第一島完成！奪回《知識之書》：「用電要懂電」。']],
- [['迷航大章魚','我、我的磁暴怎麼不靈了？'],['海龜','因為我們知道磁場是怎麼來的。'],['浦島太郎','我要回村子了。乙姬送我的玉手箱……我決定不打開。'],['無知獸的黑影','哼……北邊的山上，寒流要來了。'],['系統','九下第二島完成！奪回《知識之書》：「看懂看不見的力」。']],
- [['寒流雪鬼','北風……吹不動你們了……'],['地藏','因為大家靠在一起。'],['老爺爺','除夕夜，地藏們扛著年貨來敲門，今年過了個好年。'],['無知獸的黑影','可惡……可是暖化的事，你們擋得住嗎？'],['系統','九下第三島完成！奪回《知識之書》：「看天氣也看天氣圖」。']],
- [['貪心鄰居','咳咳……我不燒了，我不燒了！'],['開花爺爺','整片枯樹林都開花了。少燒一點、多種一棵樹，大家都受益。'],['小白狗辛巴','汪！'],['無知獸的黑影','……最後一個地方。鬼島見。'],['系統','九下第四島完成！奪回《知識之書》：「為地球留一點涼」。']],
- [['鬼王','不……不可能！'],['系統','啪！鬼王的面具裂開，掉了下來。'],['小紅帽','面具底下是……無知獸！'],['無知獸','只要有人不想弄懂，我就會一直戴著不同的面具出現……'],['桃太郎','那我們就一直弄懂下去！'],['文福狸貓','電流、電磁、天氣、氣候，我們全都學會了！'],['系統','九下全破！《知識之書》九下篇完成。']]];
+ [["燒過頭的茶釜","嘶——……我、我涼下來了。"],["文福狸貓","我的茶壺殼回來了！和尚，以後燒水別再拿我放火上烤啦。"],["茂林寺和尚","對不起對不起，我以後用電熱水壺，而且一次只插一台。"],["紅鬼","電越多……不是越強？可是黑影大人明明說……"],["桃太郎","被騙了吧？不懂的人最容易被騙。回去的時候，我們再慢慢跟你說。"],["收破爛商人","那這個茶壺……可以賣我嗎？三文錢！"],["小紅帽","不行！"],["桃太郎","謝謝你們，狸貓、和尚。「分福茶釜」我會好好帶著，去鬼島用。"],["無知獸的黑影","哼，電流的力量也被你們看穿了……"],["無知獸的黑影","不過海的那一邊，有隻海龜正在迷路。指北針全都在亂轉喔……"],["系統","九下第一島完成！奪回《知識之書》：「用電要懂電」。"]],
+ [["迷航大章魚","我、我的磁暴怎麼不靈了？"],["海龜","因為我們知道磁場是怎麼來的。"],["青鬼","指北針原來要這樣看……我們被黑影騙了！"],["浦島太郎","我要回村子了。乙姬送我的玉手箱……我決定不打開。"],["雉雞","龍宮明珠我收下了。有了它，在天上看路也不會迷路。"],["海龜","那顆明珠裡有個小小的指南針，會指向鬼島的方向。"],["無知獸的黑影","哼……南邊的山上，寒流要來了。"],["系統","九下第二島完成！奪回《知識之書》：「看懂看不見的力」。"]],
+ [["寒流雪鬼","北風……吹不動你們了……"],["猴子","因為大家靠在一起。"],["青鬼","好冷……原來寒流是這樣來的。我們不該去請牠的……"],["老爺爺","除夕夜，地藏們扛著年貨來敲門，今年過了個好年。"],["桃太郎","猴子，那頂斗笠真適合你。"],["無知獸的黑影","可惡……可是暖化的事，你們擋得住嗎？"],["系統","九下第三島完成！奪回《知識之書》：「看天氣也看天氣圖」。"]],
+ [['貪心鄰居','咳咳……我不燒了，我不燒了！'],['紅鬼','我、我也不烤地瓜了……啊，今天吃的是電烤箱的。'],['開花爺爺','整片枯樹林都開花了。少燒一點、多種一棵樹，大家都受益。'],['小白狗辛巴','汪！'],['桃太郎','開花灰就交給辛巴帶著吧，鬼島上也許用得到。'],['開花爺爺','辛巴，你這次真有出息，回來爺爺給你一根大骨頭。'],['小白狗辛巴','汪！（尾巴搖到快飛起來）'],['無知獸的黑影','……最後一個地方。鬼島見。'],['系統','九下第四島完成！奪回《知識之書》：「為地球留一點涼」。']],
+ [['無知獸','我……其實……也不想一直不懂……'],['紅鬼','原來那個「黑影大人」，就是你？我們被騙了這麼久……'],['青鬼','以後沒有證據的話，我們再也不聽了！'],['紅鬼','（抹眼淚）我們只是……想有人陪我們玩。'],['桃太郎','那下次來鬼島，我帶黍糰子。寶物先還給村子吧。'],['小白狗辛巴','汪！（尾巴搖個不停）'],['老婆婆','你們都平安回來了就好。對了桃太郎，那顆桃子……到底是怎麼回事？'],['桃太郎','……下次再說啦。'],['小紅帽','走過的每個童話，我們都帶著。'],['系統','九下全破！《知識之書》九下篇完成。']]];
 const J9NEXT=['往東過橋，前往「浦島太郎之島」（第 2 章 生活中的電與磁）。','往南過橋，前往「笠地藏之島」（第 3 章 複雜多變的天氣）。','往西過橋，前往「開花爺爺之島」（第 4 章 全球氣候與環境變遷）。','往南過橋，前往「桃太郎之島（鬼島）」（九下總複習）。'];
 function j9Epi(){
   const q=save.quest;
   for(let k=4;k>=0;k--){const b=J9I[k].boss;if(cleared(b)&&!q['epi'+(6+k)]){q['epi'+(6+k)]=1;store();
     say(J9EPI[k].concat(k<4?(k+1<J9READY?[['系統',J9NEXT[k]]]:[['系統','下一座島還在準備中，敬請期待。']]):[]));return true;}}
   if(j9Track()&&!q.j9in){q.j9in=1;store();
-    say([['系統','九年級下學期・日本童話篇'],['媽媽','小紅帽，村子南邊的海上，一夜之間搭起了一座木橋。'],['媽媽','橋那頭有座茶島，聽說茂林寺的茶壺會自己跑來跑去，還一直大喊「好燙」。'],['小紅帽','茶壺會喊燙？我去看看！'],['系統','往南過木橋，前往「文福茶釜之島」。題目：九下第 1 章「電流與生活」。往小豬島的橋在九下線不通。']]);return true;}
+    say([["系統","九年級下學期・日本童話篇"],["桃太郎","請問，你是小紅帽嗎？我是桃太郎，從鬼島附近一路走來，想請你幫忙。"],["桃太郎","鬼島的紅鬼和青鬼，被一個黑影蠱惑，把《知識之書》九下篇搶走了。"],["桃太郎","他們不用蠻力，專挑「看不懂的」搗亂：電、磁、天氣、氣候。我的刀，砍不到看不懂的東西。"],["小紅帽","黑影？是無知獸！牠最怕大家認真弄懂事情。我跟你去！"],["媽媽","小紅帽，村子南邊的海上，一夜之間搭起了一座木橋。橋那頭有座茶島，聽說茂林寺的茶壺會自己跑來跑去，還一直大喊「好燙」。"],["桃太郎","茶壺會喊燙？一定是鬼幹的好事！走吧，小紅帽！"],["系統","桃太郎加入隊伍！往南過木橋，前往「文福茶釜之島」。題目：九下第 1 章「電流與生活」。往小豬島的橋在九下線不通。"]]);return true;}
   if(j9Show()&&!j9Track()&&cleared(24)&&q.epi5&&!q.j9in2){q.j9in2=1;store();
-    say([['樵夫','小紅帽！村子南邊的海上，一夜之間搭起了一座木橋。'],['樵夫','橋那頭有座茶島，聽說茂林寺的茶壺會自己跑來跑去。'],['系統','新的島「文福茶釜之島」出現了（九下第 1 章 電流與生活）。從小紅帽村往南過橋。']]);return true;}
+    say([["樵夫","小紅帽！村子南邊的海上，一夜之間搭起了一座木橋。"],["桃太郎","我是桃太郎。鬼島的紅鬼和青鬼搶走了《知識之書》九下篇，請你跟我一起去把書頁拿回來！"],["樵夫","橋那頭有座茶島，聽說茂林寺的茶壺會自己跑來跑去。"],["系統","桃太郎加入隊伍！新的島「文福茶釜之島」出現了（九下第 1 章 電流與生活）。從小紅帽村往南過橋。"]]);return true;}
   return false;
 }
 // ===== 九下五島：純日式風格（日式建築、和服、庭院、茶園、室內陳設）=====
 // 房子在 y>=46 的都是九下的屋子，室內改成榻榻米、紙門和日式家具。
+
+// ---- 第 3 島飄雪：大地圖（輕）、暴風雪迷宮（大）、風雪戰鬥（輕或大）----
+const J9SN=[];for(let i=0;i<260;i++)J9SN.push([Math.random(),Math.random(),Math.random(),Math.random()*6.28]);
+function j9SnowLv(){
+  try{if(!j9Show()||room)return 0;if(mz)return mz.id==='m7'?2:0;if(!ISLID)islBuild();return ISLID.get(Math.round(P0.x)+','+Math.round(P0.y))===j9Ids()[2]?1:0;}catch(e){return 0;}
+}
+function j9SnowFx(W,H,now,lv){
+  const n=lv>=2?240:90,sp=lv>=2?95:42,wind=lv>=2?-70:-14,t=now/1000;
+  ctx.save();
+  if(lv>=2){ctx.fillStyle='rgba(232,242,255,.16)';ctx.fillRect(0,0,W,H);}
+  ctx.fillStyle='#fff';
+  for(let i=0;i<n;i++){
+    const s=J9SN[i],k=.5+s[2]*1.3;
+    let x=(s[0]*W+(wind*k+Math.sin(t*1.3+s[3])*14)*t)%W,y=(s[1]*H+sp*k*t)%H;
+    if(x<0)x+=W;
+    ctx.globalAlpha=.45+.45*s[2];ctx.beginPath();ctx.arc(x,y,(lv>=2?1.4:1.1)*k+.5,0,6.283);ctx.fill();
+  }
+  ctx.restore();
+}
 function j9Room(){return !!(room&&room.y>=46);}
 const J9DECO={irori:[3,1,'圍爐裏','炭火把空氣加熱，熱空氣變輕往上升，冷空氣從旁邊補進來，這就是對流。'],
   tansu:[5,1,'衣櫃（簞笥）','抽屜裡收著冬天的棉被。棉花之間有很多空氣，空氣不容易傳熱，所以很保暖。'],
