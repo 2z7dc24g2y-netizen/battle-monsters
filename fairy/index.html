@@ -355,7 +355,7 @@ save.maze=save.maze||{};
 if(!(save.level>=1))save.level=6;
 save.hp=save.hp||{};
 if(!save.seenGear){save.seenGear={};for(const k in (save.gear||{}))save.seenGear[k]=1;}
-save.wrong=save.wrong||{};save.seeds=save.seeds||{};save.crops=save.crops||{};save.gifted=save.gifted||{};save.farm=save.farm||{};if(!Array.isArray(save.farm.p))save.farm.p=[];while(save.farm.p.length<24)save.farm.p.push({});
+save.wrong=save.wrong||{};save.seeds=save.seeds||{};save.crops=save.crops||{};save.gifted=save.gifted||{};save.farm=save.farm||{};if(!Array.isArray(save.farm.p))save.farm.p=[];while(save.farm.p.length<80)save.farm.p.push({});
 save.loads=save.loads||{};save.fruits=save.fruits||{apple:0,berry:0};save.fruitAt=save.fruitAt||{};save.tutDone=!!save.tutDone;
 if(save.mapv!==2){save.mapv=2;save.pos=null;}
 
@@ -5867,6 +5867,7 @@ J9TALK.forEach((isl,k)=>isl.forEach((t,j)=>{TALK[25+6*k+j]=t;}));
 const J9OBJ=[{"battle": [[13, 51], [19, 53], [6, 59], [13, 57], [19, 59], [13, 62]], "maze": [20, 62], "walk": [[10, 55], [16, 55], [21, 51], [22, 58]], "chest": [[2, 51], [23, 50], [3, 62], [23, 61]], "house": [[8, 50], [17, 50], [5, 56]], "anchor": [12, 52]}, {"battle": [[43, 51], [49, 53], [36, 59], [43, 57], [49, 59], [43, 62]], "maze": [50, 62], "walk": [[40, 55], [46, 55], [51, 51], [52, 58]], "chest": [[32, 51], [53, 50], [33, 62], [53, 61]], "house": [[38, 50], [47, 50], [35, 56]], "anchor": [42, 52]}, {"battle": [[43, 72], [49, 74], [36, 80], [43, 78], [49, 80], [43, 83]], "maze": [50, 83], "walk": [[40, 76], [46, 76], [51, 72], [52, 79]], "chest": [[32, 72], [53, 71], [33, 83], [53, 82]], "house": [[38, 71], [47, 71], [35, 77]], "anchor": [42, 73]}, {"battle": [[13, 72], [19, 74], [6, 80], [13, 78], [19, 80], [13, 83]], "maze": [20, 83], "walk": [[10, 76], [16, 76], [21, 72], [22, 79]], "chest": [[2, 72], [23, 71], [3, 83], [23, 82]], "house": [[8, 71], [17, 71], [5, 77]], "anchor": [12, 73]}, {"battle": [[13, 93], [19, 95], [6, 101], [13, 99], [19, 101], [13, 104]], "maze": [20, 104], "walk": [[10, 97], [16, 97], [21, 93], [22, 100]], "chest": [[2, 93], [23, 92], [3, 104], [23, 103]], "house": [[8, 92], [17, 92], [5, 98]], "anchor": [12, 94]}];
 // ---- 第 1 島（文福茶釜島）專屬地圖：先畫路，再分區；島邊一圈樹、南岸沙灘釣魚 ----
 const J9I1=j9Show()?["~~~~~~~~~~~~jj~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTgf.f--.gf.TTST~~~~", "~~TSf...ff..--.....f..TS~~", "~Tf.....gH.f--.ff..f..g.T~", "~S...f...g..--.Hfff...g.T~", "~T.f..f.....--f.f..f.f..S~", "~T..-------------------gT~", "~T..-.......--.....f..-.T~", "~S..-.H..fg.--.....f..---k", "~T..-fff.f.f--g.f.....---k", "~T..-f....g.--....f..f-.T~", "~Tf.-f.....f--f.g.....-.T~", "~Sf.-------------------.T~", "~T.......ggf--.ffffg-..fS~", "~T..f..f....--.f.gf.-...T~", "~~S..ffggf..--.......ffT~~", "~~~TTSgf.fssssssf...TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"]:null;
+if(J9I1)J9OBJ[0].chest[3]=[16,60];
 if(J9I1)J9I1.forEach((r,j)=>{const y=46+j,row=WMAP[y+WOY];WMAP[y+WOY]=row.slice(0,WOX)+r+row.slice(WOX+26);});
 PICS.j_crane={h:1.3,src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTcwIj48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBkPSJNNTYgMTEyIEw1NCAxNjAgTTY2IDExMiBMNzAgMTYwIiBzdHJva2U9IiMyYjJiMzMiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik01MCAxNjAgTDU4IDE2MCBNNjYgMTYwIEw3NiAxNjAiIHN0cm9rZT0iIzJiMmIzMyIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPgo8ZWxsaXBzZSBjeD0iNjAiIGN5PSI5NiIgcng9IjM0IiByeT0iMjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2Q2ZGJlNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0zMCA5MiBRMTQgOTggMjAgMTE4IFE0MCAxMTIgNTIgMTAwIFoiIGZpbGw9IiMyMzIzMmIiLz4KPHBhdGggZD0iTTg0IDkwIFExMDQgODQgMTEyIDk4IFE5NiAxMDAgODQgMTA2IFoiIGZpbGw9IiMyMzIzMmIiLz4KPHBhdGggZD0iTTc4IDg0IFE5MiA2MiA4NCAzNiIgc3Ryb2tlPSIjMjMyMzJiIiBzdHJva2Utd2lkdGg9IjkiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSI4MiIgY3k9IjMwIiByPSIxMyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZDZkYmU2IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTcyIDIwIFE4MiAxMCA5MiAyMCBRODIgMjQgNzIgMjAgWiIgZmlsbD0iI2Q3MjYzZCIvPgo8cGF0aCBkPSJNOTIgMzIgTDExMiAzNiBMOTIgMzggWiIgZmlsbD0iI2U4Yjg0YSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjI5IiByPSIyIiBmaWxsPSIjMTExIi8+PC9zdmc+'};
 J9OBJ[2].walk.push([44,75]);
@@ -6484,7 +6485,7 @@ const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
     // 市集（靠近十字路口）
     const mk=put(...T(15,57),2)||put(...T(11,52),2);if(mk){E.market.push({x:mk[0],y:mk[1],kind:'market',name:'町家市集'});sol.add(mk[0]+','+mk[1]);}
     if(k!==2){
-      [[3,60],[4,60]].forEach(([a,b],j)=>{const p=put(...T(a,b),2);if(p)E.plots.push({x:p[0],y:p[1],kind:'plot',i:8+k*2+j,name:'田地'});});
+      [[3,60],[4,60]].forEach(([a,b],j)=>{const p=put(...T(a,b),2);if(p)E.plots.push({x:p[0],y:p[1],kind:'plot',i:30+k*10+j,name:'田地'});});
       [[22,59,'apple'],[22,62,'berry'],[14,62,'apple'],[17,62,'berry']].forEach(([a,b,t],j)=>{const p=put(...T(a,b),2);if(p)E.fruit.push({x:p[0],y:p[1],t,kind:'fruit',i:700+k*10+j,name:t==='apple'?'蘋果樹':'莓果叢'});});
     }
     // 參道：大門＋兩排燈籠與行道樹（左右對稱）
@@ -6520,7 +6521,7 @@ function j9ApplyLayout(L){
       else if(m.t==='tree'){tr.add(x+','+y);}
       else if(m.t==='market'){E.market.push({x,y,kind:'market',name:'町家市集'});sol.add(x+','+y);}
       else if(m.t==='fish'){E.fish.push({x,y,kind:'fishspot',name:'池邊釣魚',i:500+k});}
-      else if(m.t==='plot'){E.plots.push({x,y,kind:'plot',i:8+k*2+pj++,name:'田地'});}
+      else if(m.t==='plot'){E.plots.push({x,y,kind:'plot',i:30+k*10+pj++,name:'田地'});}
       else if(m.t==='fruit'){const f=m.f==='berry'?'berry':'apple';E.fruit.push({x,y,t:f,kind:'fruit',i:700+k*10+fj++,name:f==='apple'?'蘋果樹':'莓果叢'});}
     });});
   J9SOL=sol;J9TR=tr;
