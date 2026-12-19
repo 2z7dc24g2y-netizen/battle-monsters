@@ -6501,6 +6501,26 @@ const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
   });
   J9SOL=sol;
 })();
+// 版面檔（地圖編輯器匯出，fairy/j9/layout.json）：有檔就照檔擺，沒有就用自動版面
+function j9ApplyLayout(L){
+  if(!L||!L.islands)return;
+  const sol=new Set(),tr=new Set();
+  J9ORG.forEach(([ox,oy],k)=>{const it=(L.islands[k]&&L.islands[k].items)||null;if(!it)return;
+    const E=J9X[k];E.dec.length=0;E.fish.length=0;E.plots.length=0;E.fruit.length=0;E.market.length=0;
+    let pj=0,fj=0;
+    it.forEach(m=>{const x=m.x+ox,y=m.y+oy;
+      if(m.t==='g'){const n=m.n||2;E.dec.push({x:x+n-1,y:y+n-1,n,kind:'j9d',art:m.art});for(let i=0;i<n;i++)for(let j=0;j<n;j++)sol.add((x+i)+','+(y+j));}
+      else if(m.t==='p'){E.dec.push({x,y,n:0,kind:'j9d',art:m.art,w:J9DW[m.art]||1.5});sol.add(x+','+y);}
+      else if(m.t==='lamp'){E.dec.push({x,y,n:0,kind:'j9d',art:'d01',w:1.0});}
+      else if(m.t==='tree'){tr.add(x+','+y);}
+      else if(m.t==='market'){E.market.push({x,y,kind:'market',name:'町家市集'});sol.add(x+','+y);}
+      else if(m.t==='fish'){E.fish.push({x,y,kind:'fishspot',name:'池邊釣魚',i:500+k});}
+      else if(m.t==='plot'){E.plots.push({x,y,kind:'plot',i:8+k*2+pj++,name:'田地'});}
+      else if(m.t==='fruit'){const f=m.f==='berry'?'berry':'apple';E.fruit.push({x,y,t:f,kind:'fruit',i:700+k*10+fj++,name:f==='apple'?'蘋果樹':'莓果叢'});}
+    });});
+  J9SOL=sol;J9TR=tr;
+}
+if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);}).catch(()=>{});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
   if(!j9Show())return;
