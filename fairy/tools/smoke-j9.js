@@ -1,7 +1,7 @@
 // 九下五座島的快速檢查：node fairy/tools/smoke-j9.js（需要先 npm i jsdom@24）
 // 會檢查：載入沒錯誤、關卡數、每座島照順序打開、橋沒通時走不過去、小豬島走不到、地圖畫得出來。
 const {load}=require('./headless.js');
-const g=load({url:'?j9=1'});const {ev,errs,w}=g;w.__adv(3000);
+const g=load({url:'?j9=tsuru-8f3k'});const {ev,errs,w}=g;w.__adv(3000);
 console.log('載入錯誤:',errs.slice(0,5));
 console.log('LEVELS/NCH/BATTLE/MAZES/WW/WH:',ev("[LEVELS.length,NCH,BATTLE.length,MAZES.length,WW,WH].join(',')"));
 ev("setGrade('g9b')");
