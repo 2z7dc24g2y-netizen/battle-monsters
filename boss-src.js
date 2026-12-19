@@ -516,7 +516,7 @@ function pulse(el,kf,ms){try{el.animate(kf,{duration:ms,easing:'ease-out'})}catc
     if (!B.teach) { c.innerHTML = head + '<div class="small muted">想自己下場答題的話，按下面按鈕。</div><div class="row"><button class="btn gold" id="bt-join">我也答題</button></div>'; $('#bt-join').onclick = function () { B.teach = true; tRender(); }; return; }
     if (T.stt === 'q' && T.qq) {
       var q = T.qq;
-      c.innerHTML = head + '<div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="qfig"><img src="' + q.image + '" alt=""></div>' : '') + '<div class="opts">' + ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join('') + '</div>';
+      c.innerHTML = head + '<div class="stem">' + qh(q.stem) + '</div>' + (q.image ? '<div class="qfig"><img src="' + q.image + '" alt=""></div>' : '') + '<div class="opts">' + ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join('') + '</div>';
       c.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { tAnswer(b.dataset.k); }; });
     } else if (T.stt === 'lock') c.innerHTML = head + '<h2 style="text-align:center;color:#ff8a7a">答錯了，答案是（' + esc(T.ans) + '），2 秒後再答</h2>';
     else c.innerHTML = head + '<h2 style="text-align:center;color:var(--gold-2)">出招中…</h2>';

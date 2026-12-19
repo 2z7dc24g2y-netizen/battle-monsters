@@ -150,6 +150,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var qh=function(s){return esc(s).replace(/&lt;(\/?)(b|i|u|sub|sup)&gt;/g,'<$1$2>').replace(/&lt;br\s*\/?&gt;/g,'<br>')}; /* 題目文字：只放行 <b><i><u><sub><sup><br> */
 var rnd=function(n){return Math.floor(Math.random()*n)};
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 window.MON_ANIM=window.MON_ANIM||{};
@@ -367,7 +368,7 @@ function qmem(){try{return QS.from==='lab'&&window.parent!==window&&typeof QUEST
 function qmIdx(pool){var m=qmem(),x=m&&m.pick(pool.map(function(i){return{id:QUESTIONS[i].id,i:i}}));return x?x.i:pool[rnd(pool.length)]}
 function renderQ(fb){
   var q=G.q,qa=$('#qa');
-  var h='<div class="qm"><span class="pill">'+esc(q.isl)+'</span><span>第 '+(G.stats.ans+1)+' 題</span></div><div class="stem">'+esc(q.stem)+'</div><div class="opts">'+q.opts.map(function(o,i){
+  var h='<div class="qm"><span class="pill">'+esc(q.isl)+'</span><span>第 '+(G.stats.ans+1)+' 題</span></div><div class="stem">'+qh(q.stem)+'</div><div class="opts">'+q.opts.map(function(o,i){
     var c='opt';if(fb){if(i===q.ans)c+=' right';else if(i===fb.pick)c+=' wrong';else c+=' dim'}
     return '<button class="'+c+'" data-i="'+i+'"'+(fb?' disabled':'')+'><span class="k">'+'ABCD'[i]+'</span><span>'+esc(o)+'</span></button>'}).join('')+'</div>';
   if(fb&&!fb.ok)h+='<div class="ex"><b>正確答案 '+'ABCD'[q.ans]+'。</b>'+(q.ex?esc(q.ex):'')+'</div><div class="row"><button class="btn" id="nx" disabled>下一題</button></div>';
@@ -757,7 +758,7 @@ function showResult(win,rk,acc){
   ov.innerHTML='<h1>'+(win?'打倒理化大魔王！':'魔王贏了')+'</h1><div class="rk">'+rk+'</div>'+newS+
    '<div class="grid2"><div class="st">用時<b>'+mmss(G.clock)+'</b></div><div class="st">答對率<b>'+Math.round(acc*100)+'%（'+s.ok+'/'+s.ans+'）</b></div><div class="st">最高連對<b>'+s.maxC+'</b></div><div class="st">魔王剩餘血量<b>'+Math.round(G.boss.hp/G.boss.mx*100)+'%</b></div></div>'+
    '<div class="row"><button class="btn" id="again">再戰一場</button><button class="btn ghost" id="share">分享成績卡</button><button class="btn ghost" id="home">換隻理化獸</button></div>'+
-   (G.wrong.length?'<h2>答錯的題目（'+G.wrong.length+'）</h2>'+G.wrong.map(function(w,i){return '<div class="wq"><div>'+(i+1)+'・'+esc(w.stem)+'</div><div class="a">✔ '+'ABCD'[w.ans]+'. '+esc(w.opts[w.ans])+'</div><div style="color:var(--bad)">✘ '+'ABCD'[w.pick]+'. '+esc(w.opts[w.pick])+'</div>'+(w.ex?'<div class="x">'+esc(w.ex)+'</div>':'')+'</div>'}).join(''):'<p>全部答對！你是理化小天才。</p>')+
+   (G.wrong.length?'<h2>答錯的題目（'+G.wrong.length+'）</h2>'+G.wrong.map(function(w,i){return '<div class="wq"><div>'+(i+1)+'・'+qh(w.stem)+'</div><div class="a">✔ '+'ABCD'[w.ans]+'. '+esc(w.opts[w.ans])+'</div><div style="color:var(--bad)">✘ '+'ABCD'[w.pick]+'. '+esc(w.opts[w.pick])+'</div>'+(w.ex?'<div class="x">'+esc(w.ex)+'</div>':'')+'</div>'}).join(''):'<p>全部答對！你是理化小天才。</p>')+
    (XPM?'':'<p style="color:#a79fc2;font-size:12px">練習模式：從「對戰吧」進來挑戰才有經驗。</p>')+'<div class="foot">辛巴王 製作・累計挑戰 '+SV.plays+' 次，打倒魔王 '+SV.wins+' 次</div>';
   $('#again').onclick=function(){ov.hidden=true;start()};$('#home').onclick=function(){stopAll();title()};$('#share').onclick=function(){shareCard(win,rk,acc)};
   showXp();

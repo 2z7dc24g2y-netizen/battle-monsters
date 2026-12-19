@@ -1073,7 +1073,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261219a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="stand.js?v=20261219b"></script>
 <script></script>
 <script></script>
 <script>
@@ -1082,6 +1082,7 @@ html,body{overflow-x:hidden}
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var qh=function(s){return esc(s).replace(/&lt;(\/?)(b|i|u|sub|sup)&gt;/g,'<$1$2>').replace(/&lt;br\s*\/?&gt;/g,'<br>')}; /* 題目文字：只放行 <b><i><u><sub><sup><br> */
 var EL = {
   fire: { name: '火', color: 'var(--fire)', stages: ['火羽雛', '炎翼鳥', '炎鷹獸'], beats: 'wood', why: '火能燃燒木材', trait: '範圍輸出・站後排', intro: '攻擊力最高，一次燒一整排。血少防低，適合躲在後排。', normal: '火焰吐息：打一整排', ult: '烈焰風暴：攻擊對方全體' },
   water: { name: '水', color: 'var(--water)', stages: ['小水滴獸', '水靈龍獸', '潮汐龍王'], beats: 'fire', why: '水能吸熱滅火', trait: '平衡・站中排', intro: '攻守平均，最好上手。大招打一整排，還會讓對手下次防守變難。', normal: '水刃：近戰，打最前排', ult: '潮汐衝擊：打一整排，被打到的下次防守球變快' },
@@ -1817,7 +1818,7 @@ function misNext() {
   call('missionQ', S.auth).then(function (r) {
     S.me = r.me; if (r.done || !r.q) { show('v-lab'); renderLab(); return; }
     var q = r.q;
-    $('#quiz').innerHTML = misHead() + '<div class="row"><span class="pill">' + esc(q.book) + '・' + esc(q.chapter) + '</span></div><div class="stem">' + esc(q.stem) + '</div>' +
+    $('#quiz').innerHTML = misHead() + '<div class="row"><span class="pill">' + esc(q.book) + '・' + esc(q.chapter) + '</span></div><div class="stem">' + qh(q.stem) + '</div>' +
       (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') + optsHtml(q) + '<div id="q-fb"></div><div class="row" id="q-nav" style="justify-content:flex-end"></div>';
     $('#q-back').onclick = function () { show('v-lab'); renderLab(); };
     var opts = $('#quiz').querySelectorAll('.opt');
@@ -2488,7 +2489,7 @@ function renderClassQ(revealed, poolSize) {
   var q = S.cq;
   openOv('<div class="ov-head"><div class="row"><span class="pill">' + esc(q.book) + '・' + esc(q.chapter) + '</span>' + (q.year ? '<span class="pill">' + esc(q.year) + ' 年會考</span>' : '') +
     '<button class="btn ghost sm" id="cq-scope">換範圍</button></div><button class="x" aria-label="關閉">×</button></div>' +
-    '<div class="qcard" style="max-width:1300px"><div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
+    '<div class="qcard" style="max-width:1300px"><div class="stem">' + qh(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
     optsHtml(q) + '<div id="cq-exp"></div><div class="row" style="justify-content:center"><button class="btn orange big" id="cq-reveal">公布答案</button><button class="btn ghost big" id="cq-next">下一題</button></div></div>', 'full');
   var picked = null;
   $('#ov-box').querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { if (o.disabled) return; $('#ov-box').querySelectorAll('.opt').forEach(function (x) { x.classList.remove('pick'); }); o.classList.add('pick'); picked = o.dataset.k; }; });
@@ -2770,7 +2771,7 @@ function wbAdd(list) { if (!wbKey_() || !Array.isArray(list)) return; var cur = 
 function wbOpen() {
   var L = wbLoad();
   openOv('<button class="x" aria-label="關閉">✕</button><h2 style="margin:0">📕 我的錯題本（' + L.length + '）</h2><p class="small muted" style="margin:0">對戰時答錯的題目會自動收進來。看懂了就按「學會了」把它移除。最多保留 150 題。</p>' +
-    (L.length ? L.map(function (q, i) { return '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:4px"><div class="small muted">' + esc(q.isl) + '</div><div style="white-space:pre-wrap">' + esc(q.stem) + '</div>' + (q.image ? '<img src="' + q.image + '" alt="" style="max-width:100%;max-height:30vh;background:#fff;border-radius:8px">' : '') + ['A', 'B', 'C', 'D'].map(function (k) { return '<div class="small" style="' + (k === q.answer ? 'color:#5cc97a;font-weight:700' : 'opacity:.75') + '">' + (k === q.answer ? '✔ ' : '　') + k + '. ' + esc(q[k]) + '</div>'; }).join('') + (q.explanation ? '<div class="small" style="color:#f2c14e">解析：' + esc(q.explanation) + '</div>' : '') + '<div><button class="btn ghost" data-wb="' + i + '">學會了，移除</button></div></div>'; }).join('') + '<div><button class="btn ghost" id="wb-clear">全部清空</button></div>'
+    (L.length ? L.map(function (q, i) { return '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:4px"><div class="small muted">' + esc(q.isl) + '</div><div style="white-space:pre-wrap">' + qh(q.stem) + '</div>' + (q.image ? '<img src="' + q.image + '" alt="" style="max-width:100%;max-height:30vh;background:#fff;border-radius:8px">' : '') + ['A', 'B', 'C', 'D'].map(function (k) { return '<div class="small" style="' + (k === q.answer ? 'color:#5cc97a;font-weight:700' : 'opacity:.75') + '">' + (k === q.answer ? '✔ ' : '　') + k + '. ' + esc(q[k]) + '</div>'; }).join('') + (q.explanation ? '<div class="small" style="color:#f2c14e">解析：' + esc(q.explanation) + '</div>' : '') + '<div><button class="btn ghost" data-wb="' + i + '">學會了，移除</button></div></div>'; }).join('') + '<div><button class="btn ghost" id="wb-clear">全部清空</button></div>'
       : '<p class="muted">目前沒有錯題，繼續保持！</p>'), 'wide');
   document.querySelectorAll('#ov-box [data-wb]').forEach(function (b) { b.onclick = function () { var l = wbLoad(); l.splice(+b.dataset.wb, 1); wbSave(l); wbOpen(); renderLab(); }; });
   var c = $('#wb-clear'); if (c) c.onclick = function () { if (confirm('確定清空錯題本？')) { wbSave([]); wbOpen(); renderLab(); } };
@@ -2956,7 +2957,7 @@ function rcTurn(t) {
   if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
   if (t.kind === 'q') {
     var q = d.q || {}, sec = d.T || 30;
-    rcShow('<div class="rc-head"><b>輪到你答題了</b><span class="pill num" id="rc-t"></span></div><div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
+    rcShow('<div class="rc-head"><b>輪到你答題了</b><span class="pill num" id="rc-t"></span></div><div class="stem">' + qh(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
       ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join(''));
     $('#rc-ov').querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { rcSend(t, { k: o.dataset.k }, '已送出答案 ' + o.dataset.k); }; });
     rcTimer(t, sec, function () { rcClose(); }, true);
@@ -3036,7 +3037,7 @@ function rtPhone(src) {
   var tgBtn = function (x, cls, u) { return '<button class="btn big rc-b' + cls + '" data-u="' + esc(x.uid) + '"' + (u ? ' data-ult="1"' : '') + '><span class="elpill" style="background:' + (EL[x.el] ? EL[x.el].color : '#888') + '">' + (EL[x.el] ? EL[x.el].name : '') + '</span> ' + esc(x.label) + '・血量 ' + x.hp + '%</button>'; };
   if (r.st === 'q' && r.q) {
     var q = r.q;
-    rcShow(head + '<div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
+    rcShow(head + '<div class="stem">' + qh(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
       ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join(''));
     $('#rc-ov').querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { send({ k: o.dataset.k }, '已送出 ' + o.dataset.k); }; });
     if (r.fb && r.fb.ok && r.fb.d) toast((r.fb.ult ? '大招！' : '命中！') + '魔王 -' + r.fb.d);
@@ -3066,7 +3067,7 @@ function aqPhone(src) {
   var tick = function () { AQ.t = setInterval(function () { left--; var e = $('#aq-t'); if (e) e.textContent = Math.max(0, left); if (r.st === 'q' && left > 0 && left <= 3) gsFx('tick', left); if (left <= 0) clearInterval(AQ.t); }, 1000); };
   if (r.st === 'q' && r.q) {
     var q = r.q;
-    rcShow(head + '<p class="small" style="margin:0">' + gain + '。時間到就依速度輪流出招。</p><div class="stem">' + esc(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
+    rcShow(head + '<p class="small" style="margin:0">' + gain + '。時間到就依速度輪流出招。</p><div class="stem">' + qh(q.stem) + '</div>' + (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') +
       ['A', 'B', 'C', 'D'].map(function (k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + k + '</span><span>' + esc(q[k]) + '</span></button>'; }).join(''));
     $('#rc-ov').querySelectorAll('.opt').forEach(function (o) {
       o.onclick = function () {
@@ -3934,7 +3935,7 @@ function renderQuiz(fb) {
   var qs = S.daily.questions, q = qs[S.qi], total = qs.length;
   var dots = qs.map(function (x, i) { return '<i class="' + (x.result ? (x.result.correct ? 'ok' : 'no') : '') + (i === S.qi ? ' cur' : '') + '"></i>'; }).join('');
   var html = '<div class="qmeta"><button class="btn ghost sm" id="q-back">回研究室</button><span class="pill num">第 ' + (S.qi + 1) + ' / ' + total + ' 題</span></div><div class="dots">' + dots + '</div>' +
-    '<div class="row"><span class="pill">' + esc(q.book) + '・' + esc(q.chapter) + '</span></div><div class="stem">' + esc(q.stem) + '</div>' +
+    '<div class="row"><span class="pill">' + esc(q.book) + '・' + esc(q.chapter) + '</span></div><div class="stem">' + qh(q.stem) + '</div>' +
     (q.image ? '<div class="fig"><img src="' + q.image + '" alt="題目附圖"></div>' : '') + optsHtml(q) + '<div id="q-fb"></div><div class="row" id="q-nav" style="justify-content:space-between"></div>';
   $('#quiz').innerHTML = html;
   $('#q-back').onclick = function () { show('v-lab'); renderLab(); };

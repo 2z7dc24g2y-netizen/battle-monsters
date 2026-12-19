@@ -899,7 +899,7 @@ function ask(){
   if(GS.mode==='over')return;
   if(GS.qi>=GS.qs.length){if(GS.cfg&&GS.cfg.final&&FIN.on&&A.hp>0&&B.hp>0)GS.qs.push(...finMore(4));else{finish();return}}
   const q=GS.qs[GS.qi],ord=shuf([0,1,2,3]),duo=GS.kind==='duo';GS.cur={q,ord};
-  $('#q').textContent=q.q;$('#qtag').textContent=`第 ${GS.qi+1} 題`+(q.s?'　'+'★'.repeat(q.s):'')+(q.c&&CARD[q.c]?'　'+VSUBJ[CARD[q.c].v]:'');
+  $('#q').innerHTML=String(q.q).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]).replace(/&lt;(\/?)(b|i|u|sub|sup)&gt;/g,'<$1$2>');$('#qtag').textContent=`第 ${GS.qi+1} 題`+(q.s?'　'+'★'.repeat(q.s):'')+(q.c&&CARD[q.c]?'　'+VSUBJ[CARD[q.c].v]:'');
   optEls.forEach((b,i)=>{b.textContent=q.o[ord[i]];b.className='op'+(duo?' show':'');b.disabled=duo});
   GS.lock=[0,0];duoEls.forEach(b=>{b.disabled=!duo;b.className=''});
   $('#fb').textContent='';$('#fb').className='';GS.timer=20;GS.lastTick=20;GS.mode='ask';if(FIN.on&&GS.cfg&&GS.cfg.final)finAsk(q);hud()}
@@ -1014,7 +1014,7 @@ function finish(){
       if(SV.page>=3&&SV.xf.length<3)addLine(lo,'秘笈殘頁湊滿 3 張，可以到「武功秘笈」參悟心法！','nc');
       if(K==='fight'&&cfg.boss&&win&&!cfg.fin2)addLine(lo,`第${VN[GS.vol]}卷・${VOLS[GS.vol].n} 取回！`+(GS.vol<8?`第${VN[GS.vol+1]}卷・${VOLS[GS.vol+1].n} 開放`:'八卷集齊！'),'nc')}
     const w=$('#eWrong');w.innerHTML='';
-    if(GS.wrong.length){addLine(w,'錯題本','h');for(const q of GS.wrong){const d=document.createElement('div');d.textContent=q.q+' → ';const s=document.createElement('span');s.textContent=q.o[q.a];d.appendChild(s);w.appendChild(d)}}
+    if(GS.wrong.length){addLine(w,'錯題本','h');for(const q of GS.wrong){const d=document.createElement('div');d.textContent=String(q.q).replace(/<\/?(b|i|u|sub|sup)>/g,'')+' → ';const s=document.createElement('span');s.textContent=q.o[q.a];d.appendChild(s);w.appendChild(d)}}
     else addLine(w,'全部答對，沒有錯題！');
     $('#bAgain').hidden=K==='chest';$('#bMap').hidden=!rw;$('#bMap').textContent=WK.on?'回到江湖':'回地圖';show('#end')},1300)}
 function goHome(){FIN.on=0;GS.gid++;GS.mode='menu';WK.on=0;WK.world=0;$('#app').classList.remove('walkM','worldM');skUI();DIR.pending=null;A.mhp=B.mhp=100;A.hp=B.hp=100;B.col='#c8641e';B.shade='#6e2f08';$('#app').classList.remove('duoM');show('#home');$('#hud').style.opacity=0;
