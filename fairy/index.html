@@ -6065,7 +6065,7 @@ function j9ShaveGame(order,done,want){
   let last=performance.now();
   (function fr(now){if(!running)return;const rdt=(now-last)/1000,dt=Math.max(.001,Math.min(.05,rdt));last=now;const l=L(),el=(now-t0)/1000;if(!isFinite(rps))rps=0;d.__st={rps,mound,fine,chunk,miss,n:flakes.length,stage,el};
     // 轉速（每秒圈數），平滑
-    if(stage==='crank'){const inst=Math.min(4,acc/6.283/dt);acc=0;rps+=(inst-rps)*Math.min(1,dt*6);if(!drag)rps*=Math.pow(.2,dt);
+    if(stage==='crank'){const inst=Math.min(4,acc/6.283/Math.max(.001,rdt));acc=0;rps+=(inst-rps)*Math.min(1,dt*6);if(!drag)rps*=Math.pow(.2,dt);
       // 刨冰：轉得越快出越多冰
       const n=rps*55*dt*(block>0?1:0);for(let i=0;i<Math.floor(n)+(Math.random()<n%1?1:0);i++){
         const kind=rps<.55?'chunk':rps>2.1?'wild':'fine';block=Math.max(0,block-.0016);
