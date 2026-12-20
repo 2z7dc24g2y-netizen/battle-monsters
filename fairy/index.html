@@ -5888,7 +5888,7 @@ J9TALK.forEach((isl,k)=>isl.forEach((t,j)=>{TALK[25+6*k+j]=t;}));
 // ---- 地圖：關卡、迷宮、房子、居民、寶箱 ----
 const J9OBJ=[{"battle": [[13, 51], [19, 53], [6, 59], [13, 57], [19, 59], [13, 62]], "maze": [20, 62], "walk": [[10, 55], [16, 55], [21, 51], [22, 58]], "chest": [[2, 51], [23, 50], [3, 62], [23, 61]], "house": [[8, 50], [17, 50], [5, 56]], "anchor": [12, 52]}, {"battle": [[43, 51], [49, 53], [36, 59], [43, 57], [49, 59], [43, 62]], "maze": [50, 62], "walk": [[40, 55], [46, 55], [51, 51], [52, 58]], "chest": [[32, 51], [53, 50], [33, 62], [53, 61]], "house": [[38, 50], [47, 50], [35, 56]], "anchor": [42, 52]}, {"battle": [[43, 72], [49, 74], [36, 80], [43, 78], [49, 80], [43, 83]], "maze": [50, 83], "walk": [[40, 76], [46, 76], [51, 72], [52, 79]], "chest": [[32, 72], [53, 71], [33, 83], [53, 82]], "house": [[38, 71], [47, 71], [35, 77]], "anchor": [42, 73]}, {"battle": [[13, 72], [19, 74], [6, 80], [13, 78], [19, 80], [13, 83]], "maze": [20, 83], "walk": [[10, 76], [16, 76], [21, 72], [22, 79]], "chest": [[2, 72], [23, 71], [3, 83], [23, 82]], "house": [[8, 71], [17, 71], [5, 77]], "anchor": [12, 73]}, {"battle": [[13, 93], [19, 95], [6, 101], [13, 99], [19, 101], [13, 104]], "maze": [20, 104], "walk": [[10, 97], [16, 97], [21, 93], [22, 100]], "chest": [[2, 93], [23, 92], [3, 104], [23, 103]], "house": [[8, 92], [17, 92], [5, 98]], "anchor": [12, 94]}];
 // ---- 第 1 島（文福茶釜島）專屬地圖：先畫路，再分區；島邊一圈樹、南岸沙灘釣魚 ----
-const J9IM=j9Show()?[["~~~~~~~~~~~~jj~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--...ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-A..A-.H..--f...-A..A-T~", "~S-f..f-f..f--f.ff-.ff.-T~", "~T----------------------S~", "~T-....-.f..--f..f-...A-T~", "~T-....-fHf.--..ff-g..f-T~", "~S-....-....--..H.-....--k", "~T-....-f..f--f.gf-....--k", "~T----------------------T~", "~T-A.fA-f..f--....-AgAA-T~", "~S-gfA.-....--....-...A-T~", "~T-....-f...--....-Af..-S~", "~T-Af.A-g..g--..f.-A.fA-T~", "~~S--------------------T~~", "~~~TTS..gssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"], ["~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~TSTTTSTTTS~~~~~~~~", "~~~~STTTA...--...ATTST~~~~", "~~TS.AA-f..f--f..f-A..TS~~", "~T-A..A-.H..--....-A..A-T~", "~S-f..f-...f--....-....-T~", "~T----------------------S~", "~T-....-f..f--f..f-f..A-T~", "~T-...f-.H..--.H..-....-T~", "---...f-....--....-....-T~", "---....-f..f--...f-f..f-S~", "~T----------------------T~", "~T-A.fA-f..f--f..f-A.AA-T~", "~S-..A.-....--....-f..A-T~", "~T-....-....--....-A...-S~", "~T-Af.A-f..f--f..f-A.fA-T~", "~~S--------------------T~~", "~~~TTS...sss--sss.ffTST~~~", "~~~~~~TTssss--ssssTT~~~~~~", "~~~~~~~~~~~~ll~~~~~~~~~~~~"], ["~~~~~~~~~~~~ll~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTAwwg--gwwATTST~~~~", "~~TSwAA-ggwg--wwww-AwwTS~~", "~T-AwwA-wHww--gwww-AwwA-T~", "~S-wwww-wwww--wwww-wgww-T~", "~T----------------------S~", "~T-wwww-wwgw--wwww-wwwA-T~", "~T-wwww-wHww--wgww-wwww-T~", "---wwwg-wwgg--wwHg-wwww-T~", "---wwww-wwww--wwww-wwww-S~", "~T----------------------T~", "~T-AwwA-wwww--wgww-AwAA-T~", "~S-wwAw-wwwg--wwww-wwwA-T~", "~T-wwww-wwww--gwww-Agww-S~", "~T-AwwA-gwwg--wwgw-AwwA-T~", "~~S--------------------T~~", "~~~TTSgwwsssssssswgwTST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"], ["~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~TSTTTSTTTS~~~~~~~~", "~~~~STTTA...--.f.ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-Af.A-.Hf.--...g-A..A-T~", "~S-f..f-ffff--f..f-..f.-T~", "~T----------------------S~", "~T-..f.-....--f..f-...A-T~", "~T-....-.H..--..f.-....-T~", "~S-....-ff..--.fHf-f..f--n", "~T-.g..-f..f--f..f-....--n", "~T----------------------T~", "~T-A.fA-fg.f--....-AgAA-T~", "~S-f.A.-....--g...-...A-T~", "~T-...f-...f--...f-A...-S~", "~T-Af.A-g..g--....-A.fA-T~", "~~S--------------------T~~", "~~~TTS...sss--sss..fTST~~~", "~~~~~~TTssss--ssssTT~~~~~~", "~~~~~~~~~~~~oo~~~~~~~~~~~~"], ["~~~~~~~~~~~~oo~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--f..ATTST~~~~", "~~TS.AA-fg..--...f-A..TS~~", "~T-A..A-.Hf.--....-A..A-T~", "~S-f..f-f..f--f.ff-..f.-T~", "~T----------------------S~", "~T-....-....--f..f-f..A-T~", "~T-...f-.H..--....-...f-T~", "~S-f...-....--.gH.-...f-T~", "~T-..f.-ff.f--f..f-....-S~", "~T----------------------T~", "~T-A.fA-f.ff--....-A.AA-T~", "~S-.gA.-...g--....-...A-T~", "~T-....-...g--f...-A...-S~", "~T-Af.A-gg.g--.f..-A.fA-T~", "~~S--------------------T~~", "~~~TTS...ssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"]]:null,J9I1=J9IM&&J9IM[0];
+const J9IM=j9Show()?[["~~~~~~~~~~~~jj~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--...ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-A..A-.H..--f...-A..A-T~", "~S-f..f-f..f--f.ff-.ff.-T~", "~T----------------------S~", "~T-....-.f..--f..f-...A-T~", "~T-....-fHf.--..ff-g..f-T~", "~S-....-....--..H.-....--k", "~T-....-f..f--f.gf-....--k", "~T----------------------T~", "~T-A.fA-f..f--....-AgAA-T~", "~S-gfA.-....--....-...A-T~", "~T-....-f...--....-Af..-S~", "~T-Af.A-g..g--..f.-A.fA-T~", "~~S--------------------T~~", "~~~TTS..gssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"], ["~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~TSTTTSTTTS~~~~~~~~", "~~~~STTTAAA.--AAAATTST~~~~", "~~TS.AA-AAAA--A..f-A..TS~~", "~T-A..A-.H.f--A..f-A..A-T~", "~S-A..f-...f--ggg.-.gg.-T~", "~T----------------------S~", "~T-....-AAAA--AAAA-AfAA-T~", "~T-...f-AH.g--AH.g-A..g-T~", "---...f-A.ff--A.ff-A.ff-T~", "---....-f.ff--.fff-f.ff-S~", "~T----------------------T~", "~T-A.fA-AAAA--AAAA-A.AA-T~", "~S-A.A.-A..f--A..f-f..A-T~", "~T-...A-A..g--A..g-A...-S~", "~T-Af.A-ffff--f.ff-A.fA-T~", "~~S--------------------T~~", "~~~TTS...sss--sss.ffTST~~~", "~~~~~~TTssss--ssssTT~~~~~~", "~~~~~~~~~~~~ll~~~~~~~~~~~~"], ["~~~~~~~~~~~~ll~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTAwwg--gwwATTST~~~~", "~~TSwAA-ggwg--wwww-AwwTS~~", "~T-AwwA-wHww--gwww-AwwA-T~", "~S-wwww-wwww--wwww-wgww-T~", "~T----------------------S~", "~T-wwww-wwgw--wwww-wwwA-T~", "~T-wwww-wHww--wgww-wwww-T~", "---wwwg-wwgg--wwHg-wwww-T~", "---wwww-wwww--wwww-wwww-S~", "~T----------------------T~", "~T-AwwA-wwww--wgww-AwAA-T~", "~S-wwAw-wwwg--wwww-wwwA-T~", "~T-wwww-wwww--gwww-Agww-S~", "~T-AwwA-gwwg--wwgw-AwwA-T~", "~~S--------------------T~~", "~~~TTSgwwsssssssswgwTST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"], ["~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~TSTTTSTTTS~~~~~~~~", "~~~~STTTA...--.f.ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-Af.A-.Hf.--...g-A..A-T~", "~S-f..f-ffff--f..f-..f.-T~", "~T----------------------S~", "~T-..f.-....--f..f-...A-T~", "~T-....-.H..--..f.-....-T~", "~S-....-ff..--.fHf-f..f--n", "~T-.g..-f..f--f..f-....--n", "~T----------------------T~", "~T-A.fA-fg.f--....-AgAA-T~", "~S-f.A.-....--g...-...A-T~", "~T-...f-...f--...f-A...-S~", "~T-Af.A-g..g--....-A.fA-T~", "~~S--------------------T~~", "~~~TTS...sss--sss..fTST~~~", "~~~~~~TTssss--ssssTT~~~~~~", "~~~~~~~~~~~~oo~~~~~~~~~~~~"], ["~~~~~~~~~~~~oo~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--f..ATTST~~~~", "~~TS.AA-fg..--...f-A..TS~~", "~T-A..A-.Hf.--....-A..A-T~", "~S-f..f-f..f--f.ff-..f.-T~", "~T----------------------S~", "~T-....-....--f..f-f..A-T~", "~T-...f-.H..--....-...f-T~", "~S-f...-....--.gH.-...f-T~", "~T-..f.-ff.f--f..f-....-S~", "~T----------------------T~", "~T-A.fA-f.ff--....-A.AA-T~", "~S-.gA.-...g--....-...A-T~", "~T-....-...g--f...-A...-S~", "~T-Af.A-gg.g--.f..-A.fA-T~", "~~S--------------------T~~", "~~~TTS...ssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"]]:null,J9I1=J9IM&&J9IM[0];
 const J9ORG0=[[0,0],[30,0],[30,21],[0,21],[0,42]];
 if(J9IM){{const o=J9OBJ[0];o.battle=[[13, 50], [7, 54], [18, 56], [13, 56], [7, 60], [18, 61]];o.chest=[[5, 50], [22, 51], [4, 60], [22, 60]];o.maze=[20, 59];o.house=[[9, 50], [9, 54], [16, 55]];}{const o=J9OBJ[1];o.battle=[[43, 50], [37, 54], [48, 56], [43, 56], [37, 60], [48, 61]];o.chest=[[35, 50], [52, 51], [34, 60], [52, 60]];o.maze=[50, 59];o.house=[[39, 50], [39, 54], [45, 54]];}{const o=J9OBJ[2];o.battle=[[43, 71], [37, 75], [48, 77], [43, 77], [37, 81], [48, 82]];o.chest=[[35, 71], [52, 72], [34, 81], [52, 81]];o.maze=[50, 80];o.house=[[39, 71], [39, 75], [46, 76]];}{const o=J9OBJ[3];o.battle=[[13, 71], [7, 75], [18, 77], [13, 77], [7, 81], [18, 82]];o.chest=[[5, 71], [22, 72], [4, 81], [22, 81]];o.maze=[20, 80];o.house=[[9, 71], [9, 75], [16, 76]];}{const o=J9OBJ[4];o.battle=[[13, 92], [7, 96], [18, 98], [13, 98], [7, 102], [18, 103]];o.chest=[[5, 92], [22, 93], [4, 102], [22, 102]];o.maze=[20, 101];o.house=[[9, 92], [9, 96], [16, 97]];}}
 if(J9IM)J9IM.forEach((R,k)=>{const [ox,oy]=J9ORG0[k];R.forEach((r,j)=>{const y=46+j+oy,row=WMAP[y+WOY];WMAP[y+WOY]=row.slice(0,WOX+ox)+r+row.slice(WOX+ox+26);});});
@@ -6563,7 +6563,7 @@ function j9ApplyLayout(L){
   });
 }
 // 九下各島：人物站路邊、房子放街區中央（位置是島內座標，會加上各島位移）
-const J9WP=[[["石燈籠", 11, 48], ["石燈籠", -1, -1], ["電費阿伯", 9, 56], ["延長線大嬸", 14, 53], ["茶園少女", 10, 61], ["電線上的狸貓", 22, 55], ["茂林寺的茶釜", 16, 51], ["神社的巫女", 20, 51], ["賣糰子的老闆", 5, 58], ["浴衣少女小櫻", 11, 50], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["救海龜的小孩", 9, 56], ["乙姬", 17, 51], ["跳舞的鯛魚", 19, 51], ["撿貝殼的阿姨", 17, 63], ["穿浴衣的少女", 8, 51], ["煙火師傅", 11, 48], ["曬魚乾的大叔", 14, 56], ["龍宮的鳥居", 15, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["老婆婆", 9, 56], ["六尊地藏", 15, 56], ["堆雪人的孩子", 20, 51], ["賣年糕的商人", 22, 55], ["丹頂鶴", 14, 53], ["穿蓑衣的旅人", 16, 51], ["掃雪的大嬸", 11, 56], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["小白狗辛巴", 9, 56], ["櫻花紀錄看板", 15, 56], ["賣烤地瓜的紅鬼", 20, 51], ["種樹的少女", 22, 55], ["等待開花的枯樹", 16, 51], ["賞花的一家人", 8, 51], ["穿和服的少女", 17, 50], ["浴衣少女小櫻", 3, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["猴子", 9, 56], ["雉雞", 15, 56], ["鬼小兵", 20, 51], ["河邊的大桃子", 22, 55], ["等著糰子的雉雞", 11, 56], ["被抓來的村民", 8, 51], ["扛金棒的青鬼", 16, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]]];
+const J9WP=[[["石燈籠", 11, 48], ["石燈籠", -1, -1], ["電費阿伯", 9, 56], ["延長線大嬸", 14, 53], ["茶園少女", 10, 61], ["電線上的狸貓", 22, 55], ["茂林寺的茶釜", 16, 51], ["神社的巫女", 20, 51], ["賣糰子的老闆", 5, 58], ["浴衣少女小櫻", 11, 50], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["救海龜的小孩", 9, 56], ["乙姬", 17, 51], ["跳舞的鯛魚", 19, 51], ["撿貝殼的阿姨", 17, 63], ["穿浴衣的少女", 8, 51], ["煙火師傅", 11, 48], ["曬魚乾的大叔", 14, 56], ["龍宮的鳥居", -1, -1], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["老婆婆", 9, 56], ["六尊地藏", 15, 56], ["堆雪人的孩子", 20, 51], ["賣年糕的商人", 22, 55], ["丹頂鶴", 14, 53], ["穿蓑衣的旅人", 16, 51], ["掃雪的大嬸", 11, 56], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["小白狗辛巴", 9, 56], ["櫻花紀錄看板", 15, 56], ["賣烤地瓜的紅鬼", 20, 51], ["種樹的少女", 22, 55], ["等待開花的枯樹", 16, 51], ["賞花的一家人", 8, 51], ["穿和服的少女", 17, 50], ["浴衣少女小櫻", 3, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["猴子", 9, 56], ["雉雞", 15, 56], ["鬼小兵", 20, 51], ["河邊的大桃子", 22, 55], ["等著糰子的雉雞", 11, 56], ["被抓來的村民", 8, 51], ["扛金棒的青鬼", 16, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]]];
 if(J9IM){const O=J9ORG0;
   for(let k=0;k<5;k++){const [ox,oy]=O[k],inK=(x,y)=>x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65,WP=J9WP[k]||[];
     for(let i=WALKERS.length-1;i>=0;i--){const w=WALKERS[i];if(inK(w.x,w.y)&&(w.fx==='j9dojo'||w.fx==='j9shop'))WALKERS.splice(i,1);}
@@ -6595,15 +6595,15 @@ const J9SQI={
   kasa:{x:15,y:63,art:'d08',name:'被風吹走的紅紙傘',to:'浴衣少女小櫻',q:'kasa'}};
 const J9SQN=['bill','dango','tan','kasa','apple'];
 function j9SQ(){return save.j9sq=save.j9sq||{};}
-function j9SQObjs(o){if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
+function j9SQObjs(o){j9SQ2Objs(o);if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
   for(const k in J9SQI){const it=J9SQI[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
-function j9SQPick(o){const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+function j9SQPick(o){if(J9SQI2[o.key])return j9SQ2Pick(o);const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
   if(it.q==='tan'){const n=['tan1','tan2','tan3'].filter(k=>S['g_'+k]).length;return say([['系統',`找到一隻${it.name}（${n}/3）。`+(n===3?'\n三隻都找到了，帶回去給神社的巫女！':'')]]);}
   say([['系統',`撿到${it.name}！拿回去給${it.to}。`]]);}
 function j9SQDone(){const S=j9SQ();return J9SQN.filter(k=>S[k]===2).length;}
 function j9SQReward(g,item,n,text,after){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
   say([['系統',`任務完成！${text}`+(j9SQDone()===5&&!j9SQ().all?'\n五個委託都完成了，去找茂林寺的茶釜看看。':'')]],null,after);}
-function j9SQMark(o){if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
+function j9SQMark(o){if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9SQ2Mark(o);if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
   switch(o.name){
     case '電費阿伯':return !S.bill?'？':S.bill===1&&S.g_bill?'！':'';
     case '賣糰子的老闆':return !S.dango?'？':S.dango===1&&S.d1&&S.d2?'！':'';
@@ -6612,7 +6612,7 @@ function j9SQMark(o){if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=
     case '延長線大嬸':return !S.apple?'？':S.apple===1&&(a.apple||0)>=2?'！':'';
     case '茂林寺的茶釜':return S.dango===1&&!S.d2?'！':j9SQDone()===5&&!S.all?'！':'';}
   return '';}
-function j9Side(o){
+function j9Side(o){if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9Side2(o);
   if(!J9IM||!j9IslOpen(0)||o.y>65||o.x>25)return false;
   const S=j9SQ(),n=o.name,remind=t=>{say([[n,t]]);return true;};
   if(n==='電費阿伯'){
@@ -6651,6 +6651,82 @@ function j9Side(o){
   if(n==='茂林寺的茶釜'){
     if(S.dango===1&&!S.d2){S.d2=1;store();say([[n,'（茶釜咕嘟咕嘟地冒泡）糰子配熱茶，最棒了！'],['系統','糰子送到了（茂林寺的茶釜）。']]);return true;}
     if(j9SQDone()===5&&!S.all){S.all=1;j9SQReward(300,'pie',2,'茂林寺的茶釜：「你把島上大家的煩惱都解決了。這就是『分福』，福氣分出去，會變得更多！」\n獲得 💰300、🥧蘋果派 ×2');return true;}
+    return false;}
+  return false;}
+
+// ===== 第 2 島支線任務（浦島島委託）：撿垃圾、找海螺、送魚乾、刨冰、試放煙火，最後跳舞的鯛魚送龍宮謝禮 =====
+const J9SQI2={
+  u_t1:{x:39,y:63,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
+  u_t2:{x:33,y:55,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
+  u_t3:{x:52,y:56,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
+  u_sh:{x:34,y:51,art:'beach_shell',name:'阿姨的大海螺',q:'u_shell'},
+  u_fw:{x:45,y:63,art:'fw_p1',name:'沙灘上的試放點',q:'u_fw'}};
+const J9SQN2=['u_trash','u_shell','u_fish','u_ice','u_fw'];
+function j9SQ2Objs(o){if(!J9IM||!j9IslOpen(1))return;const S=j9SQ();
+  for(const k in J9SQI2){const it=J9SQI2[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
+function j9SQ2Done(){const S=j9SQ();return J9SQN2.filter(k=>S[k]===2).length;}
+function j9SQ2Reward(g,item,n,text){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
+  say([['系統',`任務完成！${text}`+(j9SQ2Done()===5&&!j9SQ().u_all?'\n五個委託都完成了，去找跳舞的鯛魚看看。':'')]]);}
+function j9SQ2Pick(o){const S=j9SQ(),it=J9SQI2[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+  if(it.q==='u_trash'){const n=['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length;return say([['系統',`撿到一個${it.name}（${n}/3）。`+(n===3?'\n三個都撿到了，拿回去給救海龜的小孩！':'')]]);}
+  if(it.q==='u_fw')return say([['系統','你點燃引線，退後三步……'],['系統','咻————'],['系統','天空先亮起一朵大煙火。數了 1、2、3……「砰！」聲音才傳過來。'],['系統','回去跟煙火師傅報告。']]);
+  say([['系統','找到阿姨的大海螺了！拿回去給撿貝殼的阿姨。']]);}
+function j9SQ2Mark(o){if(!J9IM||!j9IslOpen(1))return '';const S=j9SQ(),a=save.fruits||{};
+  switch(o.name){
+    case '救海龜的小孩':return !S.u_trash?'？':S.u_trash===1&&S.g_u_t1&&S.g_u_t2&&S.g_u_t3?'！':'';
+    case '撿貝殼的阿姨':return !S.u_shell?'？':S.u_shell===1&&S.g_u_sh?'！':'';
+    case '曬魚乾的大叔':return !S.u_fish?'？':S.u_fish===1&&S.f1&&S.f2?'！':'';
+    case '穿浴衣的少女':return !S.u_ice?'？':S.u_ice===1&&(a.berry||0)>=2?'！':'';
+    case '煙火師傅':return S.u_fish===1&&!S.f1?'！':!S.u_fw?'？':S.u_fw===1&&S.g_u_fw?'！':'';
+    case '跳舞的鯛魚':return S.u_fish===1&&!S.f2?'！':j9SQ2Done()===5&&!S.u_all?'！':'';}
+  return '';}
+function j9SQ2Quiz(n,intro,Q,ok){const q=Q[Math.floor(Math.random()*Q.length)];
+  say([...intro,[n,q[0]]],shuffle([q[1],...q[2]]).map(a=>[a,()=>{
+    if(a===q[1])ok(q);else{try{SFX.no();}catch(e){}say([[n,'嗯……好像不是這樣。'],['系統',`正解：${q[1]}。${q[3]}\n再來跟他說一次話，重答看看。`]]);}}]));}
+function j9Side2(o){
+  if(!J9IM||!j9IslOpen(1))return false;
+  const S=j9SQ(),n=o.name,remind=t=>{say([[n,t]]);return true;};
+  if(n==='救海龜的小孩'){
+    if(S.u_trash===2)return false;
+    if(!S.u_trash){S.u_trash=1;store();say([[n,'我救的那隻海龜，肚子裡吃到塑膠，差點死掉……'],[n,'海浪又把好多塑膠瓶沖上岸了。幫我撿 3 個回來，不要再被海龜吃掉！'],['系統','委託「海龜的肚子」：在海邊和島的邊緣撿 3 個塑膠瓶。']]);return true;}
+    if(!(S.g_u_t1&&S.g_u_t2&&S.g_u_t3))return remind(`還差 ${3-['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length} 個。沙灘、西邊海岸、東邊市集後面找找看。`);
+    j9SQ2Quiz(n,[[n,'都撿回來了！謝謝你。考考你喔——']],[
+      ['塑膠袋漂在海裡，海龜最常把它誤認成什麼吃下去？','水母',['海草','小魚','珊瑚'],'海龜愛吃水母，透明的塑膠袋在水裡飄起來很像水母。'],
+      ['塑膠很難被分解者分解，最後會碎成什麼繼續汙染海洋？','塑膠微粒',['二氧化碳和水','石油','細沙'],'塑膠只會越碎越小，變成塑膠微粒，被小魚吃進去，再沿著食物鏈傳下去。']],
+      ()=>{S.u_trash=2;j9SQ2Reward(120,'glass',1,'救海龜的小孩：「以後我去海邊都要撿一袋垃圾回來！」\n獲得 💰120、⏳沙漏 ×1');});
+    return true;}
+  if(n==='撿貝殼的阿姨'){
+    if(S.u_shell===2)return false;
+    if(!S.u_shell){S.u_shell=1;store();say([[n,'我最寶貝的大海螺不見了！昨天放在籃子裡，被一隻海鷗叼走……'],[n,'牠往西北邊的樹林飛過去了。'],['系統','委託「海鷗叼走的海螺」：到島的西北角樹林找大海螺。']]);return true;}
+    if(!S.g_u_sh)return remind('海鷗往西北角的樹林飛過去了，粉紅色的大海螺。');
+    j9SQ2Quiz(n,[[n,'就是它！你知道貝殼是什麼做的嗎？']],[
+      ['貝殼的主要成分是什麼？','碳酸鈣',['氯化鈉','二氧化矽','澱粉'],'貝殼、珊瑚、蛋殼、大理石，主要成分都是碳酸鈣。'],
+      ['把貝殼放進稀鹽酸裡，會冒出什麼氣體？','二氧化碳',['氧氣','氫氣','氮氣'],'碳酸鈣和鹽酸反應，產生二氧化碳，所以會一直冒泡泡。']],
+      ()=>{S.u_shell=2;j9SQ2Reward(100,'eraser',1,'撿貝殼的阿姨：「貼在耳朵上，聽得到海浪聲喔……其實是外面的聲音在裡面來回反射啦。」\n獲得 💰100、🧽橡皮擦 ×1');});
+    return true;}
+  if(n==='曬魚乾的大叔'){
+    if(S.u_fish===2)return false;
+    if(!S.u_fish){S.u_fish=1;store();say([[n,'今天的魚乾曬得剛剛好！'],[n,'幫我送兩包：一包給煙火師傅，一包給跳舞的鯛魚。'],['小紅帽','……給鯛魚？'],[n,'牠很愛吃啊。不要想太多。'],['系統','委託「魚乾快遞」：把魚乾送給煙火師傅、跳舞的鯛魚。']]);return true;}
+    if(!(S.f1&&S.f2))return remind(`還沒送完喔！${S.f1?'':'煙火師傅'}${!S.f1&&!S.f2?'、':''}${S.f2?'':'跳舞的鯛魚'}在等。`);
+    S.u_fish=2;j9SQ2Reward(100,'pie',1,'曬魚乾的大叔：「太陽把魚裡的水分蒸發掉，細菌就很難生長，魚乾才放得久。跑腿費給你！」\n獲得 💰100、🥧蘋果派 ×1');return true;}
+  if(n==='穿浴衣的少女'){
+    if(S.u_ice===2)return false;const a=save.fruits=save.fruits||{apple:0,berry:0};
+    if(!S.u_ice){S.u_ice=1;store();say([[n,'好熱喔……晚上看煙火之前，好想吃莓果刨冰！'],[n,'農地旁邊有莓果叢，幫我摘 2 顆好嗎？'],['系統','委託「莓果刨冰」：摘 2 顆莓果，交給穿浴衣的少女。']]);return true;}
+    if((a.berry||0)<2)return remind(`還要 ${2-(a.berry||0)} 顆莓果。農地旁邊的莓果叢就有。`);
+    a.berry-=2;S.u_ice=2;j9SQ2Reward(80,'eraser',1,'穿浴衣的少女：「好涼！冰融化的時候會從嘴巴吸走熱，所以吃刨冰會覺得涼。」\n獲得 💰80、🧽橡皮擦 ×1');return true;}
+  if(n==='煙火師傅'){
+    if(S.u_fish===1&&!S.f1){S.f1=1;store();say([[n,'魚乾！放煙火的時候配一包，剛好。'],['系統','魚乾送到了（煙火師傅）。']]);return true;}
+    if(S.u_fw===2)return false;
+    if(!S.u_fw){S.u_fw=1;store();say([[n,'今晚的煙火要先試放一發。我腰痛走不動……'],[n,'你去南邊沙灘的試放點幫我點火，看清楚是先看到光，還是先聽到聲音。'],['系統','委託「試放煙火」：到南邊沙灘的試放點點火。']]);return true;}
+    if(!S.g_u_fw)return remind('試放點在南邊的沙灘上。點了火要退後喔！');
+    j9SQ2Quiz(n,[[n,'先看到光，過了 3 秒才聽到「砰」？那我考你——']],[
+      ['看到煙火 3 秒後才聽到聲音，聲速是 340 公尺／秒，煙火離你大約多遠？','1020 公尺',['340 公尺','113 公尺','3000 公尺'],'距離＝速度×時間＝340×3＝1020 公尺。光幾乎是一瞬間就到，所以可以不算。'],
+      ['為什麼放煙火時，總是先看到光，才聽到聲音？','光速比聲速快很多',['眼睛比耳朵靈敏','聲音要等煙火熄滅才發出','光走直線，聲音會繞路'],'光速大約每秒 30 萬公里，聲速大約每秒 340 公尺，光早就到了，聲音還在路上。']],
+      ()=>{S.u_fw=2;j9SQ2Reward(150,'eraser',1,'煙火師傅：「很好！打雷也一樣，看到閃電後數幾秒，就知道雷雨離你多遠。」\n獲得 💰150、🧽橡皮擦 ×1');});
+    return true;}
+  if(n==='跳舞的鯛魚'){
+    if(S.u_fish===1&&!S.f2){S.f2=1;store();say([[n,'魚、魚乾！？這、這是我遠房表哥嗎！？'],[n,'……'],[n,'（偷偷咬了一口）好吃。不要跟別人說。'],['系統','魚乾送到了（跳舞的鯛魚）。']]);return true;}
+    if(j9SQ2Done()===5&&!S.u_all){S.u_all=1;j9SQ2Reward(300,'pie',2,'跳舞的鯛魚：「你幫島上的大家解決了煩惱，乙姬大人要我把龍宮的謝禮交給你！」\n獲得 💰300、🥧蘋果派 ×2');return true;}
     return false;}
   return false;}
 // 庭園、建築、小物如果擋到後面的人、房子、戰鬥點、寶箱或主角，就變半透明，讓玩家看得到
