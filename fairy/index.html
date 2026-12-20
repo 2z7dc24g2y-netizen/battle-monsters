@@ -6035,9 +6035,89 @@ function fsay(lines,choices){
   render();r.appendChild(box);
 }
 
+// 手搖刨冰機：用手指繞圈轉把手。轉太慢刨出冰塊、太快冰花亂飛，速度剛好冰才像雪一樣細。
+// 接著選糖漿、按住淋糖漿，淋到線內就放手。
+function j9ShaveGame(order,done,want){
+  want=want||({'草莓煉乳':'草莓','抹茶紅豆':'抹茶'})[order]||order;
+  const SY=[['🍓','草莓','#ff4d6d'],['🥭','芒果','#ffb02e'],['🍵','抹茶','#5fb85a'],['🍋','檸檬','#f2e24b'],['💙','藍色夏威夷','#3aa8ff']];
+  const d=document.createElement('div');d.id='j9shave';d.style.cssText='position:fixed;inset:0;z-index:170;background:linear-gradient(#cfe6ff,#f4f9ff);touch-action:none;user-select:none;font-family:inherit';
+  d.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="shT" style="position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:900;font-size:clamp(16px,4vw,24px);color:#2a3a5a;text-shadow:0 1px 0 #fff;padding:0 60px"></div><div id="shB" style="position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 10px"></div>';
+  document.body.appendChild(d);
+  const cv=d.querySelector('canvas'),g=cv.getContext('2d'),T=d.querySelector('#shT'),BB=d.querySelector('#shB');
+  let W,H,dpr=Math.min(2,devicePixelRatio||1);const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);};rs();
+  // 版面：上方刨冰機、下方碗
+  const L=()=>{const s=Math.min(W,H*.75);return {mx:W/2,my:H*.22,mw:s*.42,bx:W/2,by:H*.72,bw:s*.5,cx:W/2+s*.3,cy:H*.22,cr:s*.12};};
+  let stage='crank',t0=performance.now(),ang=0,lastA=null,rps=0,acc=0,flakes=[],fine=0,chunk=0,miss=0,mound=0,block=1,melt=0;
+  let syrup=null,fill=0,pouring=false,pourDone=null,running=true;
+  T.textContent='用手指在把手上繞圈轉！速度保持在綠色區域';
+  const angOf=(e)=>{const l=L(),r=cv.getBoundingClientRect();return Math.atan2(e.clientY-r.top-l.cy,e.clientX-r.left-l.cx);};
+  let drag=false;
+  cv.onpointerdown=e=>{if(stage==='crank'){drag=true;lastA=angOf(e);cv.setPointerCapture(e.pointerId);}else if(stage==='pour'&&syrup){pouring=true;}};
+  cv.onpointermove=e=>{if(stage!=='crank'||!drag)return;const a=angOf(e);let da=a-lastA;if(da>Math.PI)da-=6.283;if(da<-Math.PI)da+=6.283;acc+=Math.abs(da);ang+=Math.abs(da);lastA=a;};
+  const up=()=>{drag=false;if(stage==='pour'&&pouring){pouring=false;finishPour();}};
+  cv.onpointerup=up;cv.onpointercancel=up;
+  const sk=document.createElement('button');sk.textContent='離開';sk.style.cssText='position:absolute;right:10px;top:8px;min-height:40px;padding:0 14px;z-index:2';sk.onclick=()=>{running=false;d.remove();};d.appendChild(sk);
+  function finishPour(){if(stage!=='pour')return;stage='end';const ok=fill>=.62&&fill<=.9;pourDone=fill>1?'over':ok?'good':'less';
+    T.textContent=pourDone==='good'?'剛剛好！':pourDone==='over'?'淋太多，滿出來了！':'糖漿有點少……';
+    setTimeout(()=>{running=false;d.remove();const tot=fine+chunk+miss||1;done({fine:fine/tot,chunk:chunk/tot,mound:Math.min(1,mound),syrup:!!syrup&&syrup[1]===(want||order),pour:pourDone,melt});},1300);}
+  function toSyrup(){stage='pick';T.textContent=`客人要「${order}」，選對的糖漿！`;
+    BB.innerHTML='';SY.slice().sort(()=>Math.random()-.5).forEach(s=>{const b=document.createElement('button');b.textContent=s[0]+' '+s[1];b.style.cssText=`min-height:46px;padding:0 14px;font-weight:900;border-radius:12px;border:3px solid ${s[2]};background:#fff;color:#2a3a5a;font-size:16px`;b.onclick=()=>{syrup=s;BB.innerHTML='';stage='pour';T.textContent='按住畫面淋糖漿，淋到兩條線中間就放手！';try{SFX.click();}catch(e){}};BB.appendChild(b);});}
+  let last=performance.now();
+  (function fr(now){if(!running)return;const rdt=(now-last)/1000,dt=Math.max(.001,Math.min(.05,rdt));last=now;const l=L(),el=(now-t0)/1000;if(!isFinite(rps))rps=0;d.__st={rps,mound,fine,chunk,miss,n:flakes.length,stage,el};
+    // 轉速（每秒圈數），平滑
+    if(stage==='crank'){const inst=Math.min(4,acc/6.283/dt);acc=0;rps+=(inst-rps)*Math.min(1,dt*6);if(!drag)rps*=Math.pow(.2,dt);
+      // 刨冰：轉得越快出越多冰
+      const n=rps*55*dt*(block>0?1:0);for(let i=0;i<Math.floor(n)+(Math.random()<n%1?1:0);i++){
+        const kind=rps<.55?'chunk':rps>2.1?'wild':'fine';block=Math.max(0,block-.0016);
+        flakes.push({x:l.mx+(Math.random()-.5)*l.mw*.25,y:l.my+l.mw*.42,vx:kind==='wild'?(Math.random()-.5)*l.bw*3:(Math.random()-.5)*20,vy:kind==='chunk'?80:30+Math.random()*30,k:kind,r:kind==='chunk'?5+Math.random()*4:1.5+Math.random()*1.5});}
+      if(!drag&&rps<.1&&el>1){melt+=dt;}
+      if(el>11||mound>=1||block<=0){stage='wait';T.textContent=mound>=.9?'好一座冰山！':'時間到！';setTimeout(toSyrup,900);}
+    }
+    // 背景
+    g.clearRect(0,0,W,H);const P=k=>{try{return picOK(k);}catch(e){return null;}},bgI=P('ice_bg');if(bgI){const r=Math.max(W/bgI.naturalWidth,H/bgI.naturalHeight);g.drawImage(bgI,(W-bgI.naturalWidth*r)/2,(H-bgI.naturalHeight*r)/2,bgI.naturalWidth*r,bgI.naturalHeight*r);}
+    // 雪花背景
+    g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<40;i++){const x=(i*97+el*20*(1+i%3))%W,y=(i*53+el*35*(1+i%2))%H;g.beginPath();g.arc(x,y,1.5+i%3,0,7);g.fill();}
+    // 刨冰機（木框＋冰塊＋把手）
+    const mI=P('ice_machine');if(mI){const mw2=l.mw*1.3,mh2=mw2*mI.naturalHeight/mI.naturalWidth;g.drawImage(mI,l.mx-mw2/2,l.my+l.mw*.45-mh2,mw2,mh2);}else{g.fillStyle='#8a5a34';g.fillRect(l.mx-l.mw*.55,l.my-l.mw*.5,l.mw*1.1,l.mw*.12);g.fillRect(l.mx-l.mw*.55,l.my-l.mw*.5,l.mw*.1,l.mw*1.05);g.fillRect(l.mx+l.mw*.45,l.my-l.mw*.5,l.mw*.1,l.mw*1.05);
+    const bh=l.mw*.55*block;g.fillStyle='rgba(200,235,255,.95)';g.strokeStyle='#7ab8e0';g.lineWidth=2;g.fillRect(l.mx-l.mw*.28,l.my+l.mw*.36-bh,l.mw*.56,bh);g.strokeRect(l.mx-l.mw*.28,l.my+l.mw*.36-bh,l.mw*.56,bh);
+    if(melt>0&&block>0){g.fillStyle='#7ab8e0';for(let i=0;i<3;i++){const yy=(el*90+i*30)%60;g.beginPath();g.arc(l.mx-l.mw*.2+i*l.mw*.2,l.my+l.mw*.4+yy,2.5,0,7);g.fill();}}
+    g.fillStyle='#c9d3dd';g.fillRect(l.mx-l.mw*.32,l.my+l.mw*.36,l.mw*.64,l.mw*.06);}
+    // 把手
+    g.strokeStyle='#5a3a22';g.lineWidth=6;g.beginPath();g.moveTo(l.mx+l.mw*.5,l.my-l.mw*.44);g.lineTo(l.cx,l.cy);g.stroke();
+    g.strokeStyle='rgba(90,58,34,.25)';g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.arc(l.cx,l.cy,l.cr,0,7);g.stroke();g.setLineDash([]);
+    const hx=l.cx+Math.cos(ang)*l.cr,hy=l.cy+Math.sin(ang)*l.cr;g.strokeStyle='#5a3a22';g.lineWidth=7;g.beginPath();g.moveTo(l.cx,l.cy);g.lineTo(hx,hy);g.stroke();
+    g.fillStyle='#d1542c';g.beginPath();g.arc(hx,hy,l.cr*.32,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+    // 轉速表
+    if(stage==='crank'||stage==='wait'){const gx=W*.08,gy=H*.12,gh=H*.3;g.fillStyle='#fff';g.fillRect(gx-10,gy,20,gh);
+      const z=v=>gy+gh-Math.min(1,v/3)*gh;g.fillStyle='#9be59b';g.fillRect(gx-10,z(2.1),20,z(.55)-z(2.1));g.fillStyle='#ffb3a8';g.fillRect(gx-10,gy,20,z(2.1)-gy);
+      g.fillStyle='#2a3a5a';g.fillRect(gx-16,z(rps)-3,32,6);g.font='700 12px sans-serif';g.textAlign='center';g.fillText('轉速',gx,gy+gh+16);
+      g.fillText(rps<.55?'太慢':rps>2.1?'太快':'剛好',gx,gy-6);
+      // 冰山進度
+      g.fillText('冰山 '+Math.round(Math.min(1,mound)*100)+'%',W-60,gy+gh+16);g.fillStyle='#fff';g.fillRect(W-70,gy,20,gh);g.fillStyle='#bfe3ff';g.fillRect(W-70,gy+gh*(1-Math.min(1,mound)),20,gh*Math.min(1,mound));}
+    // 碗
+    const bI=P('ice_bowl');if(bI){const w2=l.bw*1.15,h2=w2*bI.naturalHeight/bI.naturalWidth;g.drawImage(bI,l.bx-w2/2,l.by-h2*.25,w2,h2);}else{g.fillStyle='#e8f1fa';g.strokeStyle='#5a7a9a';g.lineWidth=3;g.beginPath();g.moveTo(l.bx-l.bw*.5,l.by);g.quadraticCurveTo(l.bx,l.by+l.bw*.45,l.bx+l.bw*.5,l.by);g.closePath();g.fill();g.stroke();
+    g.fillStyle='#d1542c';g.fillRect(l.bx-l.bw*.5,l.by-3,l.bw,4);}
+    // 冰山
+    const mh=l.bw*.55*Math.min(1.05,mound);
+    if(mh>2){g.fillStyle='#ffffff';g.beginPath();g.moveTo(l.bx-l.bw*.46,l.by);g.quadraticCurveTo(l.bx-l.bw*.3,l.by-mh*.9,l.bx,l.by-mh);g.quadraticCurveTo(l.bx+l.bw*.3,l.by-mh*.9,l.bx+l.bw*.46,l.by);g.closePath();g.fill();g.strokeStyle='#cfe3f5';g.lineWidth=2;g.stroke();
+      // 冰塊顆粒（轉太慢的）
+      g.fillStyle='rgba(170,215,245,.9)';for(let i=0;i<Math.min(40,chunk);i++){const u=(i*.618)%1,x=l.bx+(u-.5)*l.bw*.7,y=l.by-mh*(.2+((i*.37)%1)*.6)*(1-Math.abs(u-.5)*1.4);g.fillRect(x-4,y-4,8,8);}
+      // 糖漿
+      if(syrup&&fill>0){const f=Math.min(1.15,fill);g.save();g.beginPath();g.moveTo(l.bx-l.bw*.46,l.by);g.quadraticCurveTo(l.bx-l.bw*.3,l.by-mh*.9,l.bx,l.by-mh);g.quadraticCurveTo(l.bx+l.bw*.3,l.by-mh*.9,l.bx+l.bw*.46,l.by);g.closePath();g.clip();
+        g.fillStyle=syrup[2];g.globalAlpha=.85;const top=l.by-mh;g.fillRect(l.bx-l.bw*.5,top,l.bw,mh*Math.min(1,f));g.restore();g.globalAlpha=1;
+        if(fill>1){g.fillStyle=syrup[2];g.fillRect(l.bx-l.bw*.52,l.by-2,l.bw*1.04,8);}}
+      if(stage==='pour'||stage==='end'){const top=l.by-mh;g.strokeStyle='#2a3a5a';g.lineWidth=2;g.setLineDash([5,4]);for(const v of [.62,.9]){g.beginPath();g.moveTo(l.bx-l.bw*.55,top+mh*v);g.lineTo(l.bx+l.bw*.55,top+mh*v);g.stroke();}g.setLineDash([]);}}
+    // 落下的冰花
+    for(let i=flakes.length-1;i>=0;i--){const f=flakes[i];f.vy+=600*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+      const top=l.by-mh;if(f.y>=top){if(Math.abs(f.x-l.bx)<l.bw*.45){if(f.k==='chunk'){chunk++;mound+=.006;}else if(f.k==='fine'){fine++;mound+=.0035;}else{miss++;}}else miss++;flakes.splice(i,1);continue;}
+      g.fillStyle=f.k==='chunk'?'rgba(160,210,245,.95)':'#fff';if(f.k==='chunk')g.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2);else{g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();}}
+    // 淋糖漿
+    if(stage==='pour'&&pouring){fill+=Math.min(.2,rdt)*.38;g.strokeStyle=syrup[2];g.lineWidth=6;g.beginPath();g.moveTo(l.bx,l.my+l.mw*.5);g.lineTo(l.bx,l.by-mh);g.stroke();if(fill>1.15)finishPour();}
+    requestAnimationFrame(fr);})(last);
+}
 // 刨冰小遊戲：看訂單 → 刨冰（抓時機）→ 淋對糖漿 → 老闆的「冰點」考題
 function j9Shave(n){
-  const OR=[['草莓煉乳','🍓 草莓糖漿'],['芒果','🥭 芒果糖漿'],['抹茶紅豆','🍵 抹茶糖漿'],['檸檬','🍋 檸檬糖漿'],['藍色夏威夷','💙 藍色糖漿']];
+  const OR=[['草莓煉乳','草莓'],['芒果','芒果'],['抹茶紅豆','抹茶'],['檸檬','檸檬'],['藍色夏威夷','藍色夏威夷']];
   const o=OR[Math.floor(Math.random()*OR.length)],cust=['穿蓑衣的旅人','堆雪人的孩子','掃雪的大嬸','丹頂鶴'][Math.floor(Math.random()*4)];
   const QZ=[
     ['老闆在冰塊裡撒一把鹽，冰鹽水的溫度會變得怎樣？','降到 0℃ 以下',['升高到室溫','剛好維持 0℃','變成 100℃'],'鹽溶在水裡會讓冰點下降，冰一邊融化一邊吸熱，溫度可以降到零下十幾度，以前就用這招做冰淇淋。'],
@@ -6045,19 +6125,14 @@ function j9Shave(n){
     ['在一大氣壓下，純水的冰點（凝固點）是幾度？','0℃',['4℃','−10℃','100℃'],'純水在一大氣壓下 0℃ 結冰、100℃ 沸騰。'],
     ['下雪天，道路上撒鹽是為了什麼？','讓冰點降低，路面不容易結冰',['讓雪變得更白','讓車子跑得更快','讓雪變成鹽'],'鹽水的冰點比純水低，0℃ 時也不容易結冰，路面比較不滑。'],
     ['刨冰放太久變成一碗水，這是什麼變化？','熔化，屬於物理變化',['凝固，屬於化學變化','蒸發，屬於化學變化','昇華，屬於物理變化'],'只是從固態變成液態，物質本身沒有變，所以是物理變化。']];
-  let shave=0,syrup=false;
-  fsay([[cust,`老闆，我要一碗「${o[0]}」刨冰！`],[n,'記住客人要的口味喔。先把冰刨細——']],[['開始刨冰',()=>{
-    gameTiming({title:'刨冰',hint:'紅線跑進綠色區域時按「刨」，刨得越準冰越綿密。',rounds:[
-      {w:.3,speed:.9,btn:'刨',say:'沙沙沙……',good:'冰花好細！',bad:'刨成冰塊了……'},
-      {w:.24,speed:1.2,btn:'刨',say:'再刨一層。',good:'像雪一樣！',bad:'太粗了。'},
-      {w:.18,speed:1.5,btn:'刨',say:'最後堆成小山。',good:'完美的冰山！',bad:'山歪掉了。'}],
-      sum:h=>`刨得好 ${h} 次。`},h=>{shave=h;
-      const ch=OR.map(x=>x[1]).sort(()=>Math.random()-.5);
-      fsay([[n,h>=2?'好綿的冰！':'冰有點粗……沒關係。'],[n,'淋上糖漿！客人要的是什麼口味？']],ch.map(c=>[c,()=>{syrup=c===o[1];try{SFX[syrup?'ok':'no']();}catch(e){}
-        const q=QZ[Math.floor(Math.random()*QZ.length)];
-        fsay([[cust,syrup?'就是這個！好好吃～':`咦？我要的是${o[0]}……算了，也很好吃。`],[n,'最後考你一題，答對了打工錢加倍！'],[n,q[0]]],shuffle([q[1],...q[2]]).map(a=>[a,()=>{const ok=a===q[1];try{SFX[ok?'ok':'no']();}catch(e){}
-          const g=(10+shave*10+(syrup?20:0))*(ok?2:1);
-          fsay([[n,ok?'答對了！':'可惜，正解是「'+q[1]+'」。'],[n,q[3]],...j9Reward('j9ice',g),[n,shave+(syrup?1:0)+(ok?1:0)>=4?'你在雪國開店一定會紅！':'謝啦，明天再來幫忙！']]);}]));}]));});}],['等一下']]);
+  fsay([[cust,`老闆，我要一碗「${o[0]}」刨冰！`],[n,'這台是我阿公傳下來的手搖刨冰機。'],[n,'轉太慢會刨出一塊一塊的冰，轉太快冰花會亂飛，要剛剛好才會像雪一樣細喔！']],[['開始刨冰',()=>{
+    j9ShaveGame(o[0],r=>{
+      const q=QZ[Math.floor(Math.random()*QZ.length)],star=(r.fine>=.7?1:0)+(r.mound>=.8?1:0)+(r.syrup?1:0)+(r.pour==='good'?1:0);
+      const cm=[r.fine>=.7?'冰花像雪一樣細！':r.chunk>.35?'冰一塊一塊的，咬起來喀啦喀啦……':'冰花飛得到處都是，碗裡有點少。',
+        r.syrup?'口味也對了！':`可是我要的是${o[0]}……`,r.pour==='over'?'糖漿滿出來，桌上黏黏的。':r.pour==='less'?'糖漿再多一點就好了。':''].filter(Boolean).join('');
+      fsay([[cust,cm],...(r.melt>2?[[n,'剛剛停太久，冰塊都在滴水了。冰塊要吸收周圍的熱才會融化，手一直握著也會讓它化得更快。']]:[]),[n,'最後考你一題，答對了打工錢加倍！'],[n,q[0]]],shuffle([q[1],...q[2]]).map(a=>[a,()=>{const ok=a===q[1];try{SFX[ok?'ok':'no']();}catch(e){}
+        const g=(20+star*20)*(ok?2:1);
+        fsay([[n,ok?'答對了！':'可惜，正解是「'+q[1]+'」。'],[n,q[3]],...j9Reward('j9ice',g),[n,star+(ok?1:0)>=4?'你在雪國開店一定會紅！':'謝啦，明天再來幫忙！']]);}]));});}],['等一下']]);
 }
 function j9fStall(i){
   const n=['金魚攤老闆','冰店老闆','章魚燒師傅','蘋果糖阿姨'][i];
