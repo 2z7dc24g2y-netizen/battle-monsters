@@ -3557,7 +3557,7 @@ function homeDraw0(o,cx,cy,h,v,bob,bubble,label){
       }
     }
   }
-  else if(o.kind==='walker'){folkPic(o,cx,cy+v*.2,h*1.1);label(o.name,cx,cy+v*.75);}
+  else if(o.kind==='walker'){folkPic(o,cx,cy+v*.2,h*1.1);label(o.name,cx,cy+v*.75);const qm=j9SQMark(o);if(qm)bubble(cx,cy-h*1.95+bob,qm,'#d1742c');}
   else if(o.kind==='folk'){folkPic(o,cx,cy+v*.2,h*1.1);label(o.name,cx,cy+v*.8);const q=questMark(o.id);if(q)bubble(cx,cy-h*1.95+bob,q,'#d1742c');}
   else if(o.kind==='out'){const m=(k,c)=>P(c,[[cx,cy-v*k],[cx+h*k,cy],[cx,cy+v*k],[cx-h*k,cy]]);m(.78,'#6b4226');m(.68,'#c8432f');m(.5,'#e8735a');m(.3,'#c8432f');
     label('出門',cx,cy);}
@@ -4489,6 +4489,8 @@ function giftOffer(o){
   });
 }
 function farmUse(o){
+  if(o.kind==='j9q'){j9SQPick(o);return true;}
+  if(o.kind==='walker'&&j9Side(o))return true;
   if(o.kind==='nm'){nmUse(o);return true;}
   if(o.kind==='plot'){plotUse(o.i);return true;}
   if(o.kind==='goose'){gooseUse();return true;}
@@ -5308,6 +5310,7 @@ function wdraw(now){
         ctx.save();if(!open)ctx.globalAlpha=.4;pic(art,boss?'#4aa8ff':'#c9a24a',cx,cy+v*.2,h*(boss?1.5:o.i>=25?1.25:1));ctx.restore();
         bubble(cx,cy-h*(boss?2.6:1.6)+(open?bob:0),open?'！':'🔒','#c4122f');label(o.i<6?`第${o.i+1}關`:lvName(o.i),cx,cy+v*.75);}
       else if(o.kind==='j9d')j9DecorDraw(o,cx,cy,h,v);
+      else if(o.kind==='j9q'){O('#00000022',cx,cy+v*.25,h*.4,v*.22);if(!prop(o.art,cx,cy+v*.45,h*(o.art==='d08'?1.3:.95))){O('#fff3b0',cx,cy-h*.2,h*.25,h*.25);}bubble(cx,cy-h*1.25+bob,'？','#2f7de1');label(o.name,cx,cy+v*.75);}
       else if(['plot','goose','bfield','market','seaspot','bottle','castle','glow','sisters','dryer','seafood','wild','nm'].includes(o.kind))farmDraw(o,cx,cy,h,v,bob,bubble,label);
       else if(['house','walker','folk','out','bed','cupboard','barrel','deco','fruit','fishspot','brickyard','hamster'].includes(o.kind))homeDraw(o,cx,cy,h,v,bob,bubble,label);
       else if(o.kind!=='chest')mazeDraw(o,cx,cy,h,v,bob,bubble,label);
@@ -6564,9 +6567,78 @@ if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/la
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
   if(!j9Show())return;
+  j9SQObjs(o);
   for(let k=0;k<5;k++){if(!j9IslOpen(k))continue;const E=J9X[k];
     o.push(...E.dec,...E.fish,...E.plots,...E.fruit,...E.market);}
 }
+
+// ===== 第 1 島支線任務（茶島委託）：找東西、送東西、收集，最後茂林寺的茶釜分福氣 =====
+const J9SQI={
+  bill:{x:4,y:51,art:'page',name:'被風吹走的電費單',to:'電費阿伯',q:'bill'},
+  tan1:{x:19,y:51,art:'tanuki',name:'迷路的狸貓擺飾',q:'tan'},
+  tan2:{x:3,y:59,art:'tanuki',name:'迷路的狸貓擺飾',q:'tan'},
+  tan3:{x:21,y:60,art:'tanuki',name:'迷路的狸貓擺飾',q:'tan'},
+  kasa:{x:15,y:63,art:'d08',name:'被風吹走的紅紙傘',to:'浴衣少女小櫻',q:'kasa'}};
+const J9SQN=['bill','dango','tan','kasa','apple'];
+function j9SQ(){return save.j9sq=save.j9sq||{};}
+function j9SQObjs(o){if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
+  for(const k in J9SQI){const it=J9SQI[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
+function j9SQPick(o){const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+  if(it.q==='tan'){const n=['tan1','tan2','tan3'].filter(k=>S['g_'+k]).length;return say([['系統',`找到一隻${it.name}（${n}/3）。`+(n===3?'\n三隻都找到了，帶回去給神社的巫女！':'')]]);}
+  say([['系統',`撿到${it.name}！拿回去給${it.to}。`]]);}
+function j9SQDone(){const S=j9SQ();return J9SQN.filter(k=>S[k]===2).length;}
+function j9SQReward(g,item,n,text,after){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
+  say([['系統',`任務完成！${text}`+(j9SQDone()===5&&!j9SQ().all?'\n五個委託都完成了，去找茂林寺的茶釜看看。':'')]],null,after);}
+function j9SQMark(o){if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
+  switch(o.name){
+    case '電費阿伯':return !S.bill?'？':S.bill===1&&S.g_bill?'！':'';
+    case '賣糰子的老闆':return !S.dango?'？':S.dango===1&&S.d1&&S.d2?'！':'';
+    case '神社的巫女':return S.dango===1&&!S.d1?'！':!S.tan?'？':S.tan===1&&S.g_tan1&&S.g_tan2&&S.g_tan3?'！':'';
+    case '浴衣少女小櫻':return !S.kasa?'？':S.kasa===1&&S.g_kasa?'！':'';
+    case '延長線大嬸':return !S.apple?'？':S.apple===1&&(a.apple||0)>=2?'！':'';
+    case '茂林寺的茶釜':return S.dango===1&&!S.d2?'！':j9SQDone()===5&&!S.all?'！':'';}
+  return '';}
+function j9Side(o){
+  if(!J9IM||!j9IslOpen(0)||o.y>65||o.x>25)return false;
+  const S=j9SQ(),n=o.name,remind=t=>{say([[n,t]]);return true;};
+  if(n==='電費阿伯'){
+    if(S.bill===2)return false;
+    if(!S.bill){S.bill=1;store();say([[n,'哎呀！剛剛一陣風，把我的電費單吹走了！'],[n,'好像飛到西北邊那片樹林去了。小紅帽，幫我找回來好嗎？'],['系統','委託「被風吹走的電費單」：到島的西北角樹林找電費單。']]);return true;}
+    if(!S.g_bill)return remind('電費單應該在西北角的樹林裡，白白一張紙。');
+    const Q=[['電鍋 800 瓦用 0.5 小時，電暖器 1200 瓦用 2 小時，一共用了幾度電？','2.8 度',['2000 度','1.4 度','28 度'],'1 度＝1 千瓦用 1 小時。0.8×0.5＋1.2×2＝0.4＋2.4＝2.8 度。'],
+             ['電費單上的「度」是什麼單位？','電能（千瓦小時）',['電壓（伏特）','電流（安培）','電阻（歐姆）'],'1 度＝1 千瓦小時（kWh），是用了多少電能。'],
+             ['一台 100 瓦的電燈，連續開幾小時剛好用掉 1 度電？','10 小時',['1 小時','100 小時','0.1 小時'],'1 度＝1000 瓦小時，1000÷100＝10 小時。']];
+    const q=Q[Math.floor(Math.random()*Q.length)];
+    say([[n,'就是這張！謝謝你！……咦，這數字我看不懂，你幫我算算？'],[n,q[0]]],shuffle([q[1],...q[2]]).map(a=>[a,()=>{
+      if(a===q[1]){S.bill=2;j9SQReward(120,'glass',1,'電費阿伯：「原來電器開越久、功率越大，電費就越多！」\n獲得 💰120、⏳沙漏 ×1');}
+      else{try{SFX.no();}catch(e){}say([[n,'好像不太對……'],['系統',`正解：${q[1]}。${q[3]}\n再來跟他說一次話，重算看看。`]]);}}]));
+    return true;}
+  if(n==='賣糰子的老闆'){
+    if(S.dango===2)return false;
+    if(!S.dango){S.dango=1;store();say([[n,'剛做好的三色糰子！粉紅是春天的櫻、白是冬天的雪、綠是夏天的新芽。'],[n,'這兩串幫我送去：一串給神社的巫女，一串給茂林寺的茶釜。'],['系統','委託「三色糰子快遞」：把糰子送給神社的巫女、茂林寺的茶釜。']]);return true;}
+    if(!(S.d1&&S.d2))return remind(`還沒送完喔！${S.d1?'':'神社的巫女、'}${S.d2?'':'茂林寺的茶釜、'}在等呢。`.replace(/、在/,'在'));
+    S.dango=2;j9SQReward(100,'pie',1,'賣糰子的老闆：「跑腿費給你，再送你一個蘋果派！」\n獲得 💰100、🥧蘋果派 ×1');return true;}
+  if(n==='神社的巫女'){
+    if(S.dango===1&&!S.d1){S.d1=1;store();say([[n,'三色糰子！先供在神前，等一下再吃……好吧，吃一顆就好。'],['系統','糰子送到了（巫女）。']]);return true;}
+    if(S.tan===2)return false;
+    if(!S.tan){S.tan=1;store();say([[n,'茂林寺的參道上，本來排著二十一隻信樂燒的狸貓擺飾。'],[n,'聽說很久以前，寺裡有位老和尚叫守鶴，他其實是活了好幾千年的狸貓。'],[n,'昨晚打雷，有三隻擺飾嚇得跑進樹林裡躲起來了……可以幫我找回來嗎？'],['系統','委託「迷路的狸貓擺飾」：在島上偏遠的角落找回 3 隻狸貓擺飾。']]);return true;}
+    if(!(S.g_tan1&&S.g_tan2&&S.g_tan3))return remind(`還差 ${3-['tan1','tan2','tan3'].filter(k=>S['g_'+k]).length} 隻。牠們喜歡躲在島的角落，樹林和迷宮附近找找看。`);
+    S.tan=2;j9SQReward(150,'eraser',1,'神社的巫女：「二十一隻到齊了！守鶴和尚當年帶來的茶釜，水怎麼舀都舀不完，所以叫『分福』——把福氣分給大家。」\n獲得 💰150、🧽橡皮擦 ×1');return true;}
+  if(n==='浴衣少女小櫻'){
+    if(S.kasa===2)return false;
+    if(!S.kasa){S.kasa=1;store();say([[n,'我的紅紙傘被海風吹走了！好像飛到南邊的沙灘了……'],['系統','委託「被風吹走的紅紙傘」：到南邊沙灘找回紙傘。']]);return true;}
+    if(!S.g_kasa)return remind('紅紙傘應該掉在南邊的沙灘上。');
+    S.kasa=2;j9SQReward(60,'pie',1,'浴衣少女小櫻：「謝謝！撐著傘就不會曬到。陽光裡的紅外線會讓皮膚發熱，紙傘可以擋掉一部分。」\n獲得 💰60、🥧蘋果派 ×1');return true;}
+  if(n==='延長線大嬸'){
+    if(S.apple===2)return false;const a=save.fruits=save.fruits||{apple:0,berry:0};
+    if(!S.apple){S.apple=1;store();say([[n,'我想用電熱水壺煮蘋果茶，可是家裡沒蘋果了。'],[n,'農地旁邊有蘋果樹，幫我摘 2 顆來好嗎？'],['系統','委託「蘋果茶」：摘 2 顆蘋果，交給延長線大嬸。']]);return true;}
+    if((a.apple||0)<2)return remind(`還要 ${2-(a.apple||0)} 顆蘋果。農地旁邊的蘋果樹就有。`);
+    a.apple-=2;S.apple=2;j9SQReward(80,'eraser',1,'延長線大嬸：「學到了！電熱水壺功率很大，不能跟電暖器插同一條延長線，電流太大會發熱走火。」\n獲得 💰80、🧽橡皮擦 ×1');return true;}
+  if(n==='茂林寺的茶釜'){
+    if(S.dango===1&&!S.d2){S.d2=1;store();say([[n,'（茶釜咕嘟咕嘟地冒泡）糰子配熱茶，最棒了！'],['系統','糰子送到了（茂林寺的茶釜）。']]);return true;}
+    if(j9SQDone()===5&&!S.all){S.all=1;j9SQReward(300,'pie',2,'茂林寺的茶釜：「你把島上大家的煩惱都解決了。這就是『分福』，福氣分出去，會變得更多！」\n獲得 💰300、🥧蘋果派 ×2');return true;}
+    return false;}
+  return false;}
 // 庭園、建築、小物如果擋到後面的人、房子、戰鬥點、寶箱或主角，就變半透明，讓玩家看得到
 let J9OCC={t:0,pts:[]};
 function j9Occ(){const t=performance.now();if(t-J9OCC.t<12)return J9OCC.pts;
