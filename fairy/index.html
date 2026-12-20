@@ -7149,7 +7149,7 @@ const J9ART2={rh_old:[1.55],koi_r:[1],koi_w:[1],koi_g:[1],koi_bg:[1],tx_snow:[1]
   j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],j9_jiisan:[1.3,'j_jiisan'],j9_hanasaka:[1.3,'j_jiisan'],
   j9_thermo:[1.1],j9_tansu:[1.15],jizo_bg:[1],jizo_stone:[1],jizo_kasa:[1],jizo_snow:[1]};
 for(const k in J9ART2){const [h,fb]=J9ART2[k];if(fb&&PICS[fb])PICS[k]=Object.assign({},PICS[fb]);}
-const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
+const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow','j9_jiisan','j9_hanasaka']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
 function j9NewLoad(){for(const k of J9HAVE){if(!J9ART2[k])continue;const i=new Image();i.onload=()=>{PICS[k]=Object.assign({},PICS[k]||{},{h:J9ART2[k][0],src:i.src,img:i});try{SPR.delete('pic:'+k);}catch(e){}};i.src='j9/img/'+k+'.webp';}}
 try{if(j9Show())j9NewLoad();}catch(e){}
 // ===== 鯉魚池：撒飼料餵鯉魚，偶爾會出現金色鯉魚 =====
