@@ -6748,15 +6748,15 @@ const J9SQI={
   kasa:{x:15,y:63,art:'d08',name:'被風吹走的紅紙傘',to:'浴衣少女小櫻',q:'kasa'}};
 const J9SQN=['bill','dango','tan','kasa','apple'];
 function j9SQ(){return save.j9sq=save.j9sq||{};}
-function j9SQObjs(o){j9SQ2Objs(o);if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
+function j9SQObjs(o){j9SQ2Objs(o);j9SQ3Objs(o);if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
   for(const k in J9SQI){const it=J9SQI[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
-function j9SQPick(o){if(J9SQI2[o.key])return j9SQ2Pick(o);const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+function j9SQPick(o){if(J9SQI2[o.key])return j9SQ2Pick(o);if(J9SQI3[o.key])return j9SQ3Pick(o);const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
   if(it.q==='tan'){const n=['tan1','tan2','tan3'].filter(k=>S['g_'+k]).length;return say([['系統',`找到一隻${it.name}（${n}/3）。`+(n===3?'\n三隻都找到了，帶回去給神社的巫女！':'')]]);}
   say([['系統',`撿到${it.name}！拿回去給${it.to}。`]]);}
 function j9SQDone(){const S=j9SQ();return J9SQN.filter(k=>S[k]===2).length;}
 function j9SQReward(g,item,n,text,after){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
   say([['系統',`任務完成！${text}`+(j9SQDone()===5&&!j9SQ().all?'\n五個委託都完成了，去找茂林寺的茶釜看看。':'')]],null,after);}
-function j9SQMark(o){if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9SQ2Mark(o);if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
+function j9SQMark(o){if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9SQ3Mark(o);if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9SQ2Mark(o);if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
   switch(o.name){
     case '電費阿伯':return !S.bill?'？':S.bill===1&&S.g_bill?'！':'';
     case '賣糰子的老闆':return !S.dango?'？':S.dango===1&&S.d1&&S.d2?'！':'';
@@ -6765,7 +6765,7 @@ function j9SQMark(o){if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9SQ2Mark(o);i
     case '延長線大嬸':return !S.apple?'？':S.apple===1&&(a.apple||0)>=2?'！':'';
     case '茂林寺的茶釜':return S.dango===1&&!S.d2?'！':j9SQDone()===5&&!S.all?'！':'';}
   return '';}
-function j9Side(o){if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9Side2(o);
+function j9Side(o){if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9Side3(o);if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9Side2(o);
   if(!J9IM||!j9IslOpen(0)||o.y>65||o.x>25)return false;
   const S=j9SQ(),n=o.name,remind=t=>{say([[n,t]]);return true;};
   if(n==='電費阿伯'){
@@ -6919,6 +6919,98 @@ function j9Side2(o){
   if(n==='跳舞的鯛魚'){
     if(S.u_fish===1&&!S.f2){S.f2=1;store();say([[n,'魚、魚乾！？這、這是我遠房表哥嗎！？'],[n,'……'],[n,'（偷偷咬了一口）好吃。不要跟別人說。'],['系統','魚乾送到了（跳舞的鯛魚）。']]);return true;}
     if(j9SQ2Done()===5&&!S.u_all){S.u_all=1;j9SQ2Reward(300,'pie',2,'跳舞的鯛魚：「你幫島上的大家解決了煩惱，乙姬大人要我把龍宮的謝禮交給你！」\n獲得 💰300、🥧蘋果派 ×2');return true;}
+    return false;}
+  return false;}
+// ===== 第 3 島支線任務（雪國委託）：找斗笠給地藏、溫度計、雪人的眼睛、送年糕、天氣圖，最後六尊地藏送謝禮 =====
+(function(){if(typeof document==='undefined')return;
+  const mk=(k,draw,h)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.lineJoin='round';draw(g);const im=new Image();im.src=c.toDataURL('image/png');PICS[k]={h:h||.6,src:im.src,img:im};};
+  mk('j_thermo',g=>{g.lineWidth=14;g.strokeStyle='#fff';g.beginPath();g.moveTo(64,14);g.lineTo(64,86);g.stroke();g.beginPath();g.arc(64,98,20,0,7);g.stroke();
+    g.fillStyle='#eef6ff';g.strokeStyle='#4a3428';g.lineWidth=4;g.beginPath();g.roundRect?g.roundRect(54,10,20,84,10):g.rect(54,10,20,84);g.fill();g.stroke();g.beginPath();g.arc(64,98,18,0,7);g.fillStyle='#e0453a';g.fill();g.stroke();
+    g.fillStyle='#e0453a';g.fillRect(60,50,8,46);g.strokeStyle='#4a3428';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(74,22+i*12);g.lineTo(82,22+i*12);g.stroke();}});
+  mk('j_coal',g=>{for(const [x,y,r] of [[48,76,26],[84,70,22]]){g.fillStyle='#fff';g.beginPath();g.arc(x,y,r+6,0,7);g.fill();}
+    for(const [x,y,r] of [[48,76,26],[84,70,22]]){g.fillStyle='#2a2a30';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.25,0,7);g.fill();}},.5);
+})();
+const J9SQI3={
+  y_k1:{x:34,y:72,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
+  y_k2:{x:39,y:84,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
+  y_k3:{x:51,y:82,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
+  y_th:{x:34,y:82,art:'j_thermo',name:'埋在雪裡的溫度計',q:'y_thermo'},
+  y_c1:{x:36,y:75,art:'j_coal',name:'木炭',q:'y_snow'},
+  y_c2:{x:47,y:70,art:'j_coal',name:'木炭',q:'y_snow'},
+  y_map:{x:46,y:77,art:'j_sign',name:'觀測站的天氣圖',q:'y_map'}};
+const J9SQN3=['y_kasa','y_thermo','y_snow','y_mochi','y_map'];
+function j9SQ3Objs(o){if(!J9IM||!j9IslOpen(2))return;const S=j9SQ();
+  for(const k in J9SQI3){const it=J9SQI3[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
+function j9SQ3Done(){const S=j9SQ();return J9SQN3.filter(k=>S[k]===2).length;}
+function j9SQ3Reward(g,item,n,text){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
+  say([['系統',`任務完成！${text}`+(j9SQ3Done()===5&&!j9SQ().y_all?'\n五個委託都完成了，去地藏堂看看六尊地藏。':'')]]);}
+function j9SQ3Pick(o){const S=j9SQ(),it=J9SQI3[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+  if(it.q==='y_kasa'){const n=['y_k1','y_k2','y_k3'].filter(k=>S['g_'+k]).length;return say([['系統',`撿到一頂${it.name}（${n}/3）。`+(n===3?'\n三頂都找到了！拿去給六尊地藏戴上。':'')]]);}
+  if(it.q==='y_snow'){const n=['y_c1','y_c2'].filter(k=>S['g_'+k]).length;return say([['系統',`撿到一塊${it.name}（${n}/2）。`+(n===2?'\n兩塊都有了，拿回去給堆雪人的孩子。':'')]]);}
+  if(it.q==='y_map')return say([['系統','你拿到了今天的天氣圖。圖上一圈一圈的線是等壓線，北邊有一道藍色三角形的線正往南移動……'],['系統','拿去給穿蓑衣的旅人。']]);
+  say([['系統','從雪堆裡挖出溫度計了！拿回去給掃雪的大嬸。']]);}
+function j9SQ3Mark(o){if(!J9IM||!j9IslOpen(2))return '';const S=j9SQ(),G=k=>S['g_'+k];
+  switch(o.name){
+    case '老婆婆':return !S.y_kasa?'？':S.y_kasa===1&&S.k_given?'！':'';
+    case '六尊地藏':return S.y_kasa===1&&G('y_k1')&&G('y_k2')&&G('y_k3')&&!S.k_given?'！':j9SQ3Done()===5&&!S.y_all?'！':'';
+    case '掃雪的大嬸':return !S.y_thermo?'？':S.y_thermo===1&&G('y_th')?'！':'';
+    case '堆雪人的孩子':return !S.y_snow?'？':S.y_snow===1&&G('y_c1')&&G('y_c2')?'！':'';
+    case '賣年糕的商人':return !S.y_mochi?'？':S.y_mochi===1&&S.m1&&S.m2?'！':'';
+    case '穿蓑衣的旅人':return S.y_mochi===1&&!S.m1?'！':!S.y_map?'？':S.y_map===1&&G('y_map')?'！':'';
+    case '丹頂鶴':return S.y_mochi===1&&!S.m2?'！':'';}
+  return '';}
+function j9Side3(o){
+  if(!J9IM||!j9IslOpen(2))return false;
+  const S=j9SQ(),n=o.name,G=k=>S['g_'+k],remind=t=>{say([[n,t]]);return true;};
+  if(n==='老婆婆'){
+    if(S.y_kasa===2)return false;
+    if(!S.y_kasa){S.y_kasa=1;store();say([[n,'老爺爺編了五頂斗笠要送給村口的六尊地藏，一陣北風吹來，吹走了三頂……'],[n,'地藏大人在雪裡站著，頭上都積雪了。能幫我把斗笠找回來，替他們戴上嗎？'],['系統','委託「笠地藏」：找回 3 頂斗笠，交給地藏堂旁的六尊地藏。']]);return true;}
+    if(!(G('y_k1')&&G('y_k2')&&G('y_k3')))return remind(`還差 ${3-['y_k1','y_k2','y_k3'].filter(G).length} 頂。風往西北的樹林、南邊的沙灘、東南角吹過去了。`);
+    if(!S.k_given)return remind('五頂斗笠都找回來了？快拿去給六尊地藏戴上吧。');
+    j9SQ2Quiz(n,[[n,'地藏大人都戴上斗笠了，謝謝你！老婆婆考考你——']],[
+      ['冬天把斗笠吹走的冷風，是臺灣冬季常吹的哪一種季風？','東北季風',['西南季風','颱風','海風'],'冬天亞洲大陸很冷，形成高氣壓，冷空氣往南吹，到臺灣就是東北季風。'],
+      ['寒流來襲時，又冷又乾的空氣是從哪裡來的？','大陸冷高壓南下',['赤道的低氣壓','太平洋的颱風','南方的暖海面'],'冬天亞洲大陸上空形成冷高壓，強烈南下時就帶來寒流。']],
+      ()=>{S.y_kasa=2;j9SQ3Reward(120,'glass',1,'老婆婆：「好人有好報，地藏大人會保佑你的。」\n獲得 💰120、⏳沙漏 ×1');});
+    return true;}
+  if(n==='六尊地藏'){
+    if(S.y_kasa===1&&G('y_k1')&&G('y_k2')&&G('y_k3')&&!S.k_given){S.k_given=1;store();return false;}  // 斗笠找齊了：接著玩原本的「幫地藏戴斗笠」，之後回去找老婆婆
+    if(j9SQ3Done()===5&&!S.y_all){S.y_all=1;j9SQ3Reward(300,'pie',2,'那天夜裡，門外傳來「嘿咻、嘿咻」的聲音……\n六尊地藏送來了米袋和年糕！\n獲得 💰300、🥧蘋果派 ×2');return true;}
+    return false;}
+  if(n==='掃雪的大嬸'){
+    if(S.y_thermo===2)return false;
+    if(!S.y_thermo){S.y_thermo=1;store();say([[n,'糟了！氣象觀測站借我的溫度計，掃雪的時候掉進雪堆裡了。'],[n,'好像是在西南邊那片樹林附近……'],['系統','委託「雪裡的溫度計」：到島的西南角樹林找溫度計。']]);return true;}
+    if(!G('y_th'))return remind('西南邊的樹林那裡，雪堆得最高。');
+    j9SQ2Quiz(n,[[n,'找到了！觀測站的人說，溫度計不能亂放——']],[
+      ['測量氣溫時，溫度計應該放在哪裡最準？','通風、陽光照不到的百葉箱裡',['太陽直射的地方','直接插在雪地上','暖爐旁邊'],'太陽直射或貼著地面都會量到不準的溫度，所以要放在通風、白色、離地約 1.5 公尺的百葉箱裡。'],
+      ['晴朗的日子裡，一天中氣溫通常在什麼時候最高？','下午一、兩點左右',['正中午 12 點','清晨日出時','半夜'],'中午太陽最強，但地面還在持續加熱空氣，所以最高溫通常出現在午後。']],
+      ()=>{S.y_thermo=2;j9SQ3Reward(100,'eraser',1,'掃雪的大嬸：「下次我把溫度計綁在掃把上！」\n獲得 💰100、🧽橡皮擦 ×1');});
+    return true;}
+  if(n==='堆雪人的孩子'){
+    if(S.y_snow===2)return false;
+    if(!S.y_snow){S.y_snow=1;store();say([[n,'我的雪人沒有眼睛，看起來好可怕……'],[n,'幫我找兩塊木炭當眼睛！農田旁邊和地藏堂旁邊好像有。'],['系統','委託「雪人的眼睛」：撿 2 塊木炭交給堆雪人的孩子。']]);return true;}
+    if(!(G('y_c1')&&G('y_c2')))return remind(`還要 ${2-['y_c1','y_c2'].filter(G).length} 塊木炭。農田旁邊、地藏堂旁邊找找看。`);
+    j9SQ2Quiz(n,[[n,'雪人有眼睛了！大姊姊，我問你喔——']],[
+      ['雪花是由什麼組成的？','很多小冰晶',['小水滴','水蒸氣','小鹽粒'],'雲裡的水氣遇冷凝結成小冰晶，冰晶長大、黏在一起，就變成雪花飄下來。'],
+      ['太陽出來後，雪人慢慢變小，是因為雪怎麼了？','吸收熱量而熔化',['放出熱量而凝固','變成二氧化碳','被月亮吸走'],'雪是固態的水，吸熱後熔化成液態的水，所以雪人越來越小。']],
+      ()=>{S.y_snow=2;j9SQ3Reward(80,'eraser',1,'堆雪人的孩子：「我要幫雪人戴上斗笠，讓它跟地藏大人一樣！」\n獲得 💰80、🧽橡皮擦 ×1');});
+    return true;}
+  if(n==='賣年糕的商人'){
+    if(S.y_mochi===2)return false;
+    if(!S.y_mochi){S.y_mochi=1;store();say([[n,'剛烤好的年糕！幫我送兩份：一份給穿蓑衣的旅人，一份給海邊的丹頂鶴。'],['小紅帽','鶴會吃年糕嗎？'],[n,'牠每年都來，我也不知道牠吃不吃。'],['系統','委託「年糕快遞」：把年糕送給穿蓑衣的旅人、丹頂鶴。']]);return true;}
+    if(!(S.m1&&S.m2))return remind(`還沒送完！${S.m1?'':'穿蓑衣的旅人'}${!S.m1&&!S.m2?'、':''}${S.m2?'':'海邊的丹頂鶴'}在等。`);
+    S.y_mochi=2;j9SQ3Reward(100,'pie',1,'賣年糕的商人：「年糕放涼會變硬，是因為裡面的水分慢慢跑掉了，要吃之前再烤一下就軟了。」\n獲得 💰100、🥧蘋果派 ×1');return true;}
+  if(n==='穿蓑衣的旅人'){
+    if(S.y_mochi===1&&!S.m1){S.m1=1;store();say([[n,'熱騰騰的年糕！翻山之前吃一塊，力氣都回來了。'],['系統','年糕送到了（穿蓑衣的旅人）。']]);return true;}
+    if(S.y_map===2)return false;
+    if(!S.y_map){S.y_map=1;store();say([[n,'我明天要翻過雪山，不知道天氣會不會變壞……'],[n,'氣象觀測站門口應該貼著今天的天氣圖，幫我拿來看看好嗎？'],['系統','委託「看懂天氣圖」：到氣象觀測站門口拿天氣圖。']]);return true;}
+    if(!G('y_map'))return remind('氣象觀測站就在中間那條街上。');
+    j9SQ2Quiz(n,[[n,'謝謝！你幫我看看這張圖——']],[
+      ['天氣圖上，等壓線越密集的地方，表示什麼？','風越大',['雨越大','溫度越高','天氣越晴朗'],'等壓線越密，兩地氣壓差越大，空氣流得越快，風就越強。'],
+      ['天氣圖上有一道冷鋒正往南移動，冷鋒通過後，氣溫通常會？','下降',['上升','完全不變','先降後升很多'],'冷鋒後面是冷氣團，冷鋒一過，冷空氣占領這裡，氣溫就下降，常吹偏北風。']],
+      ()=>{S.y_map=2;j9SQ3Reward(150,'eraser',1,'穿蓑衣的旅人：「冷鋒要來了，那我晚一天再出發！」\n獲得 💰150、🧽橡皮擦 ×1');});
+    return true;}
+  if(n==='丹頂鶴'){
+    if(S.y_mochi===1&&!S.m2){S.m2=1;store();say([[n,'（丹頂鶴歪著頭看了年糕很久……）'],[n,'（叼起來，飛走了。）'],['小紅帽','……那應該算送到了吧？'],['系統','年糕送到了（丹頂鶴）。']]);return true;}
     return false;}
   return false;}
 // 庭園、建築、小物如果擋到後面的人、房子、戰鬥點、寶箱或主角，就變半透明，讓玩家看得到
