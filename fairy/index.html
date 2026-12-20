@@ -3885,9 +3885,9 @@ const bphase=()=>{const h=bhour();return h>=17&&h<19?'sunset':(h>=19||h<5)?'nigh
 const dayKey=()=>new Date().toLocaleDateString('en-CA');
 function bch(){const k=dayKey();let b=save.bch;if(!b||b.d!==k)b=save.bch={d:k,b:{},gl:{},cT:(b&&b.cT)||0,kid:(b&&b.kid)||'',eld:(b&&b.eld)||''};return b;}
 function bottleSpots(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const ix=[];let i=h%8;while(ix.length<3){if(!ix.includes(i))ix.push(i);i=(i+3)%8;}return ix.map(n=>BOTTLE_C[n]);}
-const J9WILD=[[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]];
-function j9Wild(){if(!J9I1||!j9IslOpen(0))return [];const k=dayKey();let hh=11;for(const c of k)hh=(hh*31+c.charCodeAt(0))>>>0;const g=save.wf&&save.wf.d===k?save.wf.got:{};
-  return J9WILD.map(([x,y],i)=>{hh=(hh*1103515245+12345)>>>0;return {x,y,k:FLOWERS[hh%FLOWERS.length],id:'j'+x+','+y};}).filter(w=>!g[w.id]);}
+const J9WILD=[[[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]]];
+function j9Wild(){if(!J9IM)return [];const k=dayKey();let hh=11;for(const c of k)hh=(hh*31+c.charCodeAt(0))>>>0;const g=save.wf&&save.wf.d===k?save.wf.got:{};
+  const O=[[0,0],[30,0],[30,21],[0,21],[0,42]],out=[];J9WILD.forEach((L,k)=>{if(!j9IslOpen(k))return;L.forEach(([x,y])=>{hh=(hh*1103515245+12345)>>>0;const X=x+O[k][0],Y=y+O[k][1];if(!g['j'+X+','+Y])out.push({x:X,y:Y,k:FLOWERS[hh%FLOWERS.length],id:'j'+X+','+Y});});});return out;}
 function wildSpots(){return wildSpots0().concat(j9Wild());}
 function wildSpots0(){if(!isle3())return [];const k=dayKey();let hh=7;for(const c of k)hh=(hh*31+c.charCodeAt(0))>>>0;const rnd=()=>{hh=(hh*1103515245+12345)>>>0;return hh/4294967296;};
   if(!wildSpots.c||wildSpots.k!==k){const cand=[];for(let y=-2;y<=2;y++)for(let x=24;x<=38;x++)if('.f'.includes(tile(x,y)))cand.push([x,y]);const out=[];
@@ -5871,9 +5871,10 @@ J9TALK.forEach((isl,k)=>isl.forEach((t,j)=>{TALK[25+6*k+j]=t;}));
 // ---- 地圖：關卡、迷宮、房子、居民、寶箱 ----
 const J9OBJ=[{"battle": [[13, 51], [19, 53], [6, 59], [13, 57], [19, 59], [13, 62]], "maze": [20, 62], "walk": [[10, 55], [16, 55], [21, 51], [22, 58]], "chest": [[2, 51], [23, 50], [3, 62], [23, 61]], "house": [[8, 50], [17, 50], [5, 56]], "anchor": [12, 52]}, {"battle": [[43, 51], [49, 53], [36, 59], [43, 57], [49, 59], [43, 62]], "maze": [50, 62], "walk": [[40, 55], [46, 55], [51, 51], [52, 58]], "chest": [[32, 51], [53, 50], [33, 62], [53, 61]], "house": [[38, 50], [47, 50], [35, 56]], "anchor": [42, 52]}, {"battle": [[43, 72], [49, 74], [36, 80], [43, 78], [49, 80], [43, 83]], "maze": [50, 83], "walk": [[40, 76], [46, 76], [51, 72], [52, 79]], "chest": [[32, 72], [53, 71], [33, 83], [53, 82]], "house": [[38, 71], [47, 71], [35, 77]], "anchor": [42, 73]}, {"battle": [[13, 72], [19, 74], [6, 80], [13, 78], [19, 80], [13, 83]], "maze": [20, 83], "walk": [[10, 76], [16, 76], [21, 72], [22, 79]], "chest": [[2, 72], [23, 71], [3, 83], [23, 82]], "house": [[8, 71], [17, 71], [5, 77]], "anchor": [12, 73]}, {"battle": [[13, 93], [19, 95], [6, 101], [13, 99], [19, 101], [13, 104]], "maze": [20, 104], "walk": [[10, 97], [16, 97], [21, 93], [22, 100]], "chest": [[2, 93], [23, 92], [3, 104], [23, 103]], "house": [[8, 92], [17, 92], [5, 98]], "anchor": [12, 94]}];
 // ---- 第 1 島（文福茶釜島）專屬地圖：先畫路，再分區；島邊一圈樹、南岸沙灘釣魚 ----
-const J9I1=j9Show()?["~~~~~~~~~~~~jj~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--...ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-A..A-.H..--f...-A..A-T~", "~S-f..f-f..f--f.ff-.ff.-T~", "~T----------------------S~", "~T-....-.f..--f..f-...A-T~", "~T-....-fHf.--..ff-g..f-T~", "~S-....-....--.H..-....--k", "~T-....-f..f--f.gf-....--k", "~T----------------------T~", "~T-A.fA-f..f--....-AgAA-T~", "~S-gfA.-....--....-...A-T~", "~T-....-f...--....-Af..-S~", "~T-Af.A-g..g--..f.-A.fA-T~", "~~S--------------------T~~", "~~~TTS..gssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"]:null;
-if(J9I1){const o=J9OBJ[0];o.battle=[[13, 50], [7, 54], [18, 56], [13, 56], [7, 60], [18, 61]];o.chest=[[5, 50], [22, 51], [4, 60], [22, 60]];o.maze=[20, 59];o.house=[[9, 50], [9, 54], [15, 55]];}
-if(J9I1)J9I1.forEach((r,j)=>{const y=46+j,row=WMAP[y+WOY];WMAP[y+WOY]=row.slice(0,WOX)+r+row.slice(WOX+26);});
+const J9IM=j9Show()?[["~~~~~~~~~~~~jj~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--...ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-A..A-.H..--f...-A..A-T~", "~S-f..f-f..f--f.ff-.ff.-T~", "~T----------------------S~", "~T-....-.f..--f..f-...A-T~", "~T-....-fHf.--..ff-g..f-T~", "~S-....-....--..H.-....--k", "~T-....-f..f--f.gf-....--k", "~T----------------------T~", "~T-A.fA-f..f--....-AgAA-T~", "~S-gfA.-....--....-...A-T~", "~T-....-f...--....-Af..-S~", "~T-Af.A-g..g--..f.-A.fA-T~", "~~S--------------------T~~", "~~~TTS..gssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"], ["~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~TSTTTSTTTS~~~~~~~~", "~~~~STTTAf..--...ATTST~~~~", "~~TS.AA-fg..--....-A..TS~~", "~T-A..A-.H..--g..f-A..A-T~", "~S-f..f-f.ff--f.gf-gff.-T~", "~T----------------------S~", "~T-....-....--f..f-f..A-T~", "~T-...f-.H.f--.f..-....-T~", "---...f-f.g.--.fH.-....-T~", "---....-f..f--ff.f-....-S~", "~T----------------------T~", "~T-A.fA-f.ff--....-A.AA-T~", "~S-..A.-....--...f-f..A-T~", "~T-....-....--...g-A...-S~", "~T-Af.A-g.fg--.f..-A.fA-T~", "~~S--------------------T~~", "~~~TTS...sss--sss.ffTST~~~", "~~~~~~TTssss--ssssTT~~~~~~", "~~~~~~~~~~~~ll~~~~~~~~~~~~"], ["~~~~~~~~~~~~ll~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTAwwg--gwwATTST~~~~", "~~TSwAA-ggwg--wwww-AwwTS~~", "~T-AwwA-wHww--gwww-AwwA-T~", "~S-wwww-wwww--wwww-wgww-T~", "~T----------------------S~", "~T-wwww-wwgw--wwww-wwwA-T~", "~T-wwww-wHww--wgww-wwww-T~", "---wwwg-wwgg--wwHg-wwww-T~", "---wwww-wwww--wwww-wwww-S~", "~T----------------------T~", "~T-AwwA-wwww--wgww-AwAA-T~", "~S-wwAw-wwwg--wwww-wwwA-T~", "~T-wwww-wwww--gwww-Agww-S~", "~T-AwwA-gwwg--wwgw-AwwA-T~", "~~S--------------------T~~", "~~~TTSgwwsssssssswgwTST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"], ["~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~TSTTTSTTTS~~~~~~~~", "~~~~STTTA...--.f.ATTST~~~~", "~~TS.AA-.g..--....-A..TS~~", "~T-Af.A-.Hf.--...g-A..A-T~", "~S-f..f-ffff--f..f-..f.-T~", "~T----------------------S~", "~T-..f.-....--f..f-...A-T~", "~T-....-.H..--..f.-....-T~", "~S-....-ff..--.fHf-f..f--n", "~T-.g..-f..f--f..f-....--n", "~T----------------------T~", "~T-A.fA-fg.f--....-AgAA-T~", "~S-f.A.-....--g...-...A-T~", "~T-...f-...f--...f-A...-S~", "~T-Af.A-g..g--....-A.fA-T~", "~~S--------------------T~~", "~~~TTS...sss--sss..fTST~~~", "~~~~~~TTssss--ssssTT~~~~~~", "~~~~~~~~~~~~oo~~~~~~~~~~~~"], ["~~~~~~~~~~~~oo~~~~~~~~~~~~", "~~~~~~~~TSTT--TTTS~~~~~~~~", "~~~~STTTA...--f..ATTST~~~~", "~~TS.AA-fg..--...f-A..TS~~", "~T-A..A-.Hf.--....-A..A-T~", "~S-f..f-f..f--f.ff-..f.-T~", "~T----------------------S~", "~T-....-....--f..f-f..A-T~", "~T-...f-.H..--....-...f-T~", "~S-f...-....--.gH.-...f-T~", "~T-..f.-ff.f--f..f-....-S~", "~T----------------------T~", "~T-A.fA-f.ff--....-A.AA-T~", "~S-.gA.-...g--....-...A-T~", "~T-....-...g--f...-A...-S~", "~T-Af.A-gg.g--.f..-A.fA-T~", "~~S--------------------T~~", "~~~TTS...ssssssssf..TST~~~", "~~~~~~TTssssssssssTT~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~"]]:null,J9I1=J9IM&&J9IM[0];
+const J9ORG0=[[0,0],[30,0],[30,21],[0,21],[0,42]];
+if(J9IM){{const o=J9OBJ[0];o.battle=[[13, 50], [7, 54], [18, 56], [13, 56], [7, 60], [18, 61]];o.chest=[[5, 50], [22, 51], [4, 60], [22, 60]];o.maze=[20, 59];o.house=[[9, 50], [9, 54], [16, 55]];}{const o=J9OBJ[1];o.battle=[[43, 50], [37, 54], [48, 56], [43, 56], [37, 60], [48, 61]];o.chest=[[35, 50], [52, 51], [34, 60], [52, 60]];o.maze=[50, 59];o.house=[[39, 50], [39, 54], [46, 55]];}{const o=J9OBJ[2];o.battle=[[43, 71], [37, 75], [48, 77], [43, 77], [37, 81], [48, 82]];o.chest=[[35, 71], [52, 72], [34, 81], [52, 81]];o.maze=[50, 80];o.house=[[39, 71], [39, 75], [46, 76]];}{const o=J9OBJ[3];o.battle=[[13, 71], [7, 75], [18, 77], [13, 77], [7, 81], [18, 82]];o.chest=[[5, 71], [22, 72], [4, 81], [22, 81]];o.maze=[20, 80];o.house=[[9, 71], [9, 75], [16, 76]];}{const o=J9OBJ[4];o.battle=[[13, 92], [7, 96], [18, 98], [13, 98], [7, 102], [18, 103]];o.chest=[[5, 92], [22, 93], [4, 102], [22, 102]];o.maze=[20, 101];o.house=[[9, 92], [9, 96], [16, 97]];}}
+if(J9IM)J9IM.forEach((R,k)=>{const [ox,oy]=J9ORG0[k];R.forEach((r,j)=>{const y=46+j+oy,row=WMAP[y+WOY];WMAP[y+WOY]=row.slice(0,WOX+ox)+r+row.slice(WOX+ox+26);});});
 PICS.j_crane={h:1.3,src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTcwIj48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBkPSJNNTYgMTEyIEw1NCAxNjAgTTY2IDExMiBMNzAgMTYwIiBzdHJva2U9IiMyYjJiMzMiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik01MCAxNjAgTDU4IDE2MCBNNjYgMTYwIEw3NiAxNjAiIHN0cm9rZT0iIzJiMmIzMyIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPgo8ZWxsaXBzZSBjeD0iNjAiIGN5PSI5NiIgcng9IjM0IiByeT0iMjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2Q2ZGJlNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0zMCA5MiBRMTQgOTggMjAgMTE4IFE0MCAxMTIgNTIgMTAwIFoiIGZpbGw9IiMyMzIzMmIiLz4KPHBhdGggZD0iTTg0IDkwIFExMDQgODQgMTEyIDk4IFE5NiAxMDAgODQgMTA2IFoiIGZpbGw9IiMyMzIzMmIiLz4KPHBhdGggZD0iTTc4IDg0IFE5MiA2MiA4NCAzNiIgc3Ryb2tlPSIjMjMyMzJiIiBzdHJva2Utd2lkdGg9IjkiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSI4MiIgY3k9IjMwIiByPSIxMyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZDZkYmU2IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTcyIDIwIFE4MiAxMCA5MiAyMCBRODIgMjQgNzIgMjAgWiIgZmlsbD0iI2Q3MjYzZCIvPgo8cGF0aCBkPSJNOTIgMzIgTDExMiAzNiBMOTIgMzggWiIgZmlsbD0iI2U4Yjg0YSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjI5IiByPSIyIiBmaWxsPSIjMTExIi8+PC9zdmc+'};
 J9OBJ[2].walk.push([44,75]);
 PICS.j_torii={h:1.3,src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTUwIj48cGF0aCBkPSJNOCAyOCBRODAgNiAxNTIgMjggTDE0OCA0MCBRODAgMjIgMTIgNDAgWiIgZmlsbD0iI2MwMjYyZCIvPjxyZWN0IHg9IjE0IiB5PSI0NCIgd2lkdGg9IjEzMiIgaGVpZ2h0PSIxMCIgZmlsbD0iI2MwMjYyZCIvPjxyZWN0IHg9IjMwIiB5PSI0MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEwOCIgZmlsbD0iI2Q3MzQzYSIvPjxyZWN0IHg9IjExNiIgeT0iNDAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxMDgiIGZpbGw9IiNkNzM0M2EiLz48cmVjdCB4PSI2NiIgeT0iNDAiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzIzMjMyYiIvPjxyZWN0IHg9IjI2IiB5PSIxMzYiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxMiIgZmlsbD0iIzIzMjMyYiIvPjxyZWN0IHg9IjExMiIgeT0iMTM2IiB3aWR0aD0iMjIiIGhlaWdodD0iMTIiIGZpbGw9IiMyMzIzMmIiLz48L3N2Zz4='};
@@ -6422,7 +6423,7 @@ const J9NEW=[
   [16,73,{name:'穿和服的少女',art:'j_girl',hue:320,say:['櫻花前線是從南方一路往北開花的那條線。氣溫越早回暖，花就開得越早。','落在頭上的花瓣不要拍掉，那是自然的髮飾。']}]],
  [[12,97,{name:'等著糰子的雉雞',art:'pheasant',act:j9Kibi,say:['…']}],
   [9,95,{name:'被抓來的村民',art:'j_ojisan',hue:20,say:['我被抓來蓋冷氣房，工資是黍糰子。','紅鬼說冷氣一定要 16 度，我說這樣會得冷氣病。']}],
-  [16,95,{name:'扛金棒的青鬼',art:'j_koni',hue:210,say:['我是青鬼。紅鬼負責兇，我負責紅鬼忘記的事。','金棒很重，所以我都用拖的。']}]]];
+  [16,95,{name:'扛金棒的青鬼',art:'oni_b',hue:210,say:['我是青鬼。紅鬼負責兇，我負責紅鬼忘記的事。','金棒很重，所以我都用拖的。']}]]];
 J9NEW.forEach((ws,k)=>ws.forEach(([x,y,w])=>{J9WK[k].push(w);J9OBJ[k].walk.push([x,y]);}));
 {const w=J9WK[3].find(w=>w.name==='等待開花的枯樹');if(w&&save.quest&&save.quest.j9bloom)w.art='j_sakura';}
 J9WK.forEach((ws,k)=>ws.forEach((w,j)=>{const [x,y]=J9OBJ[k].walk[j],c=w.when;WALKERS.push(Object.assign({x,y},w,{when:()=>j9IslOpen(k)&&(!c||c())}));}));
@@ -6437,7 +6438,7 @@ var J9SOL=null;
   al('j_torii','i10',1.3);al('j_lantern','i11',1.15);al('j_crane','i05',1.4);
   al('oniking','i03',1.55);al('ignorance','i04',1.9);al('momo','i07',1.4);
   al('otohime','i09',1.5);al('j_peach','i08',1.35);
-  al('j_karegi','bloom_tree',1.15);al('oni_r','i01',1.35);al('oni_b','i02',1.35);al('monk','v_monk',1.3);
+  al('j_karegi','bloom_tree',1.15);al('oni_r','i01',1.35);al('oni_b','i02',1.35);al('monk','v_monk',1.3);al('j_koni','i01',1.35);
   ['c02','c03','c04','c05'].forEach(k=>al('j_'+k,k,H[k]));
 })();
 const J9ORG=[[0,0],[30,0],[30,21],[0,21],[0,42]];
@@ -6457,7 +6458,7 @@ const J9BSLOT=[[18,55],[4,59]];
 const J9BANCH=[[18,55],[8,49],[19,49]];
 const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
 (function j9Build(){
-  J9CLR=(x,y,c)=>{if(!j9Show())return false;const tr='TSs'.includes(c);for(const [ox,oy] of J9ORG){if(J9I1&&!ox&&!oy)continue;const a=x-ox,b=y-oy;if((a>=3&&a<=22&&b>=49&&b<=62)||(tr&&a>=0&&a<=25&&b>=46&&b<=65))return(ox===30&&oy===21)?'w':true;}return false;};
+  J9CLR=(x,y,c)=>{if(!j9Show())return false;const tr='TSs'.includes(c);for(const [ox,oy] of J9ORG){if(J9IM)continue;const a=x-ox,b=y-oy;if((a>=3&&a<=22&&b>=49&&b<=62)||(tr&&a>=0&&a<=25&&b>=46&&b<=65))return(ox===30&&oy===21)?'w':true;}return false;};
   const sol=new Set(),occ=[];
   const ok=(x,y)=>'.wfg'.includes(tile(x,y));
   const nearOcc=(x,y)=>occ.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1);
@@ -6519,7 +6520,7 @@ function j9ApplyLayout(L){
   J9ORG.forEach(([ox,oy],k)=>{const it=(L.islands[k]&&L.islands[k].items)||null;if(!it)return;
     const E=J9X[k];E.dec.length=0;E.fish.length=0;E.plots.length=0;E.fruit.length=0;E.market.length=0;
     let pj=0,fj=0;
-    J9LANT.forEach(([x,y])=>{if(x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65){E.dec.push({x,y,n:0,kind:'j9d',art:'i11',w:1.5});sol.add(x+','+y);}});
+    J9LANT.forEach(([x,y,ar,ww])=>{if(x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65){E.dec.push({x,y,n:0,kind:'j9d',art:ar||'i11',w:ww||1.5});sol.add(x+','+y);}});
     it.forEach(m=>{const x=m.x+ox,y=m.y+oy;
       if(m.t==='g'){const n=m.n||2;E.dec.push({x:x+n-1,y:y+n-1,n,kind:'j9d',art:m.art});for(let i=0;i<n;i++)for(let j=0;j<n;j++)sol.add((x+i)+','+(y+j));}
       else if(m.t==='p'){E.dec.push({x,y,n:0,kind:'j9d',art:m.art,w:J9DW[m.art]||1.5});sol.add(x+','+y);}
@@ -6544,15 +6545,21 @@ function j9ApplyLayout(L){
     if(s){WALKERS.push({x:s[0],y:s[1],name:'武館師範',art:'j_c03',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(k)});wander=null;}
   });
 }
-if(J9I1){const in0=(x,y)=>x>=0&&x<=25&&y>=46&&y<=65,P={"浴衣少女小櫻": [11, 50], "茂林寺的茶釜": [16, 51], "電費阿伯": [9, 56], "賣糰子的老闆": [5, 58], "延長線大嬸": [15, 53], "神社的巫女": [20, 51], "電線上的狸貓": [22, 55], "茶園少女": [10, 61], "武館師範": [15, 61], "町家商人": [20, 56]},LAN=[[11, 48]],HP={"狸貓旅籠": [9, 50], "古道具屋": [9, 54], "茂林寺茶室": [15, 55]};let li=0;
-  for(let i=WALKERS.length-1;i>=0;i--){const w=WALKERS[i];if(in0(w.x,w.y)&&(w.fx==='j9dojo'||w.fx==='j9shop'))WALKERS.splice(i,1);}
-  WALKERS.forEach(w=>{if(!in0(w.x,w.y))return;if(w.name==='石燈籠'){const q=LAN[li++];if(q){w.x=q[0];w.y=q[1];}return;}const q=P[w.name];if(q){w.x=q[0];w.y=q[1];}});
-  WALKERS.push({x:P['武館師範'][0],y:P['武館師範'][1],name:'武館師範',art:'j_c03',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(0)},
-    {x:P['町家商人'][0],y:P['町家商人'][1],name:'町家商人',art:'v_trader',hue:30,fx:'j9shop',say:['……'],when:()=>j9IslOpen(0)});
-  HOUSES.forEach(h=>{if(in0(h.x,h.y)&&HP[h.name]){h.x=HP[h.name][0];h.y=HP[h.name][1];}});
+// 九下各島：人物站路邊、房子放街區中央（位置是島內座標，會加上各島位移）
+const J9WP=[[["石燈籠", 11, 48], ["石燈籠", -1, -1], ["電費阿伯", 9, 56], ["延長線大嬸", 14, 53], ["茶園少女", 10, 61], ["電線上的狸貓", 22, 55], ["茂林寺的茶釜", 16, 51], ["神社的巫女", 20, 51], ["賣糰子的老闆", 5, 58], ["浴衣少女小櫻", 11, 50], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["救海龜的小孩", 9, 56], ["乙姬", 15, 56], ["跳舞的鯛魚", 20, 51], ["撿貝殼的阿姨", 22, 55], ["穿浴衣的少女", 16, 51], ["煙火師傅", 11, 48], ["曬魚乾的大叔", 11, 56], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["老婆婆", 9, 56], ["六尊地藏", 15, 56], ["堆雪人的孩子", 20, 51], ["賣年糕的商人", 22, 55], ["丹頂鶴", 14, 53], ["穿蓑衣的旅人", 16, 51], ["掃雪的大嬸", 11, 56], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["小白狗辛巴", 9, 56], ["櫻花紀錄看板", 15, 56], ["賣烤地瓜的紅鬼", 20, 51], ["種樹的少女", 22, 55], ["等待開花的枯樹", 16, 51], ["賞花的一家人", 8, 51], ["穿和服的少女", 17, 50], ["浴衣少女小櫻", 3, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]], [["猴子", 9, 56], ["雉雞", 15, 56], ["鬼小兵", 20, 51], ["河邊的大桃子", 22, 55], ["等著糰子的雉雞", 11, 56], ["被抓來的村民", 8, 51], ["扛金棒的青鬼", 16, 51], ["武館師範", 15, 61], ["町家商人", 20, 56]]];
+if(J9IM){const O=J9ORG0;
+  for(let k=0;k<5;k++){const [ox,oy]=O[k],inK=(x,y)=>x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65,WP=J9WP[k]||[];
+    for(let i=WALKERS.length-1;i>=0;i--){const w=WALKERS[i];if(inK(w.x,w.y)&&(w.fx==='j9dojo'||w.fx==='j9shop'))WALKERS.splice(i,1);}
+    WALKERS.push({x:ox+15,y:oy+61,name:'武館師範',art:'j_c03',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(k)},{x:ox+20,y:oy+56,name:'町家商人',art:'v_trader',hue:30,fx:'j9shop',say:['……'],when:()=>j9IslOpen(k)});
+    const used={};WALKERS.forEach(w=>{if(!inK(w.x,w.y))return;const n=used[w.name]|0;const q=WP.filter(e=>e[0]===w.name)[n];used[w.name]=n+1;if(q){if(q[1]<0)w.__del=1;else{w.x=q[1]+ox;w.y=q[2]+oy;}}});
+    for(let i=WALKERS.length-1;i>=0;i--)if(WALKERS[i].__del)WALKERS.splice(i,1);
+    const hs=HOUSES.filter(h=>inK(h.x,h.y)),pos=J9OBJ[k].house;
+    if(k===0){const HP={"狸貓旅籠":[9,50],"古道具屋":[9,54],"茂林寺茶室":[16,55]};hs.forEach(h=>{const q=HP[h.name];if(q){h.x=q[0];h.y=q[1];}});}
+    else{const inn=hs.filter(h=>h.art==='house_jinn'),rest=hs.filter(h=>h.art!=='house_jinn');[...inn,...rest].forEach((h,i)=>{if(pos[i]){h.x=pos[i][0];h.y=pos[i][1];}});}
+  }
   if(typeof wander!=='undefined')wander=null;}
 // 石燈籠是擺設，不是會說話的人：從路人名單拿掉，改成地圖上的石燈籠
-var J9LANT=[];for(let i=WALKERS.length-1;i>=0;i--)if(WALKERS[i].name==='石燈籠'){J9LANT.push([WALKERS[i].x,WALKERS[i].y]);WALKERS.splice(i,1);}
+var J9LANT=[];const J9DECW={'石燈籠':['i11',1.5],'龍宮的鳥居':['i10',2.4]};for(let i=WALKERS.length-1;i>=0;i--){const d=J9DECW[WALKERS[i].name];if(d&&WALKERS[i].y>=46){J9LANT.push([WALKERS[i].x,WALKERS[i].y,d[0],d[1]]);WALKERS.splice(i,1);}}
 if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);}).catch(()=>{});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
