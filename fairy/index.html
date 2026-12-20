@@ -4536,7 +4536,7 @@ function farmUse(o){
   if(o.kind==='sisters'){sistersUse();return true;}
   if(o.kind==='bfield'){bfieldUse(o);return true;}
   if(o.kind==='walker'&&o.fx){WFX[o.fx](o);return true;}
-  if(o.kind==='walker'&&!o.quest&&flowerCount()>0){say([[o.name,o.say[Math.floor(Math.random()*o.say.length)]]],[['送花',()=>giftOffer(o)],['聊聊就好']]);return true;}
+  if(o.kind==='walker'&&!o.quest&&!o.act&&flowerCount()>0){say([[o.name,o.say[Math.floor(Math.random()*o.say.length)]]],[['送花',()=>giftOffer(o)],['聊聊就好']]);return true;}
   return false;
 }
 function talkFarmFolk(id){
