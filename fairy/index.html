@@ -444,7 +444,8 @@ const gearOf=u=>u.kind?null:LV.brawl?(u.gr||null):save.equip[u.guest||u.type]||n
 const isBoss=u=>!!J9BOSS[u.kind]||u.kind==='boss'||u.kind==='bear'||u.kind==='braggart'||u.kind==='witch'||u.kind==='giant';
 // 無知小兵三種造型：依屬性分配
 const MINI={water:'ink',wood:'mush',fire:'mush',earth:'cloud',lightning:'cloud'};
-const artOf=u=>u.kind==='minion'?(lv>=25&&lv<NCH&&PICS.oni_r?({fire:'oni_r',lightning:'oni_r',earth:'oni_r',water:'oni_b',wood:'oni_b'})[u.type]:MINI[u.type]):u.kind==='giant'?'giant':u.kind||u.guest||u.type;
+const j9Foes=()=>(lv>=25&&lv<NCH)||(lv===NCH&&LV&&LV.maze&&typeof mz!=='undefined'&&mz&&mz.party>=25);
+const artOf=u=>u.kind==='minion'?(j9Foes()&&PICS.oni_r?({fire:'oni_r',lightning:'oni_r',earth:'oni_r',water:'oni_b',wood:'oni_b'})[u.type]:MINI[u.type]):u.kind==='giant'?'giant':u.kind||u.guest||u.type;
 const atkName=u=>u.guest?GUEST[u.guest].atkName:ATK[u.type].name;
 const ultName=u=>u.guest?GUEST[u.guest].ultName:ULTS[u.type].name;
 const st0=u=>u.guest?{...ELEM[u.type],...GUEST[u.guest],hp:Math.round(GUEST[u.guest].hp*boost()),atk:Math.round(GUEST[u.guest].atk*boost())}
