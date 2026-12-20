@@ -5831,7 +5831,7 @@ Object.assign(RANGED,{tanuki:RANGED.fire,turtle:RANGED.water,pheasant:RANGED.wat
 Object.assign(GEAR,{chagama:['\uE00E','分福茶釜',0,'體力 +30%、攻擊 +40%、行動變快'],pearl:['\uE00F','龍宮明珠',0,'攻擊 +35%、體力 +35%、射程 +1'],
   kasa:['\uE010','地藏的斗笠',0,'體力 +60%、攻擊 +20%'],ash:['\uE011','開花灰',0,'攻擊 +45%、移動 +1、行動變快'],kanabo:['\uE012','鬼的金棒',0,'攻擊 +55%、體力 +25%']});
 Object.assign(FACE,{'文福狸貓':'tanuki','茂林寺和尚':'v_monk','燒過頭的茶釜':'kettle','收破爛商人':'v_trader','海龜':'turtle','浦島太郎':'urashima','乙姬':'otohime','迷航大章魚':'octopus',
-  '地藏':'jizo','寒流雪鬼':'yukioni','小白狗辛巴':'dog','開花爺爺':'v_farmer','貪心鄰居':'neighbor','桃太郎':'momo','鬼王':'oniking','猴子':'monkey','雉雞':'pheasant'});
+  '地藏':'jizo','寒流雪鬼':'yukioni','小白狗辛巴':'dog','開花爺爺':'j9_hanasaka','老爺爺':'j9_jiisan','貪心鄰居':'neighbor','桃太郎':'momo','鬼王':'oniking','猴子':'monkey','雉雞':'pheasant'});
 if(!FACE['無知獸'])FACE['無知獸']='ignorance';
 function j9GearSt(g,b){
   if(g==='chagama'){b.hp=Math.round(b.hp*1.3);b.atk=Math.round(b.atk*1.4);b.spd+=3;}
@@ -5982,8 +5982,8 @@ const J9HS=[
  [{name:'鬼島客棧',art:'house_jinn',inn:1,who:'inn9',find:[]},{name:'鬼的寶物庫',art:'house_kura',who:'oniguard',find:[{gold:150,text:'鬼搶來的金幣，物歸原主前先保管。'},{item:'glass',text:'一個沙漏。'}]},{name:'鬼城冷氣房',art:'house_oni',find:[{flag:'j9remote',text:'找到傳說中的寶物：一支冷氣遙控器，設定 16 度……'},{item:'pie',text:'冰箱裡有一個派。'}]}]];
 J9HS.forEach((hs,k)=>hs.forEach((h,j)=>{const [x,y]=J9OBJ[k].house[j];HOUSES.push(Object.assign({x,y},h));}));
 Object.assign(FOLK,{inn5:{name:'旅籠老闆娘',art:'j_okami',hue:30},inn6:{name:'海濱旅館老闆',art:'j_banto',hue:200},inn7:{name:'雪國旅館老闆娘',art:'j_okami',hue:210},inn8:{name:'花見旅館老闆娘',art:'j_okami',hue:320},inn9:{name:'鬼島客棧掌櫃',art:'j_banto',hue:0},
-  monk:{name:'茂林寺和尚',art:'v_monk'},junk:{name:'收破爛商人',art:'j_shonin',hue:20},urashima:{name:'浦島太郎',art:'urashima'},kasa:{name:'老爺爺',art:'j_jiisan',hue:180},weather:{name:'天氣預報員',art:'j9_otenki',hue:220},
-  hanasaka:{name:'開花爺爺',art:'j_jiisan',hue:300},oniguard:{name:'看門的小鬼',art:'j_koni'}});
+  monk:{name:'茂林寺和尚',art:'v_monk'},junk:{name:'收破爛商人',art:'j_shonin',hue:20},urashima:{name:'浦島太郎',art:'urashima'},kasa:{name:'老爺爺',art:'j9_jiisan',hue:180},weather:{name:'天氣預報員',art:'j9_otenki',hue:220},
+  hanasaka:{name:'開花爺爺',art:'j9_hanasaka',hue:300},oniguard:{name:'看門的小鬼',art:'j_koni'}});
 function j9Quiz(name,pool,flag,gold,intro,thanks,after){
   const q=save.quest;if(q[flag])return say([[name,after]]);
   const done=l=>{store();SFX.win();hud();say(l);};
@@ -7146,7 +7146,7 @@ function j9Credits(){
 }
 // ===== 九下新圖接口：檔案放進 j9/img/ 就自動換上，沒有檔案時用舊圖 =====
 const J9ART2={rh_old:[1.55],koi_r:[1],koi_w:[1],koi_g:[1],koi_bg:[1],tx_snow:[1],tx_coral:[1],
-  j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],
+  j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],j9_jiisan:[1.3,'j_jiisan'],j9_hanasaka:[1.3,'j_jiisan'],
   j9_thermo:[1.1],j9_tansu:[1.15],jizo_bg:[1],jizo_stone:[1],jizo_kasa:[1],jizo_snow:[1]};
 for(const k in J9ART2){const [h,fb]=J9ART2[k];if(fb&&PICS[fb])PICS[k]=Object.assign({},PICS[fb]);}
 const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
