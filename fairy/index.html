@@ -4995,7 +4995,7 @@ function say(lines,choices,done){
   if(lines.some(([w])=>typeof w==='string'&&(w.startsWith('無知獸')||w==='傳言紙條')))cutscene=true;
   const show=()=>{
     const [who,text]=lines[i],last=i===lines.length-1;
-    $('eWho').textContent=who;const face=PICS[FACE[who]];$('eFace').style.display=face?'block':'none';if(face)$('eFace').src=face.src;$('eTalk').classList.toggle('dark',who.startsWith('無知獸'));$('eSaid').textContent=text;const box=$('eChoice');box.innerHTML='';
+    $('eWho').textContent=who;const face=PICS[who==='小紅帽'&&typeof rhArt==='function'?rhArt():FACE[who]];$('eFace').style.display=face?'block':'none';if(face)$('eFace').src=face.src;$('eTalk').classList.toggle('dark',who.startsWith('無知獸'));$('eSaid').textContent=text;const box=$('eChoice');box.innerHTML='';
     const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.appendChild(b);};
     if(!last)add('繼續 ▶',()=>{i++;show();});
     else if(choices)choices.forEach(([t,f])=>add(t,()=>{close();f&&f();}));
@@ -6047,6 +6047,7 @@ function j9Fireworks(){
   const n='煙火師傅',q=save.quest;
   say([[n,'晚上的煙火晚會，要不要一起辦？你自己設計煙火的造型，我負責點火。'],[n,'煙火的顏色是金屬鹽燒出來的：鈉黃、銅藍、鋇綠。這叫焰色反應。']],[
     ['設計煙火、開晚會',()=>j9fOpen()],
+     ...(save.quest.j9credits?[['🎆 再看一次結局',()=>{talking=false;j9Credits();}]]:[]),
     ['煙火為什麼會有顏色？',()=>say([[n,'每種金屬原子被加熱時，電子跳到高能量的位置，再跳回來就會放出特定顏色的光。'],[n,'所以紅色是鍶或鋰，黃色是鈉，綠色是鋇，藍色是銅。藍色最難做，溫度太高顏色就會跑掉。'],['小紅帽','那聲音為什麼比光晚到？'],[n,'光一秒走三十萬公里，聲音一秒只走三百四十公尺。離越遠，砰的聲音越晚到。']])],
     ['不用了']]);
 }
@@ -6197,7 +6198,7 @@ function j9fTitle(){
 const J9F_SHOW=[[1.2,"kiku",2,-1,2,"1000",0.5,0.25],[3.4,"kiku",6,-1,2,"1100",0.5,0.2],[5.06,"botan",0,-1,1,"1000",0.26,0.24],[6.06,"kiku",4,-1,1,"1000",0.74,0.23],[9.47,"botan",3,-1,1,"1000",0.28,0.28],[10.36,"kiku",1,-1,1,"1000",0.67,0.3],[10.36,"botan",7,-1,1,"0000",0.28,0.25],[11.22,"botan",5,-1,1,"1000",0.27,0.23],[12.68,"kiku",7,-1,1,"1000",0.67,0.29],[13.75,"botan",0,-1,1,"1000",0.32,0.24],[14.65,"kiku",4,-1,1,"1000",0.69,0.32],[14.65,"botan",1,-1,1,"0000",0.28,0.34],[16.11,"botan",3,-1,1,"1000",0.29,0.28],[17.18,"kiku",1,-1,1,"1000",0.78,0.23],[18.04,"botan",5,-1,1,"1000",0.32,0.27],[18.9,"kiku",7,-1,1,"1000",0.68,0.24],[18.9,"botan",4,-1,1,"0000",0.28,0.28],[19.76,"botan",0,-1,1,"1000",0.32,0.25],[20.62,"kiku",4,-1,1,"1000",0.73,0.32],[21.48,"botan",3,-1,1,"1000",0.26,0.31],[22.96,"kiku",1,-1,1,"1000",0.67,0.23],[22.96,"botan",7,-1,1,"0000",0.28,0.27],[23.82,"botan",5,-1,1,"1000",0.3,0.29],[24.68,"kiku",7,-1,1,"1000",0.7,0.31],[25.5,"yanagi",2,-1,2,"1010",0.3,0.18],[27.2,"yanagi",2,-1,2,"1010",0.7,0.18],[28.9,"yanagi",2,-1,2,"1010",0.5,0.18],[30.2,"heart",7,-1,1,"0000",0.5,0.3],[30.6,"yanagi",2,-1,2,"1010",0.4,0.18],[32.3,"yanagi",2,-1,2,"1010",0.6,0.18],[34.0,"yanagi",2,-1,2,"1010",0.5,0.18],[35.22,"sakura",0,6,1,"1010",0.47,0.25],[35.22,"kiku",2,-1,0,"1100",0.68,0.35],[36.04,"botan",4,-1,1,"1001",0.35,0.32],[36.92,"kiku",3,-1,1,"1000",0.52,0.39],[36.92,"kiku",2,-1,0,"1100",0.64,0.25],[37.76,"ring",1,6,1,"1010",0.79,0.21],[38.61,"sakura",5,-1,1,"1000",0.45,0.36],[38.61,"kiku",2,-1,0,"1100",0.29,0.3],[39.47,"botan",7,-1,1,"1001",0.22,0.34],[40.36,"kiku",0,6,1,"1010",0.66,0.32],[40.36,"kiku",2,-1,0,"1100",0.73,0.26],[41.19,"ring",4,-1,1,"1000",0.62,0.32],[41.19,"kiku",2,-1,0,"1100",0.55,0.29],[42.07,"sakura",3,-1,1,"1000",0.7,0.41],[43.79,"botan",1,6,1,"1011",0.48,0.34],[44.63,"kiku",5,-1,1,"1000",0.24,0.35],[45.49,"ring",7,-1,1,"1000",0.59,0.42],[46.32,"sakura",0,6,1,"1010",0.69,0.25],[47.18,"botan",4,-1,1,"1001",0.43,0.34],[48.04,"kiku",3,-1,1,"1000",0.21,0.29],[48.9,"ring",1,6,1,"1010",0.3,0.21],[49.76,"sakura",5,-1,1,"1000",0.24,0.36],[50.64,"botan",7,-1,1,"1001",0.28,0.24],[51.48,"kiku",0,6,1,"1010",0.43,0.39],[52.34,"ring",4,-1,1,"1000",0.25,0.29],[53.2,"sakura",3,-1,1,"1000",0.53,0.39],[54.08,"botan",1,6,1,"1011",0.69,0.39],[55.12,"botan",0,-1,1,"1000",0.37,0.28],[55.75,"kiku",4,6,1,"1010",0.28,0.37],[55.75,"kiku",4,6,1,"1010",0.5,0.3],[55.75,"kiku",4,6,1,"1010",0.72,0.37],[56.4,"star",3,-1,1,"1000",0.42,0.39],[57.28,"kiku",1,-1,1,"1000",0.77,0.22],[57.91,"botan",5,-1,1,"1000",0.31,0.24],[58.56,"spiral",7,-1,1,"1000",0.34,0.3],[59.21,"kiku",0,6,1,"1010",0.28,0.37],[59.21,"kiku",0,6,1,"1010",0.5,0.3],[59.21,"kiku",0,6,1,"1010",0.72,0.37],[59.81,"kiku",4,-1,1,"1000",0.55,0.24],[60.49,"kiku",3,6,1,"1010",0.28,0.37],[60.49,"kiku",3,6,1,"1010",0.5,0.3],[60.49,"kiku",3,6,1,"1010",0.72,0.37],[61.14,"spiral",1,-1,1,"1000",0.2,0.28],[61.77,"star",5,-1,1,"1000",0.42,0.32],[62.39,"kiku",7,-1,1,"1000",0.77,0.35],[63.04,"botan",0,-1,1,"1000",0.51,0.33],[63.9,"spiral",4,-1,1,"1000",0.61,0.19],[64.55,"star",3,-1,1,"1000",0.74,0.37],[65.18,"kiku",1,6,1,"1010",0.28,0.37],[65.18,"kiku",1,6,1,"1010",0.5,0.3],[65.18,"kiku",1,6,1,"1010",0.72,0.37],[65.83,"botan",5,-1,1,"1000",0.72,0.37],[66.5,"kiku",7,6,1,"1010",0.28,0.37],[66.5,"kiku",7,6,1,"1010",0.5,0.3],[66.5,"kiku",7,6,1,"1010",0.72,0.37],[67.13,"star",0,-1,1,"1000",0.44,0.28],[67.76,"kiku",4,6,1,"1010",0.28,0.37],[67.76,"kiku",4,6,1,"1010",0.5,0.3],[67.76,"kiku",4,6,1,"1010",0.72,0.37],[68.61,"botan",3,-1,1,"1000",0.26,0.33],[69.29,"spiral",1,-1,1,"1000",0.24,0.2],[70.98,"star",5,-1,1,"1000",0.33,0.22],[71.63,"kiku",7,-1,1,"1000",0.4,0.19],[72.26,"botan",0,-1,1,"1000",0.2,0.22],[72.91,"spiral",4,-1,1,"1000",0.26,0.27],[73.54,"star",3,-1,1,"1000",0.22,0.39],[74.19,"kiku",1,-1,1,"1000",0.57,0.22],[74.84,"botan",5,-1,1,"1000",0.35,0.26],[75.46,"spiral",7,-1,1,"1000",0.42,0.21],[76.12,"star",0,-1,1,"1000",0.71,0.42],[76.79,"kiku",4,-1,1,"1000",0.48,0.3],[77.83,"botan",3,-1,1,"1000",0.25,0.2],[78.48,"kiku",1,6,1,"1010",0.28,0.37],[78.48,"kiku",1,6,1,"1010",0.5,0.3],[78.48,"kiku",1,6,1,"1010",0.72,0.37],[79.13,"star",5,-1,1,"1000",0.41,0.24],[79.76,"kiku",7,-1,1,"1000",0.7,0.22],[80.09,"star",4,-1,1,"0001",0.21,0.41],[81.04,"ring",3,-1,1,"0001",0.52,0.22],[82.11,"star",5,-1,1,"0001",0.53,0.19],[84.01,"ring",2,-1,1,"0001",0.52,0.41],[85.75,"star",4,-1,1,"0001",0.72,0.35],[87.47,"ring",3,-1,1,"0001",0.36,0.27],[88.79,"star",5,-1,1,"0001",0.3,0.37],[89.84,"ring",2,-1,1,"0001",0.52,0.37],[90.26,"kiku",0,1,1,"1110",0.4,0.23],[90.91,"spiral",4,5,1,"1011",0.69,0.42],[91.77,"botan",3,7,1,"1010",0.71,0.37],[92.6,"sakura",1,0,1,"1111",0.69,0.36],[93.25,"kiku",5,4,1,"1010",0.34,0.3],[93.9,"kiku",7,3,1,"1011",0.41,0.19],[94.76,"spiral",0,1,1,"1110",0.22,0.25],[95.64,"botan",4,5,1,"1011",0.36,0.35],[96.27,"sakura",3,7,1,"1010",0.77,0.29],[96.9,"kiku",1,0,1,"1111",0.76,0.42],[97.76,"kiku",5,4,1,"1010",0.77,0.27],[98.62,"spiral",7,3,1,"1011",0.33,0.23],[99.5,"botan",0,1,1,"1110",0.32,0.23],[100.12,"sakura",4,5,1,"1011",0.57,0.4],[100.98,"kiku",3,7,1,"1010",0.7,0.3],[102.03,"kiku",1,0,1,"1111",0.59,0.37],[102.91,"spiral",5,4,1,"1010",0.25,0.34],[103.54,"botan",7,3,1,"1011",0.75,0.37],[104.21,"sakura",0,1,1,"1110",0.65,0.29],[105.05,"kiku",4,5,1,"1011",0.31,0.37],[105.93,"kiku",3,7,1,"1010",0.4,0.37],[106.74,"spiral",1,0,1,"1111",0.78,0.28],[107.39,"botan",5,4,1,"1010",0.44,0.41],[108.04,"sakura",7,3,1,"1011",0.63,0.22],[109.11,"kiku",0,1,1,"1110",0.28,0.22],[109.76,"kiku",4,5,1,"1011",0.74,0.37],[110.64,"spiral",3,7,1,"1010",0.29,0.38],[111.48,"botan",1,0,1,"1111",0.79,0.34],[112.34,"sakura",5,4,1,"1010",0.41,0.31],[113.22,"kiku",7,3,1,"1011",0.28,0.18],[114.47,"kiku",0,1,1,"1110",0.78,0.34],[115.8,"yanagi",6,-1,2,"1100",0.5,0.18],[118.6,"heart",0,-1,1,"0000",0.35,0.3],[120.4,"heart",7,-1,1,"0000",0.65,0.3],[122.6,"yanagi",2,-1,2,"1000",0.5,0.2],[126.04,"botan",0,3,1,"1011",0.25,0.29],[126.9,"botan",4,1,1,"1011",0.42,0.37],[127.76,"botan",3,5,1,"1011",0.59,0.28],[128.62,"botan",1,7,1,"1011",0.76,0.36],[129.47,"botan",5,0,1,"1011",0.25,0.35],[130.33,"botan",7,4,1,"1011",0.42,0.24],[131.33,"botan",0,3,1,"1011",0.59,0.25],[132.47,"botan",4,1,1,"1011",0.76,0.25],[133.33,"botan",3,5,1,"1011",0.25,0.24],[134.19,"botan",1,7,1,"1011",0.42,0.31],[135.07,"botan",5,0,1,"1011",0.59,0.25],[135.91,"botan",7,4,1,"1011",0.76,0.28],[136.79,"botan",0,3,1,"1011",0.25,0.22],[137.62,"botan",4,1,1,"1011",0.42,0.36],[138.46,"botan",3,5,1,"1011",0.59,0.26],[139.32,"botan",1,7,1,"1011",0.76,0.28],[140.2,"botan",5,0,1,"1011",0.25,0.31],[141.04,"botan",7,4,1,"1011",0.42,0.36],[141.92,"botan",0,3,1,"1011",0.59,0.28],[142.76,"botan",4,1,1,"1011",0.76,0.37],[143.62,"botan",3,5,1,"1011",0.25,0.29],[144.73,"botan",1,7,1,"1011",0.42,0.3],[145.6,"ring",4,-1,2,"0000",0.5,0.25],[148.0,"ring",7,-1,2,"0000",0.5,0.22],[150.02,"kiku",0,-1,1,"1100",0.52,0.16],[150.47,"botan",4,-1,0,"1100",0.45,0.2],[151.14,"star",1,-1,0,"1100",0.2,0.31],[151.32,"star",3,-1,0,"1100",0.1,0.39],[151.66,"kiku",3,-1,0,"1000",0.22,0.38],[151.74,"sakura",1,-1,1,"1100",0.24,0.29],[152.0,"sakura",4,-1,0,"1000",0.43,0.27],[152.18,"spiral",5,-1,0,"1100",0.68,0.32],[152.39,"star",0,-1,0,"1100",0.47,0.4],[152.6,"kiku",7,-1,0,"1100",0.36,0.31],[152.86,"star",4,-1,0,"1000",0.17,0.47],[153.04,"botan",0,-1,1,"1100",0.54,0.39],[153.26,"kiku",0,-1,0,"1100",0.11,0.42],[153.46,"star",4,-1,0,"1100",0.18,0.32],[153.68,"botan",7,-1,0,"1000",0.85,0.44],[153.72,"sakura",3,-1,0,"1100",0.3,0.23],[154.1,"botan",4,-1,0,"1000",0.56,0.4],[154.32,"spiral",1,-1,1,"1100",0.72,0.3],[154.49,"kiku",7,-1,0,"1000",0.44,0.18],[154.99,"kiku",5,-1,0,"1100",0.55,0.38],[155.05,"kiku",7,-1,0,"1100",0.59,0.23],[155.36,"kiku",3,-1,0,"1100",0.92,0.3],[155.62,"botan",7,-1,0,"1100",0.83,0.28],[155.89,"botan",0,-1,0,"1000",0.28,0.19],[156.04,"star",0,-1,1,"1100",0.59,0.3],[156.19,"kiku",1,-1,0,"1100",0.34,0.26],[156.46,"sakura",4,-1,0,"1100",0.51,0.36],[156.7,"star",3,-1,0,"1000",0.23,0.27],[156.9,"spiral",3,-1,0,"1100",0.46,0.31],[157.0,"star",0,-1,0,"1100",0.7,0.34],[157.32,"kiku",1,-1,1,"1100",0.48,0.43],[157.45,"sakura",1,-1,0,"1000",0.17,0.44],[157.76,"botan",5,-1,0,"1100",0.66,0.41],[157.91,"sakura",4,-1,0,"1000",0.41,0.33],[158.37,"botan",2,-1,0,"1100",0.82,0.41],[158.62,"star",7,-1,0,"1100",0.85,0.23],[158.7,"star",0,-1,0,"1000",0.09,0.37],[159.03,"sakura",0,-1,1,"1100",0.55,0.43],[159.24,"sakura",1,-1,0,"1100",0.64,0.28],[159.6,"star",4,-1,0,"1100",0.33,0.31],[159.68,"spiral",4,-1,0,"1100",0.77,0.19],[159.97,"sakura",0,-1,0,"1100",0.89,0.49],[160.12,"kiku",3,-1,0,"1100",0.2,0.28],[160.45,"botan",0,-1,0,"1000",0.34,0.27],[160.57,"botan",1,-1,1,"1100",0.16,0.22],[160.78,"sakura",0,-1,0,"1000",0.5,0.22],[161.28,"kiku",0,-1,0,"1100",0.16,0.29],[161.63,"kiku",2,-1,0,"1100",0.28,0.35],[162.12,"botan",5,-1,0,"1000",0.74,0.36],[162.58,"sakura",1,-1,0,"1100",0.6,0.2],[163.01,"sakura",5,-1,0,"1000",0.5,0.47],[163.42,"kiku",7,-1,0,"1000",0.75,0.4],[163.87,"botan",0,-1,0,"1100",0.19,0.28],[164.16,"sakura",4,-1,0,"1100",0.1,0.34],[164.61,"star",5,-1,0,"1100",0.16,0.35],[164.93,"sakura",7,-1,0,"1100",0.73,0.42],[165.6,"yanagi",2,-1,2,"1100",0.18,0.16],[165.6,"yanagi",2,-1,2,"1100",0.34,0.16],[165.6,"yanagi",2,-1,2,"1100",0.5,0.16],[165.6,"yanagi",2,-1,2,"1100",0.66,0.16],[165.6,"yanagi",2,-1,2,"1100",0.82,0.16],[168.2,"kiku",6,-1,2,"1101",0.5,0.22]];
 // ===== 煙火音效（Pixabay 免費音效，freesound_community 上傳；Pixabay 授權可免費使用、不需標示作者）=====
 const FWS={},FWSP={};let fwsN=0;
-function fwsLoad(){if(typeof AC==='undefined'||!AC)return;['boom1','boom2','boom3','boom4','crackle','bed'].forEach(k=>{if(FWS[k]||FWSP[k])return;FWSP[k]=1;
+function fwsLoad(){if(typeof AC==='undefined'||!AC)return;['boom1','boom2','boom3','boom4','crackle','bed','end'].forEach(k=>{if(FWS[k]||FWSP[k])return;FWSP[k]=1;
   fetch('j9/music/sfx_'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(ab=>AC.decodeAudioData(ab,b=>{FWS[k]=b;},()=>{})).catch(()=>{FWSP[k]=0;});});}
 // 播一個音效：delay 秒後、音量 vol、速度 rate（越慢越低沉）；同時太多聲音時略過，避免爆音
 function fwsPlay(k,delay,vol,rate,loop){if(typeof AC==='undefined'||!AC||!FWS[k]||AC.state!=='running')return null;if(!loop&&fwsN>=9)return null;
@@ -6600,7 +6601,7 @@ function j9Jizo(){const q=save.quest,n='六尊地藏';
   say([['系統','路邊有六尊地藏，頭上積滿了雪。你手上只有五頂斗笠。']],[['幫地藏戴斗笠',()=>{
     const st=[0,0,0,0,0,0];let hats=5,msg='點一尊地藏，幫牠戴上斗笠',night=0,snow=[];for(let i=0;i<120;i++)snow.push([Math.random(),Math.random(),Math.random()]);
     const S=j9Scene('jizo','#1d2a44','#8fa6c4','笠地藏','五頂斗笠，六尊地藏',(g,W,H,now,S)=>{
-      const JB=picOK('jizo_bg'),JS=picOK('jizo_stone'),JK=picOK('jizo_kasa'),JW=picOK('jizo_snow');
+      const JB=picOK('jizo_bg'),JS=picOK('jizo_stone'),JK=picOK('jizo_kasa')||picOK('g_kasa'),JW=picOK('jizo_snow');
       if(JB){const r=Math.max(W/JB.naturalWidth,H/JB.naturalHeight);g.drawImage(JB,(W-JB.naturalWidth*r)/2,(H-JB.naturalHeight*r)/2,JB.naturalWidth*r,JB.naturalHeight*r);}else{g.fillStyle='#eef3f8';g.fillRect(0,H*.72,W,H*.28);}
       for(let i=0;i<6;i++){const x=W*(.1+i*.16),y=H*.66,h=H*.17;
         if(JS){const ih=h*1.25,iw=ih*JS.naturalWidth/JS.naturalHeight;g.drawImage(JS,x-iw/2,y+h*.5-ih,iw,ih);
@@ -6793,7 +6794,7 @@ const J9WP=[[["石燈籠", 11, 48], ["石燈籠", -1, -1], ["電費阿伯", 9, 5
 if(J9IM){const O=J9ORG0;
   for(let k=0;k<5;k++){const [ox,oy]=O[k],inK=(x,y)=>x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65,WP=J9WP[k]||[];
     for(let i=WALKERS.length-1;i>=0;i--){const w=WALKERS[i];if(inK(w.x,w.y)&&(w.fx==='j9dojo'||w.fx==='j9shop'))WALKERS.splice(i,1);}
-    WALKERS.push({x:ox+15,y:oy+61,name:'武館師範',art:'j_c03',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(k)},{x:ox+20,y:oy+56,name:'町家商人',art:'v_trader',hue:30,fx:'j9shop',say:['……'],when:()=>j9IslOpen(k)});
+    WALKERS.push({x:ox+15,y:oy+61,name:'武館師範',art:'j_c03',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(k)},{x:ox+20,y:oy+56,name:'町家商人',art:'j9_shonin',hue:30,fx:'j9shop',say:['……'],when:()=>j9IslOpen(k)});
     // 祭典攤位（原本在煙火晚會畫面裡，搬到各島路邊）
     {const ST=[[0,17,53],[2,22,55],[1,22,56],[3,14,51]][k];if(ST){const i=ST[0];WALKERS.push({x:ox+ST[1],y:oy+ST[2],name:['金魚攤','雪國冰店','章魚燒攤','蘋果糖攤'][i],art:'fw_yatai'+(i+1),hue:0,stall:1,act:()=>j9fStall(i),say:['……'],when:()=>j9IslOpen(k)});}}
     const used={};WALKERS.forEach(w=>{if(!inK(w.x,w.y))return;const n=used[w.name]|0;const q=WP.filter(e=>e[0]===w.name)[n];used[w.name]=n+1;if(q){if(q[1]<0)w.__del=1;else{w.x=q[1]+ox;w.y=q[2]+oy;}}});
@@ -7089,12 +7090,66 @@ function j9Side3(o){
     return false;}
   return false;}
 
+// ===== 九下結局與片尾：鬼島夜空放煙火＋演職員表 =====
+function j9Credits(){
+  if(document.getElementById('j9cr'))return;
+  try{audioWake();fwsLoad();bgmGet('j9fw');}catch(e){}
+  const d=document.createElement('div');d.id='j9cr';d.style.cssText='position:fixed;inset:0;z-index:180;background:#05060f;overflow:hidden;touch-action:none;user-select:none';
+  d.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><button style="position:absolute;right:10px;top:8px;min-height:40px;padding:0 14px;z-index:2">跳過</button>';
+  document.body.appendChild(d);
+  const cv=d.querySelector('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let W,H;
+  const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);};rs();addEventListener('resize',rs);
+  const IMG=k=>{try{return picOK(k);}catch(e){return null;}};
+  // 結局的旁白（一行一行出現），之後是捲動的片尾名單
+  const STORY=[['那天晚上，鬼島的天空第一次放起了煙火。'],['紅鬼和青鬼負責點火，','說好了：放之前先算好安全距離。'],['桃太郎把寶物一件一件還給村子，','最後一件，是那本《知識之書》九下篇。'],['小紅帽翻開最後一頁，上面寫著：'],['「不懂，不可怕。','不想懂，才可怕。」']];
+  const CR=[['big','童話勇者大戰無知獸'],['sub','九年級下學期・日本童話篇'],['gap'],['h','主角'],['n','小紅帽'],['n','桃太郎'],['n','小白狗辛巴　猴子　雉雞'],['gap'],['h','一起冒險的朋友'],['n','文福狸貓　茂林寺和尚'],['n','浦島太郎　海龜　乙姬'],['n','老爺爺　老婆婆　六尊地藏'],['n','開花爺爺　天氣預報員'],['n','紅鬼　青鬼'],['gap'],['h','最後的對手'],['n','鬼王 ／ 無知獸'],['gap'],['h','冒險過的島'],['n','文福茶釜之島（電流與生活）'],['n','浦島之島（電與磁）'],['n','笠地藏之島（天氣與氣候）'],['n','開花爺爺之島（氣候變遷）'],['n','桃太郎之島・鬼島（總複習）'],['gap'],['h','作者'],['n','辛巴王'],['gap'],['h','美術'],['n','ChatGPT 繪圖 ＋ 辛巴王 挑選'],['gap'],['h','程式'],['n','Claude'],['gap'],['h','煙火音效'],['n','Pixabay（freesound_community）'],['gap'],['h','特別感謝'],['n','每一位認真把題目弄懂的你'],['gap'],['gap'],['big','謝謝遊玩'],['sub','（九下全破）']];
+  const CAST=['fire','momo','dog','monkey','pheasant','j_koni'];
+  // 煙火
+  const SPR=['fwb_kiku','fwb_botan','fwb_heart','fwb_star','fwb_ring','fwb_sakura','fwb_spiral','fwb_yanagi'],COLS=['#ff5a5a','#ffd23f','#7cf0ff','#b78cff','#7dff9a','#ff9ad5','#ffffff'];
+  let rockets=[],bursts=[],parts=[],stars=[];for(let i=0;i<140;i++)stars.push([Math.random(),Math.random()*.7,Math.random()]);
+  const boom=big=>{try{if(FWS.end&&Math.random()<.65)fwsPlay('end',0,big?.9:.6,.9+Math.random()*.25);else fwsPlay('boom'+(1+(Math.random()*4|0)),0,big?.7:.45,1);}catch(e){}};
+  const launch=(x,big)=>rockets.push({x:x*W,y:H*.9,vy:-(H*(big?1.05:.85)),ty:H*(.15+Math.random()*.28),c:COLS[Math.random()*COLS.length|0],big,s:SPR[Math.random()*SPR.length|0]});
+  const explode=r=>{boom(r.big);const n=r.big?90:55,sp=Math.min(W,H)*(r.big?.42:.3);
+    bursts.push({x:r.x,y:r.y,t:0,s:r.s,c:r.c,R:sp*(r.big?1.1:.8)});
+    for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,v=sp*(.6+Math.random()*.5);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,L:1.6+Math.random()*.8,c:Math.random()<.2?'#fff':r.c});}};
+  // 音樂：用煙火晚會的配樂
+  let src=null,mg=null;const music=()=>{const b=bgmBuf.j9fw;if(!b||!AC||src)return;window.j9show=1;mg=AC.createGain();mg.gain.value=.65;src=AC.createBufferSource();src.buffer=b;src.loop=true;src.connect(mg).connect(master);src.start();};
+  let run=true,t0=performance.now(),last=t0,nextL=.4,crY=null;
+  const stop=()=>{if(!run)return;run=false;window.j9show=0;try{if(src){mg.gain.setTargetAtTime(0,AC.currentTime,.4);src.stop(AC.currentTime+1.5);}}catch(e){}removeEventListener('resize',rs);d.remove();
+    save.quest.j9credits=1;store();say([['系統','九年級下學期・日本童話篇　完'],['小紅帽','下一個童話，在哪裡呢？']]);};
+  d.querySelector('button').onclick=stop;
+  cv.onpointerdown=e=>{if(!run)return;launch(e.clientX/W,true);};
+  const STORY_T=4.2,storyEnd=STORY.length*STORY_T+1;
+  (function fr(now){if(!run)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const el=Math.max(0,(now-t0)/1000);music();
+    // 天空
+    const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#050616');sk.addColorStop(.6,'#141a3e');sk.addColorStop(1,'#2a2440');g.fillStyle=sk;g.fillRect(0,0,W,H);
+    for(const s of stars){g.fillStyle=`rgba(255,255,255,${.3+.5*Math.abs(Math.sin(el*.8+s[2]*9))})`;g.fillRect(s[0]*W,s[1]*H,1.6,1.6);}
+    // 自動發射
+    nextL-=dt;if(nextL<=0){const big=Math.random()<.3;launch(.15+Math.random()*.7,big);if(Math.random()<.25)launch(.15+Math.random()*.7,false);nextL=el<storyEnd?1.1+Math.random()*1.2:.7+Math.random()*.8;}
+    g.globalCompositeOperation='lighter';
+    for(const r of rockets){r.y+=r.vy*dt;r.vy*=.985;g.fillStyle='#ffe9b0';g.fillRect(r.x-1.5,r.y,3,10);if(r.y<=r.ty){r.dead=1;explode(r);}}rockets=rockets.filter(r=>!r.dead);
+    for(const b of bursts){b.t+=dt;const im=IMG(b.s);if(im){const k=Math.min(1,b.t/.5),sz=b.R*2*(.35+.65*(1-Math.pow(1-k,3)));g.globalAlpha=Math.max(0,1-b.t/2.2)*.85;g.drawImage(im,b.x-sz/2,b.y-sz/2+b.t*b.t*12,sz,sz);g.globalAlpha=1;}}bursts=bursts.filter(b=>b.t<2.2);
+    for(const p of parts){p.t+=dt;p.vx*=.96;p.vy=p.vy*.96+120*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=Math.max(0,1-p.t/p.L);g.fillStyle=p.c;g.globalAlpha=a*(.6+.4*Math.sin(p.t*30));g.beginPath();g.arc(p.x,p.y,2.2,0,6.283);g.fill();}g.globalAlpha=1;parts=parts.filter(p=>p.t<p.L);if(parts.length>900)parts.splice(0,parts.length-900);
+    g.globalCompositeOperation='source-over';
+    // 鬼島剪影與角色
+    g.fillStyle='#0b0c18';g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.84);g.quadraticCurveTo(W*.2,H*.76,W*.35,H*.82);g.quadraticCurveTo(W*.55,H*.72,W*.72,H*.8);g.quadraticCurveTo(W*.88,H*.76,W,H*.83);g.lineTo(W,H);g.fill();
+    const ch=Math.min(H*.2,W*.14);CAST.forEach((k,i)=>{const im=IMG(k==='fire'?(typeof rhArt==='function'?rhArt():'fire'):k);if(!im)return;const x=W*(.2+i*.12),h=ch*(k==='fire'||k==='momo'?1.05:.8),w=h*im.naturalWidth/im.naturalHeight;g.globalAlpha=.92;g.drawImage(im,x-w/2,H*.97-h+Math.sin(el*2+i)*2,w,h);g.globalAlpha=1;});
+    // 文字
+    g.textAlign='center';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=8;
+    if(el<storyEnd){const i=Math.min(STORY.length-1,Math.floor(el/STORY_T)),lt=el-i*STORY_T,a=Math.min(1,lt/.8,(STORY_T-lt)/.6);g.globalAlpha=Math.max(0,a);g.fillStyle='#fff6dd';g.font=`900 ${Math.round(Math.min(30,W*.05))}px sans-serif`;STORY[i].forEach((l,j)=>g.fillText(l,W/2,H*.36+j*Math.min(44,W*.07)));g.globalAlpha=1;}
+    else{if(crY===null)crY=H*.95;crY-=dt*Math.max(34,H*.06);let y=crY;const fs=Math.min(24,W*.042);
+      for(const [t,s] of CR){if(t==='gap'){y+=fs*1.4;continue;}const f=t==='big'?fs*1.7:t==='h'?fs*.8:t==='sub'?fs*.9:fs;y+=f*1.6;if(y<-40||y>H*.8+40)continue;
+        const fade=Math.min(1,Math.max(0,(y-H*.06)/(H*.1)),Math.max(0,(H*.8-y)/(H*.1)));g.globalAlpha=fade;g.fillStyle=t==='h'?'#ffd27a':t==='sub'?'#cfd8ff':'#ffffff';g.font=`${t==='h'?700:900} ${Math.round(f)}px sans-serif`;g.fillText(s,W/2,y);}
+      g.globalAlpha=1;if(y<H*.35){g.fillStyle='rgba(255,255,255,.75)';g.font='700 15px sans-serif';g.fillText('點一下天空，自己放煙火　｜　右上角離開',W/2,H*.06+20);}
+      if(y<-60&&el>storyEnd+8&&!d.__done){d.__done=1;d.querySelector('button').textContent='回到村子';}}
+    g.shadowBlur=0;requestAnimationFrame(fr);})(last);
+}
 // ===== 九下新圖接口：檔案放進 j9/img/ 就自動換上，沒有檔案時用舊圖 =====
 const J9ART2={rh_old:[1.55],koi_r:[1],koi_w:[1],koi_g:[1],koi_bg:[1],tx_snow:[1],tx_coral:[1],
   j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],
   j9_thermo:[1.1],j9_tansu:[1.15],jizo_bg:[1],jizo_stone:[1],jizo_kasa:[1],jizo_snow:[1]};
 for(const k in J9ART2){const [h,fb]=J9ART2[k];if(fb&&PICS[fb])PICS[k]=Object.assign({},PICS[fb]);}
-const J9HAVE=[]; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
+const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
 function j9NewLoad(){for(const k of J9HAVE){if(!J9ART2[k])continue;const i=new Image();i.onload=()=>{PICS[k]=Object.assign({},PICS[k]||{},{h:J9ART2[k][0],src:i.src,img:i});try{SPR.delete('pic:'+k);}catch(e){}};i.src='j9/img/'+k+'.webp';}}
 try{if(j9Show())j9NewLoad();}catch(e){}
 // ===== 鯉魚池：撒飼料餵鯉魚，偶爾會出現金色鯉魚 =====
@@ -7111,7 +7166,7 @@ function j9KoiGame(){
   const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);};rs();
   const IMG=k=>{try{return picOK(k);}catch(e){return null;}};['koi_bg','koi_r','koi_w','koi_g'].forEach(k=>{try{PICS[k]&&PICS[k].img;}catch(e){}});
   const COL=[['#e8452c','#fff4ea'],['#ffffff','#e8452c'],['#f39a2b','#fff'],['#2a2a2a','#fff'],['#ffffff','#2a2a2a']];
-  const koi=[];for(let i=0;i<7;i++)koi.push({x:Math.random()*W,y:H*.25+Math.random()*H*.6,a:Math.random()*6.28,v:30,c:COL[i%COL.length],L:Math.min(W,H)*(.09+Math.random()*.04),eat:0,gold:false});
+  const koi=[];for(let i=0;i<7;i++)koi.push({x:Math.random()*W,y:H*.25+Math.random()*H*.6,a:Math.random()*6.28,v:30,c:COL[i%COL.length],L:Math.min(W,H)*(.12+Math.random()*.05),eat:0,gold:false,kv:i%2});
   let food=[],ripples=[],fed=0,goldCaught=0,gold=null,t0=performance.now(),last=t0,run=true,end=false,left=30,nextGold=8+Math.random()*6;
   T.textContent='點水面撒飼料（30 秒）。看到金色鯉魚就點牠！';
   const stop=()=>{if(!run)return;run=false;d.remove();
@@ -7123,8 +7178,8 @@ function j9KoiGame(){
     if(gold&&Math.hypot(x-gold.x,y-gold.y)<gold.L*.7){goldCaught++;ripples.push({x:gold.x,y:gold.y,t:0,big:1});T.textContent='摸到金色鯉魚了！好運降臨～';try{SFX.win();}catch(e){}gold.leave=1;return;}
     for(let i=0;i<5;i++)food.push({x:x+(Math.random()-.5)*30,y:y+(Math.random()-.5)*30,t:0});ripples.push({x,y,t:0});fed++;try{SFX.step();}catch(e){}};
   const drawKoi=(k,now)=>{const L=k.L,sw=Math.sin(now/180+k.x*.01)*.35;g.save();g.translate(k.x,k.y);g.rotate(k.a);
-    const im=IMG(k.gold?'koi_g':k.c[0]==='#e8452c'?'koi_r':'koi_w');
-    if(im){g.rotate(Math.PI/2);g.drawImage(im,-L*.45,-L*.6,L*.9,L*1.2);g.restore();return;}
+    const im=IMG(k.gold?'koi_g':k.kv?'koi_w':'koi_r');
+    if(im){g.rotate(Math.PI/2+sw*.15);const ih=L*1.15,iw=ih*im.naturalWidth/im.naturalHeight;g.drawImage(im,-iw/2,-ih*.5,iw,ih);g.restore();return;}
     g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(6,8,L*.5,L*.17,0,0,7);g.fill();
     // 尾巴
     g.fillStyle=k.gold?'#ffd23f':k.c[0];g.beginPath();g.moveTo(-L*.42,0);g.lineTo(-L*.68,-L*.18+sw*L*.2);g.lineTo(-L*.62,sw*L*.1);g.lineTo(-L*.68,L*.18+sw*L*.2);g.closePath();g.fill();
@@ -7505,7 +7560,7 @@ const J9NEXT=['往東過橋，前往「浦島太郎之島」（第 2 章 生活�
 function j9Epi(){
   const q=save.quest;
   for(let k=4;k>=0;k--){const b=J9I[k].boss;if(cleared(b)&&!q['epi'+(6+k)]){q['epi'+(6+k)]=1;store();
-    say(J9EPI[k].concat(k<4?(k+1<J9READY?[['系統',J9NEXT[k]]]:[['系統','下一座島還在準備中，敬請期待。']]):[]));return true;}}
+    say(J9EPI[k].concat(k<4?(k+1<J9READY?[['系統',J9NEXT[k]]]:[['系統','下一座島還在準備中，敬請期待。']]):[]),k===4?[['🎆 觀看結局',()=>{talking=false;j9Credits();}]]:undefined);return true;}}
   if(j9Track()&&!q.j9in){q.j9in=1;store();
     say([["系統","九年級下學期・日本童話篇"],["桃太郎","請問，你是小紅帽嗎？我是桃太郎，從鬼島附近一路走來，想請你幫忙。"],["桃太郎","鬼島的紅鬼和青鬼，被一個黑影蠱惑，把《知識之書》九下篇搶走了。"],["桃太郎","他們不用蠻力，專挑「看不懂的」搗亂：電、磁、天氣、氣候。我的刀，砍不到看不懂的東西。"],["小紅帽","黑影？是無知獸！牠最怕大家認真弄懂事情。我跟你去！"],["媽媽","小紅帽，村子南邊的海上，一夜之間搭起了一座木橋。橋那頭有座茶島，聽說茂林寺的茶壺會自己跑來跑去，還一直大喊「好燙」。"],["桃太郎","茶壺會喊燙？一定是鬼幹的好事！走吧，小紅帽！"],["系統","桃太郎加入隊伍！往南過木橋，前往「文福茶釜之島」。題目：九下第 1 章「電流與生活」。往小豬島的橋在九下線不通。"]]);return true;}
   if(j9Show()&&!j9Track()&&cleared(24)&&q.epi5&&!q.j9in2){q.j9in2=1;store();
