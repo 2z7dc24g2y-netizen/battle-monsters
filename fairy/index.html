@@ -6686,9 +6686,45 @@ function j9SQ2Objs(o){if(!J9IM||!j9IslOpen(1))return;const S=j9SQ();
 function j9SQ2Done(){const S=j9SQ();return J9SQN2.filter(k=>S[k]===2).length;}
 function j9SQ2Reward(g,item,n,text){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
   say([['系統',`任務完成！${text}`+(j9SQ2Done()===5&&!j9SQ().u_all?'\n五個委託都完成了，去找跳舞的鯛魚看看。':'')]]);}
+
+// 試放煙火：全螢幕夜空，先看到煙火，數 1、2、3 才聽到「砰」
+function j9TrialShow(done){
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:160;background:linear-gradient(#0b1030,#1b2350 70%,#2a2a40);';
+  const c=document.createElement('canvas');c.style.cssText='width:100%;height:100%;display:block';d.appendChild(c);
+  const tx=document.createElement('div');tx.style.cssText='position:absolute;left:4%;right:4%;bottom:12%;text-align:center;color:#fff;font:700 clamp(22px,5vw,40px) sans-serif;text-shadow:0 2px 8px #000';d.appendChild(tx);
+  const sk=document.createElement('button');sk.textContent='跳過';sk.style.cssText='position:absolute;right:14px;top:14px;min-height:44px;padding:0 18px';d.appendChild(sk);
+  document.body.appendChild(d);
+  const dpr=Math.min(2,devicePixelRatio||1),W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr,g=c.getContext('2d');
+  const COL=['#ffd23f','#ff6b6b','#6be0ff','#9dff6b','#ff9de2'];
+  let parts=[],rockets=[],end=false,burstT=-1,mi=0,last=performance.now(),T=0;
+  const stars=Array.from({length:70},()=>[Math.random()*W,Math.random()*H*.7,Math.random()]);
+  // 火箭用時間控制：0.9 秒升到空中爆開
+  const launch=(x,col,big,top)=>rockets.push({x:x*W,y0:H*.96,y1:H*(top||.3),t:T,dur:900,col,big});
+  const burst=r=>{const n=r.big?120:75;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.05,sp=(r.big?.42:.32)*H*(0.75+Math.random()*.35);parts.push({x:r.x,y:r.y1,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col:Math.random()<.2?'#fff':r.col});}};
+  const msg=[[0,'看到了！可是……還沒聽到聲音'],[800,'1……'],[1800,'2……'],[2800,'3……'],[3000,'砰！！'],[4800,'光速比聲速快得多，所以先看到光，後聽到聲音。']];
+  const stop=()=>{if(end)return;end=true;d.remove();done&&done();};
+  sk.onclick=stop;tx.textContent='咻————';
+  launch(.5,COL[0],true,.28);
+  (function fr(now){if(end)return;const dt=Math.min(50,now-last);last=now;T+=dt;
+    if(burstT>=0){const bt=T-burstT;
+      while(mi<msg.length&&bt>=msg[mi][0]){const m=msg[mi][1];tx.textContent=m;try{if(/^[123]/.test(m))SFX.tick();if(m.startsWith('砰')){SFX.don();SFX.hit();}}catch(e){}
+        if(m.startsWith('砰'))[.22,.78,.38,.62].forEach((x,k)=>setTimeout(()=>!end&&launch(x,COL[(k+1)%COL.length],false,.3+Math.random()*.15),k*300));
+        mi++;}
+      if(bt>7600)return stop();}
+    g.fillStyle='rgba(11,16,48,.3)';g.fillRect(0,0,W,H);
+    for(const s of stars){g.fillStyle=`rgba(255,255,255,${.3+.5*Math.abs(Math.sin(T/700+s[2]*9))})`;g.fillRect(s[0],s[1],2*dpr,2*dpr);}
+    for(const r of rockets){if(r.ex)continue;const k=Math.min(1,(T-r.t)/r.dur),e=1-(1-k)*(1-k),y=r.y0+(r.y1-r.y0)*e;
+      g.fillStyle='#ffe9a8';g.beginPath();g.arc(r.x,y,3.5*dpr,0,7);g.fill();
+      if(k>=1){r.ex=true;burst(r);if(burstT<0)burstT=T;}}
+    const s=dt/1000;
+    for(const p of parts){p.x+=p.vx*s;p.y+=p.vy*s;p.vy+=H*.09*s;const f=Math.pow(.25,s);p.vx*=f;p.vy*=f;p.life-=s*.45;if(p.life<=0)continue;
+      g.globalAlpha=p.life;g.fillStyle=p.col;g.beginPath();g.arc(p.x,p.y,2.6*dpr,0,7);g.fill();}
+    g.globalAlpha=1;parts=parts.filter(p=>p.life>0);
+    requestAnimationFrame(fr);})(last);
+}
 function j9SQ2Pick(o){const S=j9SQ(),it=J9SQI2[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
   if(it.q==='u_trash'){const n=['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length;return say([['系統',`撿到一個${it.name}（${n}/3）。`+(n===3?'\n三個都撿到了，拿回去給救海龜的小孩！':'')]]);}
-  if(it.q==='u_fw')return say([['系統','你點燃引線，退後三步……'],['系統','咻————'],['系統','天空先亮起一朵大煙火。數了 1、2、3……「砰！」聲音才傳過來。'],['系統','回去跟煙火師傅報告。']]);
+  if(it.q==='u_fw'){return say([['系統','你點燃引線，退後三步……']],null,()=>{talking=true;j9TrialShow(()=>{talking=false;say([['系統','天空先亮起一朵大煙火，數了 1、2、3，「砰！」聲音才傳過來。'],['系統','回去跟煙火師傅報告。']]);});});}
   say([['系統','找到阿姨的大海螺了！拿回去給撿貝殼的阿姨。']]);}
 function j9SQ2Mark(o){if(!J9IM||!j9IslOpen(1))return '';const S=j9SQ(),a=save.fruits||{};
   switch(o.name){
