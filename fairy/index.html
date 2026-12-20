@@ -393,6 +393,14 @@ const FOE={
 };
 const CYCLE=['water','fire','wood','earth','lightning'];
 const MAXLV=20;
+// 九下各島可以自由探索：敵人強弱不再看是第幾座島，而是看玩家現在的等級（再乘上選的難易度）。
+// 每座島 6 關的難度起伏相同（前兩關較輕、守關與混戰較重、最後是首領），以 Lv.18 為基準。
+const J9ROLE=[{t:1.64,s:1.89},{t:1.64,s:1.89},{t:1.74,s:2.12},{t:2.0,s:2.5},{t:2.05,s:2.6},{t:1.95,s:2.48,boss:875}];
+const j9LvF=()=>Math.max(.55,Math.min(1.35,(1+.06*((save.level||1)-1))/(1+.06*17)));
+function j9Scaled(i){const L=LEVELS[i];if(!(i>=25&&i<=54)||!j9Show())return L;
+  const r=J9ROLE[(i-25)%6],f=j9LvF()*(i>=49?1.1:1);   // 鬼島是最終章，稍微強一點
+  const o=Object.assign({},L,{tough:+(r.t*f).toFixed(2),soft:+(r.s*f).toFixed(2)});if(L.bossHp)o.bossHp=Math.round((i===54?1500:r.boss||L.bossHp)*f);/* 鬼王是最終首領，血量較多 */return o;}
+
 const boost=()=>1+.06*(save.level-1);
 // 客串幫手：沿用某屬性的移動與攻擊方式，名字和數值另外設定
 const GUEST={
@@ -445,7 +453,7 @@ const isBoss=u=>!!J9BOSS[u.kind]||u.kind==='boss'||u.kind==='bear'||u.kind==='br
 // 無知小兵三種造型：依屬性分配
 const MINI={water:'ink',wood:'mush',fire:'mush',earth:'cloud',lightning:'cloud'};
 const j9Foes=()=>(lv>=25&&lv<NCH)||(lv===NCH&&LV&&LV.maze&&typeof mz!=='undefined'&&mz&&mz.party>=25);
-const artOf=u=>u.kind==='minion'?(j9Foes()&&PICS.oni_r?({fire:'oni_r',lightning:'oni_r',earth:'oni_r',water:'oni_b',wood:'oni_b'})[u.type]:MINI[u.type]):u.kind==='giant'?'giant':u.kind||u.guest||u.type;
+const artOf=u=>u.kind==='minion'?(j9Foes()&&PICS.oni_r?({fire:'oni_r',lightning:'oni_r',earth:'oni_r',water:'oni_b',wood:'oni_b'})[u.type]:MINI[u.type]):u.kind==='giant'?'giant':u.kind||u.guest||(u.type==='fire'&&typeof rhArt==='function'?rhArt():u.type);
 const atkName=u=>u.guest?GUEST[u.guest].atkName:ATK[u.type].name;
 const ultName=u=>u.guest?GUEST[u.guest].ultName:ULTS[u.type].name;
 const st0=u=>u.guest?{...ELEM[u.type],...GUEST[u.guest],hp:Math.round(GUEST[u.guest].hp*boost()),atk:Math.round(GUEST[u.guest].atk*boost())}
@@ -710,6 +718,10 @@ function audioStart(){
 }
 function audioWake(){try{if(AC&&AC.state!=='running'&&!document.hidden){const p=AC.resume();p&&p.catch&&p.catch(()=>{});}}catch(e){}}
 ['pointerdown','touchend','click','keydown'].forEach(t=>addEventListener(t,audioWake,{capture:true,passive:true}));
+// 第一次點畫面就開聲音：建立音訊、播一段無聲解鎖（iOS 需要），並讓 iPad 靜音鍵開著時也能播背景音樂
+try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+(function(){let done=false;const go=()=>{if(done&&AC&&AC.state==='running')return;try{if(!muted)audioStart();if(AC){const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);if(AC.state==='running')done=true;}}catch(e){}};
+  ['pointerdown','touchend','click','keydown'].forEach(t=>addEventListener(t,go,{capture:true,passive:true}));})();
 addEventListener('pageshow',audioWake);addEventListener('focus',audioWake);
 function tone(f,dur,{type='square',vol=.2,at=0,to=0}={}){
   if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();
@@ -1529,6 +1541,7 @@ $('eItems').onclick=e=>{
   const c=e.target.closest('[data-u]');if(!c||!sel)return;const k=c.dataset.u,menu=actState==='menu';
   if(k==='pie'){if(!menu)return tip('eItems','輪到這位勇者行動時才能吃。');if(sel.hp>=st(sel).hp)return tip('eItems','體力已經滿了。');return $('bPie').onclick();}
   if(k==='flower'){if(!menu)return tip('eItems','輪到這位勇者行動時才能使用。');return $('bFlower').onclick();}
+  if(k==='food'){if(!menu)return tip('eItems','輪到這位勇者行動時才能吃。');return foodMenu();}
   tip('eItems',k==='eraser'?'答題時才能用：出題後按「橡皮擦」刪掉兩個錯誤選項。':'答題時才能用：出題後按「沙漏」增加 30 秒。');
 };
 function showInfo(u){
@@ -1593,7 +1606,7 @@ function updateUI0(){
    if(sel&&sel.side==='P'){
      const canPie=menu&&it.pie>0&&sel.hp<st(sel).hp,canFl=menu&&fc>0;
      const chip=(k,ic,nm,n,on)=>n>0?`<span class="it ${on?'on':'off'}" data-u="${k}">${ic}${nm} ×${n}</span>`:'';
-     const h=chip('pie','🥧','蘋果派',it.pie|0,canPie)+chip('flower','🌼','花草',fc,canFl)+chip('eraser','🧽','橡皮擦',it.eraser|0,false)+chip('glass','⏳','沙漏',it.glass|0,false);
+     const h=chip('pie','🥧','蘋果派',it.pie|0,canPie)+chip('flower','🌼','花草',fc,canFl)+chip('food','🎃','作物',FOODS.reduce((t,k)=>t+cropN(k),0),menu&&alive('P').some(u=>u.hp<st(u).hp))+chip('eraser','🧽','橡皮擦',it.eraser|0,false)+chip('glass','⏳','沙漏',it.glass|0,false);
      if(bx._h!==h){bx._h=h;bx.innerHTML=h;}bx.style.display=h?'flex':'none';
    }else{bx.style.display='none';}}
   const order=units.filter(u=>u.alive&&visible(u)).sort((a,b)=>b.gauge-a.gauge);
@@ -2643,7 +2656,7 @@ function clampX(v){return bound(v,corners(wx),innerWidth,8,side()?Math.min(390,i
 function clampY(v){return bound(v,corners(wy),innerHeight-botPad(),105,16);}
 function init(){
   game++;endDeploy();
-  LV=LEVELS[lv];wave=0;acts=0;pages=new Set(LV.pages||[]);
+  LV=j9Scaled(lv);wave=0;acts=0;pages=new Set(LV.pages||[]);
   if(LV.brawl)zoomed=false;COLS=LV.cols||8;ROWS=LV.rows||10;SPAN=Math.hypot(COLS,ROWS)/Math.SQRT2;resize();
   obs.clear();(LV.obs||[]).forEach(k=>obs.add(k));traps.clear();(LV.traps||[]).forEach(k=>traps.add(k));
   terr.clear();for(const [t,x0,y0,x1,y1] of LV.z)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)terr.set(key(x,y),t);
@@ -3601,7 +3614,7 @@ function homeDraw0(o,cx,cy,h,v,bob,bubble,label){
     line([[cx-h*w,gy-t],[cx,gy+v*w-t],[cx+h*w,gy-t],[cx,gy-v*w-t],[cx-h*w,gy-t]],'#6b5a42',2);
     const m=hamNeed();if(m)bubble(cx,cy-h*1.5+bob,m,'#d1542c');
     label('倉鼠籠',cx,cy+v*.75);}
-  else if(o.kind==='cupboard'){if(!propW(o,j9Room()?'j_chadansu':'wardrobe',cx,cy+v*.6,h*1.1))box('#b07a48','#8a5a34','#d3a472',.6,h);if(!o.used)bubble(cx,cy-h*1.7+bob,'…','#4a3428');}
+  else if(o.kind==='cupboard'){if(!propW(o,j9Room()?(room&&room.who==='weather'&&picOK('j9_thermo')&&o.i===0?'j9_thermo':picOK('j9_tansu')?'j9_tansu':'j_chadansu'):'wardrobe',cx,cy+v*.6,h*1.1))box('#b07a48','#8a5a34','#d3a472',.6,h);if(!o.used)bubble(cx,cy-h*1.7+bob,'…','#4a3428');}
   else{if(!propW(o,j9Room()?'j_kame':'barrel',cx,cy+v*.6,h*.85)){box('#b07a48','#8a5a34','#d3a472',.5,h*.55);R('#5a3a22',cx-h*.1,cy-h*.2,h*.2,h*.08);}if(!o.used)bubble(cx+h*.45,cy-h*.7+bob,'…','#4a3428');}
 }
 const VMAP=WMAP.slice(),VOX=WOX,VOY=WOY;
@@ -4510,6 +4523,7 @@ function giftOffer(o){
   });
 }
 function farmUse(o){
+  if(o.kind==='j9d'&&J9DI[o.art]){J9DI[o.art](o);return true;}
   if(o.kind==='j9q'){j9SQPick(o);return true;}
   if(o.kind==='walker'&&j9Side(o))return true;
   if(o.kind==='nm'){nmUse(o);return true;}
@@ -4573,6 +4587,21 @@ function useFlower(k){
   save.crops[k]--;store();SFX.ok();showInfo(sel);return true;
 }
 $('bFlower').onclick=flowerMenu;
+// 戰鬥中吃作物（蕃茄、南瓜、甜瓜）：全隊回復體力，但吃東西要花掉這位勇者這一回合
+const FOODS=['tomato','pumpkin','melon'];
+function foodMenu(){
+  if(!sel||actState!=='menu')return;const ks=FOODS.filter(k=>cropN(k));if(!ks.length)return;
+  const IC={tomato:'🍅',pumpkin:'🎃',melon:'🍈'};
+  modal(`<b style="font-size:21px">吃作物</b><p style="margin:2px 0"><small>全隊一起回復體力，但吃東西會用掉「${sel.name||'這位勇者'}」這一回合。</small></p>`+ks.map(k=>`<button data-fd="${k}" style="${mbtn}"><b>${IC[k]} ${SEEDS[k].n}</b> ×${cropN(k)}<br><small>全隊回復 ${Math.round(SEEDS[k].heal*100)}% 體力</small></button>`).join('')+`<button id="mdX" style="${mbtn};background:#fff;color:#4a3428">取消</button>`,b=>{
+    b.querySelector('#mdX').onclick=modalX;
+    b.querySelectorAll('[data-fd]').forEach(x=>x.onclick=()=>{modalX();eatFood(x.dataset.fd);});});
+}
+function eatFood(k){
+  if(!sel||actState!=='menu'||!cropN(k))return;const P=alive('P');
+  if(!P.some(u=>u.hp<st(u).hp)){setMsg('大家體力都滿了，先留著吧。');SFX.no();return;}
+  P.forEach(u=>{const h=Math.min(st(u).hp-u.hp,Math.round(st(u).hp*SEEDS[k].heal));if(h>0){u.hp+=h;popup(u.x,u.y,'+'+h,'#3fb950',true);}});
+  save.crops[k]--;store();SFX.ok();setMsg(`大家一起吃了${SEEDS[k].n}，體力回復了！`);endTurn(sel);
+}
 const MK_NAME={fish:'魚',apple:'蘋果',berry:'莓果',shell:'貝殼',kelp:'海藻',pearl:'珍珠',pie:'蘋果派',eraser:'橡皮擦',glass:'沙漏'},MK_BASE={fish:10,apple:8,berry:5,shell:6,kelp:8,pearl:60,pie:15,eraser:12,glass:10};
 const MK_DAY=()=>{const d=new Date();return d.getFullYear()*400+d.getMonth()*32+d.getDate();};
 const MK_KEYS=()=>Object.keys(SEEDS).concat(['fish','apple','berry','shell','kelp','pearl','pie','eraser','glass']);
@@ -4910,7 +4939,8 @@ function harvestDone(o,sc){
   say([['系統',`採到 ${n} 顆${apple?'蘋果':'莓果'}！（共 ${f[o.t]} 顆）`],[apple?'小紅帽':'小紅帽',apple?'牛頓看到蘋果掉下來，想到了萬有引力。':'莓果的紅色是花青素，酸性會偏紅、鹼性會偏藍。']]);
   hud();
 }
-const objAt=(x,y)=>objects().find(o=>o.x===x&&o.y===y&&o.kind!=='j9d');
+const j9dCov=(o,x,y)=>o.n>0?(x>o.x-o.n&&x<=o.x&&y>o.y-o.n&&y<=o.y):(o.x===x&&o.y===y);
+const objAt=(x,y)=>objects().find(o=>o.kind==='j9d'?(typeof J9DI!=='undefined'&&J9DI[o.art]&&j9dCov(o,x,y)):(o.x===x&&o.y===y));
 const solidAt=(x,y)=>x<-WOX||y<-WOY||x>=WW-WOX||y>=WH-WOY||'~THRWSAC'.includes(tile(x,y))||(x===31&&y===9&&isle3())||(x===49&&y===9&&isle4())||nmSolid(x,y)||j9Solid(x,y);
 // 河上的橋：守住磚窯（第 3 關）後才修好
 const walkable=(x,y)=>!solidAt(x,y)&&!(tile(x,y)==='='&&!unlocked(2))&&!(tile(x,y)==='B'&&!isle2())&&!(tile(x,y)==='b'&&!isle3())&&!(tile(x,y)==='c'&&!isle4())&&!(tile(x,y)==='d'&&!isle5())&&!j9BrBlock(tile(x,y))&&!(tile(x,y)==='B'&&j9Track());
@@ -5282,10 +5312,10 @@ function wdraw(now){
     if(t==='d'){if(!isle5())R('#8a5a34',cx-h*.3,cy-v*.1,h*.2,v*.5);}
     if(t==='B'||t==='b'||t==='c'){if(t==='B'?isle2():t==='c'?isle4():isle3()){if(!picOK(t==='B'?'bridge_a':'bridge_b'))brTile(t,x,y,cx,cy,h,v,tall);}else R('#8a5a34',cx-h*.3,cy-v*.1,h*.2,v*.5);}
     if('jklno'.includes(t)){if(j9IslOpen(J9BR[t]))brTile(J9BRD[t],x,y,cx,cy,h,v,tall);else R('#8a5a34',cx-h*.3,cy-v*.1,h*.2,v*.5);}
-    if(t==='w')dia('rgba(246,250,255,.86)');
+    if(t==='w'&&!ground('snow',x,y,[cx,cy-v],[cx+h,cy],[cx-h,cy]))dia('rgba(246,250,255,.86)');
     if(t==='f')tall.push([x+y-.05,()=>flowerDraw(x,y,cx,cy,h,v)]);
     if(t==='s')ground('sand',x,y,[cx,cy-v],[cx+h,cy],[cx-h,cy]);
-    if(mz&&mz.pal&&t!=='C')ground('palacefloor',x,y,[cx,cy-v],[cx+h,cy],[cx-h,cy]);
+    if(mz&&mz.pal&&t!=='C')ground(mz.id==='m6'&&picOK('tx_coral')?'coral':'palacefloor',x,y,[cx,cy-v],[cx+h,cy],[cx-h,cy]);
     if(bz&&(y===12||y===13)&&'.gTSAR'.includes(t))dia(`rgba(238,220,165,${y===12?.2:.42})`);
     if(bz&&((y===12||y===13)&&t==='.'&&(x*5+y*3)%3===0||y===15&&t==='s'&&(x*7+y)%3===0))tall.push([x+y-.7,()=>{ctx.strokeStyle='#9cab4f';ctx.lineWidth=2;for(const [i,j] of [[-.3,0],[0,-.15],[.3,.1]]){ctx.beginPath();ctx.moveTo(cx+i*h-3,cy+j*v);ctx.lineTo(cx+i*h,cy+j*v-8);ctx.lineTo(cx+i*h+3,cy+j*v);ctx.stroke();}}]);
     if(t==='s')tall.push([x+y-.6,()=>beachTile(x,y,cx,cy,h,v,now)]);
@@ -5346,7 +5376,7 @@ function wdraw(now){
   [].forEach((p,r)=>{const i=trail.length-1-r,[cx,cy]=wpos(p[0],p[1]);tall.push([p[0]+p[1]-.01,()=>pic(team[i+1],ELEM[team[i+1]].color,cx,cy+v*.2,h*.85)]);});
   const [px,py]=wpos(P0.dx,P0.dy),walking=Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05;
   {const d=(P0.x-P0.y)-(P0.dx-P0.dy);if(Math.abs(d)>.05)P0.face=d>0?1:-1;}
-  tall.push([P0.dx+P0.dy,()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic('fire',ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);}]);
+  tall.push([P0.dx+P0.dy,()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic(rhArt(),ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);}]);
   tall.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]());curOff=false;
   if(room)roomLight(now);
   for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(7,9,15,${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
@@ -5386,7 +5416,7 @@ function wtap(px,py){
   if(talking)return;
   const h=W_h,v=h*.56;
   const dd=o=>{const [cx,cy]=wpos(o.x,o.y);return Math.abs(px-cx)/h+Math.abs(py-cy)/v;};
-  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot'||o.kind==='j9d')return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
+  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot'||(o.kind==='j9d'&&!(typeof J9DI!=='undefined'&&J9DI[o.art])))return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
   if(!hit){const pl=objects().filter(o=>o.kind==='plot'&&dd(o)<=1.25).sort((a,b)=>dd(a)-dd(b))[0];if(pl)hit=pl;}
   let cell=null,best=-1;
   for(let j=-WOY;j<WH-WOY;j++)for(let i=-WOX;i<WW-WOX;i++){const [cx,cy]=wpos(i,j);if(Math.abs(px-cx)/h+Math.abs(py-cy)/v<=1&&i+j>best){best=i+j;cell=[i,j];}}
@@ -5952,7 +5982,7 @@ const J9HS=[
  [{name:'鬼島客棧',art:'house_jinn',inn:1,who:'inn9',find:[]},{name:'鬼的寶物庫',art:'house_kura',who:'oniguard',find:[{gold:150,text:'鬼搶來的金幣，物歸原主前先保管。'},{item:'glass',text:'一個沙漏。'}]},{name:'鬼城冷氣房',art:'house_oni',find:[{flag:'j9remote',text:'找到傳說中的寶物：一支冷氣遙控器，設定 16 度……'},{item:'pie',text:'冰箱裡有一個派。'}]}]];
 J9HS.forEach((hs,k)=>hs.forEach((h,j)=>{const [x,y]=J9OBJ[k].house[j];HOUSES.push(Object.assign({x,y},h));}));
 Object.assign(FOLK,{inn5:{name:'旅籠老闆娘',art:'j_okami',hue:30},inn6:{name:'海濱旅館老闆',art:'j_banto',hue:200},inn7:{name:'雪國旅館老闆娘',art:'j_okami',hue:210},inn8:{name:'花見旅館老闆娘',art:'j_okami',hue:320},inn9:{name:'鬼島客棧掌櫃',art:'j_banto',hue:0},
-  monk:{name:'茂林寺和尚',art:'v_monk'},junk:{name:'收破爛商人',art:'j_shonin',hue:20},urashima:{name:'浦島太郎',art:'urashima'},kasa:{name:'老爺爺',art:'j_jiisan',hue:180},weather:{name:'天氣預報員',art:'j_otenki',hue:220},
+  monk:{name:'茂林寺和尚',art:'v_monk'},junk:{name:'收破爛商人',art:'j_shonin',hue:20},urashima:{name:'浦島太郎',art:'urashima'},kasa:{name:'老爺爺',art:'j_jiisan',hue:180},weather:{name:'天氣預報員',art:'j9_otenki',hue:220},
   hanasaka:{name:'開花爺爺',art:'j_jiisan',hue:300},oniguard:{name:'看門的小鬼',art:'j_koni'}});
 function j9Quiz(name,pool,flag,gold,intro,thanks,after){
   const q=save.quest;if(q[flag])return say([[name,after]]);
@@ -5991,10 +6021,10 @@ const J9WK=[
   {name:'乙姬',art:'otohime',when:()=>cleared(31),act:j9Box,say:['歡迎來龍宮。']},
   {name:'跳舞的鯛魚',art:'j_tai',hue:0,act:j9Dance,say:['鯛魚和比目魚跳舞……第二段我忘了！','龍宮的舞跳一次要三天，你要看完嗎？']},
   {name:'撿貝殼的阿姨',art:'j_ama',hue:170,act:j9Magnet,say:['撿貝殼～']}],
- [{name:'老婆婆',art:'j_baasan',hue:20,say:['又空手回來！斗笠一頂都沒賣掉？','寒流來了，多穿幾件，別硬撐。']},
+ [{name:'老婆婆',art:'j9_baasan',hue:20,say:['又空手回來！斗笠一頂都沒賣掉？','寒流來了，多穿幾件，別硬撐。']},
   {name:'六尊地藏',art:'jizo',act:j9Jizo,say:['……']},
-  {name:'堆雪人的孩子',art:'j_boy',hue:210,act:j9Snow,say:['雪是天上的小冰晶長大，落下來沒融化才變成雪。','我的雪人戴了斗笠，比地藏還帥！']},
-  {name:'賣年糕的商人',art:'j_shonin',hue:200,say:['年糕要趁熱吃！','冬天東北季風吹過來，迎風的北部比較容易下雨。']},
+  {name:'堆雪人的孩子',art:'j9_snowkid',hue:210,act:j9Snow,say:['雪是天上的小冰晶長大，落下來沒融化才變成雪。','我的雪人戴了斗笠，比地藏還帥！']},
+  {name:'賣年糕的商人',art:'j9_mochi',hue:200,say:['年糕要趁熱吃！','冬天東北季風吹過來，迎風的北部比較容易下雨。']},
   {name:'丹頂鶴',art:'j_crane',hue:0,act:j9Crane,say:['……']}],
  [{name:'小白狗辛巴',art:'dog',when:()=>cleared(43),act:j9Dig,say:['汪！這裡挖！']},
   {name:'櫻花紀錄看板',art:'j_sign',hue:330,act:j9Sakura,say:['櫻花開花日排行榜']},
@@ -6570,8 +6600,15 @@ function j9Jizo(){const q=save.quest,n='六尊地藏';
   say([['系統','路邊有六尊地藏，頭上積滿了雪。你手上只有五頂斗笠。']],[['幫地藏戴斗笠',()=>{
     const st=[0,0,0,0,0,0];let hats=5,msg='點一尊地藏，幫牠戴上斗笠',night=0,snow=[];for(let i=0;i<120;i++)snow.push([Math.random(),Math.random(),Math.random()]);
     const S=j9Scene('jizo','#1d2a44','#8fa6c4','笠地藏','五頂斗笠，六尊地藏',(g,W,H,now,S)=>{
-      g.fillStyle='#eef3f8';g.fillRect(0,H*.72,W,H*.28);
-      for(let i=0;i<6;i++){const x=W*(.1+i*.16),y=H*.66,h=H*.17;g.fillStyle='#7a7e86';g.beginPath();g.moveTo(x-h*.28,y+h*.5);g.lineTo(x-h*.22,y-h*.1);g.lineTo(x+h*.22,y-h*.1);g.lineTo(x+h*.28,y+h*.5);g.fill();
+      const JB=picOK('jizo_bg'),JS=picOK('jizo_stone'),JK=picOK('jizo_kasa'),JW=picOK('jizo_snow');
+      if(JB){const r=Math.max(W/JB.naturalWidth,H/JB.naturalHeight);g.drawImage(JB,(W-JB.naturalWidth*r)/2,(H-JB.naturalHeight*r)/2,JB.naturalWidth*r,JB.naturalHeight*r);}else{g.fillStyle='#eef3f8';g.fillRect(0,H*.72,W,H*.28);}
+      for(let i=0;i<6;i++){const x=W*(.1+i*.16),y=H*.66,h=H*.17;
+        if(JS){const ih=h*1.25,iw=ih*JS.naturalWidth/JS.naturalHeight;g.drawImage(JS,x-iw/2,y+h*.5-ih,iw,ih);
+          if(st[i]===1&&JK){const kw=h*.95,kh=kw*JK.naturalHeight/JK.naturalWidth;g.drawImage(JK,x-kw/2,y+h*.5-ih-kh*.45,kw,kh);}
+          else if(st[i]===2){g.fillStyle='#d7263d';g.fillRect(x-h*.25,y-h*.12,h*.5,h*.09);g.fillRect(x+h*.1,y-h*.12,h*.1,h*.3);}
+          else if(!st[i]){if(JW){const sw=h*.6,sh=sw*JW.naturalHeight/JW.naturalWidth;g.drawImage(JW,x-sw/2,y+h*.5-ih-sh*.3,sw,sh);}else{g.fillStyle='#fff';g.beginPath();g.ellipse(x,y+h*.5-ih+h*.06,h*.24,h*.1,0,0,6.283);g.fill();}}
+          if(st[i]!==1||JK)continue;}
+        g.fillStyle='#7a7e86';g.beginPath();g.moveTo(x-h*.28,y+h*.5);g.lineTo(x-h*.22,y-h*.1);g.lineTo(x+h*.22,y-h*.1);g.lineTo(x+h*.28,y+h*.5);g.fill();
         g.fillStyle='#8a8e96';g.beginPath();g.arc(x,y-h*.3,h*.22,0,6.283);g.fill();g.fillStyle='#d03a2e';g.fillRect(x-h*.2,y-h*.08,h*.4,h*.11);g.fillStyle='#4a4a52';g.fillRect(x-h*.1,y-h*.34,h*.06,3);g.fillRect(x+h*.04,y-h*.34,h*.06,3);
         if(st[i]===1){g.fillStyle='#d9b45a';g.beginPath();g.moveTo(x-h*.42,y-h*.28);g.lineTo(x,y-h*.78);g.lineTo(x+h*.42,y-h*.28);g.fill();g.strokeStyle='#8a6a2a';g.lineWidth=2;g.beginPath();g.moveTo(x-h*.3,y-h*.38);g.lineTo(x+h*.3,y-h*.38);g.stroke();}
         else if(st[i]===2){g.fillStyle='#d7263d';g.fillRect(x-h*.25,y-h*.12,h*.5,h*.09);g.fillRect(x+h*.1,y-h*.12,h*.1,h*.3);}
@@ -6622,8 +6659,8 @@ const J9NEW=[
  [[46,52,{name:'穿浴衣的少女',art:'j_c04',hue:205,say:['浴衣是夏天穿的單層和服，透氣又涼快。','晚上的煙火晚會，我要穿浴衣去。']}],
   [44,48,{name:'煙火師傅',art:'j_hanabi',hue:350,act:j9Fireworks,say:['…']}],
   [38,55,{name:'曬魚乾的大叔',art:'j_ojisan',hue:190,say:['魚乾放太陽下，水分蒸發掉，魚就不容易壞。','海鷗跟我搶魚乾，我跟牠說：這是我的，不是你的。牠聽不懂。']}]],
- [[46,74,{name:'穿蓑衣的旅人',art:'j_ojisan',hue:35,say:['蓑衣是稻草編的，雪水順著草莖滑下去，不會滲進來。','比起羽絨衣，我更喜歡它。可是它會刺刺的。']}],
-  [38,76,{name:'掃雪的大嬸',art:'j_obasan',hue:200,say:['雪掃了又下，我掃的是寂寞。','雪裡面空氣很多，所以雪像棉被一樣保暖。']}]],
+ [[46,74,{name:'穿蓑衣的旅人',art:'j9_tabibito',hue:35,say:['蓑衣是稻草編的，雪水順著草莖滑下去，不會滲進來。','比起羽絨衣，我更喜歡它。可是它會刺刺的。']}],
+  [38,76,{name:'掃雪的大嬸',art:'j9_obasan',hue:200,say:['雪掃了又下，我掃的是寂寞。','雪裡面空氣很多，所以雪像棉被一樣保暖。']}]],
  [[14,70,{name:'等待開花的枯樹',art:'j_karegi',act:j9Bloom,say:['…']}],
   [8,74,{name:'賞花的一家人',art:'j_baasan',hue:320,say:['賞花便當：飯糰、玉子燒、章魚小香腸。','今年開花比去年早三天，爺爺有記在本子上。']}],
   [16,73,{name:'穿和服的少女',art:'j_girl',hue:320,say:['櫻花前線是從南方一路往北開花的那條線。氣溫越早回暖，花就開得越早。','落在頭上的花瓣不要拍掉，那是自然的髮飾。']}]],
@@ -6641,7 +6678,7 @@ var J9SOL=null;
   const H={octopus:1.5,neighbor:1.35,j_hanabi:1.3,j_bulb:.8,f_tansu:1,urashima:1.3,turtle:0.9,j_sign:1,f_irori:1,f_bonsai:1,f_chabudai:1,j_futon:1,house_jinn:1,house_tea:1,house_jshop:1,j_kame:1,tanuki:1,kettle:1.35,v_monk:1.3,house_minka:1,house_kura:1,house_oni:1,dog:1,monkey:1,pheasant:1,yukioni:1.4,jizo:1.2,i01:1.35,i02:1.35,i03:1.55,i04:1.9,i05:1.4,i07:1.4,i08:1.35,i09:1.5,i10:1.3,i11:1.15,c01:1.25,c02:1.3,c03:1.45,c04:1.3,c05:1.35};
   Object.keys(D).forEach(k=>{const e={h:H[k]||1,src:D[k]};let i=null;Object.defineProperty(e,'img',{enumerable:true,get(){return i||(i=Object.assign(new Image(),{src:D[k]}));}});PICS[k]=e;});
   const al=(to,from,h)=>{if(PICS[from]){const e={h:h||PICS[from].h,src:PICS[from].src};Object.defineProperty(e,'img',{enumerable:true,get(){return PICS[from].img;}});PICS[to]=e;}};
-  al('j_torii','i10',1.3);al('j_lantern','i11',1.15);al('j_crane','i05',1.4);
+  al('j_torii','i10',1.3);al('j_lantern','i11',1.15);al('j_chadansu','f_tansu',1);al('j_crane','i05',1.4);
   al('oniking','i03',1.55);al('ignorance','i04',1.9);al('momo','i07',1.65);
   al('otohime','i09',1.5);al('j_peach','i08',1.35);
   al('j_karegi','bloom_tree',1.15);al('oni_r','i01',1.35);al('oni_b','i02',1.35);al('monk','v_monk',1.3);al('j_koni','i01',1.35);
@@ -6709,7 +6746,7 @@ const J9X=[0,1,2,3,4].map(()=>({dec:[],fish:[],plots:[],fruit:[],market:[]}));
     // 新增路人
     const wk=(a,b,w)=>{const p=put(...T(a,b),2);if(!p)return;WALKERS.push(Object.assign({x:p[0],y:p[1]},w,{when:()=>j9IslOpen(k)}));return 1;};
     [[16,56],[14,54],[18,58],[10,56],[8,52],[22,57]].some(([a,b])=>wk(a,b,{name:'武館師範',art:'j_c03',hue:0,fx:'j9dojo',say:['……']}));
-    wk(20,55,{name:'町家商人',art:'v_trader',hue:30,fx:'j9shop',say:['……']});
+    wk(20,55,{name:'町家商人',art:'j9_shonin',hue:30,fx:'j9shop',say:['……']});
     if(k===1){wk(15,52,{name:'巫女小鈴',art:'j_c02',hue:0,say:['參拜前要先在手水舍洗手漱口。水從竹筒流下來，是重力在幫忙。','繪馬是把願望寫在木板上。你的願望，可以先寫成「九下要考滿分」。','紙垂折成閃電的形狀，是用來標示神聖的地方，不是真的會放電喔。']});}
     if(k===3){wk(15,52,{name:'巫女小鈴',art:'j_c02',hue:0,say:['櫻花樹下的神社，春天特別熱鬧。','花瓣掉下來的速度很慢，因為空氣阻力比重力大。']});
       wk(4,53,{name:'浴衣少女小櫻',art:'j_c04',hue:0,say:['煙火的顏色，是金屬鹽類燃燒的焰色反應。鈉是黃色，銅是藍綠色。','金魚袋裡的水會折射光線，所以金魚看起來比較大。']});}
@@ -7051,6 +7088,84 @@ function j9Side3(o){
     if(S.y_mochi===1&&!S.m2){S.m2=1;store();say([[n,'（丹頂鶴歪著頭看了年糕很久……）'],[n,'（叼起來，飛走了。）'],['小紅帽','……那應該算送到了吧？'],['系統','年糕送到了（丹頂鶴）。']]);return true;}
     return false;}
   return false;}
+
+// ===== 九下新圖接口：檔案放進 j9/img/ 就自動換上，沒有檔案時用舊圖 =====
+const J9ART2={rh_old:[1.55],koi_r:[1],koi_w:[1],koi_g:[1],koi_bg:[1],tx_snow:[1],tx_coral:[1],
+  j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],
+  j9_thermo:[1.1],j9_tansu:[1.15],jizo_bg:[1],jizo_stone:[1],jizo_kasa:[1],jizo_snow:[1]};
+for(const k in J9ART2){const [h,fb]=J9ART2[k];if(fb&&PICS[fb])PICS[k]=Object.assign({},PICS[fb]);}
+const J9HAVE=[]; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
+function j9NewLoad(){for(const k of J9HAVE){if(!J9ART2[k])continue;const i=new Image();i.onload=()=>{PICS[k]=Object.assign({},PICS[k]||{},{h:J9ART2[k][0],src:i.src,img:i});try{SPR.delete('pic:'+k);}catch(e){}};i.src='j9/img/'+k+'.webp';}}
+try{if(j9Show())j9NewLoad();}catch(e){}
+// ===== 鯉魚池：撒飼料餵鯉魚，偶爾會出現金色鯉魚 =====
+function j9Koi(){
+  const n='鯉魚池';
+  say([['系統','池子裡的鯉魚聚過來了，張著嘴等吃的。']],[['🐟 撒飼料餵鯉魚',()=>j9KoiGame()],['看看就好']]);
+}
+function j9KoiGame(){
+  const d=document.createElement('div');d.id='j9koi';d.style.cssText='position:fixed;inset:0;z-index:170;background:#1e4a3a;touch-action:none;user-select:none';
+  d.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="kT" style="position:absolute;left:50%;transform:translateX(-50%);top:10px;max-width:calc(100% - 120px);text-align:center;font-weight:900;font-size:clamp(15px,3.6vw,21px);color:#2a3a5a;background:rgba(255,250,235,.92);border-radius:14px;padding:6px 14px"></div>';
+  document.body.appendChild(d);
+  const sk=document.createElement('button');sk.textContent='離開';sk.style.cssText='position:absolute;right:10px;top:8px;min-height:40px;padding:0 14px';d.appendChild(sk);
+  const cv=d.querySelector('canvas'),g=cv.getContext('2d'),T=d.querySelector('#kT');let W,H,dpr=Math.min(2,devicePixelRatio||1);
+  const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);};rs();
+  const IMG=k=>{try{return picOK(k);}catch(e){return null;}};['koi_bg','koi_r','koi_w','koi_g'].forEach(k=>{try{PICS[k]&&PICS[k].img;}catch(e){}});
+  const COL=[['#e8452c','#fff4ea'],['#ffffff','#e8452c'],['#f39a2b','#fff'],['#2a2a2a','#fff'],['#ffffff','#2a2a2a']];
+  const koi=[];for(let i=0;i<7;i++)koi.push({x:Math.random()*W,y:H*.25+Math.random()*H*.6,a:Math.random()*6.28,v:30,c:COL[i%COL.length],L:Math.min(W,H)*(.09+Math.random()*.04),eat:0,gold:false});
+  let food=[],ripples=[],fed=0,goldCaught=0,gold=null,t0=performance.now(),last=t0,run=true,end=false,left=30,nextGold=8+Math.random()*6;
+  T.textContent='點水面撒飼料（30 秒）。看到金色鯉魚就點牠！';
+  const stop=()=>{if(!run)return;run=false;d.remove();
+    const tip=[['系統',`餵了 ${fed} 次飼料${goldCaught?`，還摸到了 ${goldCaught} 次金色鯉魚！`:'。'}`]];
+    const sci=[['小紅帽','鯉魚一直張嘴，是在吃東西嗎？'],['老師傅','也在呼吸。魚用鰓把水裡溶解的氧氣吸進身體，夏天水溫高，水裡的氧氣變少，鯉魚就常浮上來張嘴。']];
+    const g2=Math.min(80,fed*3+goldCaught*30);fsay([...tip,...sci,...(g2>0?j9Reward('j9koi',g2):[])]);};
+  sk.onclick=stop;
+  cv.onpointerdown=e=>{if(!run)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    if(gold&&Math.hypot(x-gold.x,y-gold.y)<gold.L*.7){goldCaught++;ripples.push({x:gold.x,y:gold.y,t:0,big:1});T.textContent='摸到金色鯉魚了！好運降臨～';try{SFX.win();}catch(e){}gold.leave=1;return;}
+    for(let i=0;i<5;i++)food.push({x:x+(Math.random()-.5)*30,y:y+(Math.random()-.5)*30,t:0});ripples.push({x,y,t:0});fed++;try{SFX.step();}catch(e){}};
+  const drawKoi=(k,now)=>{const L=k.L,sw=Math.sin(now/180+k.x*.01)*.35;g.save();g.translate(k.x,k.y);g.rotate(k.a);
+    const im=IMG(k.gold?'koi_g':k.c[0]==='#e8452c'?'koi_r':'koi_w');
+    if(im){g.rotate(Math.PI/2);g.drawImage(im,-L*.45,-L*.6,L*.9,L*1.2);g.restore();return;}
+    g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(6,8,L*.5,L*.17,0,0,7);g.fill();
+    // 尾巴
+    g.fillStyle=k.gold?'#ffd23f':k.c[0];g.beginPath();g.moveTo(-L*.42,0);g.lineTo(-L*.68,-L*.18+sw*L*.2);g.lineTo(-L*.62,sw*L*.1);g.lineTo(-L*.68,L*.18+sw*L*.2);g.closePath();g.fill();
+    // 身體
+    g.fillStyle=k.gold?'#ffcf3a':k.c[0];g.beginPath();g.ellipse(0,0,L*.48,L*.17,0,0,7);g.fill();
+    if(!k.gold){g.fillStyle=k.c[1];g.beginPath();g.ellipse(L*.08,-L*.02,L*.16,L*.1,.3,0,7);g.fill();g.beginPath();g.ellipse(-L*.2,L*.03,L*.1,L*.07,0,0,7);g.fill();}
+    else{g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(L*.1,-L*.05,L*.2,L*.05,0,0,7);g.fill();}
+    // 鰭與眼睛
+    g.fillStyle=k.gold?'#ffe680':'rgba(255,255,255,.75)';g.beginPath();g.ellipse(L*.1,L*.17,L*.12,L*.05,.6,0,7);g.fill();g.beginPath();g.ellipse(L*.1,-L*.17,L*.12,L*.05,-.6,0,7);g.fill();
+    g.fillStyle='#111';g.beginPath();g.arc(L*.38,-L*.06,L*.025,0,7);g.arc(L*.38,L*.06,L*.025,0,7);g.fill();g.restore();};
+  (function fr(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;const el=(now-t0)/1000;left=Math.max(0,30-el);
+    // 池子背景
+    const bg=IMG('koi_bg');if(bg){const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight);g.drawImage(bg,(W-bg.naturalWidth*r)/2,(H-bg.naturalHeight*r)/2,bg.naturalWidth*r,bg.naturalHeight*r);}
+    else{const gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,'#2f7a63');gr.addColorStop(1,'#123a2e');g.fillStyle=gr;g.fillRect(0,0,W,H);
+      g.fillStyle='rgba(120,200,120,.5)';for(let i=0;i<6;i++){const x=(i*173)%W,y=(i*97+60)%H;g.beginPath();g.ellipse(x,y,38,30,0,0,7);g.fill();}
+      g.fillStyle='#6a6660';g.fillRect(0,0,W,18);g.fillRect(0,H-18,W,18);}
+    // 金色鯉魚
+    if(!gold&&el>nextGold&&el<27){gold={x:-60,y:H*.3+Math.random()*H*.4,a:0,v:60,L:Math.min(W,H)*.13,gold:true,c:COL[0]};nextGold=el+9+Math.random()*6;}
+    if(gold){gold.x+=Math.cos(gold.a)*gold.v*dt*(gold.leave?3:1);gold.y+=Math.sin(gold.a)*gold.v*dt;gold.a+=Math.sin(el*2)*.01;if(gold.x>W+80)gold=null;}
+    // 鯉魚追飼料
+    for(const k of koi){let tg=null,bd=1e9;for(const f of food){const dd=Math.hypot(f.x-k.x,f.y-k.y);if(dd<bd){bd=dd;tg=f;}}
+      let ta=tg?Math.atan2(tg.y-k.y,tg.x-k.x):k.a+Math.sin(el+k.L)*.02;if(!tg){const cx=W/2-k.x,cy=H/2-k.y;if(Math.hypot(cx,cy)>Math.min(W,H)*.42)ta=Math.atan2(cy,cx);}
+      let da=ta-k.a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;k.a+=da*Math.min(1,dt*(tg?3:1));const sp=tg?110:35;k.x+=Math.cos(k.a)*sp*dt;k.y+=Math.sin(k.a)*sp*dt;
+      if(tg&&bd<k.L*.35){food.splice(food.indexOf(tg),1);k.eat=.4;ripples.push({x:k.x+Math.cos(k.a)*k.L*.4,y:k.y+Math.sin(k.a)*k.L*.4,t:0});}if(k.eat>0)k.eat-=dt;}
+    for(const f of food){f.t+=dt;g.fillStyle='#c8a26a';g.beginPath();g.arc(f.x,f.y,3.2,0,7);g.fill();}food=food.filter(f=>f.t<9);
+    for(const k of koi)drawKoi(k,now);if(gold){drawKoi(gold,now);g.strokeStyle='rgba(255,240,150,.6)';g.lineWidth=2;g.beginPath();g.arc(gold.x,gold.y,gold.L*.6+Math.sin(now/150)*4,0,7);g.stroke();}
+    for(const r of ripples){r.t+=dt;g.strokeStyle=`rgba(255,255,255,${.6*(1-r.t/1.2)})`;g.lineWidth=2;g.beginPath();g.ellipse(r.x,r.y,(r.big?60:20)*r.t+6,(r.big?40:14)*r.t+4,0,0,7);g.stroke();}ripples=ripples.filter(r=>r.t<1.2);
+    g.fillStyle='rgba(255,250,235,.9)';g.fillRect(W/2-60,H-48,120,32);g.fillStyle='#2a3a5a';g.font='900 16px sans-serif';g.textAlign='center';g.fillText('剩 '+Math.ceil(left)+' 秒',W/2,H-26);
+    if(left<=0)return stop();requestAnimationFrame(fr);})(last);
+}
+// ===== 玉手箱：打開會變成白頭髮，24 小時後恢復 =====
+const j9Old=()=>(save.oldUntil||0)>Date.now();
+const rhArt=()=>j9Old()&&PICS.rh_old&&picOK('rh_old')?'rh_old':'fire';
+function j9Tamate(){
+  if(j9Old()){const h=Math.ceil((save.oldUntil-Date.now())/3600000);return say([['系統','玉手箱的蓋子已經打開過了，裡面空空的。'],['小紅帽',`頭髮還是白的……再 ${h} 小時才會恢復。`]]);}
+  say([['系統','沙灘上放著一個黑底金紋的漆盒，綁著紅繩。這是乙姬送給浦島太郎的「玉手箱」。'],['系統','乙姬說過：「絕對不能打開。」']],[
+    ['打開看看',()=>{save.oldUntil=Date.now()+24*3600000;store();try{SFX.no();}catch(e){}
+      say([['系統','咻——一陣白煙從盒子裡冒出來！'],['桃太郎','小、小紅帽？！你的頭髮……全白了！'],['小紅帽','咦咦咦？！'],['乙姬','唉呀，叫你不要打開的。玉手箱裡裝的是在龍宮度過的時間。'],['乙姬','別擔心，你只是借用了一點時間，24 小時後就會恢復原樣。'],['系統','小紅帽變成白頭髮了（24 小時後恢復）。']]);}],
+    ['不要打開']]);
+}
+const J9DI={g02:j9Koi,g08:j9Koi,i19:j9Tamate};
 // 庭園、建築、小物如果擋到後面的人、房子、戰鬥點、寶箱或主角，就變半透明，讓玩家看得到
 let J9OCC={t:0,pts:[]};
 function j9Occ(){const t=performance.now();if(t-J9OCC.t<12)return J9OCC.pts;
