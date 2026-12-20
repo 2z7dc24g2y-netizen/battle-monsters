@@ -6544,7 +6544,7 @@ function j9ApplyLayout(L){
     if(s){WALKERS.push({x:s[0],y:s[1],name:'武館師範',art:'j_c05',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(k)});wander=null;}
   });
 }
-if(J9I1){const in0=(x,y)=>x>=0&&x<=25&&y>=46&&y<=65,P={"浴衣少女小櫻": [8, 49], "茂林寺的茶釜": [15, 51], "電費阿伯": [11, 54], "賣糰子的老闆": [8, 55], "延長線大嬸": [15, 53], "神社的巫女": [19, 53], "電線上的狸貓": [22, 55], "茶園少女": [8, 59], "武館師範": [14, 59], "町家商人": [17, 60]},LAN=[[10, 51], [14, 50]],HP={"狸貓旅籠": [9, 50], "古道具屋": [9, 54], "茂林寺茶室": [15, 55]};let li=0;
+if(J9I1){const in0=(x,y)=>x>=0&&x<=25&&y>=46&&y<=65,P={"浴衣少女小櫻": [11, 49], "茂林寺的茶釜": [15, 51], "電費阿伯": [11, 54], "賣糰子的老闆": [8, 55], "延長線大嬸": [15, 53], "神社的巫女": [19, 53], "電線上的狸貓": [22, 55], "茶園少女": [8, 59], "武館師範": [14, 59], "町家商人": [17, 60]},LAN=[[11, 48], [14, 50]],HP={"狸貓旅籠": [9, 50], "古道具屋": [9, 54], "茂林寺茶室": [15, 55]};let li=0;
   for(let i=WALKERS.length-1;i>=0;i--){const w=WALKERS[i];if(in0(w.x,w.y)&&(w.fx==='j9dojo'||w.fx==='j9shop'))WALKERS.splice(i,1);}
   WALKERS.forEach(w=>{if(!in0(w.x,w.y))return;if(w.name==='石燈籠'){const q=LAN[li++];if(q){w.x=q[0];w.y=q[1];}return;}const q=P[w.name];if(q){w.x=q[0];w.y=q[1];}});
   WALKERS.push({x:P['武館師範'][0],y:P['武館師範'][1],name:'武館師範',art:'j_c05',hue:0,fx:'j9dojo',say:['……'],when:()=>j9IslOpen(0)},
@@ -6560,9 +6560,22 @@ function j9Objs(o){
   for(let k=0;k<5;k++){if(!j9IslOpen(k))continue;const E=J9X[k];
     o.push(...E.dec,...E.fish,...E.plots,...E.fruit,...E.market);}
 }
+// 庭園、建築、小物如果擋到後面的人、房子、戰鬥點、寶箱或主角，就變半透明，讓玩家看得到
+let J9OCC={t:0,pts:[]};
+function j9Occ(){const t=performance.now();if(t-J9OCC.t<12)return J9OCC.pts;
+  const pts=[];try{for(const q of objects())if(q.kind!=='j9d')pts.push([q.x,q.y]);}catch(e){}
+  if(typeof P0!=='undefined')pts.push([Math.round(P0.dx),Math.round(P0.dy)]);
+  J9OCC={t,pts};return pts;}
 function j9DecorDraw(o,cx,cy,h,v){
-  if(o.n>=2)prop(o.art,cx,cy+v*1.05,h*2*o.n*1.07);
-  else prop(o.art,cx,cy+v*.8,h*(o.w||2.5));
+  const i=PICS[o.art]&&PICS[o.art].img;
+  let w,bot;if(o.n>=2){w=h*2*o.n*1.07;bot=cy+v*1.05;}else{w=h*(o.w||2.5);bot=cy+v*.8;}
+  let a=1;
+  if(i&&i.complete&&i.naturalWidth){const hh=w*i.height/i.width,top=bot-hh,d=o.x+o.y;
+    for(const [x,y] of j9Occ()){if(x+y>=d)continue;const [px,py]=wpos(x,y);
+      if(px>cx-w*.42&&px<cx+w*.42&&py-h*.9<bot-v*.3&&py>top+hh*.12){a=.4;break;}}}
+  if(a<1){ctx.save();ctx.globalAlpha=a;}
+  if(o.n>=2)prop(o.art,cx,bot,w);else prop(o.art,cx,bot,w);
+  if(a<1)ctx.restore();
 }
 function j9DojoFight(k,t){
   const base=LEVELS[25+6*k+[0,2,4][t]];
