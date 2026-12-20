@@ -5305,7 +5305,7 @@ function wdraw(now){
         const q=save.quest;if((o.id==='mom'&&(!q.granny||q.granny===2))||(o.id==='wood'&&q.miner!==2&&(!q.miner||cleared(2))))bubble(cx,cy-h*1.95+bob,'？','#d1742c');
         else if(o.id==='mom'&&!room&&!q.mg_cook&&((save.fruits||{}).apple||0)>=3)bubble(cx,cy-h*1.95+bob,'！','#d1742c');}
       else if(o.kind==='battle'){const open=unlocked(o.i),boss=o.i===5||o.i===10||o.i===15||o.i===20||o.i===24||!!J9BART[o.i],art=J9BART[o.i]||(o.i===5?'boss':o.i===10?'bear':o.i===15?'braggart':o.i===20?'witch':o.i===24?'giant':o.i===4?'golem':(o.i>=25&&PICS.oni_r?(o.i%2?'oni_b':'oni_r'):['mush','ink','cloud'][o.i%3]));
-        ctx.save();if(!open)ctx.globalAlpha=.4;pic(art,boss?'#4aa8ff':'#c9a24a',cx,cy+v*.2,h*(boss?1.5:1));ctx.restore();
+        ctx.save();if(!open)ctx.globalAlpha=.4;pic(art,boss?'#4aa8ff':'#c9a24a',cx,cy+v*.2,h*(boss?1.5:o.i>=25?1.25:1));ctx.restore();
         bubble(cx,cy-h*(boss?2.6:1.6)+(open?bob:0),open?'！':'🔒','#c4122f');label(o.i<6?`第${o.i+1}關`:lvName(o.i),cx,cy+v*.75);}
       else if(o.kind==='j9d')j9DecorDraw(o,cx,cy,h,v);
       else if(['plot','goose','bfield','market','seaspot','bottle','castle','glow','sisters','dryer','seafood','wild','nm'].includes(o.kind))farmDraw(o,cx,cy,h,v,bob,bubble,label);
@@ -6431,13 +6431,13 @@ J9WK.forEach((ws,k)=>ws.forEach((w,j)=>{const [x,y]=J9OBJ[k].walk[j],c=w.when;WA
 var J9SOL=null;
 (function(){
   const D=window.J9IMG||{};
-  const H={i01:1.2,i02:1.2,i03:1.55,i04:1.9,i05:1.4,i07:1.25,i08:1.2,i09:1.35,i10:1.3,i11:1.15,c01:1.1,c02:1.15,c03:1.3,c04:1.1,c05:1.2};
+  const H={i01:1.35,i02:1.35,i03:1.55,i04:1.9,i05:1.4,i07:1.4,i08:1.35,i09:1.5,i10:1.3,i11:1.15,c01:1.25,c02:1.3,c03:1.45,c04:1.3,c05:1.35};
   Object.keys(D).forEach(k=>{const e={h:H[k]||1,src:D[k]};let i=null;Object.defineProperty(e,'img',{enumerable:true,get(){return i||(i=Object.assign(new Image(),{src:D[k]}));}});PICS[k]=e;});
   const al=(to,from,h)=>{if(PICS[from]){const e={h:h||PICS[from].h,src:PICS[from].src};Object.defineProperty(e,'img',{enumerable:true,get(){return PICS[from].img;}});PICS[to]=e;}};
   al('j_torii','i10',1.3);al('j_lantern','i11',1.15);al('j_crane','i05',1.4);
-  al('oniking','i03',1.55);al('ignorance','i04',1.9);al('momo','i07',1.25);
-  al('otohime','i09',1.35);al('j_peach','i08',1.2);
-  al('j_karegi','bloom_tree',1.15);al('oni_r','i01',1.2);al('oni_b','i02',1.2);
+  al('oniking','i03',1.55);al('ignorance','i04',1.9);al('momo','i07',1.4);
+  al('otohime','i09',1.5);al('j_peach','i08',1.35);
+  al('j_karegi','bloom_tree',1.15);al('oni_r','i01',1.35);al('oni_b','i02',1.35);
   ['c02','c03','c04','c05'].forEach(k=>al('j_'+k,k,H[k]));
 })();
 const J9ORG=[[0,0],[30,0],[30,21],[0,21],[0,42]];
@@ -6519,6 +6519,7 @@ function j9ApplyLayout(L){
   J9ORG.forEach(([ox,oy],k)=>{const it=(L.islands[k]&&L.islands[k].items)||null;if(!it)return;
     const E=J9X[k];E.dec.length=0;E.fish.length=0;E.plots.length=0;E.fruit.length=0;E.market.length=0;
     let pj=0,fj=0;
+    J9LANT.forEach(([x,y])=>{if(x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65){E.dec.push({x,y,n:0,kind:'j9d',art:'i11',w:1.5});sol.add(x+','+y);}});
     it.forEach(m=>{const x=m.x+ox,y=m.y+oy;
       if(m.t==='g'){const n=m.n||2;E.dec.push({x:x+n-1,y:y+n-1,n,kind:'j9d',art:m.art});for(let i=0;i<n;i++)for(let j=0;j<n;j++)sol.add((x+i)+','+(y+j));}
       else if(m.t==='p'){E.dec.push({x,y,n:0,kind:'j9d',art:m.art,w:J9DW[m.art]||1.5});sol.add(x+','+y);}
@@ -6550,6 +6551,8 @@ if(J9I1){const in0=(x,y)=>x>=0&&x<=25&&y>=46&&y<=65,P={"浴衣少女小櫻": [8,
     {x:P['町家商人'][0],y:P['町家商人'][1],name:'町家商人',art:'v_trader',hue:30,fx:'j9shop',say:['……'],when:()=>j9IslOpen(0)});
   HOUSES.forEach(h=>{if(in0(h.x,h.y)&&HP[h.name]){h.x=HP[h.name][0];h.y=HP[h.name][1];}});
   if(typeof wander!=='undefined')wander=null;}
+// 石燈籠是擺設，不是會說話的人：從路人名單拿掉，改成地圖上的石燈籠
+var J9LANT=[];for(let i=WALKERS.length-1;i>=0;i--)if(WALKERS[i].name==='石燈籠'){J9LANT.push([WALKERS[i].x,WALKERS[i].y]);WALKERS.splice(i,1);}
 if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);}).catch(()=>{});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
