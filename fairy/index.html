@@ -1670,7 +1670,7 @@ function drawCell(x,y,atk){
   else if(atkKeys.has(k))mark('rgba(255,70,60,.45)','#ffd9d0',4);
   const icon=(t,sz,col)=>{ctx.fillStyle=col;ctx.font=`900 ${Math.round(HW*sz)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,cX(x,y),cY(x,y));};
   if(LV.exit&&LV.exit.includes(k)){tilePath(x,y);ctx.fillStyle=`rgba(40,200,90,${.45+.3*pulse})`;ctx.fill();if(LV.exitName==='衣櫃'&&prop('wardrobe',cX(x,y),cY(x,y)+HH*.7,HW*1.1)){}else icon(LV.exitName||'出口',.42,'#fff');}
-  if(pages.has(k)&&!prop(LV.itemName==='磚塊'?'brick':LV.itemName==='麵粉袋'?'flour_bag':LV.itemName==='金蛋'?'gold_egg':LV.itemName==='漂流瓶'?'beach_bottle':LV.itemName==='燈泡'?'j_bulb':'page',cX(x,y),cY(x,y)+HH*.65,HW*(LV.itemName==='金蛋'?.75:1.05+.1*pulse)))icon((LV.itemName==='磚塊'?'🧱':'📜'),.7+.08*pulse,'#4a3428');
+  if(pages.has(k)&&!prop(LV.itemName==='磚塊'?'brick':LV.itemName==='麵粉袋'?'flour_bag':LV.itemName==='金蛋'?'gold_egg':LV.itemName==='漂流瓶'?'beach_bottle':LV.itemName==='燈泡'?'j_bulb':LV.itemName==='珍珠'?'g_pearl':LV.itemName==='斗笠'?'g_kasa':LV.itemName==='灰袋'?'g_ash':LV.itemName==='寶物'?'gold_pile':'page',cX(x,y),cY(x,y)+HH*.65,HW*(LV.itemName==='金蛋'?.75:1.05+.1*pulse)))icon((LV.itemName==='磚塊'?'🧱':'📜'),.7+.08*pulse,'#4a3428');
   if(LV.fog&&!units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-x)+Math.abs(p.y-y)<=LV.fog)){tilePath(x,y);ctx.fillStyle='rgba(20,14,48,.72)';ctx.fill();}
   if(!(LV.brawl&&brFogged(x,y))){tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}
 }
@@ -6658,7 +6658,7 @@ function j9Side(o){if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9Side2(o);
 const J9SQI2={
   u_t1:{x:39,y:63,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
   u_t2:{x:33,y:55,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
-  u_t3:{x:52,y:56,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
+  u_t3:{x:53,y:59,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
   u_sh:{x:34,y:51,art:'beach_shell',name:'阿姨的大海螺',q:'u_shell'},
   u_fw:{x:45,y:63,art:'fw_p1',name:'沙灘上的試放點',q:'u_fw'}};
 const J9SQN2=['u_trash','u_shell','u_fish','u_ice','u_fw'];
@@ -6689,7 +6689,7 @@ function j9Side2(o){
   if(n==='救海龜的小孩'){
     if(S.u_trash===2)return false;
     if(!S.u_trash){S.u_trash=1;store();say([[n,'我救的那隻海龜，肚子裡吃到塑膠，差點死掉……'],[n,'海浪又把好多塑膠瓶沖上岸了。幫我撿 3 個回來，不要再被海龜吃掉！'],['系統','委託「海龜的肚子」：在海邊和島的邊緣撿 3 個塑膠瓶。']]);return true;}
-    if(!(S.g_u_t1&&S.g_u_t2&&S.g_u_t3))return remind(`還差 ${3-['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length} 個。沙灘、西邊海岸、東邊市集後面找找看。`);
+    if(!(S.g_u_t1&&S.g_u_t2&&S.g_u_t3))return remind(`還差 ${3-['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length} 個。沙灘、西邊海岸、東邊海岸（迷宮旁）找找看。`);
     j9SQ2Quiz(n,[[n,'都撿回來了！謝謝你。考考你喔——']],[
       ['塑膠袋漂在海裡，海龜最常把它誤認成什麼吃下去？','水母',['海草','小魚','珊瑚'],'海龜愛吃水母，透明的塑膠袋在水裡飄起來很像水母。'],
       ['塑膠很難被分解者分解，最後會碎成什麼繼續汙染海洋？','塑膠微粒',['二氧化碳和水','石油','細沙'],'塑膠只會越碎越小，變成塑膠微粒，被小魚吃進去，再沿著食物鏈傳下去。']],
