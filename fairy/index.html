@@ -2061,6 +2061,7 @@ function picSprite(art){
 ART.giant=ART.bear;
 function sprite(art,color){
   if(PICS[art]&&PICS[art].img.complete&&PICS[art].img.naturalWidth)return picSprite(art);
+  if(!ART[art])return sprite(art==='oni_b'?'ink':ART.mush?'mush':'bear',color);   // 九下新圖還沒下載完時，先用舊小兵頂著，避免整個戰鬥畫面壞掉
   const k=art+color;if(SPR.has(k))return SPR.get(k);
   const mk=()=>{const c=document.createElement('canvas');c.width=c.height=288;return c;};
   const raw=mk(),main=ctx;ctx=raw.getContext('2d');ctx.translate(144,246);ctx.scale(200,200);solid=true;ART[art](color);solid=false;
