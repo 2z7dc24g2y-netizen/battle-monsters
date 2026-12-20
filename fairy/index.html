@@ -810,13 +810,14 @@ function bgmLoad(){bgmGet('village');}
 function bgmTick(){
   if(!AC)return;
   if(AC.state!=='running'){audioWake();bgmNow=null;if(bgmSrc){try{bgmSrc.stop();}catch(e){}bgmSrc=null;}return;}
+  if(window.j9show){if(bgmSrc){const t=AC.currentTime;bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);bgmGain.gain.linearRampToValueAtTime(0,t+.4);bgmSrc.stop(t+.45);bgmSrc=null;}bgmNow=null;return;}
   let hamU=document.getElementById('hamUI'),want=hamU&&hamU.classList.contains('show')?'ham':(document.getElementById('j9f')?(window.j9fin?'j9fw':'j9fest'):null)||(document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')||getComputedStyle($('eStory')).display!=='none'?'story':inWorld?(talking&&cutscene||typeof mz==='object'&&mz?'story':(save.pos&&save.pos[0]>=33&&save.pos[1]>=28&&save.pos[1]<46&&isle5()?'ch5':(typeof j9Show==='function'&&j9Show()&&save.pos&&save.pos[1]>=47?(save.pos[1]>=90?'j9oni':'j9map'):'village')))
     :((started&&!over)||deploying)?((save.diff|0)===2?'hell':LV.goal==='kill'?(lv>=25&&lv<NCH?'j9boss':'boss'):(lv>=25&&lv<NCH?'j9bat':'battle')):null;
   if(want==='story'&&typeof j9Show==='function'&&j9Show()&&(typeof lv==='number'&&lv>=25&&lv<NCH&&!inWorld||inWorld&&save.pos&&save.pos[1]>=47))want=(lv===NCH-1&&!inWorld&&document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')?'j9oni':'j9map';
   if(want&&!bgmBuf[want])bgmGet(want);
   if(want===bgmNow||(want&&!bgmBuf[want]))return;
   const t=AC.currentTime,prev=bgmNow;
-  for(const k in bgmBuf)if(k!==want&&k!==prev)delete bgmBuf[k];
+  for(const k in bgmBuf)if(k!==want&&k!==prev&&!(k==='j9fw'&&document.getElementById('j9f')))delete bgmBuf[k];
   if(bgmSrc){bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);bgmGain.gain.linearRampToValueAtTime(0,t+.6);bgmSrc.stop(t+.65);bgmSrc=null;}
   bgmNow=want;if(!want)return;
   bgmSrc=AC.createBufferSource();bgmSrc.buffer=bgmBuf[want];bgmSrc.loop=true;
@@ -6058,8 +6059,10 @@ function j9fTitle(){
   if(!document.getElementById('j9ftcss')){const st=document.createElement('style');st.id='j9ftcss';st.textContent='@keyframes j9ft{0%{opacity:0;transform:scale(.92)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}';document.head.appendChild(st);}
   document.body.appendChild(d);setTimeout(()=>d.remove(),3300);
 }
+// 煙火秀編排：跟著 j9fw.mp3 的拍點（時間秒, 造型, 主色, 副色, 大小, 拖尾閃爍變色雙層, x, y）
+const J9F_SHOW=[[1.2,"kiku",2,-1,2,"1000",0.5,0.25],[3.4,"kiku",6,-1,2,"1100",0.5,0.2],[5.06,"botan",0,-1,1,"1000",0.26,0.24],[6.06,"kiku",4,-1,1,"1000",0.74,0.23],[9.47,"botan",3,-1,1,"1000",0.28,0.28],[10.36,"kiku",1,-1,1,"1000",0.67,0.3],[10.36,"botan",7,-1,1,"0000",0.28,0.25],[11.22,"botan",5,-1,1,"1000",0.27,0.23],[12.68,"kiku",7,-1,1,"1000",0.67,0.29],[13.75,"botan",0,-1,1,"1000",0.32,0.24],[14.65,"kiku",4,-1,1,"1000",0.69,0.32],[14.65,"botan",1,-1,1,"0000",0.28,0.34],[16.11,"botan",3,-1,1,"1000",0.29,0.28],[17.18,"kiku",1,-1,1,"1000",0.78,0.23],[18.04,"botan",5,-1,1,"1000",0.32,0.27],[18.9,"kiku",7,-1,1,"1000",0.68,0.24],[18.9,"botan",4,-1,1,"0000",0.28,0.28],[19.76,"botan",0,-1,1,"1000",0.32,0.25],[20.62,"kiku",4,-1,1,"1000",0.73,0.32],[21.48,"botan",3,-1,1,"1000",0.26,0.31],[22.96,"kiku",1,-1,1,"1000",0.67,0.23],[22.96,"botan",7,-1,1,"0000",0.28,0.27],[23.82,"botan",5,-1,1,"1000",0.3,0.29],[24.68,"kiku",7,-1,1,"1000",0.7,0.31],[25.5,"yanagi",2,-1,2,"1010",0.3,0.18],[27.2,"yanagi",2,-1,2,"1010",0.7,0.18],[28.9,"yanagi",2,-1,2,"1010",0.5,0.18],[30.2,"heart",7,-1,1,"0000",0.5,0.3],[30.6,"yanagi",2,-1,2,"1010",0.4,0.18],[32.3,"yanagi",2,-1,2,"1010",0.6,0.18],[34.0,"yanagi",2,-1,2,"1010",0.5,0.18],[35.22,"sakura",0,6,1,"1010",0.47,0.25],[35.22,"kiku",2,-1,0,"1100",0.68,0.35],[36.04,"botan",4,-1,1,"1001",0.35,0.32],[36.92,"kiku",3,-1,1,"1000",0.52,0.39],[36.92,"kiku",2,-1,0,"1100",0.64,0.25],[37.76,"ring",1,6,1,"1010",0.79,0.21],[38.61,"sakura",5,-1,1,"1000",0.45,0.36],[38.61,"kiku",2,-1,0,"1100",0.29,0.3],[39.47,"botan",7,-1,1,"1001",0.22,0.34],[40.36,"kiku",0,6,1,"1010",0.66,0.32],[40.36,"kiku",2,-1,0,"1100",0.73,0.26],[41.19,"ring",4,-1,1,"1000",0.62,0.32],[41.19,"kiku",2,-1,0,"1100",0.55,0.29],[42.07,"sakura",3,-1,1,"1000",0.7,0.41],[43.79,"botan",1,6,1,"1011",0.48,0.34],[44.63,"kiku",5,-1,1,"1000",0.24,0.35],[45.49,"ring",7,-1,1,"1000",0.59,0.42],[46.32,"sakura",0,6,1,"1010",0.69,0.25],[47.18,"botan",4,-1,1,"1001",0.43,0.34],[48.04,"kiku",3,-1,1,"1000",0.21,0.29],[48.9,"ring",1,6,1,"1010",0.3,0.21],[49.76,"sakura",5,-1,1,"1000",0.24,0.36],[50.64,"botan",7,-1,1,"1001",0.28,0.24],[51.48,"kiku",0,6,1,"1010",0.43,0.39],[52.34,"ring",4,-1,1,"1000",0.25,0.29],[53.2,"sakura",3,-1,1,"1000",0.53,0.39],[54.08,"botan",1,6,1,"1011",0.69,0.39],[55.12,"botan",0,-1,1,"1000",0.37,0.28],[55.75,"kiku",4,6,1,"1010",0.28,0.37],[55.75,"kiku",4,6,1,"1010",0.5,0.3],[55.75,"kiku",4,6,1,"1010",0.72,0.37],[56.4,"star",3,-1,1,"1000",0.42,0.39],[57.28,"kiku",1,-1,1,"1000",0.77,0.22],[57.91,"botan",5,-1,1,"1000",0.31,0.24],[58.56,"spiral",7,-1,1,"1000",0.34,0.3],[59.21,"kiku",0,6,1,"1010",0.28,0.37],[59.21,"kiku",0,6,1,"1010",0.5,0.3],[59.21,"kiku",0,6,1,"1010",0.72,0.37],[59.81,"kiku",4,-1,1,"1000",0.55,0.24],[60.49,"kiku",3,6,1,"1010",0.28,0.37],[60.49,"kiku",3,6,1,"1010",0.5,0.3],[60.49,"kiku",3,6,1,"1010",0.72,0.37],[61.14,"spiral",1,-1,1,"1000",0.2,0.28],[61.77,"star",5,-1,1,"1000",0.42,0.32],[62.39,"kiku",7,-1,1,"1000",0.77,0.35],[63.04,"botan",0,-1,1,"1000",0.51,0.33],[63.9,"spiral",4,-1,1,"1000",0.61,0.19],[64.55,"star",3,-1,1,"1000",0.74,0.37],[65.18,"kiku",1,6,1,"1010",0.28,0.37],[65.18,"kiku",1,6,1,"1010",0.5,0.3],[65.18,"kiku",1,6,1,"1010",0.72,0.37],[65.83,"botan",5,-1,1,"1000",0.72,0.37],[66.5,"kiku",7,6,1,"1010",0.28,0.37],[66.5,"kiku",7,6,1,"1010",0.5,0.3],[66.5,"kiku",7,6,1,"1010",0.72,0.37],[67.13,"star",0,-1,1,"1000",0.44,0.28],[67.76,"kiku",4,6,1,"1010",0.28,0.37],[67.76,"kiku",4,6,1,"1010",0.5,0.3],[67.76,"kiku",4,6,1,"1010",0.72,0.37],[68.61,"botan",3,-1,1,"1000",0.26,0.33],[69.29,"spiral",1,-1,1,"1000",0.24,0.2],[70.98,"star",5,-1,1,"1000",0.33,0.22],[71.63,"kiku",7,-1,1,"1000",0.4,0.19],[72.26,"botan",0,-1,1,"1000",0.2,0.22],[72.91,"spiral",4,-1,1,"1000",0.26,0.27],[73.54,"star",3,-1,1,"1000",0.22,0.39],[74.19,"kiku",1,-1,1,"1000",0.57,0.22],[74.84,"botan",5,-1,1,"1000",0.35,0.26],[75.46,"spiral",7,-1,1,"1000",0.42,0.21],[76.12,"star",0,-1,1,"1000",0.71,0.42],[76.79,"kiku",4,-1,1,"1000",0.48,0.3],[77.83,"botan",3,-1,1,"1000",0.25,0.2],[78.48,"kiku",1,6,1,"1010",0.28,0.37],[78.48,"kiku",1,6,1,"1010",0.5,0.3],[78.48,"kiku",1,6,1,"1010",0.72,0.37],[79.13,"star",5,-1,1,"1000",0.41,0.24],[79.76,"kiku",7,-1,1,"1000",0.7,0.22],[80.09,"star",4,-1,1,"0001",0.21,0.41],[81.04,"ring",3,-1,1,"0001",0.52,0.22],[82.11,"star",5,-1,1,"0001",0.53,0.19],[84.01,"ring",2,-1,1,"0001",0.52,0.41],[85.75,"star",4,-1,1,"0001",0.72,0.35],[87.47,"ring",3,-1,1,"0001",0.36,0.27],[88.79,"star",5,-1,1,"0001",0.3,0.37],[89.84,"ring",2,-1,1,"0001",0.52,0.37],[90.26,"kiku",0,1,1,"1110",0.4,0.23],[90.91,"spiral",4,5,1,"1011",0.69,0.42],[91.77,"botan",3,7,1,"1010",0.71,0.37],[92.6,"sakura",1,0,1,"1111",0.69,0.36],[93.25,"kiku",5,4,1,"1010",0.34,0.3],[93.9,"kiku",7,3,1,"1011",0.41,0.19],[94.76,"spiral",0,1,1,"1110",0.22,0.25],[95.64,"botan",4,5,1,"1011",0.36,0.35],[96.27,"sakura",3,7,1,"1010",0.77,0.29],[96.9,"kiku",1,0,1,"1111",0.76,0.42],[97.76,"kiku",5,4,1,"1010",0.77,0.27],[98.62,"spiral",7,3,1,"1011",0.33,0.23],[99.5,"botan",0,1,1,"1110",0.32,0.23],[100.12,"sakura",4,5,1,"1011",0.57,0.4],[100.98,"kiku",3,7,1,"1010",0.7,0.3],[102.03,"kiku",1,0,1,"1111",0.59,0.37],[102.91,"spiral",5,4,1,"1010",0.25,0.34],[103.54,"botan",7,3,1,"1011",0.75,0.37],[104.21,"sakura",0,1,1,"1110",0.65,0.29],[105.05,"kiku",4,5,1,"1011",0.31,0.37],[105.93,"kiku",3,7,1,"1010",0.4,0.37],[106.74,"spiral",1,0,1,"1111",0.78,0.28],[107.39,"botan",5,4,1,"1010",0.44,0.41],[108.04,"sakura",7,3,1,"1011",0.63,0.22],[109.11,"kiku",0,1,1,"1110",0.28,0.22],[109.76,"kiku",4,5,1,"1011",0.74,0.37],[110.64,"spiral",3,7,1,"1010",0.29,0.38],[111.48,"botan",1,0,1,"1111",0.79,0.34],[112.34,"sakura",5,4,1,"1010",0.41,0.31],[113.22,"kiku",7,3,1,"1011",0.28,0.18],[114.47,"kiku",0,1,1,"1110",0.78,0.34],[115.8,"yanagi",6,-1,2,"1100",0.5,0.18],[118.6,"heart",0,-1,1,"0000",0.35,0.3],[120.4,"heart",7,-1,1,"0000",0.65,0.3],[122.6,"yanagi",2,-1,2,"1000",0.5,0.2],[126.04,"botan",0,3,1,"1011",0.25,0.29],[126.9,"botan",4,1,1,"1011",0.42,0.37],[127.76,"botan",3,5,1,"1011",0.59,0.28],[128.62,"botan",1,7,1,"1011",0.76,0.36],[129.47,"botan",5,0,1,"1011",0.25,0.35],[130.33,"botan",7,4,1,"1011",0.42,0.24],[131.33,"botan",0,3,1,"1011",0.59,0.25],[132.47,"botan",4,1,1,"1011",0.76,0.25],[133.33,"botan",3,5,1,"1011",0.25,0.24],[134.19,"botan",1,7,1,"1011",0.42,0.31],[135.07,"botan",5,0,1,"1011",0.59,0.25],[135.91,"botan",7,4,1,"1011",0.76,0.28],[136.79,"botan",0,3,1,"1011",0.25,0.22],[137.62,"botan",4,1,1,"1011",0.42,0.36],[138.46,"botan",3,5,1,"1011",0.59,0.26],[139.32,"botan",1,7,1,"1011",0.76,0.28],[140.2,"botan",5,0,1,"1011",0.25,0.31],[141.04,"botan",7,4,1,"1011",0.42,0.36],[141.92,"botan",0,3,1,"1011",0.59,0.28],[142.76,"botan",4,1,1,"1011",0.76,0.37],[143.62,"botan",3,5,1,"1011",0.25,0.29],[144.73,"botan",1,7,1,"1011",0.42,0.3],[145.6,"ring",4,-1,2,"0000",0.5,0.25],[148.0,"ring",7,-1,2,"0000",0.5,0.22],[150.02,"kiku",0,-1,1,"1100",0.52,0.16],[150.47,"botan",4,-1,0,"1100",0.45,0.2],[151.14,"star",1,-1,0,"1100",0.2,0.31],[151.32,"star",3,-1,0,"1100",0.1,0.39],[151.66,"kiku",3,-1,0,"1000",0.22,0.38],[151.74,"sakura",1,-1,1,"1100",0.24,0.29],[152.0,"sakura",4,-1,0,"1000",0.43,0.27],[152.18,"spiral",5,-1,0,"1100",0.68,0.32],[152.39,"star",0,-1,0,"1100",0.47,0.4],[152.6,"kiku",7,-1,0,"1100",0.36,0.31],[152.86,"star",4,-1,0,"1000",0.17,0.47],[153.04,"botan",0,-1,1,"1100",0.54,0.39],[153.26,"kiku",0,-1,0,"1100",0.11,0.42],[153.46,"star",4,-1,0,"1100",0.18,0.32],[153.68,"botan",7,-1,0,"1000",0.85,0.44],[153.72,"sakura",3,-1,0,"1100",0.3,0.23],[154.1,"botan",4,-1,0,"1000",0.56,0.4],[154.32,"spiral",1,-1,1,"1100",0.72,0.3],[154.49,"kiku",7,-1,0,"1000",0.44,0.18],[154.99,"kiku",5,-1,0,"1100",0.55,0.38],[155.05,"kiku",7,-1,0,"1100",0.59,0.23],[155.36,"kiku",3,-1,0,"1100",0.92,0.3],[155.62,"botan",7,-1,0,"1100",0.83,0.28],[155.89,"botan",0,-1,0,"1000",0.28,0.19],[156.04,"star",0,-1,1,"1100",0.59,0.3],[156.19,"kiku",1,-1,0,"1100",0.34,0.26],[156.46,"sakura",4,-1,0,"1100",0.51,0.36],[156.7,"star",3,-1,0,"1000",0.23,0.27],[156.9,"spiral",3,-1,0,"1100",0.46,0.31],[157.0,"star",0,-1,0,"1100",0.7,0.34],[157.32,"kiku",1,-1,1,"1100",0.48,0.43],[157.45,"sakura",1,-1,0,"1000",0.17,0.44],[157.76,"botan",5,-1,0,"1100",0.66,0.41],[157.91,"sakura",4,-1,0,"1000",0.41,0.33],[158.37,"botan",2,-1,0,"1100",0.82,0.41],[158.62,"star",7,-1,0,"1100",0.85,0.23],[158.7,"star",0,-1,0,"1000",0.09,0.37],[159.03,"sakura",0,-1,1,"1100",0.55,0.43],[159.24,"sakura",1,-1,0,"1100",0.64,0.28],[159.6,"star",4,-1,0,"1100",0.33,0.31],[159.68,"spiral",4,-1,0,"1100",0.77,0.19],[159.97,"sakura",0,-1,0,"1100",0.89,0.49],[160.12,"kiku",3,-1,0,"1100",0.2,0.28],[160.45,"botan",0,-1,0,"1000",0.34,0.27],[160.57,"botan",1,-1,1,"1100",0.16,0.22],[160.78,"sakura",0,-1,0,"1000",0.5,0.22],[161.28,"kiku",0,-1,0,"1100",0.16,0.29],[161.63,"kiku",2,-1,0,"1100",0.28,0.35],[162.12,"botan",5,-1,0,"1000",0.74,0.36],[162.58,"sakura",1,-1,0,"1100",0.6,0.2],[163.01,"sakura",5,-1,0,"1000",0.5,0.47],[163.42,"kiku",7,-1,0,"1000",0.75,0.4],[163.87,"botan",0,-1,0,"1100",0.19,0.28],[164.16,"sakura",4,-1,0,"1100",0.1,0.34],[164.61,"star",5,-1,0,"1100",0.16,0.35],[164.93,"sakura",7,-1,0,"1100",0.73,0.42],[165.6,"yanagi",2,-1,2,"1100",0.18,0.16],[165.6,"yanagi",2,-1,2,"1100",0.34,0.16],[165.6,"yanagi",2,-1,2,"1100",0.5,0.16],[165.6,"yanagi",2,-1,2,"1100",0.66,0.16],[165.6,"yanagi",2,-1,2,"1100",0.82,0.16],[168.2,"kiku",6,-1,2,"1101",0.5,0.22]];
 function j9fOpen(){
-  window.j9fin=0;
+  window.j9fin=0;try{bgmGet('j9fw');}catch(e){}
   save.fw=save.fw||[];
   const root=document.createElement('div');root.id='j9f';
   root.style.cssText='position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:#05081c;touch-action:none;user-select:none;font-family:inherit';
@@ -6082,8 +6085,9 @@ function j9fOpen(){
     const sc=[.7,1,1.4][d.size]*Math.min(W,H*1.3)/430*3.3,col=J9F_COL[d.c1][0],col2=d.c2>=0?J9F_COL[d.c2][0]:null;
     const add=(vx,vy,o={})=>parts.push(Object.assign({x,y,vx:vx*sc/3.3*1.0,vy:vy*sc/3.3,l:0,max:100+Math.random()*30,c:col,c2:col2,tr:d.trail,tw:d.twinkle,sh:d.shift,g:.032,dr:.962,sz:2.6*Math.max(1,Math.min(W,H*1.4)/520)},o));
     const N=d.shape==='kiku'||d.shape==='botan'||d.shape==='yanagi'?110:84;
+    const dens=parts.length>1500?.4:parts.length>900?.6:1;  // 同時太多火花時減量，平板才跑得順
     const layer=(k,cc,mul)=>{
-      const P=(vx,vy,o)=>add(vx*k,vy*k,Object.assign({c:cc},o||{}));
+      const P=(vx,vy,o)=>{if(Math.random()>dens)return;add(vx*k,vy*k,Object.assign({c:cc},o||{}));};
       if(d.shape==='kiku')for(let i=0;i<N;i++){const a=Math.random()*6.283,s=(.35+Math.random()*.65)*3.4;P(Math.cos(a)*s,Math.sin(a)*s,{tr:1});}
       else if(d.shape==='botan')for(let i=0;i<N;i++){const a=i/N*6.283,s=(i%2?2.9:3.5);P(Math.cos(a)*s,Math.sin(a)*s,{tr:d.trail?1:0,max:90});}
       else if(d.shape==='yanagi')for(let i=0;i<N;i++){const a=i/N*6.283,s=2.4+Math.random()*.8;P(Math.cos(a)*s,Math.sin(a)*s,{tr:1,g:.05,dr:.978,max:150,c:'#ffd47a',c2:cc,sh:1,sz:2.2*Math.max(1,Math.min(W,H*1.4)/520)});}
@@ -6097,10 +6101,9 @@ function j9fOpen(){
     layer(1,col);if(d.core)layer(.5,col2||'#ffffff');
     flash=Math.max(flash,.45);rim=col;
     parts.push({x,y,vx:0,vy:0,l:0,max:22,c:col,g:0,dr:1,sz:0,big:Math.min(W,H)*.14*[.7,1,1.4][d.size]});
-    bubbles.push({x:Math.max(.1,Math.min(.9,x/W)),y:H*.74,t:0,s:['玉屋〜！','鍵屋〜！','好漂亮！','哇～','再一發！'][Math.floor(Math.random()*5)]});
     const dist=(hz()-y)/H;setTimeout(()=>{if(run)try{SFX.hit(0);noise(.5,{at:.15,vol:.12,f:5000,type:'highpass'});}catch(e){}},300+dist*900);
   }
-  function launch(d,tx,ty){try{tone(500,.9,{type:'sine',to:2400,vol:.05});}catch(e){}rockets.push({x:tx+(Math.random()-.5)*20,y:hz()+4,tx,ty,d,vy:-Math.max(6,(hz()-ty)/38),tl:[]});try{SFX.step();}catch(e){}}
+  function launch(d,tx,ty,at){if(!at||Math.random()<.35)try{tone(500,.9,{type:'sine',to:2400,vol:at?.025:.05});}catch(e){}rockets.push({x:tx+(at?0:(Math.random()-.5)*20),y:hz()+4,y0:hz()+4,tx,ty,d,vy:-Math.max(6,(hz()-ty)/38),tl:[],at,st:at?showNow():0});if(!at)try{SFX.step();}catch(e){}}
   function frame(now){
     if(!run)return;const dt=Math.min(2,(now-last)/16.7);last=now;
     // 夜空與景色
@@ -6123,32 +6126,10 @@ function j9fOpen(){
         g.fillStyle='#e0452e';for(const dx of [-.095,.095]){g.beginPath();g.arc(bx+W*dx,by-4,3.5,0,6.283);g.fill();}g.fillStyle='rgba(255,170,80,.18)';g.fillRect(bx-W*.07,by+6,W*.14,3);}}
     for(const l of lant){const x=((l[0]*W+now*.004*(1+l[2]*.1))%(W+20))-10,y=hz()+H*.05+l[1]*H*.04;g.fillStyle='rgba(255,190,100,.35)';g.fillRect(x-6,y-3,12,6);g.fillStyle='#ffd88a';g.fillRect(x-3,y-2,6,4);}
     for(const f of ff){const a=.2+.8*Math.max(0,Math.sin(now/500+f[2]*3));g.fillStyle='rgba(200,255,120,'+a+')';g.beginPath();g.arc(f[0]*W+Math.sin(now/1500+f[2])*12,H*.7+f[1]*H*.2+Math.cos(now/1200+f[2])*8,1.8,0,6.283);g.fill();}
-    // 屋台（夜裡稍暗，燈籠暖光；在人群後面）
-    stallX.forEach((u,i)=>{const x=u*W,y=shoreY()-H*.03,w=Math.min(W*.17,130),im=IMG('fw_yatai'+(i+1));
-      const gl=g.createRadialGradient(x,y-w*.35,0,x,y-w*.35,w*.9);gl.addColorStop(0,'rgba(255,170,80,.4)');gl.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gl;g.fillRect(x-w,y-w*1.3,w*2,w*1.4);
-      if(im){const hh=w*im.naturalHeight/im.naturalWidth;g.save();try{g.filter='brightness(.7) saturate(.85) sepia(.15)';}catch(e){}g.drawImage(im,x-w/2,y-hh,w,hh);g.restore();
-        g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,150,60,.08)';g.fillRect(x-w/2,y-hh*.55,w,hh*.5);g.globalCompositeOperation='source-over';}
-      else{g.fillStyle='#2a1a1a';g.fillRect(x-w*.42,y-w*.4,w*.84,w*.4);}
-      const hh2=im?w*im.naturalHeight/im.naturalWidth:w*.5;g.fillStyle='#ffe9b0';g.font='700 11px sans-serif';g.textAlign='center';g.fillText(['撈金魚','刨冰','章魚燒','蘋果糖'][i],x,y-hh2-4);});
-    // 人群：背對鏡頭、一起抬頭看天空的剪影（煙火亮時有邊光）
-    const fig=(c,x,base,h)=>{const j=Math.max(0,Math.sin(now/220+c.ph))*(flash>.15?h*.04:0),y=base-j,hw=h*.17,lean=c.lean;
-      g.beginPath();
-      g.moveTo(x-hw*1.15,base+2);g.lineTo(x-hw*.95,y-h*.55);g.quadraticCurveTo(x,y-h*.68,x+hw*.95,y-h*.55);g.lineTo(x+hw*1.15,base+2);g.closePath();
-      const hx=x+lean*h,hy=y-h*.74,hr=h*.12;g.moveTo(hx+hr,hy);g.arc(hx,hy,hr,0,6.283);
-      if(c.t==='w'||c.t==='pt'){g.moveTo(hx+hr*.55,hy-hr*.95);g.arc(hx,hy-hr*.95,hr*.55,0,6.283);}
-      if(c.t==='pt'){g.moveTo(x+hw*.4,y-h*.62);g.lineTo(x+hw*1.5,y-h*1.08);g.lineTo(x+hw*2.1,y-h*1.0);g.lineTo(x+hw*.95,y-h*.42);}
-      if(c.t==='cup'){g.moveTo(x-hw*.7,y-h*.55);g.lineTo(x-hw*1.5,y-h*.62);g.lineTo(x-hw*1.5,y-h*.55);g.lineTo(x-hw*.8,y-h*.45);}
-      if(c.t==='sh'){const kx=x+lean*h*.5,ky=y-h*.98;g.moveTo(kx+h*.085,ky);g.arc(kx,ky,h*.085,0,6.283);g.moveTo(kx-h*.13,y-h*.82);g.lineTo(kx+h*.13,y-h*.82);g.lineTo(kx+h*.09,y-h*.9);g.lineTo(kx-h*.09,y-h*.9);}
-    };
-    for(const row of [0,1])for(let k=0;k<crowd.length;k++){const c=crowd[k];if(c.row!==row)continue;
-      const x=c.x*W,base=H+2-(row?0:H*.02),h=H*(c.t==='kid'?.085:.13)*c.h*(row?1.05:.9);
-      fig(c,x,base,h);g.fillStyle=row?'#07091a':'#10142e';g.fill();
-      if(flash>.05){g.save();g.globalAlpha=Math.min(.8,flash*1.6);g.strokeStyle=rim;g.lineWidth=1.5;g.stroke();g.restore();}
-      if(c.t==='cup'){const ty=base-h*1.05;g.font='900 10px sans-serif';g.textAlign='center';const tw=g.measureText('未成年嚴禁喝酒').width+8;g.fillStyle='rgba(180,20,30,.88)';g.fillRect(x-tw/2,ty-10,tw,13);g.fillStyle='#fff';g.fillText('未成年嚴禁喝酒',x,ty);}}
     // 火箭
-    for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y+=r.vy*dt;r.vy*=.992;r.tl.push([r.x,r.y]);if(r.tl.length>8)r.tl.shift();
+    for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];if(r.at){const k=Math.min(1,(showNow()-r.st)/Math.max(.05,r.at-r.st)),e=1-(1-k)*(1-k);r.y=r.y0+(r.ty-r.y0)*e;if(k>=1)r.vy=0;}else{r.y+=r.vy*dt;r.vy*=.992;}r.tl.push([r.x,r.y]);if(r.tl.length>8)r.tl.shift();
       g.globalCompositeOperation='lighter';r.tl.forEach((p,k)=>{g.fillStyle='rgba(255,220,150,'+k/10+')';g.fillRect(p[0],p[1],2,2);});g.globalCompositeOperation='source-over';
-      if(r.y<=r.ty||r.vy>-1.2){boom(r.d,r.x,r.y);rockets.splice(i,1);}}
+      if(r.at?r.vy===0:(r.y<=r.ty||r.vy>-1.2)){boom(r.d,r.x,r.y);rockets.splice(i,1);}}
     // 粒子（發光星點＋流線拖尾）
     g.globalCompositeOperation='lighter';
     const glow=c=>{if(GLOW[c])return GLOW[c];const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d'),rg=q.createRadialGradient(32,32,0,32,32,32);
@@ -6164,27 +6145,32 @@ function j9fOpen(){
       if(p.y>hz()&&p.y<H){g.globalAlpha=a*.15;g.fillStyle=col;g.fillRect(p.x-z/2,2*hz()-p.y,z,z*.6);}}
     g.globalAlpha=1;g.globalCompositeOperation='source-over';
     if(flash>0){g.fillStyle='rgba(255,240,220,'+flash*.25+')';g.fillRect(0,0,W,hz());flash-=.04*dt;}
-    // 歡呼
-    g.font='900 15px sans-serif';g.textAlign='center';for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.t+=dt;if(b.t>70){bubbles.splice(i,1);continue;}g.globalAlpha=1-b.t/70;g.fillStyle='#ffe9b0';g.fillText(b.s,b.x*W,b.y-b.t*.5);}g.globalAlpha=1;
-    // 晚會腳本
-    if(shows){shows.t+=dt*16.7;
-      const bt=Math.floor(shows.t/450);if(bt>shows.beat){shows.beat=bt;try{const p=bt%8;if(p===0||p===3||p===4||p===6){tone(95,.28,{type:'sine',to:48,vol:.35});noise(.08,{f:500,vol:.2});}else if(p===1||p===5)tone(260,.07,{type:'triangle',vol:.12});
-        if(p===0&&bt%16===0){[587,659,784,880,784,659,587].forEach((f,i)=>tone(f,.32,{type:'sine',at:i*.22,vol:.05}));}}catch(e){}}
-      if(!shows.fin&&shows.q.length<=14&&shows.q.length>0){shows.fin=1;window.j9fin=1;T.textContent='スターマイン！（大量連發）';}while(shows.q.length&&shows.q[0][0]<=shows.t){const [,d,x,y]=shows.q.shift();launch(d,x*W,y*hz());}
-      if(!shows.q.length&&!rockets.length&&!parts.length){const sh=shows;shows=null;endShow(sh);}}
+    // 晚會腳本：音樂時間到了就發射（提早 0.9 秒升空，剛好在拍點炸開）
+    if(shows){const tn=showNow();
+      while(shows.q.length&&shows.q[0].t-.9<=tn){const c=shows.q.shift();launch(c.d,c.x*W,c.y*hz(),c.t);}
+      if(!shows.fin&&tn>150){shows.fin=1;T.textContent='スターマイン！（大量連發）';}
+      else if(!shows.mid&&tn>115&&tn<125){shows.mid=1;T.textContent='（安靜的間奏）';}
+      if(!shows.q.length&&!rockets.length&&parts.length<5&&tn>shows.end){const sh=shows;shows=null;stopShowMusic();endShow(sh);}}
     requestAnimationFrame(frame);
   }
-  function endShow(sh){T.textContent='晚會結束！謝謝大家～';D.querySelector('#j9fShow').disabled=false;
-    const used=new Set(sh.used).size,gold=30+Math.min(5,used)*10;const lines=j9Reward('j9fw',gold);
+  function endShow(sh){window.j9fin=0;D.style.display='block';root.querySelector('#j9fP').textContent='收起設計';T.textContent='晚會結束！謝謝大家～';D.querySelector('#j9fShow').disabled=false;
+    const used=new Set(sh.used).size,gold=60+Math.min(5,used)*10;const lines=j9Reward('j9fw',gold);
     setTimeout(()=>{if(run)fsay([[ '煙火師傅','這場煙火太美了！'+(used>=3?'每一種都不一樣，觀眾都看呆了。':'下次試試多設計幾種，會更精彩。')],...lines,['煙火師傅','七夕的習慣，在短冊（細長的紙條）寫下願望。你要寫什麼？']],
       [['全班平安畢業',()=>fsay([['煙火師傅','願望掛上竹枝了。（短冊隨風輕輕搖）']])],['九下全部考一百',()=>fsay([['煙火師傅','這個願望，要自己加油才會實現喔。']])],['天天有煙火',()=>fsay([['煙火師傅','那我得多準備火藥了……不過一年一次才珍貴。']])]]);},500);}
-  function startShow(){
-    const list=save.fw.length?save.fw.slice():[cur];const q=[];let t=600;const used=[];
-    const pick=i=>list[i%list.length];
-    for(let i=0;i<6;i++){const d=pick(i);used.push(d.shape+d.c1);q.push([t,d,.2+Math.random()*.6,.18+Math.random()*.3]);t+=1500;}
-    for(let i=0;i<4;i++){const a=pick(i+1),b=pick(i+2);used.push(a.shape+a.c1,b.shape+b.c1);q.push([t,a,.25+Math.random()*.2,.2+Math.random()*.2]);q.push([t+250,b,.55+Math.random()*.2,.25+Math.random()*.2]);t+=1800;}
-    for(let i=0;i<14;i++){const d=pick(i);used.push(d.shape+d.c1);q.push([t,d,.1+Math.random()*.8,.12+Math.random()*.35]);t+=260;}
-    shows={t:0,q,used,beat:0};T.textContent='煙火晚會開始！';j9fTitle();D.querySelector('#j9fShow').disabled=true;
+  function showNow(){return shows&&shows.src?AC.currentTime-shows.t0:shows?(performance.now()-shows.p0)/1000:0;}
+  function stopShowMusic(){window.j9show=0;if(shows&&shows.src)try{shows.src.stop();}catch(e){}}
+  function startShow(off){off=+off||0;
+    const mine=save.fw.slice(),q=[];let mi=0;const used=[];
+    J9F_SHOW.forEach((c,n)=>{const [t,sh,c1,c2,size,fl,x,y]=c;let d={shape:sh,c1,c2,size,trail:+fl[0],twinkle:+fl[1],shift:+fl[2],core:+fl[3]};
+      if(mine.length&&((t>=35&&t<55)||(t>=90&&t<115))&&n%3===0){d=mine[mi++%mine.length];used.push(d.shape+d.c1);}
+      if(t>=off)q.push({t,d,x,y});});
+    D.querySelector('#j9fShow').disabled=true;T.textContent='音樂準備中……';
+    const go=buf=>{
+      shows={q,used,end:J9F_SHOW[J9F_SHOW.length-1][0]+3,p0:performance.now()-off*1000};D.style.display='none';root.querySelector('#j9fP').textContent='展開設計';
+      if(buf&&AC){window.j9show=1;const g2=AC.createGain();g2.gain.value=.7;const src=AC.createBufferSource();src.buffer=buf;src.connect(g2).connect(master);shows.t0=AC.currentTime+.15-off;src.start(AC.currentTime+.15,off);shows.src=src;}
+      T.textContent='煙火晚會開始！'+(mine.length?'（你設計的煙火也會出場）':'');j9fTitle();};
+    let tries=0;const wait=()=>{const b=bgmBuf.j9fw;if(b||tries>40||!AC)return go(b||null);if(!bgmPend.j9fw)bgmGet('j9fw');tries++;setTimeout(wait,200);};
+    try{audioWake();}catch(e){}wait();
   }
   // 設計面板
   const chip=(on,t,cb)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:9px;padding:5px 9px;margin:2px;font-weight:800;font-size:13px;background:'+(on?'#ffd24a':'#2a2f5c')+';color:'+(on?'#222':'#dde');b.onclick=cb;return b;};
@@ -6206,13 +6192,12 @@ function j9fOpen(){
   }
   panel();
   cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-    if(y>shoreY()-H*.12&&y<H){const i=stallX.findIndex(u=>Math.abs(u*W-x)<Math.min(W*.12,48));if(i>=0)return j9fStall(i);}
     launch(cur,x,Math.min(hz()-30,y));};
   root.querySelector('#j9fP').onclick=function(){const open=D.style.display!=='none';D.style.display=open?'none':'block';this.textContent=open?'展開設計':'收起設計';};
-  root.querySelector('#j9fX').onclick=()=>{run=false;ro.disconnect();root.remove();hud();};
+  root.querySelector('#j9fX').onclick=()=>{stopShowMusic();shows=null;run=false;ro.disconnect();root.remove();hud();};
   requestAnimationFrame(frame);
   setTimeout(()=>launch(cur,W*.5,hz()*.35),600);
-  window.__j9f={launch:(d,x,y)=>launch(d||cur,x*W,y*hz()),startShow,get cur(){return cur;},set cur(v){cur=v;panel();},parts:()=>parts.length};
+  window.__j9f={launch:(d,x,y)=>launch(d||cur,x*W,y*hz()),startShow,get cur(){return cur;},set cur(v){cur=v;panel();},parts:()=>parts.length,dbg:()=>({q:shows&&shows.q.length,t:showNow(),r:rockets.length,ry:rockets.map(r=>Math.round(r.y)+'/'+Math.round(r.ty))})};
 }
 // ---- 繪卷（前情提要）與名場面：開花爺爺島範本 ----
 // 繪卷：有圖（PICS[img]）就用圖，沒有就畫紙卷暫代。panels=[{img,t,k}]，k 是暫代用的大字。
