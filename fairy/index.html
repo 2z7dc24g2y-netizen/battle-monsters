@@ -5025,7 +5025,7 @@ function iconize(n){
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(iconize))).observe(document.body,{childList:true,subtree:true});
 iconize(document.body);
 function say(lines,choices,done){
-  talking=true;path=[];let i=0;
+  talking=true;path=[];let i=0;if(typeof padRel==='function')padRel();
   if(lines.some(([w])=>typeof w==='string'&&(w.startsWith('無知獸')||w==='傳言紙條')))cutscene=true;
   const show=()=>{
     const [who,text]=lines[i],last=i===lines.length-1;
@@ -5427,6 +5427,7 @@ function wdraw(now){
 var wLast=0,wBusyAt=0,padDir=null;
 (()=>{const pd=document.getElementById('ePad');if(!pd)return;let cur=null;
   const up=()=>{if(cur)cur.classList.remove('on');cur=null;padDir=null;};
+  window.padRel=up;['pointerup','pointercancel','touchend','touchcancel','blur'].forEach(t=>window.addEventListener(t,up,true));document.addEventListener('visibilitychange',up);
   pd.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();try{pd.setPointerCapture(e.pointerId);}catch(_){}
     up();cur=b;b.classList.add('on');padDir=b.dataset.d.split(',').map(Number);wpan=[0,0];if(typeof audioWake==='function')try{audioWake();}catch(_){}});
   pd.addEventListener('pointermove',e=>{if(!cur)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('#ePad button');if(b&&b!==cur){cur.classList.remove('on');cur=b;b.classList.add('on');padDir=b.dataset.d.split(',').map(Number);}});
