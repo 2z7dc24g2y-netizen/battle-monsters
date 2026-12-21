@@ -333,7 +333,7 @@ var STU=(function(){
   const host=location.hostname;
   if(!(host==='localhost'||/github\.io$/.test(host)))return {on:false};
   window.SCI_PAGE='hatch';
-  ['config.js?v=2','fbstub.js?v=20','sync.js?v=2026121501','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
+  ['config.js?v=2','fbstub.js?v=20','sync.js?v=2026122101','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
   let a=null;try{a=JSON.parse(localStorage.getItem('sciHatch.auth')||'null');}catch(e){}
   if(!a||!a.code||!a.seat||!a.pin)return {on:false};
   const who=a.code+'-'+a.seat;
@@ -8400,7 +8400,7 @@ function cloudCard(){
   if(!CLOUD.user)return`<div class="card" id="hbCl"><div><b>雲端存檔（Google）</b><br><small>登入後自動存到雲端，換手機或平板也能接續。免註冊。${CLOUD.msg?'<br>'+CLOUD.msg:''}</small></div><button id="hbGin">Google 登入</button></div>`;
   return`<div class="card" id="hbCl"><div><b>雲端存檔：已登入</b><br><small>${CLOUD.user.email||''}<br>${CLOUD.msg||'遊戲會自動同步。'}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button id="hbGsync">立即同步</button><button id="hbGout" class="off">登出</button></div></div>`;
 }
-function cloudBind(){if($('hbSync'))$('hbSync').onclick=()=>{const b=$('hbSync');try{store();}catch(e){}if(window.shxSyncNow)window.shxSyncNow(b);else{b.textContent='同步功能載入中，請稍後再按';}};if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
+function cloudBind(){if($('hbSync'))$('hbSync').onclick=()=>{const b=$('hbSync');try{store();}catch(e){}if(window.shxSyncNow)return window.shxSyncNow(b);const c=document.querySelector('#shx-sync,#shx-mini button');if(c){c.click();b.textContent='同步中…';setTimeout(()=>{b.textContent='立即同步';},3000);return;}say([['系統','同步功能還沒載入完成。請把網頁重新整理一次，再按「立即同步」。']]);};if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.user&&!CLOUD.hold){clearTimeout(CLOUD.tmr);cloudPush();}});
 if(CLOUD.ok&&!STU.on&&localStorage.getItem('fairy.cloud.on')==='1')cloudInit().then(()=>{if(CLOUD.user)cloudReconcile(false);}).catch(()=>{});
 
