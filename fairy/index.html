@@ -5673,7 +5673,7 @@ const HB=[
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
-  ${gradeCard()}${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${CLOUD.ok?``:`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
+  ${gradeCard()}${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}<div class="card"><div><b>存檔備份／還原（手動搬進度）</b><br><small>在進度多的那台按「開啟」→ 複製存檔碼；到另一台按「開啟」→ 貼上還原。</small></div><button id="hbSv">開啟</button></div>
   <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
   <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
 if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
@@ -8395,12 +8395,12 @@ function netQuit(){
 function netBack(){netQuit();$('eEnd').style.display='none';showWorld();setTimeout(netLobby,50);}
 
 function cloudCard(){
-  if(STU.on)return`<div class="card" id="hbCl"><div><b>學生帳號存檔</b><br><small>已用學生帳號登入，進度會自動存到你的學生資料，換手機也能接續。</small></div></div>`;
+  if(STU.on)return`<div class="card" id="hbCl"><div><b>學生帳號存檔</b><br><small>已用學生帳號登入，進度每分鐘自動存一次。<br>換裝置前、換到另一台後，都先按「立即同步」，就會拿到進度最多的那份。</small></div><button id="hbSync">立即同步</button></div>`;
   if(!CLOUD.ok)return`<div class="card" id="hbCl"><div><b>雲端存檔（Google）</b><br><small>請用 GitHub Pages 的遊戲網址開啟才能登入；這個版本只用本機存檔。</small></div></div>`;
   if(!CLOUD.user)return`<div class="card" id="hbCl"><div><b>雲端存檔（Google）</b><br><small>登入後自動存到雲端，換手機或平板也能接續。免註冊。${CLOUD.msg?'<br>'+CLOUD.msg:''}</small></div><button id="hbGin">Google 登入</button></div>`;
   return`<div class="card" id="hbCl"><div><b>雲端存檔：已登入</b><br><small>${CLOUD.user.email||''}<br>${CLOUD.msg||'遊戲會自動同步。'}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button id="hbGsync">立即同步</button><button id="hbGout" class="off">登出</button></div></div>`;
 }
-function cloudBind(){if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
+function cloudBind(){if($('hbSync'))$('hbSync').onclick=()=>{const b=$('hbSync');try{store();}catch(e){}if(window.shxSyncNow)window.shxSyncNow(b);else{b.textContent='同步功能載入中，請稍後再按';}};if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.user&&!CLOUD.hold){clearTimeout(CLOUD.tmr);cloudPush();}});
 if(CLOUD.ok&&!STU.on&&localStorage.getItem('fairy.cloud.on')==='1')cloudInit().then(()=>{if(CLOUD.user)cloudReconcile(false);}).catch(()=>{});
 

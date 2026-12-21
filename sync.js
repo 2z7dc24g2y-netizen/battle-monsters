@@ -165,6 +165,7 @@
       .then(function () { setTimeout(function () { btn.disabled = false; btn.textContent = btn.getAttribute('data-l') || '同步'; if (btn.parentNode && btn.parentNode.id === 'shx-mini' && btn.getAttribute('data-l')) btn.parentNode.style.opacity = '.4'; }, 2600); });
   }
 
+  window.shxSyncNow = syncNow;   /* 讓遊戲自己的「立即同步」按鈕也能用 */
   /* ---------- 小提示 ---------- */
   var CSS = '.shx{position:fixed;z-index:9000;font:600 14px/1.4 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:#3b302a}' +
     '.shx-chip{top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;align-items:center;gap:6px;background:rgba(255,250,243,.95);border-radius:999px;padding:5px 6px 5px 12px;box-shadow:0 4px 14px rgba(59,48,42,.18)}' +
