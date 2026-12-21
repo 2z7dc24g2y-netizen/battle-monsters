@@ -7180,7 +7180,7 @@ function j9Credits(){
 }
 // ===== 九下新圖接口：檔案放進 j9/img/ 就自動換上，沒有檔案時用舊圖 =====
 const J9ART2={rh_old:[1.55],koi_r:[1],koi_w:[1],koi_g:[1],koi_bg:[1],tx_snow:[1],tx_coral:[1],
-  j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],j9_jiisan:[1.3,'j_jiisan'],j9_hanasaka:[1.3,'j_jiisan'],
+  j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],j9_jiisan:[1.3,'j_jiisan'],sm_field:[1],sm_bg:[1],sm_ball:[1],sm_rock:[1],sm_coal:[1],sm_carrot:[1],sm_scarf:[1],sm_branch:[1],sm_bucket:[1],j9_hanasaka:[1.3,'j_jiisan'],
   j9_thermo:[1.1],j9_tansu:[1.15],jizo_bg:[1],jizo_stone:[1],jizo_kasa:[1],jizo_snow:[1]};
 for(const k in J9ART2){const [h,fb]=J9ART2[k];if(fb&&PICS[fb])PICS[k]=Object.assign({},PICS[fb]);}
 const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow','j9_jiisan','j9_hanasaka']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
@@ -7390,14 +7390,126 @@ function j9Snow(){
     if(q[key]===dayKey())return lines.concat([['系統','今天的獎勵領過了，純粹玩開心！']]);
     if(g>0){q[key]=dayKey();save.gold+=g;store();hud();SFX.win();return lines.concat([['系統',`獎勵：💰+${g}`]]);}
     return lines;};
-  const build=()=>gameTiming({title:'堆雪人',hint:'紅線跑進綠色區域時按下。滾兩個雪球，再插上斗笠，雪人就完成了！',
-    rounds:[{w:.3,speed:.9,btn:'滾',say:'先滾一個大雪球當身體。',good:'滾得圓圓的！',bad:'有點歪。'},
-      {w:.26,speed:1.1,btn:'滾',say:'再滾一個小一點的當頭。',good:'好圓！',bad:'有點歪。'},
-      {w:.22,speed:1.3,btn:'插',say:'最後插上斗笠！',good:'斗笠戴好了！',bad:'斗笠歪了。'}],
-    sum:h=>['雪人歪歪倒倒，不過還是個雪人。','雪人有模有樣！','雪人站得直挺挺！','超帥的雪人！比地藏還帥！'][h]},
-    h=>say(reward('j9snowman',h*15,[[n,['雪人歪歪倒倒……','還不錯！','很帥！','超帥！'][h]],[n,'氣溫低於 0 °C，雪人才不會融化。出太陽就要慢慢變小了。']])));
+  const build=()=>j9SnowmanGame(r=>{if(!r)return;const st=r.stars;say(reward('j9snowman',st*15+(r.total>=40?5:0),[[n,['雪人歪歪倒倒……不過還是個雪人！','雪人有模有樣！','很帥的雪人！','超帥！比地藏還帥！'][st]],[n,'氣溫低於 0 ℃，雪人才不會融化。出太陽，雪吸收熱量就會慢慢熔化變小。']]));});
   const fight=()=>j9Snowball(sc=>say(reward('j9snowball',sc*4,[[n,sc>=8?'你是雪球王！':sc>=4?'丟得不錯！':'再練練就會更準！']])));
   say([[n,'雪是天上的小冰晶長大，落下來沒融化才變成雪。'],[n,'雪下這麼大，要不要一起玩？']],[['堆雪人',build],['打雪球',fight],['不玩了']]);
+}
+// ===== 堆雪人小遊戲：滾雪球（身體、頭）→ 疊上去 → 自由裝飾 =====
+// 新圖（放進 j9/img/ 就自動換上）：sm_field 俯視雪地、sm_bg 雪景背景、sm_ball 雪球、sm_rock 石頭、sm_coal 木炭、sm_carrot 紅蘿蔔、sm_scarf 圍巾、sm_branch 樹枝、sm_bucket 小水桶；斗笠沿用 g_kasa
+function j9SnowmanGame(done){
+  if(document.getElementById('j9sm'))return;
+  const d=document.createElement('div');d.id='j9sm';d.style.cssText='position:fixed;inset:0;z-index:170;background:#dfeefa;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden';
+  d.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="smT" style="position:absolute;left:50%;transform:translateX(-50%);top:10px;max-width:calc(100% - 130px);text-align:center;font-weight:900;font-size:clamp(14px,3.4vw,20px);color:#2a3a5a;background:rgba(255,255,255,.92);border-radius:14px;padding:6px 14px;box-shadow:0 3px 10px #0002"></div><button id="smX" style="position:absolute;right:10px;top:8px;min-height:40px;padding:0 14px">離開</button><button id="smGo" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 26px;font-size:18px;display:none"></button>';
+  document.body.appendChild(d);
+  const cv=d.querySelector('canvas'),g=cv.getContext('2d'),T=d.querySelector('#smT'),GO=d.querySelector('#smGo'),dpr=Math.min(2,devicePixelRatio||1);let W,H,U;
+  const rs=()=>{W=innerWidth;H=innerHeight;U=Math.min(W,H);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);};rs();addEventListener('resize',rs);
+  const IMG=k=>{try{return picOK(k);}catch(e){return null;}};
+  const cover=(im)=>{const r=Math.max(W/im.naturalWidth,H/im.naturalHeight);g.drawImage(im,(W-im.naturalWidth*r)/2,(H-im.naturalHeight*r)/2,im.naturalWidth*r,im.naturalHeight*r);};
+  const fit=(im,x,y,w)=>{const h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2,w,h);};
+  const snd=k=>{try{SFX[k]&&SFX[k]();}catch(e){}};
+  let run=true,phase='roll',part=0,last=performance.now(),tLeft=50,score={body:0,head:0,stack:0,deco:0},R=[0,0];
+  const stop=(ok)=>{if(!run)return;run=false;removeEventListener('resize',rs);d.remove();if(done)done(ok?score:null);};
+  d.querySelector('#smX').onclick=()=>stop(false);
+  // ---------- 第一段：滾雪球（俯視雪地，雪滾過的地方會露出草地）----------
+  const CS=14;let cols,rows,snow,rocks,ball,drag=null,shake=0;
+  const TG=[{min:.16,max:.21,name:'身體'},{min:.105,max:.14,name:'頭'}];
+  let SL=null,SX=null;function fieldInit(){cols=Math.ceil(W/CS);rows=Math.ceil(H/CS);snow=new Uint8Array(cols*rows).fill(1);
+    SL=document.createElement('canvas');SL.width=Math.ceil(W/2);SL.height=Math.ceil(H/2);SX=SL.getContext('2d');SX.fillStyle='#f6faff';SX.fillRect(0,0,SL.width,SL.height);SX.fillStyle='rgba(185,210,238,.55)';for(let i=0;i<500;i++){SX.beginPath();SX.arc(Math.random()*SL.width,Math.random()*SL.height,Math.random()*2.2+.4,0,7);SX.fill();}
+    SX.globalCompositeOperation='destination-out';
+    rocks=[];for(let i=0;i<6;i++)rocks.push({x:W*(.12+Math.random()*.76),y:H*(.25+Math.random()*.6),r:U*.035});
+    newBall();}
+  function newBall(){ball={x:W*.5,y:H*.62,r:U*.035,vx:0,vy:0,rot:0};d.__sm={ball,score,get phase(){return phase},st:()=>st,tray:()=>tray};}
+  const tgR=()=>[TG[part].min*U,TG[part].max*U];
+  function rollStep(dt){
+    if(drag){const dx=drag.x-ball.x,dy=drag.y-ball.y,dist=Math.hypot(dx,dy),sp=Math.min(dist*7,U*1.1);if(dist>2){ball.vx=dx/dist*sp;ball.vy=dy/dist*sp;}else{ball.vx*=.8;ball.vy*=.8;}}
+    else{ball.vx*=.86;ball.vy*=.86;}
+    const mv=Math.hypot(ball.vx,ball.vy)*dt;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x+ball.vx*dt));ball.y=Math.max(H*.12+ball.r,Math.min(H-ball.r,ball.y+ball.vy*dt));ball.rot+=mv/ball.r;
+    if(mv>0.2){ // 滾過的雪黏到雪球上
+      const rr=ball.r*.55,c0=Math.max(0,((ball.x-rr)/CS)|0),c1=Math.min(cols-1,((ball.x+rr)/CS)|0),r0=Math.max(0,((ball.y-rr)/CS)|0),r1=Math.min(rows-1,((ball.y+rr)/CS)|0);let got=0;
+      for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++){const i=y*cols+x;if(snow[i]&&Math.hypot(x*CS+CS/2-ball.x,y*CS+CS/2-ball.y)<rr){snow[i]=0;got++;}}
+      if(SX){SX.beginPath();SX.arc(ball.x/2,ball.y/2,rr/2*1.1,0,7);SX.fill();}
+      if(got){const area=Math.PI*ball.r*ball.r+got*CS*CS*.55;ball.r=Math.sqrt(area/Math.PI);}
+    }
+    for(const k of rocks){const dd=Math.hypot(k.x-ball.x,k.y-ball.y);if(dd<k.r+ball.r*.8&&!k.cd){k.cd=.8;ball.r=Math.max(U*.03,ball.r*.82);shake=.3;snd('no');T.textContent='撞到石頭，雪球掉了一大塊！';const a=Math.atan2(ball.y-k.y,ball.x-k.x);ball.x=k.x+Math.cos(a)*(k.r+ball.r*.85);ball.y=k.y+Math.sin(a)*(k.r+ball.r*.85);ball.vx=Math.cos(a)*U*.6;ball.vy=Math.sin(a)*U*.6;drag=null;}if(k.cd)k.cd=Math.max(0,k.cd-dt);}
+    const [a,b]=tgR();GO.style.display='';GO.disabled=ball.r<a;GO.textContent=ball.r<a?`再滾大一點（${TG[part].name}）`:ball.r>b?`太大了！還是要用這顆？`:`✔ 這顆當${TG[part].name}`;
+  }
+  function drawField(now){
+    const fi=IMG('sm_field');if(fi)cover(fi);else{g.fillStyle='#7fa86a';g.fillRect(0,0,W,H);g.fillStyle='rgba(60,110,50,.5)';for(let i=0;i<40;i++){const x=(i*137)%W,y=(i*251)%H;g.fillRect(x,y,3,8);}}
+    // 雪層：還有雪的格子畫白色（邊緣柔和）
+    if(SL)g.drawImage(SL,0,0,W,H);
+    for(const k of rocks){const im=IMG('sm_rock');if(im)fit(im,k.x,k.y,k.r*2.4);else{g.fillStyle='#6d717c';g.beginPath();g.ellipse(k.x,k.y,k.r*1.1,k.r*.85,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(k.x-k.r*.2,k.y-k.r*.45,k.r*.6,k.r*.25,0,0,7);g.fill();}}
+    // 雪球
+    g.save();g.translate(ball.x+(shake>0?Math.sin(now/20)*6:0),ball.y);g.fillStyle='rgba(40,60,90,.22)';g.beginPath();g.ellipse(ball.r*.15,ball.r*.75,ball.r*.95,ball.r*.35,0,0,7);g.fill();
+    const bi=IMG('sm_ball');if(bi){g.rotate(ball.rot);g.drawImage(bi,-ball.r,-ball.r,ball.r*2,ball.r*2);}
+    else{const gr=g.createRadialGradient(-ball.r*.35,-ball.r*.4,ball.r*.1,0,0,ball.r);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#c9dbef');g.fillStyle=gr;g.beginPath();g.arc(0,0,ball.r,0,7);g.fill();g.rotate(ball.rot);g.fillStyle='rgba(150,180,215,.5)';for(let i=0;i<6;i++){g.beginPath();g.arc(Math.cos(i)*ball.r*.55,Math.sin(i*1.7)*ball.r*.55,ball.r*.08,0,7);g.fill();}}
+    g.restore();
+    // 大小量表
+    const [a,b]=tgR(),gx=16,gy=H*.18,gh=H*.5,mx=TG[part].max*U*1.35,yv=v=>gy+gh-gh*Math.min(1,v/mx);
+    g.fillStyle='rgba(255,255,255,.85)';g.fillRect(gx,gy,22,gh);g.fillStyle='#7ddc8a';g.fillRect(gx,yv(b),22,yv(a)-yv(b));g.fillStyle='#e8452c';g.fillRect(gx-4,yv(ball.r)-2,30,4);
+    g.fillStyle='#2a3a5a';g.font='900 13px sans-serif';g.textAlign='left';g.fillText(TG[part].name,gx-2,gy-6);
+  }
+  // ---------- 第二段：把頭疊上去 ----------
+  let st={x:0,y:0,t:0,drop:false,vy:0,tries:2,done:false};
+  function ground(){return H*.86;}
+  function bodyY(){return ground()-R[0];}
+  function drawScene(){const bg=IMG('sm_bg');if(bg)cover(bg);else{const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#bcd8f2');sk.addColorStop(.7,'#eaf3fc');g.fillStyle=sk;g.fillRect(0,0,W,H);g.fillStyle='#f7fbff';g.beginPath();g.ellipse(W/2,H*.98,W*.9,H*.2,0,0,7);g.fill();}}
+  function ballAt(x,y,r){const bi=IMG('sm_ball');g.fillStyle='rgba(40,60,90,.18)';g.beginPath();g.ellipse(x,y+r*.92,r*.9,r*.18,0,0,7);g.fill();if(bi)g.drawImage(bi,x-r,y-r,r*2,r*2);else{const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#c9dbef');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}}
+  function stackStep(dt,now){st.t+=dt;if(!st.drop){st.x=W/2+Math.sin(st.t*2.2)*W*.32;st.y=H*.2;}
+    else if(!st.done){st.vy+=H*3*dt;st.y+=st.vy*dt;const top=bodyY()-R[0]*.82-R[1];if(st.y>=top){const off=Math.abs(st.x-W/2),lim=R[0]*.55;
+      if(off<lim){st.y=top;st.done=true;score.stack=Math.round(100*(1-off/lim));shake=.25;snd('win');T.textContent=score.stack>80?'疊得超正！':score.stack>40?'有一點歪，但站得住！':'好險，差點掉下去！';setTimeout(()=>{if(run)toDeco();},900);}
+      else{st.tries--;snd('no');T.textContent=st.tries>0?'頭滾下去了！再試一次（剩 1 次）':'頭又滾下去了……幫你扶上去。';st.fall={x:st.x,y:top,dir:st.x>W/2?1:-1,t:0};if(st.tries>0){st.drop=false;st.vy=0;st.t=Math.random()*3;}else{st.x=W/2+R[0]*.4;st.y=top;st.done=true;score.stack=10;setTimeout(()=>{if(run)toDeco();},1100);}}}}
+    if(st.fall){st.fall.t+=dt;}}
+  function drawStack(){drawScene();ballAt(W/2,bodyY(),R[0]);if(st.fall&&st.fall.t<1.2){const f=st.fall;ballAt(f.x+f.dir*f.t*W*.4,f.y+f.t*f.t*H*.5,R[1]);}
+    ballAt(st.x,st.y,R[1]);if(!st.drop){g.strokeStyle='rgba(42,58,90,.35)';g.setLineDash([6,6]);g.beginPath();g.moveTo(st.x,st.y+R[1]);g.lineTo(st.x,bodyY()-R[0]);g.stroke();g.setLineDash([]);}}
+  // ---------- 第三段：裝飾（拖曳道具到雪人身上）----------
+  const ITEMS=[['coal','木炭眼睛',2],['carrot','紅蘿蔔鼻子',1],['coal2','木炭鈕扣',3],['kasa','斗笠',1],['scarf','圍巾',1],['branch','樹枝手臂',2],['bucket','小水桶',1]];
+  let deco=[],tray=[],grab=null;
+  const hx=()=>W/2+(st.x-W/2),hy=()=>st.y;
+  function toDeco(){phase='deco';T.textContent='把道具拖到雪人身上，隨你打扮！好了按「完成」。';GO.style.display='';GO.disabled=false;GO.textContent='✔ 完成';
+    tray=[];let i=0;const n=ITEMS.reduce((a,b)=>a+b[2],0),w=Math.min(64,W/(n+1));for(const [k,name,c] of ITEMS)for(let j=0;j<c;j++){tray.push({k,name,x:w*(i+.8),y:H-w*.9-60,home:[w*(i+.8),H-w*.9-60],s0:w*.9,big:{kasa:R[1]*1.25,bucket:R[1]*1.1,scarf:R[1]*1.3,branch:R[0]*.75,carrot:R[1]*.75}[k]||w*.9,placed:false});i++;}
+    const rowW=w*n;tray.forEach(t=>{t.x+=(W-rowW)/2-w*.3;t.home[0]=t.x;});}
+  function drawItem(t){const s=(t.placed||(grab&&grab.t===t))?t.big:t.s0,im=IMG(t.k==='kasa'?'g_kasa':'sm_'+(t.k==='coal2'?'coal':t.k));g.save();g.translate(t.x,t.y);if(t.rot)g.rotate(t.rot);
+    if(im){fit(im,0,0,s*(t.k==='kasa'?1.6:t.k==='scarf'?1.5:t.k==='branch'?1.5:t.k==='bucket'?1.2:t.k.startsWith('coal')?.45:.8));g.restore();return;}
+    if(t.k.startsWith('coal')){g.fillStyle='#222';g.beginPath();g.arc(0,0,s*.16,0,7);g.fill();}
+    else if(t.k==='carrot'){g.fillStyle='#f07a1e';g.beginPath();g.moveTo(-s*.08,-s*.1);g.lineTo(s*.4,0);g.lineTo(-s*.08,s*.1);g.fill();g.fillStyle='#4caf50';g.fillRect(-s*.16,-s*.06,s*.08,s*.12);}
+    else if(t.k==='kasa'){g.fillStyle='#d9b45a';g.beginPath();g.moveTo(-s*.7,s*.12);g.lineTo(0,-s*.35);g.lineTo(s*.7,s*.12);g.closePath();g.fill();g.strokeStyle='#a5813a';g.lineWidth=2;g.stroke();}
+    else if(t.k==='scarf'){g.fillStyle='#d7263d';g.fillRect(-s*.55,-s*.1,s*1.1,s*.2);g.fillRect(s*.2,-s*.05,s*.16,s*.5);}
+    else if(t.k==='branch'){g.strokeStyle='#6b4a2b';g.lineWidth=s*.08;g.lineCap='round';g.beginPath();g.moveTo(-s*.6,0);g.lineTo(s*.6,0);g.moveTo(s*.2,0);g.lineTo(s*.42,-s*.22);g.stroke();}
+    else if(t.k==='bucket'){g.fillStyle='#3e7cc9';g.beginPath();g.moveTo(-s*.4,s*.3);g.lineTo(-s*.3,-s*.3);g.lineTo(s*.3,-s*.3);g.lineTo(s*.4,s*.3);g.closePath();g.fill();}
+    g.restore();}
+  function drawDeco(){drawStack();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(0,tray.length?tray[0].home[1]-tray[0].s0*.8:H-110,W,H);for(const t of tray)drawItem(t);}
+  function decoScore(){const X=hx(),Y=hy(),r=R[1],B=bodyY(),rb=R[0];let s=0;const on=(t,cx,cy,rx,ry)=>t.placed&&Math.abs(t.x-cx)<rx&&Math.abs(t.y-cy)<ry;
+    const eyes=tray.filter(t=>t.k==='coal'&&on(t,X,Y-r*.2,r*.7,r*.5)).length;s+=eyes*12;
+    if(tray.some(t=>t.k==='carrot'&&on(t,X,Y,r*.6,r*.5)))s+=14;
+    if(tray.some(t=>(t.k==='kasa'||t.k==='bucket')&&on(t,X,Y-r*.95,r*1.1,r*.6)))s+=18;
+    if(tray.some(t=>t.k==='scarf'&&on(t,X,Y+r*.9,r*1.2,r*.5)))s+=12;
+    s+=Math.min(3,tray.filter(t=>t.k==='coal2'&&on(t,W/2,B-rb*.2,rb*.5,rb*.9)).length)*5;
+    s+=Math.min(2,tray.filter(t=>t.k==='branch'&&t.placed&&Math.abs(t.y-B)<rb*.9&&Math.abs(t.x-W/2)>rb*.6&&Math.abs(t.x-W/2)<rb*1.9).length)*8;
+    return Math.min(100,s);}
+  // ---------- 操作 ----------
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  cv.onpointerdown=e=>{const p=pos(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+    if(phase==='roll')drag=p;
+    else if(phase==='stack'&&!st.drop){st.drop=true;st.vy=0;snd('step');}
+    else if(phase==='deco'){let best=null,bd=1e9;for(const t of tray){const dd=Math.hypot(t.x-p.x,t.y-p.y);if(dd<(t.placed?t.big:t.s0)*.7&&dd<bd){bd=dd;best=t;}}if(best){grab={t:best,dx:best.x-p.x,dy:best.y-p.y};best.placed=false;}}};
+  cv.onpointermove=e=>{const p=pos(e);if(phase==='roll'&&drag)drag=p;if(grab){grab.t.x=p.x+grab.dx;grab.t.y=p.y+grab.dy;if(grab.t.k==='branch')grab.t.rot=grab.t.x<W/2?-.35:.35;}};
+  cv.onpointerup=cv.onpointercancel=()=>{drag=null;if(grab){const t=grab.t;grab=null;const onSnow=Math.hypot(t.x-W/2,t.y-bodyY())<R[0]*2||Math.hypot(t.x-hx(),t.y-hy())<R[1]*1.8;if(onSnow&&t.y<tray[0].home[1]-t.s0*.8){t.placed=true;snd('step');}else{t.x=t.home[0];t.y=t.home[1];t.rot=0;}}};
+  GO.onclick=()=>{if(phase==='roll'){const [a,b]=tgR(),r=ball.r,mid=(a+b)/2;if(r<a)return;
+      score[part?'head':'body']=r>b?Math.max(20,Math.round(100-(r-b)/b*220)):Math.round(70+30*(1-Math.abs(r-mid)/((b-a)/2)));R[part]=r;snd('win');
+      if(part===0){part=1;newBall();T.textContent='身體好了！再滾一顆小一點的當頭（可以用剩下的雪）。';}
+      else{phase='stack';GO.style.display='none';st={x:W/2,y:H*.2,t:0,drop:false,vy:0,tries:2,done:false};T.textContent='頭在上面晃來晃去，對準身體正上方時點一下畫面放下去！';}}
+    else if(phase==='deco'){score.deco=decoScore();finish();}};
+  function finish(){phase='end';GO.style.display='none';const tot=Math.round(score.body*.25+score.head*.2+score.stack*.25+score.deco*.3),stars=tot>=85?3:tot>=65?2:tot>=40?1:0;score.total=tot;score.stars=stars;
+    T.innerHTML=`${'⭐'.repeat(stars)||'☁️'}　${tot} 分<br><small style="font-weight:700">身體 ${score.body}・頭 ${score.head}・疊放 ${score.stack}・裝飾 ${score.deco}</small>`;snd('win');
+    GO.style.display='';GO.textContent='收下雪人照片';GO.onclick=()=>stop(true);}
+  fieldInit();T.textContent='按住畫面拖著雪球滾！滾過有雪的地方會變大，小心石頭。先做身體。';
+  (function fr(now){if(!run)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(shake>0)shake-=dt;
+    if(phase==='roll'){rollStep(dt);drawField(now);}
+    else if(phase==='stack'){stackStep(dt,now);drawStack();}
+    else{drawDeco();}
+    // 飄雪（很少量）
+    g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<18;i++){const x=(i*211+now*.02*(1+i%3))%W,y=(i*97+now*.04*(1+i%2))%H;g.beginPath();g.arc(x,y,1.6,0,7);g.fill();}
+    requestAnimationFrame(fr);})(last);
 }
 // ---- 開花爺爺之島小遊戲：撒灰讓枯樹開花（找「賣烤地瓜的紅鬼」）----
 function j9AshGame(done){
