@@ -198,6 +198,37 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eStImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #eStory h1{position:absolute;left:0;right:0;top:6%;margin:0;display:none;font-size:7.4cqw;color:#fff;text-shadow:0 2px 0 #7a2e12,2px 0 0 #7a2e12,-2px 0 0 #7a2e12,0 -2px 0 #7a2e12,0 5px 10px #0008}
 #eStory.title h1{display:block}
+
+/* ===== 標題畫面美化：模糊大背景、緩慢推鏡、光點、標題浮動、按鈕呼吸光 ===== */
+#eStBg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) saturate(1.25) brightness(.78);transform:scale(1.1);z-index:0;pointer-events:none}
+#eStory::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,#0006 100%)}
+#eStory .box{z-index:1;box-shadow:0 0 0 3px #fff8,0 18px 50px #000a,0 0 80px #ffd27a55}
+#eStImg{animation:kb 18s ease-in-out infinite alternate;transform-origin:50% 35%}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translateY(-1.5%)}}
+#eStory .box::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.9;
+ background-image:radial-gradient(2px 2px at 12% 30%,#fff,transparent),radial-gradient(2px 2px at 78% 22%,#fff8c8,transparent),radial-gradient(3px 3px at 35% 52%,#ffe9a8,transparent),radial-gradient(2px 2px at 62% 44%,#fff,transparent),radial-gradient(2px 2px at 88% 58%,#ffd9f0,transparent),radial-gradient(3px 3px at 22% 64%,#fff3c0,transparent),radial-gradient(2px 2px at 50% 18%,#fff,transparent);
+ background-size:100% 100%;animation:sparkle 6s linear infinite}
+@keyframes sparkle{0%{transform:translateY(4%);opacity:0}20%{opacity:.95}80%{opacity:.8}100%{transform:translateY(-10%);opacity:0}}
+#eStory.title h1{animation:tfloat 4.5s ease-in-out infinite, tin .9s cubic-bezier(.2,1.6,.4,1) both;z-index:2}
+@keyframes tfloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes tin{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+#eStory .stfoot{z-index:2}
+/* ===== 介面手感：彈出動畫、按下回饋、戰場暗角 ===== */
+#eQuiz{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#eQuiz .box{animation:qin .32s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes qin{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+#eTalk{animation:tup .26s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes tup{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+button{transition:transform .08s,filter .12s}
+button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightness(.95)}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.06)}}
+#vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,#1a0e2a33 85%,#1a0e2a66 100%)}
+@media (prefers-reduced-motion:reduce){#eQuiz .box,#eTalk{animation:none}}
+
+#eStory .stunder{position:relative;z-index:1;color:#fff;text-shadow:0 1px 3px #000a}
+#eStory.title #bNext{animation:pulse 1.8s ease-in-out infinite;font-size:1.08em}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 #b8481e,0 0 0 0 #ffb36b88}50%{box-shadow:0 4px 0 #b8481e,0 0 0 12px #ffb36b00}}
+@media (prefers-reduced-motion:reduce){#eStImg,#eStory .box::before,#eStory.title h1,#eStory.title #bNext{animation:none}}
 #eStory .stfoot{position:absolute;left:6%;right:6%;top:68%;bottom:3%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #eStText{font-size:3.6cqw;line-height:1.4;white-space:pre-line;margin:0;min-height:0}
 #eStory .stfoot button{margin:2px 4px;padding-top:7px;padding-bottom:7px}
@@ -247,7 +278,7 @@ button,b,h3,h4,th{font-weight:800}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><div id="vign"></div>
 <div id="hud"><div id="eHud"></div><div style="display:flex;gap:6px"><button id="bMute" aria-label="聲音開關">🔊</button><button id="bMap" aria-label="選關">🗺️</button><button id="bReset">重來</button></div></div>
 <div id="eMsg"></div>
 <div id="eRot"><button id="bRotL" aria-label="地圖向左旋轉">↺</button><button id="bRotR" aria-label="地圖向右旋轉">↻</button></div>
@@ -274,7 +305,7 @@ button,b,h3,h4,th{font-weight:800}
   <button id="bHome" aria-label="回到主角">🎯 回到主角</button><div class="wtop"><div id="eWStat"></div><button id="bLeave" style="display:none">回村</button><button id="bBook" aria-label="冒險手冊">📖</button><button id="bWSave" aria-label="存檔備份" style="display:none">存檔</button><button id="bWBr" aria-label="大亂鬥" style="display:none">大亂鬥</button><button id="bWHome" aria-label="回對戰吧" style="font-size:14px;font-weight:bold;display:none">理化獸</button><button id="bWMute" aria-label="聲音開關">🔊</button></div>
   <div id="eTalk"><img id="eFace" alt=""><b id="eWho"></b><div id="eSaid"></div><div id="eChoice"></div></div>
 </div>
-<div id="eStory"><div class="box">
+<div id="eStory"><img id="eStBg" alt=""><div class="box">
   <img id="eStImg" alt="">
   <h1>童話勇者大戰無知獸</h1>
   <div class="stfoot"><div id="gCard" onclick="gradePick()"><div class="gl"><span>出題範圍</span><b>更換 ›</b></div><div class="gn" id="gName"></div><div class="gr" id="gRange"></div></div><div id="eStText"></div>
@@ -1460,7 +1491,7 @@ const STORY=[
  '奶奶生病了。\n媽媽烤了蛋糕，\n請小紅帽送到森林另一頭。\n\n第一章：小紅帽的冒險'];
 let page=0;
 function showPage(){
-  queueMicrotask(()=>$('eStImg').src=PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src);$('eStory').classList.toggle('title',!page);
+  queueMicrotask(()=>{$('eStImg').src=$('eStBg').src=PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src;});$('eStory').classList.toggle('title',!page);
   $('eStText').textContent=STORY[page].replace(/\n\n/g,'\n');$('bNext').textContent=!page?'開始冒險':page===STORY.length-1?'出戰！':'下一頁';
 }
 function store(){if(window.__freeze)return;try{const j=JSON.stringify(save);localStorage.setItem(SAVE,j);if(STU.on)localStorage.setItem('sciIsles.fairy',j);}catch(e){}try{cloudQueue();}catch(e){}}
