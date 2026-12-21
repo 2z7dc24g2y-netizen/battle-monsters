@@ -3786,7 +3786,7 @@ function objects(){
   HOUSES.forEach(h=>o.push({...h,kind:'house'}));
   o.push(...walkers().filter(w=>!w.when||w.when()));
   MAZES.forEach((m,i)=>{o.push({x:m.spot[0],y:m.spot[1],kind:'maze',i});});
-  CHESTS.forEach((c,i)=>o.push({...c,kind:'chest',i}));
+  CHESTS.forEach((c,i)=>{if(!c.gone)o.push({...c,kind:'chest',i});});
   FRUIT.forEach((f,i)=>o.push({...f,kind:'fruit',i}));
   FISH.forEach((f,i)=>o.push({...f,kind:'fishspot',i}));
   BRICKYARD.forEach((f,i)=>o.push({...f,kind:'brickyard',i}));
@@ -8582,16 +8582,16 @@ resize();init();requestAnimationFrame(loop);
 if(save.seen)showWorld();
 
 // 開花爺爺島：把沒有東西的空地全種滿櫻花樹（物件、通往物件的路、道路、房子都留著）
-var J9SKR=0;function j9SakuraFill(L){if(!J9IM||J9SKR)return;J9SKR=1;const [ox,oy]=J9ORG0[3],X0=ox,X1=ox+25,Y0=46+oy,Y1=46+oy+19;
+var J9SKR=0;function j9SakuraFill(L){if(!J9IM||J9SKR)return;J9SKR=1;const [ox,oy]=J9ORG0[3],X0=ox,X1=ox+25,Y0=46+oy,Y1=46+oy+19;CHESTS.forEach(c=>{if(c.x>=ox&&c.x<ox+13&&c.y>=Y0&&c.y<=Y1)c.gone=true;});
   const inI=(x,y)=>x>=X0&&x<=X1&&y>=Y0&&y<=Y1,C=(x,y)=>(WMAP[y+WOY]||'')[x+WOX]||'~';
   const pass=c=>'.fg-'.includes(c),keep=new Set(),add=(x,y)=>keep.add(x+','+y);
   let all=[];try{all=objects().concat(WALKERS||[]);if(typeof J9WK!=='undefined'&&J9WK[3])all=all.concat(J9WK[3]);}catch(e){}
   let pts=all.filter(o=>o&&typeof o.x==='number'&&inI(o.x,o.y));
   try{const its=(L&&L.islands&&L.islands[3]&&L.islands[3].items)||[];for(const it of its){const n=it.n>0?it.n:1;for(let a=0;a<n;a++)for(let b=0;b<n;b++){const dc=it.t==='p'||it.t==='lamp'||it.t==='g';pts.push({x:it.x+ox-a,y:it.y+oy-b,dc});}}}catch(e){}
   try{(typeof PLOTS!=='undefined'?PLOTS:[]).forEach(([x,y])=>pts.push({x,y}));}catch(e){}
+  try{(J9WILD[3]||[]).forEach(([x,y])=>pts.push({x:x+ox,y:y+oy}));}catch(e){}
   pts=pts.filter(o=>inI(o.x,o.y));
   for(const o of pts){const sx=o.x,sy=o.y;add(sx,sy);if(o.dc)continue;
-    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])add(sx+a,sy+b);
     // 從物件走到最近的道路，這條路徑保留
     const seen=new Map([[sx+','+sy,null]]),q=[[sx,sy]];let end=null;
     while(q.length){const [x,y]=q.shift();if(C(x,y)==='-'){end=[x,y];break;}
