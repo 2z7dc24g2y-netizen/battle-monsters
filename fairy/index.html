@@ -5204,6 +5204,8 @@ function showWorld(){if(typeof netQuit==='function'&&NET.on)netQuit();
   endDeploy();game++;started=false;quiz=null;quizUnit=null;sel=null;actState=null;
   for(const id of ['eStory','eEnd','eQuiz','eTip','eMap','eTalk','eHb'])$(id).style.display='none';
   talking=false;path=[];trail=[];wpan=[0,0];wptr.clear();wdrag=null;
+  /* 存檔在九下的島上（例如別台裝置玩的），但這台沒開九下：先回小紅帽村，避免站在空蕩蕩的島上 */
+  if(save.pos&&save.pos[1]>=47&&!j9Show())save.pos=[8,37];
   if(mz){[P0.x,P0.y]=mst().pos||find('S');}else if(save.pos){[P0.x,P0.y]=save.pos;}P0.dx=P0.x;P0.dy=P0.y;
   if(mz)reveal();$('bLeave').style.display=mz?'':'none';
   const first=!save.seen;save.seen=true;store();
