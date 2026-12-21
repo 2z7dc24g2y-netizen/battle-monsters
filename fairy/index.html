@@ -6844,7 +6844,7 @@ if(J9IM){const O=J9ORG0;
   if(typeof wander!=='undefined')wander=null;}
 // 石燈籠是擺設，不是會說話的人：從路人名單拿掉，改成地圖上的石燈籠
 var J9LANT=[];const J9DECW={'石燈籠':['i11',1.5],'龍宮的鳥居':['i10',2.4]};for(let i=WALKERS.length-1;i>=0;i--){const d=J9DECW[WALKERS[i].name];if(d&&WALKERS[i].y>=46){J9LANT.push([WALKERS[i].x,WALKERS[i].y,d[0],d[1]]);WALKERS.splice(i,1);}}
-if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);}).catch(()=>{});}
+if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);j9SakuraFill(L);}).catch(()=>{try{j9SakuraFill();}catch(e){}});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
   if(!j9Show())return;
@@ -7847,9 +7847,9 @@ function j9TreeKey(x,y){if(room)return null;
   const hs=(Math.abs(x*7+y*13+((x*y)%5)))%5;
   if(mz){const T={m5:['j_pine','j_maple','j_pine','j_sakura','j_pine'],m7:['j_snowpine','j_snowpine','j_snowume','j_snowpine','j_snowume'],m8:['j_sakura','j_sakura','j_sakura','j_maple','j_sakura'],m9:['j_maple','j_pine','j_maple','j_pine','j_maple']}[mz.id];return T?T[hs]:null;}
   if(y<46)return null;const k=y<68?(x<30?0:1):y<89?(x>=30?2:3):4;
-  return [['j_pine','j_maple','j_pine','j_sakura','j_pine'],['j_pine','j_pine','j_sakura','j_pine','j_maple'],['j_snowpine','j_snowpine','j_snowume','j_snowpine','j_snowpine'],['j_sakura','j_sakura','j_sakura','j_maple','j_sakura'],['j_pine','j_maple','j_maple','j_pine','j_karegi']][k][hs];}
+  return [['j_pine','j_maple','j_pine','j_sakura','j_pine'],['j_pine','j_pine','j_sakura','j_pine','j_maple'],['j_snowpine','j_snowpine','j_snowume','j_snowpine','j_snowpine'],['j_sakura','j_sakura2','j_sakura','j_sakura2','j_sakura'],['j_pine','j_maple','j_maple','j_pine','j_karegi']][k][hs];}
 function j9Trees(){
-  if(PICS.j_pine&&PICS.j_snowpine&&PICS.j_sakura&&PICS.j_karegi&&PICS.j_maple&&PICS.j_snowume)return;const base=picOK('tree');if(!base)return;
+  if(PICS.j_pine&&PICS.j_snowpine&&PICS.j_sakura&&PICS.j_karegi&&PICS.j_maple&&PICS.j_snowume&&PICS.j_sakura2)return;const base=picOK('tree');if(!base)return;
   const mk=(key,fn)=>{if(PICS[key])return;const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');g.drawImage(base,0,0);
     const d=g.getImageData(0,0,c.width,c.height),p=d.data,W=c.width;
     for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2];if(gg>r+8&&gg>b){const o=fn(r,gg,b,Math.floor(i/4/W)/c.height);p[i]=o[0];p[i+1]=o[1];p[i+2]=o[2];}}
@@ -7857,6 +7857,7 @@ function j9Trees(){
   mk('j_pine',(r,g,b)=>[r*.3,g*.6,b*.62+18]);
   mk('j_snowpine',(r,g,b,yy)=>yy<.34?[238,246,252]:[r*.3,g*.55,b*.7+20]);
   mk('j_sakura',(r,g,b)=>[Math.min(255,g*.6+150),g*.55+70,g*.6+90]);
+  mk('j_sakura2',(r,g,b)=>[Math.min(255,g*.55+170),g*.4+40,g*.45+75]);
   mk('j_karegi',(r,g,b)=>[g*.5+50,g*.42+36,g*.32+24]);
   mk('j_maple',(r,g,b,yy)=>yy<.5?[Math.min(255,g*.5+175),g*.42+36,28]:[Math.min(255,g*.5+215),g*.55+80,30]);
   mk('j_snowume',(r,g,b,yy)=>yy<.3?[238,246,252]:[Math.min(255,g*.55+150),g*.4+70,g*.5+105]);
@@ -8579,6 +8580,25 @@ function closeAll(){
 }
 resize();init();requestAnimationFrame(loop);
 if(save.seen)showWorld();
+
+// 開花爺爺島：把沒有東西的空地全種滿櫻花樹（物件、通往物件的路、道路、房子都留著）
+var J9SKR=0;function j9SakuraFill(L){if(!J9IM||J9SKR)return;J9SKR=1;const [ox,oy]=J9ORG0[3],X0=ox,X1=ox+25,Y0=46+oy,Y1=46+oy+19;
+  const inI=(x,y)=>x>=X0&&x<=X1&&y>=Y0&&y<=Y1,C=(x,y)=>(WMAP[y+WOY]||'')[x+WOX]||'~';
+  const pass=c=>'.fg-'.includes(c),keep=new Set(),add=(x,y)=>keep.add(x+','+y);
+  let all=[];try{all=objects().concat(WALKERS||[]);if(typeof J9WK!=='undefined'&&J9WK[3])all=all.concat(J9WK[3]);}catch(e){}
+  let pts=all.filter(o=>o&&typeof o.x==='number'&&inI(o.x,o.y));
+  try{const its=(L&&L.islands&&L.islands[3]&&L.islands[3].items)||[];for(const it of its){const n=it.n>0?it.n:1;for(let a=0;a<n;a++)for(let b=0;b<n;b++){const dc=it.t==='p'||it.t==='lamp'||it.t==='g';pts.push({x:it.x+ox-a,y:it.y+oy-b,dc});}}}catch(e){}
+  try{(typeof PLOTS!=='undefined'?PLOTS:[]).forEach(([x,y])=>pts.push({x,y}));}catch(e){}
+  pts=pts.filter(o=>inI(o.x,o.y));
+  for(const o of pts){const sx=o.x,sy=o.y;add(sx,sy);if(o.dc)continue;
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])add(sx+a,sy+b);
+    // 從物件走到最近的道路，這條路徑保留
+    const seen=new Map([[sx+','+sy,null]]),q=[[sx,sy]];let end=null;
+    while(q.length){const [x,y]=q.shift();if(C(x,y)==='-'){end=[x,y];break;}
+      for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,k=nx+','+ny;if(seen.has(k)||!inI(nx,ny))continue;const c=C(nx,ny);if(!pass(c))continue;seen.set(k,x+','+y);q.push([nx,ny]);}}
+    let k=end&&end[0]+','+end[1];while(k){const [a,b]=k.split(',').map(Number);add(a,b);k=seen.get(k);}}
+  const upd=rows=>{for(let y=Y0;y<=Y1;y++){const r=rows[y+WOY];if(!r)continue;let o='';for(let x=-WOX;x<r.length-WOX;x++){const c=r[x+WOX];o+=(inI(x,y)&&c==='.'&&!keep.has(x+','+y))?'T':c;}rows[y+WOY]=o;}};
+  upd(WMAP);if(typeof VMAP!=='undefined')upd(VMAP);}
 </script>
 </body>
 </html>
