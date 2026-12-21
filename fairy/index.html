@@ -3705,7 +3705,7 @@ function mazeFight(kind){
 }
 function mazeStep(){
   const S=mst();S.pos=[P0.x,P0.y];S.since++;reveal();hud();
-  if(S.since>=6&&Math.random()<(tile(P0.x,P0.y)==='g'?.3:.07)){
+  if(S.since>=14&&Math.random()<(tile(P0.x,P0.y)==='g'?.12:.03)){
     S.since=0;path=[];store();SFX.no();
     say([['系統','沙沙……無知小兵跳出來伏擊！']],[['應戰！',()=>mazeFight('ambush')]]);
   }
