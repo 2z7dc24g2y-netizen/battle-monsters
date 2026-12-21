@@ -7186,7 +7186,7 @@ const J9ART2={rh_old:[1.55],koi_r:[1],koi_w:[1],koi_g:[1],koi_bg:[1],tx_snow:[1]
   j9_baasan:[1.25,'j_baasan'],j9_snowkid:[1.05,'j_boy'],j9_shonin:[1.35,'v_trader'],j9_mochi:[1.35,'j_shonin'],j9_tabibito:[1.35,'j_ojisan'],j9_obasan:[1.3,'j_obasan'],j9_otenki:[1.35,'j_otenki'],j9_jiisan:[1.3,'j_jiisan'],sm_field:[1],sm_bg:[1],sm_ball:[1],sm_rock:[1],sm_coal:[1],sm_carrot:[1],sm_scarf:[1],sm_branch:[1],sm_bucket:[1],j9_hanasaka:[1.3,'j_jiisan'],
   j9_thermo:[1.1],j9_tansu:[1.15],jizo_bg:[1],jizo_stone:[1],jizo_kasa:[1],jizo_snow:[1]};
 for(const k in J9ART2){const [h,fb]=J9ART2[k];if(fb&&PICS[fb])PICS[k]=Object.assign({},PICS[fb]);}
-const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow','j9_jiisan','j9_hanasaka']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
+const J9HAVE=['rh_old','koi_r','koi_w','koi_g','koi_bg','tx_coral','tx_snow','j9_baasan','j9_snowkid','j9_shonin','j9_mochi','j9_tabibito','j9_obasan','j9_otenki','j9_thermo','j9_tansu','jizo_bg','jizo_stone','jizo_snow','j9_jiisan','j9_hanasaka','sm_field','sm_bg','sm_ball','sm_rock','sm_coal','sm_carrot','sm_scarf','sm_branch','sm_bucket']; // 已放進 j9/img/ 的新圖檔名（沒列的不載入，避免 404）
 function j9NewLoad(){for(const k of J9HAVE){if(!J9ART2[k])continue;const i=new Image();i.onload=()=>{PICS[k]=Object.assign({},PICS[k]||{},{h:J9ART2[k][0],src:i.src,img:i});try{SPR.delete('pic:'+k);}catch(e){}};i.src='j9/img/'+k+'.webp';}}
 try{if(j9Show())j9NewLoad();}catch(e){}
 // ===== 鯉魚池：撒飼料餵鯉魚，偶爾會出現金色鯉魚 =====
@@ -7443,7 +7443,7 @@ function j9SnowmanGame(done){
     for(const k of rocks){const im=IMG('sm_rock');if(im)fit(im,k.x,k.y,k.r*2.4);else{g.fillStyle='#6d717c';g.beginPath();g.ellipse(k.x,k.y,k.r*1.1,k.r*.85,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(k.x-k.r*.2,k.y-k.r*.45,k.r*.6,k.r*.25,0,0,7);g.fill();}}
     // 雪球
     g.save();g.translate(ball.x+(shake>0?Math.sin(now/20)*6:0),ball.y);g.fillStyle='rgba(40,60,90,.22)';g.beginPath();g.ellipse(ball.r*.15,ball.r*.75,ball.r*.95,ball.r*.35,0,0,7);g.fill();
-    const bi=IMG('sm_ball');if(bi){g.rotate(ball.rot);g.drawImage(bi,-ball.r,-ball.r,ball.r*2,ball.r*2);}
+    const bi=IMG('sm_ball');if(bi){g.drawImage(bi,-ball.r*1.04,-ball.r*1.04,ball.r*2.08,ball.r*2.08);g.rotate(ball.rot);g.fillStyle='rgba(150,175,215,.35)';for(let i=0;i<4;i++){g.beginPath();g.arc(Math.cos(i*1.6)*ball.r*.5,Math.sin(i*1.6)*ball.r*.5,ball.r*.07,0,7);g.fill();}}
     else{const gr=g.createRadialGradient(-ball.r*.35,-ball.r*.4,ball.r*.1,0,0,ball.r);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#c9dbef');g.fillStyle=gr;g.beginPath();g.arc(0,0,ball.r,0,7);g.fill();g.rotate(ball.rot);g.fillStyle='rgba(150,180,215,.5)';for(let i=0;i<6;i++){g.beginPath();g.arc(Math.cos(i)*ball.r*.55,Math.sin(i*1.7)*ball.r*.55,ball.r*.08,0,7);g.fill();}}
     g.restore();
     // 大小量表
@@ -7469,10 +7469,10 @@ function j9SnowmanGame(done){
   let deco=[],tray=[],grab=null;
   const hx=()=>W/2+(st.x-W/2),hy=()=>st.y;
   function toDeco(){phase='deco';T.textContent='把道具拖到雪人身上，隨你打扮！好了按「完成」。';GO.style.display='';GO.disabled=false;GO.textContent='✔ 完成';
-    tray=[];let i=0;const n=ITEMS.reduce((a,b)=>a+b[2],0),w=Math.min(64,W/(n+1));for(const [k,name,c] of ITEMS)for(let j=0;j<c;j++){tray.push({k,name,x:w*(i+.8),y:H-w*.9-60,home:[w*(i+.8),H-w*.9-60],s0:w*.9,big:{kasa:R[1]*1.25,bucket:R[1]*1.1,scarf:R[1]*1.3,branch:R[0]*.75,carrot:R[1]*.75}[k]||w*.9,placed:false});i++;}
+    tray=[];let i=0;const n=ITEMS.reduce((a,b)=>a+b[2],0),w=Math.min(64,W/(n+1));for(const [k,name,c] of ITEMS)for(let j=0;j<c;j++){tray.push({k,name,x:w*(i+.8),y:H-w*.9-60,home:[w*(i+.8),H-w*.9-60],s0:w*.9,big:{kasa:R[1]*1.25,bucket:R[1]*1.1,scarf:R[1]*.9,branch:R[0]*.75,carrot:R[1]*1}[k]||w*.9,placed:false});i++;}
     const rowW=w*n;tray.forEach(t=>{t.x+=(W-rowW)/2-w*.3;t.home[0]=t.x;});}
   function drawItem(t){const s=(t.placed||(grab&&grab.t===t))?t.big:t.s0,im=IMG(t.k==='kasa'?'g_kasa':'sm_'+(t.k==='coal2'?'coal':t.k));g.save();g.translate(t.x,t.y);if(t.rot)g.rotate(t.rot);
-    if(im){fit(im,0,0,s*(t.k==='kasa'?1.6:t.k==='scarf'?1.5:t.k==='branch'?1.5:t.k==='bucket'?1.2:t.k.startsWith('coal')?.45:.8));g.restore();return;}
+    if(im){if(t.k==='branch'&&t.x<W/2)g.scale(-1,1);if(t.k==='scarf')g.translate(0,s*.28);fit(im,0,0,s*(t.k==='kasa'?1.6:t.k==='scarf'?1.5:t.k==='branch'?1.5:t.k==='bucket'?1.2:t.k.startsWith('coal')?.45:.8));g.restore();return;}
     if(t.k.startsWith('coal')){g.fillStyle='#222';g.beginPath();g.arc(0,0,s*.16,0,7);g.fill();}
     else if(t.k==='carrot'){g.fillStyle='#f07a1e';g.beginPath();g.moveTo(-s*.08,-s*.1);g.lineTo(s*.4,0);g.lineTo(-s*.08,s*.1);g.fill();g.fillStyle='#4caf50';g.fillRect(-s*.16,-s*.06,s*.08,s*.12);}
     else if(t.k==='kasa'){g.fillStyle='#d9b45a';g.beginPath();g.moveTo(-s*.7,s*.12);g.lineTo(0,-s*.35);g.lineTo(s*.7,s*.12);g.closePath();g.fill();g.strokeStyle='#a5813a';g.lineWidth=2;g.stroke();}
@@ -7495,7 +7495,7 @@ function j9SnowmanGame(done){
     if(phase==='roll')drag=p;
     else if(phase==='stack'&&!st.drop){st.drop=true;st.vy=0;snd('step');}
     else if(phase==='deco'){let best=null,bd=1e9;for(const t of tray){const dd=Math.hypot(t.x-p.x,t.y-p.y);if(dd<(t.placed?t.big:t.s0)*.7&&dd<bd){bd=dd;best=t;}}if(best){grab={t:best,dx:best.x-p.x,dy:best.y-p.y};best.placed=false;}}};
-  cv.onpointermove=e=>{const p=pos(e);if(phase==='roll'&&drag)drag=p;if(grab){grab.t.x=p.x+grab.dx;grab.t.y=p.y+grab.dy;if(grab.t.k==='branch')grab.t.rot=grab.t.x<W/2?-.35:.35;}};
+  cv.onpointermove=e=>{const p=pos(e);if(phase==='roll'&&drag)drag=p;if(grab){grab.t.x=p.x+grab.dx;grab.t.y=p.y+grab.dy;if(grab.t.k==='branch')grab.t.rot=IMG('sm_branch')?0:(grab.t.x<W/2?-.35:.35);}};
   cv.onpointerup=cv.onpointercancel=()=>{drag=null;if(grab){const t=grab.t;grab=null;const onSnow=Math.hypot(t.x-W/2,t.y-bodyY())<R[0]*2||Math.hypot(t.x-hx(),t.y-hy())<R[1]*1.8;if(onSnow&&t.y<tray[0].home[1]-t.s0*.8){t.placed=true;snd('step');}else{t.x=t.home[0];t.y=t.home[1];t.rot=0;}}};
   GO.onclick=()=>{if(phase==='roll'){const [a,b]=tgR(),r=ball.r,mid=(a+b)/2;if(r<a)return;
       score[part?'head':'body']=r>b?Math.max(20,Math.round(100-(r-b)/b*220)):Math.round(70+30*(1-Math.abs(r-mid)/((b-a)/2)));R[part]=r;snd('win');
