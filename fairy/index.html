@@ -3668,12 +3668,17 @@ function mazeEnter(i){
   store();showWorld();
   if(first)say(mz.id==='m3'&&save.quest.swim?[...mz.intro,['傑克','我已經穿好泳裝了，隨時可以下水！'],['小美人魚','……我剛剛才說這裡是王宮，不是游泳池。']]:mz.intro);
 }
+// 站的位置如果被樹或東西佔住（改地圖後存檔位置失效），就移到最近的空位，避免卡死
+function j9Unstick(){if(mz||room)return;const bad=(x,y)=>solidAt(x,y)||tile(x,y)==='~'||!!objAt(x,y);
+  if(!bad(P0.x,P0.y))return;const seen=new Set([P0.x+','+P0.y]),q=[[P0.x,P0.y]];
+  while(q.length){const [x,y]=q.shift();if(!bad(x,y)){P0.x=P0.dx=x;P0.y=P0.dy=y;save.pos=[x,y];path=[];return;}
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,k=nx+','+ny;if(seen.has(k)||!fogIn(nx,ny))continue;seen.add(k);q.push([nx,ny]);}}}
 function mazeExit(){
   roomExit();
   if(!mz)return;
   save.hp={...mst().hp};
   mz=null;setMap(VMAP.slice(),VOX,VOY);
-  [P0.x,P0.y]=save.pos||[8,37];P0.dx=P0.x;P0.dy=P0.y;
+  [P0.x,P0.y]=save.pos||[8,37];P0.dx=P0.x;P0.dy=P0.y;j9Unstick();
 }
 function mazeObjs(){
   const o=[],S=mst();let n=0;
@@ -3705,7 +3710,7 @@ function mazeFight(kind){
 }
 function mazeStep(){
   const S=mst();S.pos=[P0.x,P0.y];S.since++;reveal();hud();
-  if(S.since>=14&&Math.random()<(tile(P0.x,P0.y)==='g'?.12:.03)){
+  if(S.since>=14&&Math.random()<(tile(P0.x,P0.y)==='g'?.2:.03)){
     S.since=0;path=[];store();SFX.no();
     say([['系統','沙沙……無知小兵跳出來伏擊！']],[['應戰！',()=>mazeFight('ambush')]]);
   }
@@ -5206,7 +5211,7 @@ function showWorld(){if(typeof netQuit==='function'&&NET.on)netQuit();
   talking=false;path=[];trail=[];wpan=[0,0];wptr.clear();wdrag=null;
   /* 存檔在九下的島上（例如別台裝置玩的），但這台沒開九下：先回小紅帽村，避免站在空蕩蕩的島上 */
   if(save.pos&&save.pos[1]>=47&&!j9Show())save.pos=[8,37];
-  if(mz){[P0.x,P0.y]=mst().pos||find('S');}else if(save.pos){[P0.x,P0.y]=save.pos;}P0.dx=P0.x;P0.dy=P0.y;
+  if(mz){[P0.x,P0.y]=mst().pos||find('S');}else if(save.pos){[P0.x,P0.y]=save.pos;}P0.dx=P0.x;P0.dy=P0.y;if(!mz&&!room)j9Unstick();
   if(mz)reveal();$('bLeave').style.display=mz?'':'none';
   const first=!save.seen;save.seen=true;store();
   $('eWorld').style.display='block';hud();
