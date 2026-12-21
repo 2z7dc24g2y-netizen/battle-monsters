@@ -1049,6 +1049,12 @@ API.isleSave = function (S, p) {
         var xt = function (s) { try { return Number(JSON.parse(s).t) || 0; } catch (e) { return 0; } };
         if (typeof data[k] !== 'string' || xt(pd[k]) > xt(data[k])) data[k] = pd[k];
       });
+      /* 童話勇者：雲端那份是後來按「立即同步」的（或同一次同步後較晚存的），就不讓別台舊進度蓋掉 */
+      if (typeof pd['sciIsles.fairy'] === 'string') {
+        var frk = function (o) { return [Number(o.pinT) || 0, Number(o.t) || 0, (o.level | 0) * 1e6 + (o.stars || []).reduce(function (x, y) { return x + (y | 0); }, 0) * 1e3 + (o.xp | 0)]; }, fJ = function (s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+        if (typeof data['sciIsles.fairy'] !== 'string') data['sciIsles.fairy'] = pd['sciIsles.fairy'];
+        else { var FA = frk(fJ(pd['sciIsles.fairy'])), FB = frk(fJ(data['sciIsles.fairy'])); if (FA[0] > FB[0] || (FA[0] === FB[0] && FA[1] > FB[1])) data['sciIsles.fairy'] = pd['sciIsles.fairy']; }
+      }
       if (pd['sciIsles.avatar'] && (Number(pd['sciIsles.avT']) || 0) > (Number(data['sciIsles.avT']) || 0)) { data['sciIsles.avatar'] = pd['sciIsles.avatar']; data['sciIsles.avT'] = pd['sciIsles.avT']; }
       if (pd['sciIsles.gearq']) {
         var gl = JSON.parse(data['sciIsles.gearq'] || '{}') || {}, gr = JSON.parse(pd['sciIsles.gearq']) || {}, go = {};

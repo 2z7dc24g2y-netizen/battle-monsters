@@ -333,21 +333,24 @@ var STU=(function(){
   const host=location.hostname;
   if(!(host==='localhost'||/github\.io$/.test(host)))return {on:false};
   window.SCI_PAGE='hatch';
-  ['config.js?v=2','fbstub.js?v=28','sync.js?v=2026122101','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
+  ['config.js?v=2','fbstub.js?v=29','sync.js?v=2026122102','live-beat.js?v=2'].forEach(f=>document.write('<script src="../'+f+'"><\/script>'));
   let a=null;try{a=JSON.parse(localStorage.getItem('sciHatch.auth')||'null');}catch(e){}
   if(!a||!a.code||!a.seat||!a.pin)return {on:false};
   const who=a.code+'-'+a.seat;
-  const score=s=>{try{const o=typeof s==='string'?JSON.parse(s):s;return (o.level|0)*1e6+(o.stars||[]).reduce((x,y)=>x+(y|0),0)*1e3+(o.xp|0);}catch(e){return -1;}};
+  const rank=s=>{try{const o=typeof s==='string'?JSON.parse(s):s;return [+o.pinT||0,+o.t||0,(o.level|0)*1e6+(o.stars||[]).reduce((x,y)=>x+(y|0),0)*1e3+(o.xp|0)];}catch(e){return [-1,-1,-1];}};
+  const newer=(a,b)=>{const A=rank(a),B=rank(b);for(let q=0;q<3;q++)if(A[q]!==B[q])return A[q]>B[q];return false;};
   try{
     const L=localStorage,owner=L.getItem('fairyHeroes.owner'),loc=L.getItem(SAVE);
     const srv=L.getItem('sciHatch.owner')===who?L.getItem('sciIsles.fairy'):null;   // 只信已確認屬於這位學生的雲端副本
     if(owner&&owner!==who){                    // 這台裝置上是別的學生的存檔：先備份，換成這位學生的
       if(loc){L.setItem(SAVE+'.bak',loc);L.removeItem(SAVE);}
       if(srv)L.setItem(SAVE,srv);
-    }else if(srv&&score(srv)>score(loc))L.setItem(SAVE,srv);
+    }else if(srv&&newer(srv,loc))L.setItem(SAVE,srv);
     L.setItem('fairyHeroes.owner',who);
   }catch(e){}
-  return {on:true,who};
+  /* 打開遊戲就去雲端拿一次：別台按過「立即同步」的較新進度，就換成那份並重新整理 */
+  addEventListener('load',()=>setTimeout(()=>{try{const SS=window.SciSync,au=SS&&SS.auth&&SS.auth();if(!au||!SS.pull)return;SS.pull(au).then(()=>{const c=L.getItem('sciIsles.fairy'),l=L.getItem(SAVE);if(c&&L.getItem('sciHatch.owner')===who&&newer(c,l)&&!sessionStorage.getItem('fairyPullR')){sessionStorage.setItem('fairyPullR','1');window.__freeze=1;L.setItem(SAVE,c);location.reload();}else sessionStorage.removeItem('fairyPullR');}).catch(()=>{});}catch(e){}},800));
+  return {on:true,who,newer};
 })();
 let save={stars:[],open:false,seen:false,level:1,xp:0,gold:0,forge:0,items:{pie:1,eraser:1,glass:1},gear:{},equip:{},chest:{},quest:{},pos:null};
 // ===== 存檔：版本號＋升級 =====
@@ -1494,7 +1497,7 @@ function showPage(){
   queueMicrotask(()=>{$('eStImg').src=$('eStBg').src=PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src;});$('eStory').classList.toggle('title',!page);
   $('eStText').textContent=STORY[page].replace(/\n\n/g,'\n');$('bNext').textContent=!page?'開始冒險':page===STORY.length-1?'出戰！':'下一頁';
 }
-function store(){if(window.__freeze)return;try{const j=JSON.stringify(save);localStorage.setItem(SAVE,j);if(STU.on)localStorage.setItem('sciIsles.fairy',j);}catch(e){}try{cloudQueue();}catch(e){}}
+function store(){if(window.__freeze)return;try{save.t=Date.now();const j=JSON.stringify(save);localStorage.setItem(SAVE,j);if(STU.on)localStorage.setItem('sciIsles.fairy',j);}catch(e){}try{cloudQueue();}catch(e){}}
 const unlocked=i=>(i<25||i>=NCH||j9Show())&&(save.open||i===0||(i===25&&j9Track())||(save.stars[i-1]>0&&mazeOK(i)));
 function showMap(){
   mazeExit();leaveWorld();endDeploy();game++;started=false;quiz=null;quizUnit=null;sel=null;actState=null;
@@ -5673,7 +5676,7 @@ const HB=[
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
-  ${gradeCard()}${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}<div class="card"><div><b>存檔備份／還原（手動搬進度）</b><br><small>在進度多的那台按「開啟」→ 複製存檔碼；到另一台按「開啟」→ 貼上還原。</small></div><button id="hbSv">開啟</button></div>
+  ${gradeCard()}${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${STU.on||CLOUD.ok?'':`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
   <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
   <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
 if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
@@ -8395,12 +8398,12 @@ function netQuit(){
 function netBack(){netQuit();$('eEnd').style.display='none';showWorld();setTimeout(netLobby,50);}
 
 function cloudCard(){
-  if(STU.on)return`<div class="card" id="hbCl"><div><b>學生帳號存檔</b><br><small>已用學生帳號登入，進度每分鐘自動存一次。<br>換裝置前、換到另一台後，都先按「立即同步」，就會拿到進度最多的那份。</small></div><button id="hbSync">立即同步</button></div>`;
+  if(STU.on)return`<div class="card" id="hbCl"><div><b>學生帳號存檔</b><br><small>已用學生帳號登入，進度每分鐘自動存一次。<br>按「立即同步」＝以這台的進度為準；其他裝置打開遊戲時，會自動換成這份。</small></div><button id="hbSync">立即同步</button></div>`;
   if(!CLOUD.ok)return`<div class="card" id="hbCl"><div><b>雲端存檔（Google）</b><br><small>請用 GitHub Pages 的遊戲網址開啟才能登入；這個版本只用本機存檔。</small></div></div>`;
   if(!CLOUD.user)return`<div class="card" id="hbCl"><div><b>雲端存檔（Google）</b><br><small>登入後自動存到雲端，換手機或平板也能接續。免註冊。${CLOUD.msg?'<br>'+CLOUD.msg:''}</small></div><button id="hbGin">Google 登入</button></div>`;
   return`<div class="card" id="hbCl"><div><b>雲端存檔：已登入</b><br><small>${CLOUD.user.email||''}<br>${CLOUD.msg||'遊戲會自動同步。'}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button id="hbGsync">立即同步</button><button id="hbGout" class="off">登出</button></div></div>`;
 }
-function cloudBind(){if($('hbSync'))$('hbSync').onclick=()=>{const b=$('hbSync');try{store();}catch(e){}if(window.shxSyncNow)return window.shxSyncNow(b);const c=document.querySelector('#shx-sync,#shx-mini button');if(c){c.click();b.textContent='同步中…';setTimeout(()=>{b.textContent='立即同步';},3000);return;}say([['系統','同步功能還沒載入完成。請把網頁重新整理一次，再按「立即同步」。']]);};if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
+function cloudBind(){if($('hbSync'))$('hbSync').onclick=()=>{const b=$('hbSync');try{save.pinT=Date.now();store();}catch(e){}if(window.shxSyncNow)return window.shxSyncNow(b);const c=document.querySelector('#shx-sync,#shx-mini button');if(c){c.click();b.textContent='同步中…';setTimeout(()=>{b.textContent='立即同步';},3000);return;}say([['系統','同步功能還沒載入完成。請把網頁重新整理一次，再按「立即同步」。']]);};if($('hbGin'))$('hbGin').onclick=cloudLogin;if($('hbGsync'))$('hbGsync').onclick=()=>{CLOUD.msg='同步中…';cloudRedraw();cloudReconcile(false);};if($('hbGout'))$('hbGout').onclick=cloudOut;}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.user&&!CLOUD.hold){clearTimeout(CLOUD.tmr);cloudPush();}});
 if(CLOUD.ok&&!STU.on&&localStorage.getItem('fairy.cloud.on')==='1')cloudInit().then(()=>{if(CLOUD.user)cloudReconcile(false);}).catch(()=>{});
 

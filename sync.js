@@ -83,8 +83,10 @@
       return (Number(J(srv).t) || 0) > (Number(J(loc).t) || 0) ? srv : loc;
     }
     if (k === 'sciIsles.fairy') {   /* 童話勇者大戰無知獸：兩台都玩過，取進度比較多的一份 */
-      var fs = function (o) { return (o.level | 0) * 1e6 + (o.stars || []).reduce(function (x, y) { return x + (y | 0); }, 0) * 1e3 + (o.xp | 0); };
-      return fs(J(srv)) > fs(J(loc)) ? srv : loc;
+      /* 最後按「立即同步」的那台為主；同一次同步之後，留最後存檔的那份；都沒有時間記錄（舊存檔）才比進度 */
+      var fr = function (o) { return [Number(o.pinT) || 0, Number(o.t) || 0, (o.level | 0) * 1e6 + (o.stars || []).reduce(function (x, y) { return x + (y | 0); }, 0) * 1e3 + (o.xp | 0)]; }, A = fr(J(srv)), B = fr(J(loc));
+      for (var q = 0; q < 3; q++) { if (A[q] !== B[q]) return A[q] > B[q] ? srv : loc; }
+      return loc;
     }
     if (k === 'sciIsles.P.v1') return scoreP(J(srv)) > scoreP(J(loc)) ? srv : loc;
     if (k === 'sciIsles.cap.v1') {
