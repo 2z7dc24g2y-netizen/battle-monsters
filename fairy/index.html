@@ -5230,13 +5230,14 @@ function showWorld(){if(typeof netQuit==='function'&&NET.on)netQuit();
 }
 function leaveWorld(){inWorld=false;$('eWorld').style.display='none';}
 // 大地圖縮放與平移
-let wz=Math.max(.55,Math.min(1.8,save.wz||1)),wpan=[0,0];
+/* 縮放是每台裝置自己的設定，不跟著存檔同步（手機放大不會讓電腦也變很大） */
+const WZK='fairyWz';let wz=Math.max(.55,Math.min(1.8,+(()=>{try{return localStorage.getItem(WZK)}catch(e){return 0}})()||1)),wpan=[0,0];delete save.wz;
 const wptr=new Map();let wdrag=null;
 const wcenter=()=>[innerWidth/2,innerHeight*(room?.5:.46)];
 function wzoom(mx,my,nz){
   nz=Math.max(room||mz?.55:wzMin(),Math.min(1.8,nz));const k=nz/wz,C=wcenter();
   wpan=[wpan[0]*k+(mx-C[0])*(1-k),wpan[1]*k+(my-C[1])*(1-k)];
-  wz=nz;save.wz=nz;wresizeH();
+  wz=nz;try{localStorage.setItem(WZK,nz);}catch(e){}wresizeH();
 }
 const wresizeH=()=>{W_h=Math.max(30,Math.min(60,Math.min(innerWidth,innerHeight)*.095))*wz;};
 function wresize(){
