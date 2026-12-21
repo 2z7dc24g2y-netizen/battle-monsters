@@ -5278,7 +5278,7 @@ function fogInit(){
 function fogTick(){
   if(!fogOn())return;fogInit();
   const k=P0.x+','+P0.y;
-  if(k!==fogPos){fogPos=k;if(fogReveal(P0.x,P0.y,5))fogDirty=true;}
+  if(k!==fogPos){fogPos=k;const br='jklnoBbcd='.includes(tile(P0.x,P0.y));if(fogReveal(P0.x,P0.y,br?11:5))fogDirty=true;}
   if(fogDirty&&performance.now()-fogLast>1500)fogSave();
 }
 const FLCOL=['#ff7aa8','#ffd23f','#ffffff','#b58cff','#ff9a52','#7ec8ff'];
