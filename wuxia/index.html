@@ -800,8 +800,32 @@ function axU(ds,ko){return[ // 絕式 天崩地裂：騰空、斧頭畫圓、重
   {d:150,X:{p:PS.CHOP,x:-16},Y:{p:PS.HURT,x:96,arc:30},ev:s=>{rocks(s.Y.x,12);hit(s,ds[1],0,1)}},
   {d:170,X:{p:PS.CHOP,x:-14},Y:{p:PS.HURT,x:120,arc:12},ev:s=>{FX.shake=Math.max(FX.shake,20);hit(s,ds[2],1,1)}},
   {d:300,e:'out',X:{p:PS.CHOP,x:-12},Y:{p:PS.HURT,x:178,arc:44}},...endSeq(ko)]}
+
+/* ===== 拳法三式（長拳基本功：衝拳、推掌、彈腿、旋風腿） ===== */
+function fsA(dmg,ko){return[ // 一式 弓步衝拳：弓步前衝，一拳直出
+  {d:190,e:'in',X:{p:PS.PWND,x:-54},Y:{p:PS.G,x:72},gh:'X',nm:['X!弓步衝拳']},
+  {d:90,e:'out',X:{p:PS.PUNCH,x:-14},spd:1,ev:s=>{spark(s.Y.P.nk[0],s.Y.P.nk[1],8);hit(s,dmg)}},
+  {d:270,e:'out',X:{p:PS.PUNCH,x:-12},Y:{p:PS.HURT,x:128,arc:22}},...endSeq(ko)]}
+function fsB(d1,d2,ko){return[ // 二式 推掌彈腿：先推掌、再接彈腿
+  {d:180,e:'in',X:{p:PS.PALM_LOW,x:-44},Y:{p:PS.G,x:72},nm:['X*!推掌彈腿']},
+  {d:100,e:'out',X:{p:PS.PALM_LOW,x:-20},Y:{p:PS.HURT,x:86,arc:8},ev:s=>hit(s,d1)},
+  {d:120,e:'in',X:{p:PS.KCH,x:-8}},
+  {d:100,e:'out',X:{p:PS.KICK,x:12},Y:{p:PS.HURT,x:104,arc:10},spd:1,ev:s=>{spark(s.Y.P.nk[0],s.Y.P.nk[1],10);hit(s,d2,1)}},
+  {d:280,e:'out',X:{p:PS.KICK,x:12},Y:{p:PS.HURT,x:152,arc:34}},...endSeq(ko)]}
+function fsU(ds,ko){return[ // 絕式 旋風連環：馬步蓄勢、連環衝拳、轉身掃腿收尾
+  {d:440,X:{p:PS.LOW,x:-98},Y:{p:PS.G,x:74},nm:['X*!旋風連環'],st:()=>{SFX.ult();FX.white=.3},glow:1},
+  {d:110,e:'in',X:{p:PS.PWND,x:-52},gh:'X',spd:1},
+  {d:90,e:'out',X:{p:PS.PUNCH,x:-16},Y:{p:PS.HURT,x:82,arc:6},spd:1,ev:s=>{spark(s.Y.P.nk[0],s.Y.P.nk[1],8);hit(s,ds[0],0,1)}},
+  {d:90,X:{p:PS.PWND,x:-16},spd:1},
+  {d:90,e:'out',X:{p:PS.PUNCH,x:-12},Y:{p:PS.HURT,x:90,arc:6},spd:1,ev:s=>{hit(s,ds[1],0,1)}},
+  {d:90,X:{p:PS.PWND,x:-12},spd:1},
+  {d:90,e:'out',X:{p:PS.PUNCH,x:-8},Y:{p:PS.HURT,x:98,arc:8},spd:1,ev:s=>{hit(s,ds[2],0,1);FX.shake=Math.max(FX.shake,8)}},
+  {d:320,e:'io',X:{p:R(PS.KICK,360),x:0,arc:22},Y:{p:PS.HURT,x:120,arc:14},gh:'X',ev:s=>{FX.white=.6;dust(s.Y.x,12);FX.fx.push({k:'wave',x:s.Y.x,y:-40,t:0,d:.45,r:130});FX.shake=Math.max(FX.shake,16);hit(s,ds[3],1,1)}},
+  {d:300,e:'out',X:{p:PS.KICK,x:2},Y:{p:PS.HURT,x:176,arc:40}},...endSeq(ko)]}
 function strike(kind,dmg,ko){
   if(/^rl\d$/.test(kind))return rlBeats(+kind[2],dmg,ko,0);
+  if(kind==='fsA')return fsA(dmg,ko);
+  if(kind==='fsB'){const a=Math.max(1,Math.round(dmg*.4)),b=Math.max(1,dmg-a);return fsB(a,b,ko)}
   if(kind==='axA')return axA(dmg,ko);
   if(kind==='axB'){const a=Math.max(1,Math.round(dmg*.4)),b=Math.max(1,dmg-a);return axB(a,b,ko)}
   if(kind==='daoA')return daoA(dmg,ko);
@@ -1026,8 +1050,8 @@ function rpg(q,right){
     let petFx=1;if(K==='fight'&&SV.pet){const hv=petVal('que');if(hv)A.hp=Math.min(A.mhp,A.hp+Math.round(A.mhp*hv));
       if(Math.random()<petVal('long',1)){petFx=1.4;PET.hop=performance.now()/1000;fb.textContent+='　青龍龍息助陣！';banner(PETS.long.nm+'助陣')}else if(hv&&Math.random()<.5)PET.hop=performance.now()/1000}
     const bgm=GS.bg||1;GS.bg=0;if(bgm!==1)fb.textContent+='　掌門護體，傷害 ×'+bgm;const mu=pmul()*(GS.pw?1.8:1)*petFx*bgm,fight=K==='fight';
-    if(GS.streak%3===0){GS.ult++;if(A.blade==='sword'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=swU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else if(A.blade==='axe'){const tt=Math.round(40*mu),ds=[.3,.2,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=axU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else if(A.blade==='dao'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=daoU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
-    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu)),kk=A.blade==='sword'?(GS.streak%3===2?'swB':'swA'):A.blade==='dao'?(GS.streak%3===2?'daoB':'daoA'):A.blade==='axe'?(GS.streak%3===2?'axB':'axA'):kPick(A);beats=quick(strike(kk,d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
+    if(GS.streak%3===0){GS.ult++;if(A.blade==='sword'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=swU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else if(A.blade==='fist'&&Math.random()<.5){const tt=Math.round(40*mu),ds=[.15,.15,.2,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=fsU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else if(A.blade==='axe'){const tt=Math.round(40*mu),ds=[.3,.2,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=axU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else if(A.blade==='dao'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=daoU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
+    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu)),kk=A.blade==='sword'?(GS.streak%3===2?'swB':'swA'):A.blade==='dao'?(GS.streak%3===2?'daoB':'daoA'):A.blade==='axe'?(GS.streak%3===2?'axB':'axA'):A.blade==='fist'?(GS.streak%3===2?(Math.random()<.3?pick(RLK):'fsB'):'fsA'):kPick(A);beats=quick(strike(kk,d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
   else{
     if(ix!=null){SV.miss[ix]=(SV.miss[ix]||0)+1;SV.missAll=(SV.missAll||0)+1}
     if(cd&&SV.cards[q.c]&&!SV.grey[q.c]){SV.grey[q.c]=1;eraseFx();fb.textContent+=`　「${cd.m}」被擦掉了，下次答對同概念就能寫回來`}
