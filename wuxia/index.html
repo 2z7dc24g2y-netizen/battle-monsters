@@ -1969,7 +1969,14 @@ function update(dt){
     $('#tbar').classList.toggle('hurry',t<3.5);if(t<3&&Math.ceil(t)<GS.lastTick){GS.lastTick=Math.ceil(t);SFX.tick()}if(GS.timer<=0)answer(-1)}}
 let last=performance.now();
 let PAUSE=false;
-function frame(ts){const rdt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;if(!PAUSE)update(rdt);FX.shake*=Math.exp(-rdt*10);render(rdt);requestAnimationFrame(frame)}
+let RACC=0,RSKIP=0;
+function frame(ts){const rdt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;if(!PAUSE)update(rdt);FX.shake*=Math.exp(-rdt*10);
+  RACC+=rdt;
+  /* 省電：不透明的選單蓋住畫布時不繪製；等待作答的靜止畫面降為 30fps */
+  if(document.querySelector('.ov:not([hidden])')){RACC=0}
+  else if(GS.mode==='ask'&&!FX.fx.length&&FX.white<.01&&(RSKIP^=1)){}
+  else{render(RACC);RACC=0}
+  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 if(location.hash==='#dbg')window.__fin={FIN,finStart,finGate,finEnd,finEnding,finSpar,cine,cSkip,credits,scGate,scMid1,scMid2,scEnd,scAfter,missList};
 if(location.hash==='#dbg')window.__z={npcTalk,NPCS,SITES,choose,dropEl,startWorld,BEATS,volNodes,needAcc,BANK,CARD,SV,startWalk,openPre,SFX,au,BM,bmCur:()=>bmCur,talk,rlBeats,play,WD,WK,A,B,PS,P,R,FX,GS,DIR,SPAR,strike,ryuA,ryuB,ryuC,pause:v=>PAUSE=v,adv:(n)=>{for(let i=0;i<n;i++)update(1/60);render(1/60)},run:(nm,X,Y)=>{DIR.s=null;DIR.pending=null;GS.mode='over';A.hp=B.hp=100;const x=X||A,y=Y||B;play(SPAR[nm](),x,y);DIR.s.spar=1;DIR.s.slow=Math.max(.95,Math.min(1.25,2900/DIR.s.beats.reduce((a,b)=>a+b.d,0)))},play:(b,X,Y)=>{DIR.s=null;GS.mode='over';play(b,X,Y,null,true)},render:()=>render(1/60),update:(d)=>update(d)};
