@@ -3,10 +3,10 @@
  * Hanabi.burst(type, x, y, {color, scale, rise})             在 0~1 相對座標放一發；rise:true 先從底部升空
  * Hanabi.show(container, {duration, shots, sky})             一行搞定（sky 0~1：淺色畫面上先鋪一層夜空）：開場＋依序施放 shots（勝利、進化、全破用）
  * Hanabi.stop()
- * 種類：kiku 菊、botan 牡丹、kamuro 冠菊（柳）、senrin 千輪、poka 雙層芯、henka 變色星 */
+ * 種類：kiku 菊、botan 牡丹、kamuro 冠菊（柳）、senrin 千輪、poka 雙層芯、henka 變色星、heart 愛心、hoshi 星星、sakura 櫻花、uzu 漩渦 */
 (function () {
   'use strict';
-  var MAX = 2500, TYPES = ['kiku', 'botan', 'kamuro', 'senrin', 'poka', 'henka'];
+  var MAX = 2500, TYPES = ['kiku', 'botan', 'kamuro', 'senrin', 'poka', 'henka', 'heart', 'hoshi', 'sakura', 'uzu'];
   var COLORS = ['#FFD166', '#FF7043', '#FF4F81', '#B388FF', '#64DDFF', '#FFFFFF', '#A5E887', '#FFCA28'];
   function rand(a, b) { return Math.random() * (b - a) + a; }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -132,6 +132,35 @@
       me.sphere(x + Math.cos(a) * r, y + Math.sin(a) * r, Math.floor(22 * d) + 6, pick(fc), { speed: 1.8 * s, r: 1.8, tail: 2, life: 1.3 });
       if (me.opt.sound && Math.random() < .35) boom(.25, 0);
     } });
+  };
+  /* 造型花火：沿著外形放星，速度和距離成正比，所以整個形狀一起長大 */
+  E.shape = function (x, y, pts, c, s, o) {
+    var me = this, sp = (o.speed || 3.6) * s;
+    pts.forEach(function (q, i) {
+      me.add({ x: x, y: y, vx: q[0] * sp, vy: q[1] * sp, c: o.alt && i % o.alt === 0 ? o.c2 : c, c0: c, r: (o.r || 2.2) * rand(.85, 1.15), life: (o.life || 1.9) * rand(.92, 1.08), age: 0,
+        g: o.g || .025, drag: o.drag || .975, tail: o.tail || 2, fl: !!o.fl, to: o.to || null, at: o.at || .7 });
+    });
+    this.sphere(x, y, Math.floor(26 * this.dens() + 8), o.core || '#FFE9B0', { speed: 1.3 * s, r: 1.5, life: 1, tail: 3 });
+  };
+  function trace(n, f) { var o = []; for (var i = 0; i < n; i++) o.push(f(i / n * Math.PI * 2)); return o; }
+  E.t_heart = function (x, y, c, s, d) {
+    this.shape(x, y, trace(Math.floor(90 * d + 30), function (t) { return [Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; }),
+      '#FF4F9A', s, { alt: 4, c2: '#FFD0E6', core: '#FFC1DA' });
+  };
+  E.t_hoshi = function (x, y, c, s, d) {
+    var n = Math.floor(14 * d + 6), pts = [];
+    for (var k = 0; k < 10; k++) { var a0 = -Math.PI / 2 + k * Math.PI / 5, a1 = a0 + Math.PI / 5, r0 = k % 2 ? .42 : 1, r1 = k % 2 ? 1 : .42;
+      for (var j = 0; j < n; j++) { var t = j / n; pts.push([(1 - t) * Math.cos(a0) * r0 + t * Math.cos(a1) * r1, (1 - t) * Math.sin(a0) * r0 + t * Math.sin(a1) * r1]); } }
+    this.shape(x, y, pts, '#FFC24A', s, { alt: 5, c2: '#FFFFFF', to: '#FF8A2A', at: .75 });
+  };
+  E.t_sakura = function (x, y, c, s, d) {
+    this.shape(x, y, trace(Math.floor(150 * d + 50), function (t) { var ph = t * 2.5, r = Math.pow(Math.abs(Math.sin(ph)), .5) * (1 - .2 * Math.exp(-Math.pow(Math.cos(ph), 2) / .008)); return [Math.cos(t - Math.PI / 2) * r, Math.sin(t - Math.PI / 2) * r]; }),
+      '#FF6FB0', s, { alt: 5, c2: '#FFE3F0', core: '#FFD28A' });
+  };
+  E.t_uzu = function (x, y, c, s, d) {
+    var pts = [], arms = 9, per = Math.floor(10 * d + 5);
+    for (var a = 0; a < arms; a++) for (var j = 1; j <= per; j++) { var t = j / per, th = a / arms * Math.PI * 2 + t * 2.4; pts.push([Math.cos(th) * t, Math.sin(th) * t]); }
+    this.shape(x, y, pts, '#C77DFF', s, { alt: 3, c2: '#FFE4FF', speed: 4.2, tail: 4 });
   };
   E.loop = function (now) {
     if (!this.active) return;
