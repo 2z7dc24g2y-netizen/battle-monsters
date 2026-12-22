@@ -578,7 +578,7 @@ function performAttack(a,d){
   if(BEATS[a.type]===d.type&&d.alive)applyCounter(a,d);
   if((a.side==='P'||LV.net)&&d.alive&&d.lastHit>=st(d).hp*.2)knock(a,d);
   if(p==='drain'){addFx('orbs',d.x,d.y,fxD+120,700,{tx:a.x,ty:a.y});const h=Math.round(main*.2),before=a.hp;a.hp=Math.min(st(a).hp,a.hp+h);popup(a.x,a.y,'+'+(a.hp-before),'#3fb950',false);}
-  if(p==='splash')addFx('ring',d.x,d.y,fxD,650);
+  if(p==='splash')addFx(fxLite()||!FXDRAW.mvring?'ring':'mvring',d.x,d.y,fxD,650,{c:fxC(a)});
   if(p==='splash')alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(main*.5)));
   if(p==='chain'){const n=alive(d.side).filter(e=>e!==d&&md(e,d)<=2).sort((x,y)=>md(x,d)-md(y,d))[0];if(n){addFx('bolt',d.x,d.y,fxD+90,340,{tx:n.x,ty:n.y});addFx('zap',n.x,n.y,fxD+120,600,{c:'#e6d44a'});hit(n,Math.round(main*.5));}}
   brFFatk(a,d,main,p);
@@ -1073,12 +1073,14 @@ function ultimate(u){
   brA=u;if(LV.net)netRec(u,'ult');
   if(u.side==='P'&&!save.tutDone&&lv===0){save.tutDone=1;store();}
   const base=st(u).atk,enemies=alive(u.side==='E'?'P':'E'),area=enemies.filter(e=>md(u,e)<=3);
-  addFx('cutin',u.x,u.y,0,1150,{c:ELEM[u.type].color,text:ultName(u),img:sprite(artOf(u),ELEM[u.type].color)});
+  const mvS=()=>{SFX.hit(0);SFX[u.type](0);SFX.hit(.3);},mvD=typeof mvUlt==='function'?mvUlt(u,mvS):0,C=mvD||1150;   // 招式劇場：有全螢幕動畫就等動畫播完才打中
+  if(!mvD)addFx('cutin',u.x,u.y,0,1150,{c:ELEM[u.type].color,text:ultName(u),img:sprite(artOf(u),ELEM[u.type].color)});
   const tg=u.guest==='vinegod'?alive(u.side).filter(x=>!x.neu&&md(u,x)<=st(u).rng):u.type==='lightning'?[...enemies].sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):area;
-  if(u.guest!=='vinegod')tg.forEach((e,i)=>{if(!u.guest||fxLite())addFx(u.type,e.x,e.y,1150+i*70,850);addFx('impact',e.x,e.y,1230+i*70,450,{c:ELEM[u.type].color,shake:18});});
-  addFx('flash',u.x,u.y,1150,260);if(u.guest==='vinegod')tg.forEach((e,i)=>{addFx('tint',e.x,e.y,1150+i*60,900,{c:'#7dff9a'});addFx('shock',e.x,e.y,1180+i*60,700,{c:'#7dff9a'});});else ultFx(u,tg);
-  if(!tg.length)addFx(u.type,u.x,u.y,1150,850,{shake:18});
-  busy=performance.now()+2400;fxD=1250;SFX.ult();SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);
+  const mvH=typeof mvUltHits==='function'&&mvUltHits(u,tg,C);
+  if(u.guest!=='vinegod')tg.forEach((e,i)=>{if(!u.guest||fxLite())addFx(u.type,e.x,e.y,C+i*70,850);if(!mvH)addFx('impact',e.x,e.y,C+80+i*70,450,{c:ELEM[u.type].color,shake:18});});
+  addFx('flash',u.x,u.y,C,260);if(u.guest==='vinegod')tg.forEach((e,i)=>{addFx('tint',e.x,e.y,C+i*60,900,{c:'#7dff9a'});addFx('shock',e.x,e.y,C+30+i*60,700,{c:'#7dff9a'});});else ultFx(u,tg,C-30);
+  if(!tg.length)addFx(u.type,u.x,u.y,C,850,{shake:18});
+  busy=performance.now()+C+1350;fxD=C+100;SFX.ult();if(!mvD){SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);}
   tg.forEach(e=>{e.lastHit=0;});
   if(u.guest&&typeof BRV!=='undefined'&&BRV[u.guest])BRV[u.guest].ult(u,area,enemies,base);else switch(u.type){
     case 'water': area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,base*.5));e.mul=Math.min(e.mul,.3);}});break;
@@ -1263,7 +1265,7 @@ function finish(win){
     if(stats.wrong.size){const h=document.createElement('b');h.textContent='錯題複習';r.appendChild(h);
       for(const q of stats.wrong.values()){const d=document.createElement('div');d.textContent=`${q.q} → ${q.a}。${q.e}`;r.appendChild(d);}}
     $('eEnd').style.display='flex';
-  },1800);
+  },Math.max(1800,busy-performance.now()+250));
 }
 
 // ---- 迷信大野狼的招式 ----
@@ -2176,6 +2178,7 @@ function drawUnit(u,now){
     if(el>w+380)u.cast=null;else if(el<w){const k=el/w;cx-=dir*HW*.2*k;lift+=HW*.3*k;tilt=-.2*k*dir;}else{const k=1-(el-w)/380;cx+=dir*HW*.3*k*k-dir*HW*.2*k;lift+=HW*.3*k;tilt=.25*k*k*dir;}}
   if(u.kb){const el=now-u.kb.t;if(el>470)u.kb=null;else if(el>=0){const vx=g.cx-cX(u.kb.x,u.kb.y),vy=g.base-cY(u.kb.x,u.kb.y),L=Math.hypot(vx,vy)||1,amp=HW*(u.kb.big?.8:.5);
     if(el<85)cx+=(Math.random()-.5)*HW*.3;else{const q=(el-85)/385,sp=Math.sin(Math.min(1,q*2.4)*Math.PI/2)*(1-q);cx+=vx/L*amp*sp;base+=vy/L*amp*sp*.6;}}}
+  let psx=1,psy=1,pal=1;if(u.act&&typeof mvPose==='function'){const q=mvPose(u,now,g);if(q){cx+=q.x;base+=q.y;lift+=q.l;tilt+=q.r;psx=q.sx;psy=q.sy;pal=q.a;}}
   // 受擊：紙片往後倒下、貼地停一下，再彈起來
   const hurt=u.flashUntil>now&&u.flashUntil-900<=now,ht=hurt?1-(u.flashUntil-now)/900:0;
   const fall=!hurt?0:ht<.22?Math.pow(ht/.22,2):ht<.62?1:ht<.9?1-(ht-.62)/.28*1.12:-.12*(1-ht)/.1;
@@ -2185,7 +2188,7 @@ function drawUnit(u,now){
    if(u.face===undefined){const foe=units.filter(o=>o.side!==u.side&&o.alive).sort((a,b)=>md(a,u)-md(b,u))[0];u.face=foe&&cX(foe.x,foe.y)<cX(u.x,u.y)?-1:1;}
    if(Math.abs(sdx)>1)u.face=sdx>0?1:-1;
    if(u.lunge){const lx=cX(u.lunge.x,u.lunge.y)-cX(u.x,u.y);if(Math.abs(lx)>1)u.face=lx>0?1:-1;}}
-  ctx.save();ctx.translate(cx,base-lift);ctx.rotate(tilt);ctx.scale(u.face||1,1);
+  ctx.save();if(pal<1)ctx.globalAlpha*=Math.max(0,pal);ctx.translate(cx,base-lift);{const rl=Math.abs(tilt)>.8?figH*.42:0;if(rl)ctx.translate(0,-rl);ctx.rotate(tilt);if(rl)ctx.translate(0,rl);}ctx.scale((u.face||1)*psx,psy);
   if(hurt)topple(sprite(artOf(u),e.color),figH,away*fall*1.45);
   if(home){ctx.shadowColor=e.color;ctx.shadowBlur=14*dpr;}
   if(hurt&&ht<.18)ctx.filter='brightness(3) saturate(0)';
@@ -2341,9 +2344,9 @@ Object.assign(FXDRAW,{
     ctx.globalAlpha=(1-t)*.6;glow(x,gy,HW*3*(.4+e),f.c,.7);},
   tint(f,t){const a=Math.pow(1-t,2)*.3;if(a<=0)return;ctx.globalAlpha=a;const W=innerWidth,H=innerHeight,g=ctx.createRadialGradient(W/2,H*.45,Math.min(W,H)*.15,W/2,H*.45,Math.max(W,H)*.75);g.addColorStop(0,f.c+'00');g.addColorStop(1,f.c);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
 });
-function ultFx(u,tg){
+function ultFx(u,tg,T0){
   if(fxLite())return;
-  const sty=STYLE(u),c=fxC(u),T=1120;
+  const sty=STYLE(u),c=fxC(u),T=T0||1120;
   if(u.side==='P'&&!u.guest){addFx('shock',u.x,u.y,T,850,{c});addFx('tint',u.x,u.y,T-40,620,{c});tg.forEach((e,i)=>addFx('residue',e.x,e.y,T+260+i*70,2100,{k:u.type,c,big:1}));}
   if(sty==='water'){addFx('song',u.x,u.y,T-80,1000,{c});tg.forEach((e,i)=>addFx('freeze',e.x,e.y,T+120+i*70,1100));}
   else if(sty==='fire')tg.forEach((e,i)=>addFx('tornado',e.x,e.y,T+i*70,1100));
@@ -2519,6 +2522,9 @@ function drawPops(now){
     ctx.globalAlpha=a<.7?1:(1-a)/.3;
     ctx.font=`900 ${Math.round(Math.min(HW,34)*(p.big?1:.65)*pop)}px sans-serif`;
     const x=cX(p.x,p.y),y=cY(p.x,p.y)-HW*1.4-a*HW*1.1-p.n*HW*.8;
+    if(p.big&&/^-\d/.test(p.text)&&!fxLite()){   // 傷害數字：斜體、雙層描邊、漸層，數字越大字越大
+      const n=-p.text,z=Math.min(HW,34)*(1+Math.min(.75,n/160))*pop,G=ctx.createLinearGradient(0,-z*.5,0,z*.5);G.addColorStop(0,'#fff');G.addColorStop(.45,'#ffe46b');G.addColorStop(1,'#ff5a2a');
+      ctx.save();ctx.translate(x,y);ctx.transform(1,0,-.16,1,0,0);ctx.font=`900 ${Math.round(z)}px sans-serif`;ctx.lineWidth=z*.36;ctx.strokeStyle='#fff';ctx.strokeText(n,0,0);ctx.lineWidth=z*.24;ctx.strokeStyle='#5a0f12';ctx.strokeText(n,0,0);ctx.fillStyle=G;ctx.fillText(n,0,0);ctx.restore();continue;}
     ctx.lineWidth=HW*.28;ctx.strokeStyle='#1a0b12';ctx.strokeText(p.text,x,y);
     ctx.fillStyle=p.c;ctx.fillText(p.text,x,y);
   }
@@ -2633,10 +2639,12 @@ function loop(now){
     if(Math.abs(u.x-u.dx)<.01)u.dx=u.x;
     if(Math.abs(u.y-u.dy)<.01)u.dy=u.y;
   }
+  if(typeof mvHide==='function'&&mvHide(now)){requestAnimationFrame(loop);return;}   // 全螢幕大招播放中，底下的棋盤先不畫，省電又順
   const W=innerWidth,H=innerHeight;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky(now,W,H);
   const sh=shakeAt(now);ctx.save();if(sh)ctx.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);
+  if(typeof mvCam==='function')mvCam(now,W,H);
   drawBoardEdge();
   const atk=new Set();
   const aiming=sel&&actState==='target'?targetsOf(sel):[];
@@ -2659,7 +2667,7 @@ function loop(now){
   for(const u of units)if((u.alive||u.dieAt>now)&&visible(u))over2(depth(u.dx,u.dy),Math.round(u.dx),Math.round(u.dy),()=>drawUnit(u,now));
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
   if(LV.brawl)brDrawTags();
-  if(fx.some(f=>f.type==='impact'&&now>=f.t-190&&now<f.t+300)){ctx.fillStyle='rgba(30,0,40,.28)';ctx.fillRect(-30,-30,W+60,H+60);}
+  if(fx.some(f=>(f.type==='impact'||f.type==='mvhit')&&now>=f.t-190&&now<f.t+300)){ctx.fillStyle='rgba(30,0,40,.28)';ctx.fillRect(-30,-30,W+60,H+60);}
   for(const e of aiming){
     let d=dmgOf(sel,e,st(sel).atk);if(sel.type==='earth')d=Math.round(d*.8);
     d=Math.max(0,taken(e,d)-(e.shield||0));
@@ -8643,5 +8651,6 @@ if(J9IM)J9ORG0.forEach(([ox,oy],k)=>{const S=J9SHAPE[k],inK=(x,y)=>x>=ox&&x<=ox+
 });
 if(typeof wander!=='undefined')wander=null;
 </script>
+<script src="moves.js?v=1"></script>
 </body>
 </html>
