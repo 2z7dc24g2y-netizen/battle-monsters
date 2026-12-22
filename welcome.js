@@ -26,9 +26,7 @@
     css.textContent = '#wlc{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,28,34,.5)}' +
       '#wlc .bx{width:min(420px,100%);max-height:90vh;overflow:auto;background:#fffaf3;color:#2f2a26;border-radius:24px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wlcIn .35s cubic-bezier(.2,.8,.2,1)}' +
       '@keyframes wlcIn{from{transform:translateY(16px) scale(.97)}to{transform:none}}' +
-      '#wlc .mons{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:96px;margin:-4px 0 6px;background:radial-gradient(ellipse at 50% 88%,rgba(233,162,59,.28),transparent 62%)}' +
-      '#wlc .mons img{height:84px;width:auto;image-rendering:pixelated;animation:wlcB 2.4s ease-in-out infinite}#wlc .mons img:nth-child(2){height:96px;animation-delay:-.8s}#wlc .mons img:nth-child(3){animation-delay:-1.6s}' +
-      '@keyframes wlcB{50%{transform:translateY(-4px)}}' +
+      '#wlc .wlc-hero{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:16px;margin:0 0 10px}' +
       '#wlc .ey{font:800 12px "Noto Sans TC",sans-serif;letter-spacing:.14em;color:#e2774a;text-align:center}' +
       '#wlc h3{margin:4px 0 8px;font:900 21px/1.35 "Noto Sans TC",sans-serif;text-align:center;text-wrap:balance}' +
       '#wlc p{margin:0 0 8px;font:15px/1.7 "Noto Sans TC",sans-serif;color:#5c4f46}#wlc p b{color:#2f2a26}' +
@@ -36,12 +34,11 @@
       '#wlc button{border:0;border-radius:14px;min-height:48px;padding:10px 16px;font:800 16px "Noto Sans TC",sans-serif;cursor:pointer}' +
       '#wlc .pri{background:#173a4a;color:#fffaf3}#wlc .sec{background:transparent;color:#6f6359;box-shadow:inset 0 0 0 1.5px #e8dccb}' +
       '#wlc button:focus-visible{outline:3px solid #e2774a;outline-offset:2px}' +
-      '@media (prefers-reduced-motion:reduce){#wlc .bx,#wlc .mons img{animation:none}}';
+      '@media (prefers-reduced-motion:reduce){#wlc .bx{animation:none}}';
     document.head.appendChild(css);
     var m = document.createElement('div'); m.id = 'wlc';
-    m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-labelledby="wlcH"><div class="mons" aria-hidden="true">' +
-      ['water1', 'fire1', 'wood1'].map(function (k) { return '<img src="' + base + 'stand/' + k + '.webp?v=1" alt="">'; }).join('') +
-      '</div><div class="ey">' + T.e + '</div><h3 id="wlcH">' + T.h + '</h3><p>' + T.p + '</p><p>' + T.s + '</p>' +
+    m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-labelledby="wlcH"><img class="wlc-hero" src="' + base + 'art/welcome.webp?v=1" alt="">' +
+      '<div class="ey">' + T.e + '</div><h3 id="wlcH">' + T.h + '</h3><p>' + T.p + '</p><p>' + T.s + '</p>' +
       '<div class="row"><button class="pri" type="button" data-a="go">' + T.a + '</button><button class="sec" type="button" data-a="later">' + T.b + '</button></div></div>';
     document.body.appendChild(m);
     var close = function () { try { localStorage.setItem(SNOOZE, String(Date.now())); } catch (e) {} m.remove(); };

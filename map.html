@@ -259,7 +259,8 @@ const MODES=["auto","dawn","day","dusk","night"],MNAME={auto:"跟著真實時間
 let mode="auto";try{mode=localStorage.getItem("sciIsles.tod")||"auto"}catch(e){}
 const realTod=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<5?"night":h<7.5?"dawn":h<16.5?"day":h<18.8?"dusk":"night"};
 let tod="day";
-function applyTod(){tod=mode==="auto"?realTod():mode;const p=PAL[tod],r=document.documentElement.style;
+const skyOK={};function skyImg(){const t=tod,el=$("sky"),im=new Image();im.onload=()=>{skyOK[t]=1;if(t!==tod)return;el.style.backgroundImage=`url(art/sky-${t}.webp?v=1)`;el.style.backgroundSize="cover";el.style.backgroundPosition=t==="night"?"72% 30%":"50% 70%";if(typeof drawSky==="function"&&typeof KW!=="undefined")setTimeout(()=>drawSky(0),0)};el.style.backgroundImage="";im.src=`art/sky-${t}.webp?v=1`}
+function applyTod(){tod=mode==="auto"?realTod():mode;setTimeout(skyImg,0);const p=PAL[tod],r=document.documentElement.style;
   ["sky-1","sky-2","sky-3"].forEach((v,i)=>r.setProperty("--"+v,p.sky[i]));["sea-1","sea-2","sea-3"].forEach((v,i)=>r.setProperty("--"+v,p.sea[i]));r.setProperty("--hero-ink",p.ink);r.setProperty("--sail-bg",tod==="night"?"#f4e9c8":p.ink);r.setProperty("--sail-fg",tod==="night"?"#1b2440":"#fffaf3");document.documentElement.dataset.tod=tod;
   $("greet").textContent=p.g;$("tod").textContent=MNAME[mode]}
 $("tod").onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];try{localStorage.setItem("sciIsles.tod",mode)}catch(e){}applyTod()};
@@ -344,7 +345,7 @@ const kc=$("skyCv"),kg=kc.getContext("2d");let KW=0,KH=0;
 function sizeSky(){const r=$("sky");KW=r.clientWidth;KH=r.clientHeight;kc.width=KW*DPR;kc.height=KH*DPR;kg.setTransform(DPR,0,0,DPR,0,0)}
 const clouds=Array.from({length:6},(_,i)=>({x:rnd(),y:.12+rnd()*.5,s:.6+rnd()*.8,v:.004+rnd()*.006}));
 const stars=Array.from({length:70},()=>({x:rnd(),y:rnd()*.8,p:rnd()*6,s:.5+rnd()*1.2}));
-function drawSky(T){if(!KW)return;const g=kg,p=PAL[tod],night=tod==="night";g.clearRect(0,0,KW,KH);
+function drawSky(T){if(!KW)return;const g=kg,p=PAL[tod],night=tod==="night";g.clearRect(0,0,KW,KH);if(skyOK[tod])return;
   if(night)stars.forEach(s=>{const a=.4+.6*Math.abs(Math.sin(T*.8+s.p));g.fillStyle=`rgba(255,255,240,${a})`;g.beginPath();g.arc(s.x*KW,s.y*KH,s.s,0,7);g.fill()});
   const sx=KW*(tod==="dawn"?.18:tod==="dusk"?.82:night?.8:.78),sy=KH*(tod==="day"?.22:night?.2:.62),R=Math.min(70,KW*.09);
   const gl=g.createRadialGradient(sx,sy,R*.3,sx,sy,R*3.2);gl.addColorStop(0,night?"rgba(240,240,220,.35)":"rgba(255,240,200,.75)");gl.addColorStop(1,"rgba(255,240,200,0)");g.fillStyle=gl;g.beginPath();g.arc(sx,sy,R*3.2,0,7);g.fill();
@@ -438,4 +439,4 @@ const go=()=>{if(!$("svDl"))return;$("svDl").onclick=()=>save();$("svUp").onclic
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})();
 </script>
 
-<script src="welcome.js?v=1" defer></script></body></html>
+<script src="welcome.js?v=2" defer></script></body></html>
