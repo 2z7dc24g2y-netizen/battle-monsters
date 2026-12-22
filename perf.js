@@ -172,8 +172,10 @@
     var put = function () {
       var w = document.getElementById('bWx'); if (!w || document.getElementById('bPerf')) return;
       var b = document.createElement('button'); b.className = 'sbtn'; b.id = 'bPerf'; b.type = 'button';
-      b.textContent = '畫質：' + NAME[MODE] + (MODE === 'auto' ? (LOW ? '（流暢）' : '（電腦）') : '');
-      b.title = '流暢：手機、平板比較順；精緻：完整的影子和細節。切換後會重新載入這座島';
+      var en = window.SCI_LANG === 'en';
+      if (en) NAME = { auto: 'Auto', lo: 'Smooth', hi: 'Detailed' };
+      b.textContent = (en ? 'Quality: ' : '畫質：') + NAME[MODE] + (MODE === 'auto' ? (en ? (LOW ? ' (Smooth)' : ' (Desktop)') : (LOW ? '（流暢）' : '（電腦）')) : '');
+      b.title = window.SCI_LANG === 'en' ? 'Smooth: runs better on phones and tablets. Detailed: full shadows and detail. The island reloads after switching.' : '流暢：手機、平板比較順；精緻：完整的影子和細節。切換後會重新載入這座島';
       b.onclick = function () { try { localStorage.setItem('sciIsles.perf', NEXT[MODE]); } catch (e) {} location.reload(); };
       w.parentNode.insertBefore(b, w.nextSibling);
     };

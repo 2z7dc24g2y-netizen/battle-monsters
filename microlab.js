@@ -94,9 +94,12 @@
       lab('光源', 162, 280, 200, 272) +
       '</g></svg>';
   }
+  var EN_LBL = { '目鏡': 'Eyepiece', '鏡筒': 'Tube', '旋轉盤': 'Nosepiece', '物鏡': 'Objective', '鏡臂': 'Arm', '粗調節輪': 'Coarse', '細調節輪': 'Fine', '鏡座': 'Base', '光源': 'Light', '載物台': 'Stage', '光圈': 'Diaphragm' };
   function lab(t, x1, y1, x2, y2, left) {
+    var fs = '';
+    if (window.SCI_LANG === 'en' && EN_LBL[t]) { t = EN_LBL[t]; fs = ' font-size="9"'; }
     return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="rgba(59,48,42,.45)" stroke-width=".8"/>' +
-      '<text x="' + (left ? x2 : x2 + 1) + '" y="' + (y2 - 2) + '"' + (left ? '' : '') + '>' + t + '</text>';
+      '<text x="' + (left ? x2 : x2 + 1) + '" y="' + (y2 - 2) + '"' + fs + '>' + t + '</text>';
   }
   function objSVG(len, band, ang, tip) {
     var w = 13, tw = tip ? 7 : 8;
@@ -316,7 +319,7 @@
       var vt = $('mlVt'), br = $('mlBr');
       if (eye === 0) {
         g.fillStyle = '#2a2622'; g.fillRect(0, 0, W, W); g.fillStyle = '#b9ab9a'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center';
-        g.fillText('眼睛沒有', R, R - 6); g.fillText('看目鏡', R, R + 26);
+        if (window.SCI_LANG === 'en') { g.fillText('Your eye is not', R, R - 6); g.fillText('at the eyepiece', R, R + 26); } else { g.fillText('眼睛沒有', R, R - 6); g.fillText('看目鏡', R, R + 26); }
         vt.textContent = '視野（從側面看中）'; br.style.width = '0'; g.restore(); return;
       }
       var b = bright();
