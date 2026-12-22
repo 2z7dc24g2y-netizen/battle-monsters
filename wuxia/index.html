@@ -742,8 +742,29 @@ function drawBm(f,k){const v=f.v,e=1-Math.pow(1-Math.min(1,k*1.5),3),c=ctx;c.sav
   else if(v===7){c.fillStyle='rgba(20,20,60,'+(.55*(1-k))+')';c.beginPath();c.arc(0,-30,20+e*60,0,6.283);c.fill();c.fillStyle='#ffe9a0';for(let i=0;i<7;i++){const a=i/7*6.283+k*4,r=30+e*50;c.beginPath();c.arc(Math.cos(a)*r,-30+Math.sin(a)*r,3,0,6.283);c.fill()}c.strokeStyle='#ffd24a';c.lineWidth=3;c.beginPath();c.arc(0,-30,20+e*60,.3,2.2);c.stroke()}
   else{c.strokeStyle='#6aa6d8';c.lineWidth=4;for(let i=0;i<4;i++){c.beginPath();c.arc(0,-30,16+i*14+e*30,k*7+i,k*7+i+3.4);c.stroke()}c.strokeStyle='#e8f2ff';c.lineWidth=2;for(let i=0;i<6;i++){const x=(i-3)*14+k*20;c.beginPath();c.moveTo(x,-90+k*30);c.lineTo(x-8,-50+k*30);c.stroke()}}
   c.restore()}
+
+/* ===== 劍法三式（依傳統劍法：點／撩掛／刺） ===== */
+function swA(dmg,ko){return[ // 一式 點劍：腕一抖，劍尖下點
+  {d:190,e:'in',X:{p:PS.DIAN0,x:-62},Y:{p:PS.G,x:72},gh:'X',nm:['X!點劍']},
+  {d:90,e:'out',X:{p:PS.DIAN1,x:-30},tr:'X',sw:1,spd:1,ev:s=>{spark(s.Y.P.nk[0],s.Y.P.nk[1],8);hit(s,dmg)}},
+  {d:260,e:'out',X:{p:PS.DIAN1,x:-28},Y:{p:PS.HURT,x:122,arc:20}},...endSeq(ko)]}
+function swB(d1,d2,d3,ko){return[ // 二式 撩掛連環：先撩、再掛、補一刺
+  {d:220,X:{p:PS.LIAO0,x:-82},Y:{p:PS.G,x:72},nm:['X*!撩掛連環']},
+  {d:150,e:'in',X:{p:PS.LIAO1,x:-46},Y:{p:PS.HURT,x:80,arc:8},tr:'X',sw:1,ev:s=>hit(s,d1)},
+  {d:140,e:'out',X:{p:PS.GUA,x:-42},Y:{p:PS.HURT,x:92,arc:8},tr:'X',sw:1,ev:s=>hit(s,d2)},
+  {d:110,e:'in',X:{p:PS.THR,x:-26},Y:{p:PS.G,x:96},tr:'X',sw:1,spd:1,ev:s=>{spark(s.Y.P.nk[0],s.Y.P.nk[1],10);hit(s,d3,1)}},
+  {d:270,e:'out',X:{p:PS.THR,x:-24},Y:{p:PS.HURT,x:150,arc:34}},...endSeq(ko)]}
+function swU(ds,ko){return[ // 絕式 直刺穿雲：蓄勢、直線突進、一劍貫穿
+  {d:460,X:{p:PS.DODGE,x:-104},Y:{p:PS.G,x:74},nm:['X*!直刺穿雲'],st:()=>{SFX.ult();FX.white=.35},glow:1},
+  {d:110,e:'in',X:{p:PS.THR,x:-60},gh:'X',spd:1,tr:'X',sw:1},
+  {d:100,e:'out',X:{p:PS.THR,x:-6},Y:{p:PS.G,x:76},tr:'X',sw:1,spd:1,ev:s=>{FX.white=.7;spark(s.Y.P.nk[0],s.Y.P.nk[1],18);hit(s,ds[0],0,1);FX.shake=Math.max(FX.shake,10)}},
+  {d:120,X:{p:PS.THR,x:-2},Y:{p:PS.HURT,x:96,arc:10},ev:s=>hit(s,ds[1],0,1)},
+  {d:150,X:{p:PS.THR,x:0},Y:{p:PS.HURT,x:110,arc:12},ev:s=>{hit(s,ds[2],1,1);FX.shake=Math.max(FX.shake,14)}},
+  {d:300,e:'out',X:{p:PS.THR,x:2},Y:{p:PS.HURT,x:168,arc:40}},...endSeq(ko)]}
 function strike(kind,dmg,ko){
   if(/^rl\d$/.test(kind))return rlBeats(+kind[2],dmg,ko,0);
+  if(kind==='swA')return swA(dmg,ko);
+  if(kind==='swB'){const a=Math.max(1,Math.round(dmg*.3)),b=Math.max(1,Math.round(dmg*.3)),c=Math.max(1,dmg-a-b);return swB(a,b,c,ko)}
   const end=endSeq(ko);
   if(kind==='lotus')return[
    {d:210,e:'in',X:{p:PS.RUN,x:-44},Y:{p:PS.G,x:72},gh:'X',spd:1},
@@ -962,8 +983,8 @@ function rpg(q,right){
     let petFx=1;if(K==='fight'&&SV.pet){const hv=petVal('que');if(hv)A.hp=Math.min(A.mhp,A.hp+Math.round(A.mhp*hv));
       if(Math.random()<petVal('long',1)){petFx=1.4;PET.hop=performance.now()/1000;fb.textContent+='　青龍龍息助陣！';banner(PETS.long.nm+'助陣')}else if(hv&&Math.random()<.5)PET.hop=performance.now()/1000}
     const bgm=GS.bg||1;GS.bg=0;if(bgm!==1)fb.textContent+='　掌門護體，傷害 ×'+bgm;const mu=pmul()*(GS.pw?1.8:1)*petFx*bgm,fight=K==='fight';
-    if(GS.streak%3===0){GS.ult++;beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
-    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu));beats=quick(strike(kPick(A),d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
+    if(GS.streak%3===0){GS.ult++;if(A.blade==='sword'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=swU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
+    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu)),kk=A.blade==='sword'?(GS.streak%3===2?'swB':'swA'):kPick(A);beats=quick(strike(kk,d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
   else{
     if(ix!=null){SV.miss[ix]=(SV.miss[ix]||0)+1;SV.missAll=(SV.missAll||0)+1}
     if(cd&&SV.cards[q.c]&&!SV.grey[q.c]){SV.grey[q.c]=1;eraseFx();fb.textContent+=`　「${cd.m}」被擦掉了，下次答對同概念就能寫回來`}
