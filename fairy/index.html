@@ -2097,7 +2097,12 @@ PICS.nm_p_boba={h:1,src:"a/83a675b0b2.webp"};
 PICS.npc_seagrandma={h:1.2,src:"a/0b6387b65d.webp"};
 // 九下日本童話篇：暫代圖（之後換成正式紙偶圖，key 不要改）
 PICS.tanuki={h:1,src:''};PICS.tanuki_pot={h:1,src:'a/a9c4b8f170.png'};PICS.kettle={h:1.35,src:''};PICS.v_monk={h:1.3,src:''};PICS.house_tea={h:1,src:''};PICS.turtle={h:0.9,src:''};PICS.octopus={h:1.4,src:'a/026a99e639.png'};PICS.urashima={h:1.3,src:''};PICS.otohime={h:1.3,src:'a/123e012108.png'};PICS.jizo={h:1.2,src:''};PICS.yukioni={h:1.4,src:''};PICS.dog={h:1,src:''};PICS.neighbor={h:1.35,src:'a/e799157b35.png'};PICS.momo={h:1.25,src:'a/126da182ca.png'};PICS.oniking={h:1.5,src:'a/4a147d9fe2.png'};PICS.monkey={h:1,src:''};PICS.pheasant={h:1,src:''};PICS.g_pearl={h:1,src:'a/dfa0c67d03.png'};PICS.g_kasa={h:1,src:'a/8ed841e281.png'};PICS.g_ash={h:1,src:'a/5c8a275404.png'};PICS.g_kanabo={h:1,src:'a/f7918f52a0.png'};PICS.house_jinn={h:1,src:''};PICS.house_minka={h:1,src:''};PICS.house_kura={h:1,src:''};PICS.house_jshop={h:1,src:''};PICS.house_oni={h:1,src:''};PICS.f_irori={h:1,src:''};PICS.f_tansu={h:1,src:''};PICS.f_bonsai={h:1,src:''};PICS.f_chabudai={h:1,src:''};PICS.j_futon={h:1,src:''};PICS.j_kame={h:1,src:''};PICS.monk=Object.assign({},PICS.v_monk);PICS.g_chagama=Object.assign({},PICS.tanuki_pot);PICS.j_okami=Object.assign({},PICS.v_inn1);PICS.j_banto=Object.assign({},PICS.v_inn2);PICS.j_shonin=Object.assign({},PICS.v_trader);PICS.j_jiisan=Object.assign({},PICS.v_farmer);PICS.j_otenki=Object.assign({},PICS.v_post);PICS.j_ojisan=Object.assign({},PICS.v_farmer);PICS.j_obasan=Object.assign({},PICS.v_baker);PICS.j_ama=Object.assign({},PICS.v_flower);PICS.j_baasan=Object.assign({},PICS.v_flower);PICS.j_girl=Object.assign({},PICS.v_girl);PICS.j_boy=Object.assign({},PICS.v_boy);PICS.j_tai=Object.assign({},PICS.mini_fish);PICS.j_sign=Object.assign({},PICS.v_post);PICS.j_koni=Object.assign({},PICS.oniking);PICS.j_peach=Object.assign({},PICS.v_bao);PICS.j_chest=Object.assign({},PICS.chest);PICS.j_chest_open=Object.assign({},PICS.chest_open);PICS.j_chadansu=Object.assign({},PICS.f_tansu);
-PICS.v_flowergirl={h:1.55,src:'a/c471a9e392.webp'};PICS.vinegod=Object.assign({},PICS.v_flowergirl,{h:1.7});for(const k in PICS){const i=new Image();i.src=PICS[k].src;PICS[k].img=i;}
+PICS.v_flowergirl={h:1.55,src:'a/c471a9e392.webp'};PICS.vinegod=Object.assign({},PICS.v_flowergirl,{h:1.7});// 圖片用到才下載：第一次要畫它的時候才向網路要（走到哪個島、打到哪一關才抓那裡的圖）
+let WCUR=null;
+for(const k in PICS){const e=PICS[k];let i=null;Object.defineProperty(e,'img',{enumerable:true,configurable:true,set(v){i=v;},get(){
+  if(!i){i=new Image();if(e.src){i.decoding='async';i.onload=()=>{if(i._w){for(const c of i._w)c.sig='';i._w=null;try{WCH.pk='';}catch(er){}}};i.src=e.src;}}
+  if(WCUR&&!(i.complete&&i.naturalWidth))(i._w||(i._w=new Set())).add(WCUR);   // 大地圖分塊用到還沒下載好的圖：下載好再重畫那一塊
+  return i;}});}
 // 吊橋：木板橋面＋兩側麻繩欄杆（參考吊橋圖的樣式）
 function brTile(t,x,y,cx,cy,h,v,tall){
   const hh=h*.58,al=t==='B'?[h,-v]:[h,v],pe=t==='B'?[h,v]:[h,-v],O=[cx-h,cy];
@@ -2191,16 +2196,16 @@ function topple(img,figH,ang){
   const half=figH*(img.pic||1)*(img.asp||.8)*.3,px=ang<0?-half:half;
   ctx.translate(px,0);ctx.rotate(ang);ctx.translate(-px,0);
 }
-// 角色圖每格都從 576 大圖縮小很吃效能：先縮成畫面上的大小存起來（縮放中不存）
+// 縮放中不建新快取（給發光圖用）
 const PSC=new WeakMap();let ZST=0,ZHW=0;
 function scaledImg(img,w,h){
   const dw=Math.round(w*dpr),dh=Math.round(h*dpr);if(dw<6||dh<6||dw>=img.width*.85||performance.now()-ZST<400)return img;
   let m=PSC.get(img);if(!m)PSC.set(img,m=new Map());let c=m.get(dw);if(c)return c;
-  if(m.size>=3){const f=m.keys().next().value;m.get(f).width=0;m.delete(f);}
+  if(m.size>=3){const f=m.keys().next().value;m.delete(f);}
   c=document.createElement('canvas');c.width=dw;c.height=dh;const x=c.getContext('2d');x.imageSmoothingQuality='high';
-  if(img.width>dw*2.5){const t=document.createElement('canvas');t.width=dw*2;t.height=dh*2;const y=t.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(img,0,0,dw*2,dh*2);x.drawImage(t,0,0,dw,dh);t.width=0;}else x.drawImage(img,0,0,dw,dh);
+  x.drawImage(img,0,0,dw,dh);
   m.set(dw,c);return c;}
-const paste=(img,figH)=>{if(img.pic){const k=figH*img.pic/480;ctx.drawImage(scaledImg(img,576*k,576*k),-288*k,-492*k,576*k,576*k);return;}const r=img.width/288,k=figH/200,w=img.width/r*k,h=img.height/r*k;ctx.drawImage(scaledImg(img,w,h),-144*k,-246*k,w,h);};
+const paste=(img,figH)=>{if(img.pic){const k=figH*img.pic/480;ctx.drawImage(img,-288*k,-492*k,576*k,576*k);return;}const r=img.width/288,k=figH/200;ctx.drawImage(img,-144*k,-246*k,img.width/r*k,img.height/r*k);};
 // 站在家鄉地形的發光、受擊的白閃：先做成圖，不用每格模糊運算或濾鏡
 const GLW=new WeakMap();
 function glowImg(img,col,figH){
@@ -5428,8 +5433,8 @@ function wchDraw(now,W,H,h,v,mg,tileAt,base){
       c.t=now;if(sg===c.sig&&c.c)continue;
       if(!c.c)c.c=document.createElement('canvas');const cw=Math.ceil(c.bw*dpr),ch=Math.ceil(c.bh*dpr);if(c.c.width!==cw||c.c.height!==ch){c.c.width=cw;c.c.height=ch;}
       const g=c.c.getContext('2d'),cam0=camw;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(dpr,0,0,dpr,0,0);
-      ctx=g;camw=[-c.bx,-c.by];WBASE=true;
-      try{base(()=>{for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)tileAt(x,y);});}finally{ctx=real;camw=cam0;WBASE=false;}
+      ctx=g;camw=[-c.bx,-c.by];WBASE=true;WCUR=c;
+      try{base(()=>{for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)tileAt(x,y);});}finally{ctx=real;camw=cam0;WBASE=false;WCUR=null;}
       c.sig=sg;dirty=true;}}
   if(dirty){
     if(G.c.width!==Math.ceil(gw*dpr)||G.c.height!==Math.ceil(gh*dpr)){G.c.width=Math.ceil(gw*dpr);G.c.height=Math.ceil(gh*dpr);}
@@ -5555,10 +5560,10 @@ function wdraw(now){
   const [px,py]=wpos(P0.dx,P0.dy),walking=Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05;
   {const d=(P0.x-P0.y)-(P0.dx-P0.dy);if(Math.abs(d)>.05)P0.face=d>0?1:-1;}
   tall.push([P0.dx+P0.dy,()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic(rhArt(),ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);}]);
-  tall.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]());curOff=false;
+  tall.sort((a,b)=>a[0]-b[0]).forEach(t=>{ctx.globalAlpha=1;t[1]();});ctx.globalAlpha=1;curOff=false;   // 每個物件先把透明度歸 1，免得前一個沒還原（圖還沒下載好時會發生）
   if(room)roomLight(now);
   for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(7,9,15,${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
-  over.forEach(f=>f());
+  over.forEach(f=>{ctx.globalAlpha=1;f();});ctx.globalAlpha=1;
   beachTint(W,H,now);nmTint(W,H,now);
   palaceFx(W,H,now);
   guideDraw(W,H,now);
