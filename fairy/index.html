@@ -6852,7 +6852,7 @@ if(J9IM){const O=J9ORG0;
   if(typeof wander!=='undefined')wander=null;}
 // 石燈籠是擺設，不是會說話的人：從路人名單拿掉，改成地圖上的石燈籠
 var J9LANT=[];const J9DECW={'石燈籠':['i11',1.5],'龍宮的鳥居':['i10',2.4]};for(let i=WALKERS.length-1;i>=0;i--){const d=J9DECW[WALKERS[i].name];if(d&&WALKERS[i].y>=46){J9LANT.push([WALKERS[i].x,WALKERS[i].y,d[0],d[1]]);WALKERS.splice(i,1);}}
-if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L)j9ApplyLayout(L);j9SakuraFill(L);}).catch(()=>{try{j9SakuraFill();}catch(e){}});}
+if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L){j9RMLayout(L);j9ApplyLayout(L);}j9SakuraFill(L);try{if(typeof inWorld==='undefined'||inWorld)j9Unstick();}catch(e){}}).catch(()=>{try{j9SakuraFill();}catch(e){}});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
   if(!j9Show())return;
@@ -6932,10 +6932,10 @@ function j9Side(o){if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9Side3(o);if(o.
 // ===== 第 2 島支線任務（浦島島委託）：撿垃圾、找海螺、送魚乾、刨冰、試放煙火，最後跳舞的鯛魚送龍宮謝禮 =====
 const J9SQI2={
   u_t1:{x:39,y:63,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
-  u_t2:{x:33,y:55,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
+  u_t2:{x:32,y:53,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
   u_t3:{x:53,y:59,art:'beach_bottle',name:'漂到岸邊的塑膠瓶',q:'u_trash'},
   u_sh:{x:34,y:51,art:'beach_shell',name:'阿姨的大海螺',q:'u_shell'},
-  u_fw:{x:38,y:64,art:'j_fwtube',name:'沙灘上的試放點',q:'u_fw'}};
+  u_fw:{x:46,y:64,art:'j_fwtube',name:'沙灘上的試放點',q:'u_fw'}};
 const J9SQN2=['u_trash','u_shell','u_fish','u_ice','u_fw'];
 function j9SQ2Objs(o){if(!J9IM||!j9IslOpen(1))return;const S=j9SQ();
   for(const k in J9SQI2){const it=J9SQI2[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
@@ -7000,7 +7000,7 @@ function j9Side2(o){
   if(n==='救海龜的小孩'){
     if(S.u_trash===2)return false;
     if(!S.u_trash){S.u_trash=1;store();say([[n,'我救的那隻海龜，肚子裡吃到塑膠，差點死掉……'],[n,'海浪又把好多塑膠瓶沖上岸了。幫我撿 3 個回來，不要再被海龜吃掉！'],['系統','委託「海龜的肚子」：在海邊和島的邊緣撿 3 個塑膠瓶。']]);return true;}
-    if(!(S.g_u_t1&&S.g_u_t2&&S.g_u_t3))return remind(`還差 ${3-['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length} 個。沙灘、西邊海岸、東邊海岸（迷宮旁）找找看。`);
+    if(!(S.g_u_t1&&S.g_u_t2&&S.g_u_t3))return remind(`還差 ${3-['u_t1','u_t2','u_t3'].filter(k=>S['g_'+k]).length} 個。沙灘、西邊海岸、東邊海岸找找看。`);
     j9SQ2Quiz(n,[[n,'都撿回來了！謝謝你。考考你喔——']],[
       ['塑膠袋漂在海裡，海龜最常把它誤認成什麼吃下去？','水母',['海草','小魚','珊瑚'],'海龜愛吃水母，透明的塑膠袋在水裡飄起來很像水母。'],
       ['塑膠很難被分解者分解，最後會碎成什麼繼續汙染海洋？','塑膠微粒',['二氧化碳和水','石油','細沙'],'塑膠只會越碎越小，變成塑膠微粒，被小魚吃進去，再沿著食物鏈傳下去。']],
@@ -7055,8 +7055,8 @@ function j9Side2(o){
 const J9SQI3={
   y_k1:{x:34,y:72,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
   y_k2:{x:39,y:84,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
-  y_k3:{x:51,y:82,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
-  y_th:{x:34,y:82,art:'j_thermo',name:'埋在雪裡的溫度計',q:'y_thermo'},
+  y_k3:{x:53,y:82,art:'g_kasa',name:'被風吹走的斗笠',q:'y_kasa'},
+  y_th:{x:32,y:82,art:'j_thermo',name:'埋在雪裡的溫度計',q:'y_thermo'},
   y_c1:{x:36,y:75,art:'j_coal',name:'木炭',q:'y_snow'},
   y_c2:{x:47,y:70,art:'j_coal',name:'木炭',q:'y_snow'},
   y_map:{x:46,y:77,art:'j_sign',name:'觀測站的天氣圖',q:'y_map'}};
@@ -8593,7 +8593,7 @@ resize();init();requestAnimationFrame(loop);
 if(save.seen)showWorld();
 
 // 開花爺爺島：把沒有東西的空地全種滿櫻花樹（物件、通往物件的路、道路、房子都留著）
-var J9SKR=0;function j9SakuraFill(L){if(!J9IM||J9SKR)return;J9SKR=1;const [ox,oy]=J9ORG0[3],X0=ox,X1=ox+25,Y0=46+oy,Y1=46+oy+19;CHESTS.forEach(c=>{if(c.x>=ox&&c.x<ox+13&&c.y>=Y0&&c.y<=Y1)c.gone=true;});
+var J9SKR=0;function j9SakuraFill(L){if(!J9IM||J9SKR)return;J9SKR=1;const [ox,oy]=J9ORG0[3],X0=ox,X1=ox+25,Y0=46+oy,Y1=46+oy+19;
   const inI=(x,y)=>x>=X0&&x<=X1&&y>=Y0&&y<=Y1,C=(x,y)=>(WMAP[y+WOY]||'')[x+WOX]||'~';
   const pass=c=>'.fg-'.includes(c),keep=new Set(),add=(x,y)=>keep.add(x+','+y);
   let all=[];try{all=objects().concat(WALKERS||[]);if(typeof J9WK!=='undefined'&&J9WK[3])all=all.concat(J9WK[3]);}catch(e){}
@@ -8602,14 +8602,46 @@ var J9SKR=0;function j9SakuraFill(L){if(!J9IM||J9SKR)return;J9SKR=1;const [ox,oy
   try{(typeof PLOTS!=='undefined'?PLOTS:[]).forEach(([x,y])=>pts.push({x,y}));}catch(e){}
   try{(J9WILD[3]||[]).forEach(([x,y])=>pts.push({x:x+ox,y:y+oy}));}catch(e){}
   pts=pts.filter(o=>inI(o.x,o.y));
-  for(const o of pts){const sx=o.x,sy=o.y;add(sx,sy);if(o.dc)continue;
+  const busy=new Set(pts.map(o=>o.x+','+o.y));
+  for(const o of pts)for(const strict of [1,0]){const sx=o.x,sy=o.y;add(sx,sy);if(o.dc)break;
     // 從物件走到最近的道路，這條路徑保留
     const seen=new Map([[sx+','+sy,null]]),q=[[sx,sy]];let end=null;
-    while(q.length){const [x,y]=q.shift();if(C(x,y)==='-'){end=[x,y];break;}
-      for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,k=nx+','+ny;if(seen.has(k)||!inI(nx,ny))continue;const c=C(nx,ny);if(!pass(c))continue;seen.set(k,x+','+y);q.push([nx,ny]);}}
-    let k=end&&end[0]+','+end[1];while(k){const [a,b]=k.split(',').map(Number);add(a,b);k=seen.get(k);}}
+    while(q.length){const [x,y]=q.shift();if(C(x,y)==='-'&&!(strict&&busy.has(x+','+y))){end=[x,y];break;}
+      for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,k=nx+','+ny;if(seen.has(k)||!inI(nx,ny)||(strict&&busy.has(k)))continue;const c=C(nx,ny);if(!pass(c))continue;seen.set(k,x+','+y);q.push([nx,ny]);}}
+    let k=end&&end[0]+','+end[1];while(k){const [a,b]=k.split(',').map(Number);add(a,b);k=seen.get(k);}if(end)break;}
   const upd=rows=>{for(let y=Y0;y<=Y1;y++){const r=rows[y+WOY];if(!r)continue;let o='';for(let x=-WOX;x<r.length-WOX;x++){const c=r[x+WOX];o+=(inI(x,y)&&c==='.'&&!keep.has(x+','+y))?'T':c;}rows[y+WOY]=o;}};
   upd(WMAP);if(typeof VMAP!=='undefined')upd(VMAP);}
+
+// ===== 九下五座島各有各的長相：街區洗牌＋改道路、海岸和戰鬥點 =====
+// 每座島有 4 欄（A~D）×3 列街區。原本五座島共用一副骨架，這裡讓每座島的街區（連同裡面的房子、田地、人物、裝飾）整塊搬家。
+// p：哪個街區搬到哪裡；f：把這段路改成草地／雪地；w：挖成水灣或池塘；b：六個戰鬥點（島內座標）
+var J9SHAPE=[
+ {p:{B1:'C1',C1:'A2',A2:'D3',B2:'B3',C2:'D2',D2:'B1',A3:'B2',B3:'A3',C3:'C2',D3:'C3'},f:[[7,58,7,61],[14,57,17,57],[18,48,18,51]],w:[[1,54,2,56]],b:[[13,50],[7,52],[18,54],[12,56],[9,57],[17,62]]},
+ {p:{B1:'A2',C1:'D2',A2:'B1',B2:'D3',C2:'B2',D2:'C3',A3:'C2',B3:'C1',C3:'A3',D3:'B3'},f:[[18,53,18,56],[8,57,11,57],[14,56,14,56]],w:[[12,53,13,56],[23,53,24,56]],b:[[9,52],[7,59],[12,50],[16,57],[21,52],[18,60]]},
+ {p:{B1:'D2',C1:'B3',A2:'C3',B2:'C1',C2:'A3',D2:'A2',A3:'D3',B3:'B1',C3:'B2',D3:'C2'},f:[[3,57,6,57],[8,57,11,57],[18,58,18,61],[19,52,22,52],[7,48,7,51]],w:[[23,53,24,55]],b:[[12,53],[20,57],[18,54],[9,57],[7,55],[5,62]]},
+ {p:{B1:'C3',C1:'A3',A2:'C1',B2:'A2',C2:'B1',D2:'B3',A3:'B2',B3:'D3',C3:'D2',D3:'C2'},f:[[12,58,13,61],[7,48,7,51]],w:[[1,58,2,60]],b:[[16,52],[20,62],[15,57],[7,54],[2,54],[13,50]]},
+ {p:{B1:'B3',C1:'C3',A2:'A3',B2:'D2',C2:'C1',D2:'B2',A3:'B1',B3:'C2',C3:'A2',D3:'D3'},f:[[7,53,7,56],[18,58,18,61]],w:[[23,53,24,55],[1,59,2,61]],b:[[12,52],[16,57],[18,59],[10,62],[5,57],[20,52]]}];
+var J9BX={A:3,B:8,C:14,D:19},J9BY={1:48,2:53,3:58};
+// 原位置 → 新位置（島內座標）。路上、岸邊、角落的東西不動
+function j9RM(k,x,y){for(const c in J9BX)for(const r in J9BY)if(x>=J9BX[c]&&x<J9BX[c]+4&&y>=J9BY[r]&&y<J9BY[r]+4){const d=J9SHAPE[k].p[c+r];return d?[x-J9BX[c]+J9BX[d[0]],y-J9BY[r]+J9BY[d[1]]]:[x,y];}return [x,y];}
+function j9RMLayout(L){(L.islands||[]).forEach((I,k)=>{if(I&&I.items&&J9SHAPE[k])I.items.forEach(m=>{[m.x,m.y]=j9RM(k,m.x,m.y);});});}
+if(J9IM)J9ORG0.forEach(([ox,oy],k)=>{const S=J9SHAPE[k],inK=(x,y)=>x>=ox&&x<=ox+25&&y>=oy+46&&y<=oy+65,mv=(x,y)=>{const q=j9RM(k,x-ox,y-oy);return [q[0]+ox,q[1]+oy];};
+  if(k===3)CHESTS.forEach(c=>{if(inK(c.x,c.y)&&c.x<ox+13)c.gone=true;});   // 開花爺爺島左半邊的寶箱已經改種櫻花
+  const old=J9OBJ[k].battle.map(p=>p.slice());J9OBJ[k].battle.forEach((p,i)=>{p[0]=S.b[i][0]+ox;p[1]=S.b[i][1]+oy;});
+  BATTLE.forEach(p=>{const i=J9OBJ[k].battle.includes(p)?-1:old.findIndex(q=>q[0]===p[0]&&q[1]===p[1]);if(i>=0){p[0]=S.b[i][0]+ox;p[1]=S.b[i][1]+oy;}});
+  for(const l of [WALKERS,HOUSES,CHESTS])l.forEach(o=>{if(inK(o.x,o.y))[o.x,o.y]=mv(o.x,o.y);});
+  MAZES.forEach(m=>{if(inK(m.spot[0],m.spot[1]))m.spot=mv(m.spot[0],m.spot[1]);});
+  J9LANT.forEach(l=>{if(inK(l[0],l[1]))[l[0],l[1]]=mv(l[0],l[1]);});
+  J9WILD[k]=J9WILD[k].map(([x,y])=>j9RM(k,x,y));
+  [[J9SQI,['bill','kasa']],[J9SQI2,['u_sh','u_t2','u_t3','u_t1','u_fw']],[J9SQI3,['y_k1','y_k2','y_k3','y_th']]].forEach(([Q,stay])=>{for(const n in Q)if(!stay.includes(n)&&inK(Q[n].x,Q[n].y))[Q[n].x,Q[n].y]=mv(Q[n].x,Q[n].y);});
+  const redo=rows=>{const g=[];for(let y=46;y<=65;y++)g.push([...rows[y+oy+WOY].slice(WOX+ox,WOX+ox+26)]);const n=g.map(r=>r.slice());
+    for(let y=46;y<=65;y++)for(let x=0;x<26;x++){const [a,b]=j9RM(k,x,y);n[b-46][a]=g[y-46][x];}
+    S.f.forEach(([a,b,c,d])=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)n[y-46][x]=k===2?'w':(x*7+y*3)%5?'.':'f';});
+    S.w.forEach(([a,b,c,d])=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)n[y-46][x]='~';});
+    n.forEach((r,j)=>{const y=46+j+oy+WOY,w=rows[y];rows[y]=w.slice(0,WOX+ox)+r.join('')+w.slice(WOX+ox+26);});};
+  redo(WMAP);if(VMAP[50+oy+WOY]&&VMAP!==WMAP)redo(VMAP);
+});
+if(typeof wander!=='undefined')wander=null;
 </script>
 </body>
 </html>
