@@ -268,7 +268,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rbox .big{font-size:34px}
 .rbox button{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:12px;font-weight:900;font-size:18px;background:var(--panel2);border:2px solid #ffffff22}
 .rbox button.p{background:linear-gradient(180deg,#ffe36a,#ff8a1f);color:#200;border:0}
+#cmb{position:fixed;left:50%;top:27%;transform:translateX(-50%);z-index:60;pointer-events:none;font:900 clamp(22px,5.5vw,42px)/1 system-ui,sans-serif;color:#ffe36a;text-shadow:0 0 12px #ff8a1f,0 3px 0 #b34500,0 0 2px #000;opacity:0;white-space:nowrap}
+#cmb.on{animation:cmb .9s ease-out}
+#cmb.hot{color:#fff;text-shadow:0 0 16px #ff3d3d,0 3px 0 #a00,0 0 2px #000}
+@keyframes cmb{0%{opacity:0;transform:translateX(-50%) scale(.4)}15%{opacity:1;transform:translateX(-50%) scale(1.35)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(1)}}
+#tut{position:fixed;inset:0;z-index:9000;background:rgba(5,8,20,.88);display:flex;align-items:center;justify-content:center;padding:14px}
+#tut[hidden]{display:none}
+#tut .bx{width:min(440px,100%);background:#10183a;border:2px solid #4fb3ff;border-radius:18px;padding:18px 16px;text-align:center;color:#fff;box-shadow:0 0 30px #1fa3ff66}
+#tut .ic{font-size:54px;line-height:1.1}
+#tut h3{margin:6px 0 6px;font-size:22px;color:#ffe36a}
+#tut p{margin:0 0 12px;font-size:16px;line-height:1.6;color:#dbe8ff}
+#tut .dots{margin:4px 0 12px}#tut .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#35507f;margin:0 4px}#tut .dots i.on{background:#ffe36a}
+#tut button{font:800 18px system-ui;padding:11px 28px;border-radius:12px;border:0;background:#ffb02e;color:#2a1600;margin:0 4px}
+#tut button.sk{background:transparent;color:#8fa6d6;font-size:14px}
 </style>
+<div id="cmb"></div>
+<div id="tut" hidden><div class="bx"><div class="ic"></div><h3></h3><p></p><div class="dots"></div><button class="nx">下一步</button><button class="sk">跳過</button></div></div>
 <div class="ov" id="count"></div>
 <div class="ov" id="cut"><div class="band"></div><img alt=""><div class="tx"><b></b><span></span></div></div>
 <div id="netwait" hidden><b>連線中…</b><small>等對手準備好</small></div>
@@ -456,11 +471,11 @@ function convRows(c,rows,pick){
  const ok=r=>!pick||!pick.length||pick.includes(c.k==='NAT'?String(r[1]):r.isl);
  let n=[],u=[];
  if(c.k==='NAT'){
-  const mk=r=>[r[3],r[4+r[8]],...[0,1,2,3].filter(j=>j!==r[8]).map(j=>r[4+j]),{id:'bq'+rows.indexOf(r),stem:r[3],A:r[4],B:r[5],C:r[6],D:r[7],answer:'ABCD'[r[8]],explanation:r[9]||'',isl:bqc[r[1]]||''}];
+  const mk=r=>[r[3],r[4+r[8]],...[0,1,2,3].filter(j=>j!==r[8]).map(j=>r[4+j]),{lv:r[2],id:'bq'+rows.indexOf(r),stem:r[3],A:r[4],B:r[5],C:r[6],D:r[7],answer:'ABCD'[r[8]],explanation:r[9]||'',isl:bqc[r[1]]||''}];
   const f=rows.filter(ok);n=f.filter(r=>r[2]<=2).map(mk);u=f.filter(r=>r[2]>=3).map(mk).map(x=>{x[0]='【必殺】'+x[0];return x});
   if(!n.length)n=f.map(mk);if(!u.length)u=n.slice();
  }else{
-  const mk=r=>[r.stem,r[r.answer],...['A','B','C','D'].filter(j=>j!==r.answer).map(j=>r[j]),{id:r.id,stem:r.stem,A:r.A,B:r.B,C:r.C,D:r.D,answer:r.answer,explanation:r.explanation||'',tip:r.tip||'',isl:ul[r.isl]||''}];
+  const mk=r=>[r.stem,r[r.answer],...['A','B','C','D'].filter(j=>j!==r.answer).map(j=>r[j]),{lv:r.lv||0,id:r.id,stem:r.stem,A:r.A,B:r.B,C:r.C,D:r.D,answer:r.answer,explanation:r.explanation||'',tip:r.tip||'',isl:ul[r.isl]||''}];
   const f=rows.filter(r=>r&&!r.image&&r.stem&&r.A&&ok(r));
   const hasLv=f.some(r=>r.lv);n=f.filter(r=>!hasLv||!r.lv||r.lv<=2).map(mk);u=hasLv?f.filter(r=>r.lv>=3).map(mk):[];
   u=u.map(x=>{x[0]='【必殺】'+x[0];return x});
@@ -525,12 +540,21 @@ let AC=null,NB=null,MG=null,HUM=null;
 function initAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination);hookMusic();NB=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}AC.resume&&AC.resume()}catch(e){AC=null}}
 function tone(type,f0,f1,dur,vol,delay){if(!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(MG);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,vol,freq){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(MG);s.start(t);s.stop(t+dur)}
+function sfxUlt(el){try{
+ if(el==='fire'){noise(.7,.5,6000);tone('sawtooth',70,40,.7,.5)}
+ else if(el==='water'){noise(.8,.55,1500);tone('sine',900,120,.7,.4)}
+ else if(el==='wood'){tone('sawtooth',160,320,.5,.3);tone('square',90,60,.5,.2);noise(.4,.3,2200)}
+ else if(el==='earth'){tone('sine',60,28,1,.9);noise(.9,.7,500)}
+ else if(el==='wind'){noise(.9,.6,3500);tone('sine',300,1500,.8,.2)}
+ else if(el==='volt'){tone('square',2000,200,.25,.35);noise(.3,.7,8000);tone('square',1400,150,.3,.25,.1)}
+}catch(e){}}
 function sfx(k){try{
  if(k==='hit'){noise(.25,.7,1800);tone('sine',140,40,.22,.8)}
  else if(k==='mega'){noise(.6,1,900);tone('sine',90,22,.9,1);tone('sawtooth',500,50,.6,.3);tone('triangle',2400,1200,.8,.15)}
  else if(k==='big'){noise(.6,.9,1200);tone('sine',110,28,.5,1);tone('sawtooth',300,60,.3,.25)}
  else if(k==='crit'){tone('square',1320,660,.18,.25)}
  else if(k==='guard'){tone('triangle',1500,1400,.45,.35);tone('triangle',2250,2100,.35,.2);noise(.08,.4,5000)}
+ else if(k==='combo'){const n=Math.min(STK[0]||STK[1]||2,8);tone('triangle',520+n*70,900+n*90,.14,.28);tone('sine',1040+n*90,1500+n*90,.12,.18,.07)}
  else if(k==='tick'){noise(.05,.25,4000)}
  else if(k==='ok'){tone('sine',660,990,.12,.3)}
  else if(k==='no'){tone('square',180,120,.18,.25)}
@@ -575,12 +599,16 @@ let shake=0,freeze=0,slow=0,flash=0,flashC='#fff',dim=0,gt=0;
 let BST=null,later=[],bolts=[],slashes=[],vines=[],lines=0,tintA=0,tintC='#000';const cam={z:1,tz:1,fx:0,fy:0,tx:0,ty:0};
 const bags={};
 function draw(pool,key){if(!bags[key]||!bags[key].length){bags[key]=pool.map((_,i)=>i).sort(()=>Math.random()-.5)}return pool[bags[key].pop()]}
+/* 自動調難度：連錯 2 題出簡單題、連對 4 題出較難題；新手第一場也先出簡單題 */
+let STK=[0,0],WS=[0,0],ADAPT=true;
+function pref(){if(!ADAPT)return 0;if(!cfg.tut)return 1;if(WS[0]>=2)return 1;if(STK[0]>=4)return 2;return 0}
 function mkQ(owner,ult){
  if(NETG)return{owner,ult:!!ult,subj:'',text:'…',opts:['','','',''],ans:-1,lock:[1e15,1e15],meta:null,cpuAt:1e15,cpuStart:now()};
  const ks=ACTIVE.filter(k=>POOLS[k]&&(ult?POOLS[k].u:POOLS[k].n).length);
  let k='NAT',pool=ult?USCI:SCI,lab='自然';
  if(ks.length){k=ks[Math.floor(Math.random()*ks.length)];pool=ult?POOLS[k].u:POOLS[k].n;lab=POOLS[k].short}
- const d=draw(pool,(ult?'u':'n')+k);
+ let d=draw(pool,(ult?'u':'n')+k);
+ if(!ult&&!DUO&&!NETM&&owner===0){const w=pref();if(w)for(let t=0;t<8&&!(d[5]&&d[5].lv===w);t++)d=draw(pool,'n'+k)}
  const opts=[d[1],d[2],d[3],d[4]].sort(()=>Math.random()-.5);
  const q={owner,ult,subj:lab,text:d[0],opts,ans:opts.indexOf(d[1]),lock:[0,0],meta:d[5]||null};
  if(NETH)q.n=++NET.qn;sched(q);return q;
@@ -619,8 +647,15 @@ function answer(i,j,btn){
  const me=DUO?i:0;
  if(q.lock[0]>t||P[me].frozen>t)return;
  initAudio();
- if(j===q.ans){btn.className='ok';sfx('ok');fact(q);if(NETG)netOk(q);else resolve(i,me)}
- else{btn.className='no';sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if((!DUO||NETM)&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
+ if(j===q.ans){btn.className='ok';STK[me]++;WS[me]=0;sfx('ok');if(STK[me]>=2)sfx('combo');combo(me);fact(q);if(NETG)netOk(q);else resolve(i,me)}
+ else{btn.className='no';STK[me]=0;WS[me]++;combo(me);sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if((!DUO||NETM)&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
+}
+let cmbT=0;
+function combo(i){
+ if(NETM&&i!==NM)return;const n=STK[i],b=$('#cmb');if(!b)return;
+ if(n<2){b.classList.remove('on');return}
+ b.textContent='🔥 '+n+' 連對'+(n>=5?'！！':n>=3?'！':'');b.classList.toggle('hot',n>=5);b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
+ if(n===3||n===5||n===8){pop(n+' COMBO!',0,-.9,.2,n>=5?'#ff6a4a':'#ffe36a',1);buzz(40)}
 }
 function cpuTry(i){
  const q=Q[i],acc=DIFF[cfg.diff].acc-(q.ult?.08:0);
@@ -662,7 +697,7 @@ function hud(){
 /* ---------- 回合 ---------- */
 function setupHUD(){for(let i=0;i<2;i++){const e=EL[P[i].el],x=H0[i];x.h.style.setProperty('--c',e.c);x.img.src='a/top_'+P[i].el+'.png';x.nm.textContent=(P[i].pn?P[i].pn+'・':'')+P[i].name+(LOGIN?' Lv'+P[i].lv:'');x.em.textContent=e.n;x.last=-1}}
 function startMatch(){
- initAudio();applySnd();playM('battle');humStart();score=[0,0];
+ initAudio();applySnd();playM('battle');humStart();score=[0,0];STK=[0,0];WS=[0,0];
  const others=ORDER.filter(k=>k!==cfg.el);let cpuEl=others[Math.floor(Math.random()*others.length)];
  DUO=cfg.mode==='duo';$('#game').classList.toggle('duo',DUO);$('#game').classList.toggle('tb',DUO&&cfg.dir==='tb');cards[1].el.classList.toggle('a',DUO);cards[1].el.classList.toggle('d',!DUO);
  const me=LOGIN&&!DUO?SL[sel].m:null,mt=LOGIN&&!DUO&&cfg.mode==='mate'&&MATE?MATE:null;
@@ -750,7 +785,16 @@ window.__ccStop=()=>{try{for(const x in MUS)MUS[x].pause();humSet(0,0,false);AC&
 $('#rbox').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;duck(false);if(a==='next')startRound();else if(a==='again'){score=[0,0];startRound()}else if(NETM)post({boss:'close'});else toMenu()};
 function toMenu(){if(MATCHON&&state!=='title')matchEnd(false,true);humSet(0,0,false);playM('title');state='title';$('#res').hidden=true;$('#game').hidden=true;$('#title').hidden=false;$('#count').innerHTML=''}
 $('#menu').onclick=()=>{if(NETM)netLeave();else toMenu()};
+const TUT=[['🌀','先看懂這場比賽','兩顆陀螺在場上互撞，轉速（血條）先歸零的就輸。先拿 3 分獲勝！'],['✍️','答對題目＝撞擊對手','看左邊（或下面）的題目，點出正確答案，你的陀螺就會衝過去撞對手。答錯會鎖住這題 2 秒，要冷靜！'],['🔥','連續答對有加成','連對越多，撞擊越震撼。連錯 2 題，系統會自動換簡單一點的題目。'],['⚡','氣滿 3 格＝必殺技','答對會累積氣，滿 3 格按「必殺技」，再答對一題難題就發動大招！']];
+function showTut(done){
+ const t=$('#tut'),bx=t.querySelector('.bx');let k=0;t.hidden=false;
+ const draw1=()=>{const d=TUT[k];bx.querySelector('.ic').textContent=d[0];bx.querySelector('h3').textContent=d[1];bx.querySelector('p').textContent=d[2];bx.querySelector('.dots').innerHTML=TUT.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('');bx.querySelector('.nx').textContent=k===TUT.length-1?'開始比賽！':'下一步'};
+ const end=()=>{t.hidden=true;cfg.tut=1;save();done()};
+ bx.querySelector('.nx').onclick=()=>{if(k<TUT.length-1){k++;draw1()}else end()};
+ bx.querySelector('.sk').onclick=end;draw1();
+}
 $('#go').onclick=async()=>{if(cfg.mode==='mate'&&!MATE){alert('請先選一位同學。');return}
+ if(!cfg.tut&&!(cfg.mode==='mate'&&MATE.on&&LOGIN)){showTut(()=>$('#go').onclick());return}
  if(cfg.mode==='mate'&&MATE.on&&LOGIN){const ks=(cfg.bank||['NAT']).filter(k=>CAT.some(c=>c.k===k));const c0=CAT.find(c=>c.k===ks[0]);post({boss:'gspk',seat:MATE.s,name:MATE.n,bank:ks.length?ks:['NAT'],lab:((c0&&c0.short)||'題庫')+(ks.length>1?'等':'')});return}const b=$('#go');b.disabled=true;const t=b.textContent;b.textContent='載入題庫…';try{await buildPools()}catch(e){}b.disabled=false;b.textContent=t;startMatch()};
 
 /* ---------- 特效 ---------- */
@@ -787,7 +831,10 @@ function impact(){
  const last=e.hits===1;
  if(!ult){
   addFx(ae,D.x-nx*.1,D.y-ny*.1,1.5,.7);addFx('impact',mx,my,1.1,.45);sparks(mx,my,ae,55,5);ring(mx,my,EL[ae].c2,1.3,.5);
-  flash=Math.max(flash,.5);flashC=EL[ae].c2;shake=.75;freeze=.1;sfx('big');buzz(70);
+  const cb=Math.min(5,Math.max(0,(STK[a]||0)-1));
+  flash=Math.max(flash,.5);flashC=EL[ae].c2;shake=.75+.12*cb;freeze=.1+.015*cb;sfx('big');buzz(70);
+  cam.tz=1.1+.02*cb;cam.tx=mx;cam.ty=my;later.push({t:gt+.22,f:()=>{if(!ev||ev.phase!=='charge'&&ev.phase!=='summon'){cam.tz=1;cam.tx=0;cam.ty=0}}});
+  if(cb>=2)sparks(mx,my,ae,20*cb,6);
  }else ultFx(ae,D.x,D.y,nx,ny,e.full?1:.7,last,a);
  const kb=ult?(ae==='water'&&e.full?12:9):6.5;
  D.vx=nx*kb;D.vy=ny*kb;A.vx=-nx*1.4;A.vy=-ny*1.4;
@@ -815,7 +862,7 @@ function ultFx(el,x,y,nx,ny,s,fin,atk){
  sparks(x,y,el,Math.round(100*s),7);
  flash=.75;flashC=E.c2;tintC=E.c;tintA=.5*s;lines=1;shake=1.5*s;freeze=.2;slow=.55;
  cam.tz=1.4;cam.tx=x;cam.ty=y;later.push({t:gt+.75,f:()=>{cam.tz=1;cam.tx=0;cam.ty=0}});
- sfx('mega');buzz([150,50,200]);
+ sfx('mega');sfxUlt(el);buzz([150,50,200]);
  if(el==='fire'){const an=Math.atan2(ny,nx);slashes.push({x,y,an,r:1.1*s,age:0,life:.55,c:E.c,c2:E.c2});
   for(let k=1;k<=4;k++)later.push({t:gt+k*.06,f:()=>{const px=-ny,py=nx,o=(k%2?1:-1)*k*.22;addFx(el,x+px*o,y+py*o,1.2*s,.6)}});
   for(let k=0;k<40;k++)parts.push({x:x+(Math.random()-.5)*1.4,y:y+.4,vx:(Math.random()-.5),vy:-2-Math.random()*3,age:0,life:.6+Math.random()*.6,c:k%2?E.c:E.c2})}
@@ -1056,7 +1103,7 @@ function netSnap(){
 }
 function startNet(go){
  NET.go=true;NET.lastIn=now();
- initAudio();applySnd();playM('battle');humStart();score=[0,0];
+ initAudio();applySnd();playM('battle');humStart();score=[0,0];STK=[0,0];WS=[0,0];
  DUO=true;const g=$('#game');g.classList.add('duo','net');g.classList.toggle('me0',!NETG);g.classList.toggle('me1',NETG);
  cards[0].el.classList.add('a');cards[1].el.classList.add('a');
  const mk=o=>{const lv=Math.max(1,o.lv|0),st=stOf(lv);return{el:o.el,lv,tier:go.bonus?Math.min(5,Math.floor(lv/6)):0,mon:monKey(o.el,st),name:(STG[o.el]||[])[st-1]||EL[o.el].top,pn:o.n}};
@@ -1145,7 +1192,7 @@ function netIn(d){
   score=d.sc.slice();
   d.t.forEach((a,i)=>{const o=T[i];if(!o)return;const dx=a[0]-o.x,dy=a[1]-o.y;if(Math.hypot(dx,dy)>.6){o.x=a[0];o.y=a[1]}else{o.x+=dx*.5;o.y+=dy*.5}o.vx=a[2];o.vy=a[3]})}
 }
-window.__gs=()=>({Q,P,state,score,ev,EVQ});
+window.__gs=()=>({Q,P,state,score,ev,EVQ,STK,WS,pref:pref()});
 requestAnimationFrame(loop);
 if(NETM)netStart();
 document.addEventListener('visibilitychange',()=>{last=now()});
