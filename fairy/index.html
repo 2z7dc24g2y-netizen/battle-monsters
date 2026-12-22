@@ -327,12 +327,14 @@ const TILT=.56;
 // 畫質自動調整：平板跑不動時把解析度降一級（記在這台裝置上）
 const RQS=[1,.8,.67,.55];let RQ=0;try{RQ=Math.max(0,Math.min(3,+localStorage.getItem('fairyRQ')||0));}catch(e){}
 const gDPR=()=>{const d=Math.min(2,window.devicePixelRatio||1);return Math.round(Math.max(d>1?1:.75,d*RQS[RQ])*100)/100;};
-const RQT={n:0,a:[],t:0,off:0};
+const RQT={n:0,a:[],t:0,off:0,lock:0};let FCAP=27;   // 每格最少間隔（毫秒）：跑得動的裝置會自動升到每秒 60 格
 function rqTick(now,busy){
   if(!busy||document.hidden||RQ>=3||(typeof mvState==='function'&&mvState())){RQT.t=now;return;}
   const dt=now-RQT.t;RQT.t=now;if(dt<=0||dt>400)return;
   RQT.a.push(dt);if(RQT.a.length<70)return;
   const s=[...RQT.a].sort((a,b)=>a-b),med=s[35];RQT.a=[];
+  if(FCAP<27&&med>23){FCAP=27;RQT.lock=1;return;}
+  if(FCAP===27&&!RQT.lock&&med<30){FCAP=15;return;}
   if(med>48&&gDPR()>(Math.min(2,window.devicePixelRatio||1)>1?1:.75)){RQ++;try{localStorage.setItem('fairyRQ',RQ);}catch(e){}if(typeof resize==='function')resize();if(inWorld&&typeof wresize==='function')wresize();}}
 let dpr=1,HW=20,HH=10,ORX=0,PAD=20,camX=0,camY=0,camTX=0,camTY=0,baseHW=14,zoom=3;
 
@@ -1718,7 +1720,7 @@ function drawCell(x,y,atk,dyn){
      const wash=snowy?`rgba(244,249,255,${(x+y)%2?.86:.8})`:!tt?`rgba(255,255,255,${(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
      if(snowy&&picOK('i17')){ctx.save();tilePath(x,y);ctx.clip();ctx.globalAlpha=.94;quadImg(picOK('i17'),c(x,y),c(x+1,y),c(x,y+1),(((x%3)+3)%3)*128,(((y%3)+3)%3)*128,128,128);ctx.restore();}
      else if(wash){tilePath(x,y);ctx.fillStyle=wash;ctx.fill();}}}
-   if(dyn===0){if(!LV.fog){tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}return;}}
+   if(dyn===0){{tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}return;}}
   if(chests.has(k)&&!brFogged(x,y)){const q=Math.sin(performance.now()/260)*HW*.04;ctx.save();ctx.fillStyle='rgba(255,210,74,.22)';tilePath(x,y);ctx.fill();ctx.restore();if(!prop('chest',cX(x,y),cY(x,y)+HH*.55+q,HW*1.25)){ctx.fillStyle='#b8862b';ctx.fillRect(cX(x,y)-HW*.3,cY(x,y)-HW*.2,HW*.6,HW*.4);}}
   if(herbs.has(k)&&!brFogged(x,y)){const hx=cX(x,y),hy=cY(x,y)+HH*.25,q=HW*.34,pu=.5+.5*Math.sin(performance.now()/300);ctx.save();ctx.fillStyle=`rgba(80,230,120,${.18+.12*pu})`;tilePath(x,y);ctx.fill();if(!prop('bush_berry',hx,cY(x,y)+HH*.58,HW*1.15)){ctx.fillStyle='#2f9e4f';[[-1,-.6],[1,-.6],[0,-1.1]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(hx+dx*q*.9,hy+dy*q,q*.5,q*.95,dx*.6,0,7);ctx.fill();});}ctx.restore();}
   if(traps.has(k)&&!(LV.brawl&&brFogged(x,y))){
@@ -1735,7 +1737,7 @@ function drawCell(x,y,atk,dyn){
   if(LV.exit&&LV.exit.includes(k)){tilePath(x,y);ctx.fillStyle=`rgba(40,200,90,${.45+.3*pulse})`;ctx.fill();if(LV.exitName==='衣櫃'&&prop('wardrobe',cX(x,y),cY(x,y)+HH*.7,HW*1.1)){}else icon(LV.exitName||'出口',.42,'#fff');}
   if(pages.has(k)&&!prop(LV.itemName==='磚塊'?'brick':LV.itemName==='麵粉袋'?'flour_bag':LV.itemName==='金蛋'?'gold_egg':LV.itemName==='漂流瓶'?'beach_bottle':LV.itemName==='燈泡'?'j_bulb':LV.itemName==='珍珠'?'g_pearl':LV.itemName==='斗笠'?'g_kasa':LV.itemName==='灰袋'?'g_ash':LV.itemName==='寶物'?'gold_pile':'page',cX(x,y),cY(x,y)+HH*.65,HW*(LV.itemName==='金蛋'?.75:1.05+.1*pulse)))icon((LV.itemName==='磚塊'?'🧱':'📜'),.7+.08*pulse,'#4a3428');
   if(LV.fog&&!units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-x)+Math.abs(p.y-y)<=LV.fog)){tilePath(x,y);ctx.fillStyle='rgba(20,14,48,.72)';ctx.fill();}
-  if((!dyn||LV.fog)&&!(LV.brawl&&brFogged(x,y))){tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}
+  if(!dyn&&!(LV.brawl&&brFogged(x,y))){tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}
 }
 // ---- 棋盤快取：地形、側面、格線先畫在離屏畫布，之後每一格只貼一次，平板才跑得動 ----
 let LVID=0;const BC={c:document.createElement('canvas'),k:'',x:0,y:0,w:0,h:0,n:0,t:0};
@@ -1751,7 +1753,7 @@ function bcRender(W,H){
   finally{ctx=sc;camX=sx;camY=sy;}
   BC.x=x0;BC.y=y0;BC.w=w;BC.h=h;}
 function bcDraw(W,H){
-  const k=LVID+','+HW+','+ang+','+dpr+','+W+','+H+','+(LV.snow?1:0)+(LV.fog?1:0)+','+bcTex();
+  const k=LVID+','+HW+','+ang+','+dpr+','+W+','+H+','+(LV.snow?1:0)+','+bcTex();
   if(k!==BC.k||camX<BC.x||camY<BC.y||camX+W>BC.x+BC.w||camY+H>BC.y+BC.h){bcRender(W,H);BC.k=k;}
   ctx.drawImage(BC.c,Math.round((BC.x-camX)*dpr)/dpr,Math.round((BC.y-camY)*dpr)/dpr,BC.c.width/dpr,BC.c.height/dpr);}
 // 把快取裡某一格（含側面）重新貼回來：前面比較高的格子要蓋住後面的標記和角色
@@ -1761,7 +1763,10 @@ function bcCover(x,y){
   for(const v of q){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],v)<=0)lo.pop();lo.push(v);}
   for(let i=q.length-1;i>=0;i--){const v=q[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],v)<=0)up.pop();up.push(v);}
   const h=lo.slice(0,-1).concat(up.slice(0,-1));ctx.save();ctx.beginPath();h.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.clip();
-  ctx.drawImage(BC.c,Math.round((BC.x-camX)*dpr)/dpr,Math.round((BC.y-camY)*dpr)/dpr,BC.c.width/dpr,BC.c.height/dpr);ctx.restore();}
+  // 只貼這一格的範圍，不要整張快取都跑一遍
+  const ox=Math.round((BC.x-camX)*dpr)/dpr,oy=Math.round((BC.y-camY)*dpr)/dpr;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of h){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
+  let sx=Math.floor((x0-ox)*dpr)-2,sy=Math.floor((y0-oy)*dpr)-2,sw=Math.ceil((x1-x0)*dpr)+4,sh=Math.ceil((y1-y0)*dpr)+4;if(sx<0){sw+=sx;sx=0;}if(sy<0){sh+=sy;sy=0;}sw=Math.min(sw,BC.c.width-sx);sh=Math.min(sh,BC.c.height-sy);
+  if(sw>0&&sh>0)ctx.drawImage(BC.c,sx,sy,sw,sh,ox+sx/dpr,oy+sy/dpr,sw/dpr,sh/dpr);ctx.restore();}
 // 原創簡筆造型：以 figH 為單位，原點在腳底
 let solid=false;
 function volume(x0,y0,x1,y1){
@@ -2690,7 +2695,7 @@ function drawParts(now){
 let lastT=performance.now();
 function loop(now){
   if(now>=FX2.hs0&&now<FX2.hs1){requestAnimationFrame(loop);return;}
-  if(now-lastT<27){requestAnimationFrame(loop);return;}
+  if(now-lastT<FCAP){requestAnimationFrame(loop);return;}
   rqTick(now,started&&!over);
   if(cv.width!==Math.round(innerWidth*gDPR())||cv.height!==Math.round(innerHeight*gDPR()))try{resize();}catch(e){}
   const dt=Math.min(100,now-lastT);lastT=now;const fk=Math.min(3,dt/16.67),ck=1-Math.pow(.88,fk);
@@ -2700,7 +2705,7 @@ function loop(now){
   if(!pinch&&ang!==angT)setAngle(Math.abs(angT-ang)<.01?angT:ang+(angT-ang)*(1-Math.pow(.78,fk)));
   tickATB(dt);tickQuiz(performance.now());
   for(const u of units){
-    u.dx+=(u.x-u.dx)*.2;u.dy+=(u.y-u.dy)*.2;
+    const uk=1-Math.pow(.8,fk);u.dx+=(u.x-u.dx)*uk;u.dy+=(u.y-u.dy)*uk;
     if(Math.abs(u.x-u.dx)<.01)u.dx=u.x;
     if(Math.abs(u.y-u.dy)<.01)u.dy=u.y;
   }
@@ -2730,7 +2735,7 @@ function loop(now){
   // 角色排在緊鄰前方的格子之後畫；若前方格子比較高，再蓋回去
   const over2=(d,x,y,draw)=>items.push([d+1.15,()=>{draw();for(const [d2,i,j] of order)if(d2>d+.2&&d2<d+1.6&&Math.abs(i-x)+Math.abs(j-y)<=2&&lvl(i,j)>lvl(x,y)){bcCover(i,j);cell(i,j);if(obs.has(key(i,j)))drawPillar(i,j);}}]);
   // 有標記的格子：前面若有更高的格子，把它蓋回來
-  {const mk=(x,y)=>{const k=key(x,y);return reachKeys.has(k)||atk.has(k)||atkKeys.has(k)||chests.has(k)||herbs.has(k)||traps.has(k)||pages.has(k)||LV.fog||(deploying&&y>=ZONE)||(LV.exit&&LV.exit.includes(k))||(actState==='move'&&sel&&Math.abs(x-sel.x)+Math.abs(y-sel.y)<=st(sel).rng+1)||units.some(u=>u.alive&&u.charge&&u.charge.has(k));};
+  {const mk=(x,y)=>{const k=key(x,y);return reachKeys.has(k)||atk.has(k)||atkKeys.has(k)||chests.has(k)||herbs.has(k)||traps.has(k)||pages.has(k)||(LV.fog&&!units.some(p=>p.alive&&p.side==='P'&&Math.abs(p.x-x)+Math.abs(p.y-y)<=LV.fog))||(deploying&&y>=ZONE)||(LV.exit&&LV.exit.includes(k))||(actState==='move'&&sel&&Math.abs(x-sel.x)+Math.abs(y-sel.y)<=st(sel).rng+1)||units.some(u=>u.alive&&u.charge&&u.charge.has(k));};
    for(const [d,x,y] of order)if(mk(x,y))for(const [i,j] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(i>=0&&j>=0&&i<COLS&&j<ROWS&&depth(i,j)>d+.2&&lvl(i,j)>lvl(x,y)&&!obs.has(key(i,j)))items.push([d+.6,()=>{bcCover(i,j);cell(i,j);}]);}
   for(const k of obs){const [x,y]=k.split(',').map(Number);if(LV.brawl&&brFogged(x,y))continue;over2(depth(x,y),x,y,()=>drawPillar(x,y));}
   for(const u of units)if((u.alive||u.dieAt>now)&&visible(u))over2(depth(u.dx,u.dy),Math.round(u.dx),Math.round(u.dy),()=>drawUnit(u,now));
@@ -5391,41 +5396,56 @@ ART.mush=ART.ink=ART.cloud=ART.minion;
 ART.v_flower=ART.v_farmer=ART.v_bao=ART.v_mason=ART.v_girl=ART.v_trader=ART.v_boy=ART.v_post=ART.v_baker=ART.v_inn1=ART.v_inn2=ART.mom;
 function pic(art,color,sx,sy,h,f=1){ctx.save();ctx.translate(sx,sy);if(f<0)ctx.scale(-1,1);paste(sprite(art,color),h);ctx.restore();}
 // ===== 大地圖分塊快取：地面（地磚、土坡、橋）先畫在一塊塊離屏小畫布，走路時只貼圖，不必每格重畫 =====
-let WBASE=false;const WCH={m:new Map(),h:0,ht:0,gk:''};
+let WBASE=false;const WCH={m:new Map(),h:0,ht:0,gk:'',gt:-1e9,pk:'',st:0,ver:0,g:{c:document.createElement('canvas'),x:0,y:0,w:0,h:0,dp:0}};
 const WSTUB=(()=>{const gr={addColorStop(){}},nop=()=>{},mt={width:0},o={};
   ['save','restore','beginPath','moveTo','lineTo','closePath','fill','stroke','arc','arcTo','ellipse','rect','fillRect','strokeRect','clearRect','drawImage','transform','setTransform','resetTransform','translate','scale','rotate','clip','fillText','strokeText','bezierCurveTo','quadraticCurveTo','setLineDash','putImageData','roundRect'].forEach(k=>o[k]=nop);
   o.measureText=()=>mt;o.createLinearGradient=o.createRadialGradient=o.createConicGradient=()=>gr;o.createPattern=()=>null;o.getLineDash=()=>[];o.isPointInPath=()=>false;o.canvas={width:1,height:1};return o;})();
 function wchDraw(now,W,H,h,v,mg,tileAt,base){
   if(window.wchOff)return false;
-  if(h!==WCH.h){WCH.h=h;WCH.ht=now;for(const c of WCH.m.values())c.c.width=0;WCH.m.clear();}
+  if(h!==WCH.h){WCH.h=h;WCH.ht=now;for(const c of WCH.m.values())if(c.c)c.c.width=0;WCH.m.clear();WCH.ver++;}
   if(now-WCH.ht<350)return false;            // 縮放中直接畫，停下來才建快取
-  const S=8,real=ctx,x0=-WOX-mg,x1=WW-WOX+mg,y0=-WOY-mg,y1=WH-WOY+mg;
-  let tx=0;for(const k in PICS)if((k.startsWith('tx_')||k.startsWith('bridge'))&&picOK0(k))tx++;
-  const gk=[dpr,curIsl,tx,unlocked(2),isle2(),isle3(),isle4(),isle5(),...'jklno'.split('').map(t=>J9BR[t]&&j9IslOpen(J9BR[t])?1:0)].join();
-  if(gk!==WCH.gk){WCH.gk=gk;for(const c of WCH.m.values())c.sig='';}
+  const S=8,real=ctx,x0=-WOX-mg,x1=WW-WOX+mg,y0=-WOY-mg,y1=WH-WOY+mg,M=Math.round(Math.min(W,H)*.3);
+  // 全域狀態（島嶼開放、圖片載入）變了，全部分塊重畫
+  if(now-WCH.gt>500){WCH.gt=now;let tx=0;for(const k in PICS)if((k.startsWith('tx_')||k.startsWith('bridge'))&&picOK0(k))tx++;
+    const gk=[dpr,curIsl,tx,unlocked(2),isle2(),isle3(),isle4(),isle5(),...'jklno'.split('').map(t=>J9BR[t]&&j9IslOpen(J9BR[t])?1:0)].join();
+    if(gk!==WCH.gk){WCH.gk=gk;for(const c of WCH.m.values())c.sig='';WCH.pk='';}}
+  // 地面合成圖 G：畫面外多留一圈 M，鏡頭沒走出這圈就只貼一張
+  const G=WCH.g,gw=W+2*M,gh=H+2*M,rx0=-camw[0],ry0=-camw[1];
+  const out=G.dp!==dpr||G.w!==gw||G.h!==gh||rx0<G.x||ry0<G.y||rx0+W>G.x+gw||ry0+H>G.y+gh;
+  const pk=P0.x+','+P0.y+','+fogPos;
+  const area=out?[rx0-M,ry0-M]:[G.x,G.y];
+  // 找出合成圖範圍內的分塊；玩家換格子或範圍變了才重算各塊的內容簽名
   const vis=[];
   for(let Y=y0;Y<y1;Y+=S)for(let X=x0;X<x1;X+=S){
     const k=X+','+Y;let c=WCH.m.get(k);
     if(!c){let a=1e9,b=-1e9,e=1e9,f=-1e9;for(let y=Y;y<Math.min(y1,Y+S);y++)for(let x=X;x<Math.min(x1,X+S);x++){const rx=(x-y)*h,u=wup(x,y),ry=(x+y+1)*v-u;a=Math.min(a,rx-h);b=Math.max(b,rx+h);e=Math.min(e,ry-v);f=Math.max(f,ry+v+u);}
       c={X,Y,bx:Math.floor(a-h*.35),by:Math.floor(e-h*.9),bw:Math.ceil(b-a+h*.7),bh:Math.ceil(f-e+h*1.5),c:null,sig:'',t:0};WCH.m.set(k,c);}
-    const sx=camw[0]+c.bx,sy=camw[1]+c.by;if(sx>W||sy>H||sx+c.bw<0||sy+c.bh<0)continue;vis.push(c);}
-  for(const c of vis){
-    let sg='';for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)sg+=tile(x,y)+(fogOn()&&!fogSeen(x,y)?0:1)+(islShow(x,y)?1:0);
-    c.t=now;if(sg===c.sig&&c.c)continue;
-    if(!c.c)c.c=document.createElement('canvas');const cw=Math.ceil(c.bw*dpr),ch=Math.ceil(c.bh*dpr);if(c.c.width!==cw||c.c.height!==ch){c.c.width=cw;c.c.height=ch;}
-    const g=c.c.getContext('2d'),cam0=camw;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(dpr,0,0,dpr,0,0);
-    ctx=g;camw=[-c.bx,-c.by];WBASE=true;
-    try{base(()=>{for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)tileAt(x,y);});}finally{ctx=real;camw=cam0;WBASE=false;}
-    c.sig=sg;}
-  // 貼上（照原本由後往前的順序），再用假畫筆跑一遍，只收集樹、房子、迷霧邊緣
-  for(const c of vis)ctx.drawImage(c.c,Math.round((camw[0]+c.bx)*dpr)/dpr,Math.round((camw[1]+c.by)*dpr)/dpr,c.bw,c.bh);
-  ctx=WSTUB;try{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)tileAt(x,y);}finally{ctx=real;}
+    if(c.bx>area[0]+gw||c.by>area[1]+gh||c.bx+c.bw<area[0]||c.by+c.bh<area[1])continue;vis.push(c);}
+  let dirty=out;
+  if(out||pk!==WCH.pk||now-WCH.st>1500){WCH.pk=pk;WCH.st=now;
+    for(const c of vis){
+      let sg='';for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)sg+=tile(x,y)+(fogOn()&&!fogSeen(x,y)?0:1)+(islShow(x,y)?1:0);
+      c.t=now;if(sg===c.sig&&c.c)continue;
+      if(!c.c)c.c=document.createElement('canvas');const cw=Math.ceil(c.bw*dpr),ch=Math.ceil(c.bh*dpr);if(c.c.width!==cw||c.c.height!==ch){c.c.width=cw;c.c.height=ch;}
+      const g=c.c.getContext('2d'),cam0=camw;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(dpr,0,0,dpr,0,0);
+      ctx=g;camw=[-c.bx,-c.by];WBASE=true;
+      try{base(()=>{for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)tileAt(x,y);});}finally{ctx=real;camw=cam0;WBASE=false;}
+      c.sig=sg;dirty=true;}}
+  if(dirty){
+    if(G.c.width!==Math.ceil(gw*dpr)||G.c.height!==Math.ceil(gh*dpr)){G.c.width=Math.ceil(gw*dpr);G.c.height=Math.ceil(gh*dpr);}
+    G.x=area[0];G.y=area[1];G.w=gw;G.h=gh;G.dp=dpr;
+    const g=G.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,G.c.width,G.c.height);
+    for(const c of vis)if(c.c)g.drawImage(c.c,Math.round((c.bx-G.x)*dpr),Math.round((c.by-G.y)*dpr));}
+  ctx.drawImage(G.c,Math.round((camw[0]+G.x)*dpr)/dpr,Math.round((camw[1]+G.y)*dpr)/dpr,G.c.width/dpr,G.c.height/dpr);
+  // 只對畫面上的分塊跑一遍假畫筆，收集樹、房子、迷霧邊緣
+  const sv=vis.filter(c=>{const sx=camw[0]+c.bx,sy=camw[1]+c.by;return !(sx>W||sy>H||sx+c.bw<0||sy+c.bh<0);});
+  ctx=WSTUB;try{for(const c of sv)for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++)tileAt(x,y);}finally{ctx=real;}
   // 水面閃光仍然每半秒換一次
-  ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();let n=0;
-  for(const c of vis)for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++){if((x+y+Math.floor(now/500))%2&&tile(x,y)==='~'&&picOK('tx_water')&&(!fogOn()||fogSeen(x,y))&&islShow(x,y)){const [cx,cy]=wpos(x,y);if(cx<-h||cx>W+h||cy<-v||cy>H+v)continue;ctx.moveTo(cx,cy-v);ctx.lineTo(cx+h,cy);ctx.lineTo(cx,cy+v);ctx.lineTo(cx-h,cy);ctx.closePath();n++;}}
+  ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();let n=0;const wt=picOK('tx_water');
+  if(wt)for(const c of sv)for(let y=c.Y;y<Math.min(y1,c.Y+S);y++)for(let x=c.X;x<Math.min(x1,c.X+S);x++){if((x+y+Math.floor(now/500))%2&&tile(x,y)==='~'&&(!fogOn()||fogSeen(x,y))&&islShow(x,y)){const [cx,cy]=wpos(x,y);if(cx<-h||cx>W+h||cy<-v||cy>H+v)continue;ctx.moveTo(cx,cy-v);ctx.lineTo(cx+h,cy);ctx.lineTo(cx,cy+v);ctx.lineTo(cx-h,cy);ctx.closePath();n++;}}
   if(n)ctx.fill();
   // 記憶體上限：只留最近用過的分塊
-  const cap=W*H*4.5;let tot=0;const all=[...WCH.m.values()].filter(c=>c.c).sort((a,b)=>b.t-a.t);for(const c of all){tot+=c.bw*c.bh;if(tot>cap&&c.t!==now){c.c.width=0;c.c=null;c.sig='';}}
+  if(dirty){const cap=W*H*6;let tot=0;const all=[...WCH.m.values()].filter(c=>c.c).sort((a,b)=>b.t-a.t);for(const c of all){tot+=c.bw*c.bh;if(tot>cap&&!vis.includes(c)){c.c.width=0;c.c=null;c.sig='';}}}
   return true;}
 function wdraw(now){
   {const d0=gDPR();if(wcv.width!==Math.round(innerWidth*d0)||wcv.height!==Math.round(innerHeight*d0)){wcv.width=Math.round(innerWidth*d0);wcv.height=Math.round(innerHeight*d0);}}
@@ -5557,11 +5577,11 @@ function wloop(now){
   if(!inWorld)return;
   const wBusy=path.length||wptr.size||talking||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05||Math.abs(wpan[0])+Math.abs(wpan[1])>.5;
   if(wBusy)wBusyAt=now;
-  if(now-wLast<(now-wBusyAt>2500?60:27)){requestAnimationFrame(wloop);return;}
+  if(now-wLast<(now-wBusyAt>2500?60:FCAP)){requestAnimationFrame(wloop);return;}
   rqTick(now,wBusy&&!talking);const wdt=Math.min(100,now-wLast);wLast=now;const wk=1-Math.pow(.7,Math.min(3,wdt/16.67));
   P0.dx+=(P0.x-P0.dx)*wk;P0.dy+=(P0.y-P0.dy)*wk;
   wanderStep(now);fogTick();
-  if(!wptr.size&&(path.length||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05))wpan=[wpan[0]*.85,wpan[1]*.85];
+  if(!wptr.size&&(path.length||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05)){const f=Math.pow(.85,wdt/27);wpan=[wpan[0]*f,wpan[1]*f];}
   const lost=Math.abs(wpan[0])+Math.abs(wpan[1])>60;$('bHome').style.display=lost&&!talking?'block':'none';
   if(!talking&&!path.length&&padDir&&now-stepAt>170){path=[[P0.x+padDir[0],P0.y+padDir[1]]];}
   if(!talking&&path.length&&now-stepAt>150){stepAt=now;const [x,y]=path.shift();stepTo(x,y);}
@@ -8839,5 +8859,6 @@ if(J9IM)J9ORG0.forEach(([ox,oy],k)=>{const S=J9SHAPE[k],inK=(x,y)=>x>=ox&&x<=ox+
 if(typeof wander!=='undefined')wander=null;
 </script>
 <script src="moves.js?v=4"></script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
