@@ -583,7 +583,7 @@ function performAttack(a,d){
   if(p==='chain'){const n=alive(d.side).filter(e=>e!==d&&md(e,d)<=2).sort((x,y)=>md(x,d)-md(y,d))[0];if(n){addFx('bolt',d.x,d.y,fxD+90,340,{tx:n.x,ty:n.y});addFx('zap',n.x,n.y,fxD+120,600,{c:'#e6d44a'});hit(n,Math.round(main*.5));}}
   brFFatk(a,d,main,p);
   if(a.side==='P'){breakShield(d,BEATS[a.type]===d.type?2:1);enrage(isBoss(d)?d:units.find(isBoss));}
-  if(a.guest&&typeof BRV!=='undefined'&&BRV[a.guest])BRV[a.guest].atk(a,d);
+  if(a.guest&&typeof brvOf==='function'&&brvOf(a))brvOf(a).atk(a,d);
   fxD=0;
 }
 // ===== 題庫區：換題只要改這裡。a 是正解，x 是三個錯誤選項，e 是解析 =====
@@ -1082,7 +1082,7 @@ function ultimate(u){
   if(!tg.length)addFx(u.type,u.x,u.y,C,850,{shake:18});
   busy=performance.now()+C+1350;fxD=C+100;SFX.ult();if(!mvD){SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);}
   tg.forEach(e=>{e.lastHit=0;});
-  if(u.guest&&typeof BRV!=='undefined'&&BRV[u.guest])BRV[u.guest].ult(u,area,enemies,base);else switch(u.type){
+  if(u.guest&&typeof brvOf==='function'&&brvOf(u))brvOf(u).ult(u,area,enemies,base);else switch(u.type){
     case 'water': area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,base*.5));e.mul=Math.min(e.mul,.3);}});break;
     case 'fire': area.forEach(e=>{if(e.alive)hit(e,ultDmg(u,e,base*1.2));});break;
     case 'wood': area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,base*.6));e.bound=true;}});break;
@@ -7939,10 +7939,10 @@ if(typeof PICS!=='undefined'&&PICS.sea_king){PICS.seaking=Object.assign({},PICS.
 const BR_BIG={seaking:1,lightning:1,giant:1,ignorance:1};
 if(typeof PICS!=='undefined'&&PICS.ignorance)PICS.ignorance.h=1.9;
 // 角色解鎖：故事模式通關該島的最後一關（0 以下＝一開始就有）
-const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,vinegod:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24,ignorance:24};
-const BR_ISN={5:0,10:1,15:2,20:3,24:4};
+const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,vinegod:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24,ignorance:24,tanuki:30,monk:30,turtle:36,pheasant:36,jizo:42,monkey:42,dog:48,momo:54};
+const BR_ISN={5:0,10:1,15:2,20:3,24:4},BR_IS9={30:'文福茶釜之島',36:'浦島太郎之島',42:'笠地藏之島',48:'開花爺爺之島',54:'鬼島'};
 const brOk=k=>{const n=BR_UNL[k];return n<0||!!save.open||((save.stars||[])[n]||0)>0;};
-const brIsle=k=>{const i=BR_ISN[BR_UNL[k]];return(typeof ISLES!=='undefined'&&ISLES[i]&&ISLES[i].n)||('第'+(i+1)+'章');};
+const brIsle=k=>{if(BR_IS9[BR_UNL[k]])return BR_IS9[BR_UNL[k]];const i=BR_ISN[BR_UNL[k]];return(typeof ISLES!=='undefined'&&ISLES[i]&&ISLES[i].n)||('第'+(i+1)+'章');};
 const BRV={
   boss:{ad:'打中後把目標往後吹開，吹不動時削弱他的防護。',ud:'狂風席捲 3 格內所有敵人：中等傷害、全部吹開並減速。',
     atk(a,d){if(d.alive){d.weak=true;popup(d.x,d.y,'防護減弱','#5bd16b',false);knock(a,d);}},
@@ -7973,9 +7973,48 @@ const BRV={
   giant:{ad:'踏地震到目標周圍的敵人。',ud:'迷糊大地震：3 格內敵人重傷害，行動條全部歸零。',
     atk(a,d){alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(st(a).atk*.55)));addFx('ring',d.x,d.y,fxD,650);},
     ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.3));interrupt(e);}});}}};
-const atkDesc=u=>u.guest&&BRV[u.guest]?BRV[u.guest].ad:ATK[u.type].desc;
-const ultDesc=u=>u.guest&&BRV[u.guest]?BRV[u.guest].ud:ULTS[u.type].desc;
-const BR_KEYS=Object.keys(BR_ROST);
+// 九下夥伴（大亂鬥專用效果；故事模式照原本的數值與必殺，不受影響）。只有開了九下模式的裝置看得到
+const J9BR8={
+  tanuki:{type:'fire',name:'文福狸貓',hp:160,atk:26,rng:3,move:3,spd:10},
+  monk:{type:'earth',name:'茂林寺和尚',hp:190,atk:20,rng:1,move:3,spd:8},
+  turtle:{type:'water',name:'海龜',hp:176,atk:22,rng:4,move:3,spd:7},
+  pheasant:{type:'water',name:'雉雞',hp:138,atk:23,rng:4,move:4,spd:11},
+  jizo:{type:'earth',name:'地藏',hp:262,atk:21,rng:1,move:3,spd:6},
+  monkey:{type:'earth',name:'猴子',hp:186,atk:21,rng:1,move:4,spd:10},
+  dog:{type:'wood',name:'小白狗辛巴',hp:158,atk:25,rng:1,move:5,spd:12},
+  momo:{type:'lightning',name:'桃太郎',hp:158,atk:27,rng:2,move:4,spd:11}};
+const brPals=(u,r)=>units.filter(x=>x.alive&&x.side===u.side&&!x.neu&&md(u,x)<=r),brHeal=(x,n)=>{const h=Math.max(0,Math.min(st(x).hp-x.hp,Math.round(n)));if(h){x.hp+=h;popup(x.x,x.y,'+'+h,'#3fb950',false);}},brSh=(x,n)=>{x.shield=Math.min(60,(x.shield||0)+n);popup(x.x,x.y,'盾+'+n,'#c9a24a',false);};
+const J9BRV={
+  tanuki:{ad:'滾過去撞飛目標，火花波及旁邊的敵人。撞完把福氣分出去：自己和身邊 1 格的隊友各回復 6 點體力。',ud:'分福大變身：3 格內敵人受傷並陷入混亂，自己獲得護盾 15。',
+    atk(a){brPals(a,1).forEach(x=>brHeal(x,6));},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.8));e.conf=1;}});brSh(u,15);}},
+  monk:{ad:'木魚一敲，讓目標的行動條倒退三成，自己獲得少量護盾。',ud:'大鐘一響：3 格內敵人受傷並暈眩；3 格內隊友解除所有不良狀態，並回復體力。',
+    atk(a,d){if(d.alive){d.gauge*=.7;popup(d.x,d.y,'行動倒退','#ffd34a',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.45));interrupt(e);if(e.alive)e.stun=true;}});brPals(u,3).forEach(x=>{x.weak=false;x.burn=0;x.bound=false;x.stun=false;x.conf=0;x.mul=Math.max(1,x.mul||1);brHeal(x,b*1.3);});}},
+  turtle:{ad:'龜殼水砲打中目標，讓他行動變慢。',ud:'龍宮大浪：3 格內敵人受到傷害並全部被沖退，自己獲得護盾 20。',
+    atk(a,d){if(d.alive){d.mul=Math.min(d.mul,.75);popup(d.x,d.y,'變慢','#7fd8ff',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.9));knock(u,e);}});brSh(u,20);}},
+  pheasant:{ad:'從空中俯衝啄擊，啄完讓目標防護減弱。',ud:'潮汐羽雨：羽毛像漲潮一樣落下，3 格內敵人受傷、防護減弱、行動變慢。',
+    atk(a,d){if(d.alive){d.weak=true;popup(d.x,d.y,'防護減弱','#5bd16b',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.85));e.weak=true;e.mul=Math.min(e.mul,.6);}});}},
+  jizo:{ad:'石掌重壓，自己獲得護盾，也替身邊 1 格的隊友各加 6 點護盾。',ud:'六地藏結界：3 格內的隊友（包含自己）獲得護盾 30，敵人受傷並變慢。',
+    atk(a){brPals(a,1).forEach(x=>{if(x!==a)brSh(x,6);});},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.7));e.mul=Math.min(e.mul,.6);}});brPals(u,3).forEach(x=>brSh(x,30));}},
+  monkey:{ad:'連打：打中後再補兩拳小傷害。',ud:'猴拳連打：對最近的敵人打出重擊並打斷行動，3 格內其他敵人也會挨拳頭。',
+    atk(a,d){for(let i=0;i<2;i++)if(d.alive)hit(d,Math.round(st(a).atk*.18));},
+    ult(u,area,en,b){const t=[...area].sort((p,q)=>md(u,p)-md(u,q))[0];area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*(e===t?1.7:.6)));if(e===t)interrupt(e);}});}},
+  dog:{ad:'撲上去咬一口，自己回復少量體力，目標行動變慢。',ud:'開花灰滿天：3 格內敵人受傷並持續受傷；3 格內隊友持續回血 2 回合。',
+    atk(a,d){brHeal(a,st(a).hp*.05);if(d.alive)d.mul=Math.min(d.mul,.8);},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.9));e.burn=Math.max(e.burn||0,12);}});brPals(u,3).forEach(x=>{x.regen=2;brHeal(x,b*.5);});}},
+  momo:{ad:'一閃：電光彈射到旁邊的敵人。目標體力低於一半時，再追加一刀。',ud:'鬼退治：對最近的敵人造成重傷害並打斷行動；對手是魔王型角色時，傷害再 +25%。',
+    atk(a,d){if(d.alive&&d.hp<st(d).hp*.5)hit(d,Math.round(st(a).atk*.35));},
+    ult(u,area,en,b){const t=[...en].sort((p,q)=>md(u,p)-md(u,q))[0];if(t){const r=BR_ROST[t.guest||t.type];hit(t,ultDmg(u,t,b*2*(r&&r.vil&&!t.kind?1.25:1)));interrupt(t);}}}};
+if(typeof j9Show==='function'&&j9Show())for(const k in J9BR8){BR_ROST[k]=Object.assign({guest:k,j9:1,fx:1},J9BR8[k]);BRV[k]=J9BRV[k];}
+// 有專屬效果的角色才用 BRV；九下夥伴只在大亂鬥裡用
+const brvOf=u=>{const v=u.guest&&BRV[u.guest];return v&&(!J9BRV[u.guest]||(LV&&LV.brawl))?v:null;};
+const atkDesc=u=>brvOf(u)?BRV[u.guest].ad:ATK[u.type].desc;
+const ultDesc=u=>brvOf(u)?BRV[u.guest].ud:ULTS[u.type].desc;
+const BR_KEYS=Object.keys(BR_ROST),BR_NET=BR_KEYS.filter(k=>!BR_ROST[k].j9);   // 真人連線先不放九下夥伴：沒開九下的手機沒有這些角色，會當掉。九下開放後把 filter 拿掉
 function brBase(u){const k=u.guest||u.type,r=BR_ROST[k],L=(u.bl||1)-1,g=u.gr;
   return{...ELEM[r.type],...(r.guest?GUEST[r.guest]:{}),hero:(u.nm?u.nm+'・':'')+r.name+' Lv.'+(L+1)+(g?'・'+GEAR[g][1]:''),short:r.name.length>3?r.name.slice(0,3):r.name,hp:Math.round(r.hp*(1+.12*L)),atk:Math.round(r.atk*(1+.1*L)),rng:r.rng,move:r.move,spd:r.spd};}
 function brRoll(chest){const r=Math.random(),P=DROPS,pool=!chest?P.n:r<.03?P.e:r<.15?P.l:r<.5?P.r:P.n;return pool[Math.floor(Math.random()*pool.length)];}
@@ -8153,7 +8192,7 @@ function brOpen(){
       t.innerHTML=`<img src="${PICS[k]?PICS[k].src:''}" alt=""><b>${r.name}</b><small style="background:${ok?ELEM[r.type].color:'#6b7280'}">${ok?ELEM[r.type].name:'未解鎖'}</small>${!ok?'<div style="font-size:11px;line-height:1.3;opacity:.85;margin-top:6px">通關<br>'+brIsle(k)+'</div>':bars.map(b=>`<div class="bar"><span>${b[0]}</span><i><u style="width:${Math.round(b[1](k)*100)}%;background:${b[2]}"></u></i></div>`).join('')}`;
       t.onclick=()=>{if(!brOk(k)){note=k;draw();return;}note='';if(hero!==k){hero=k;teams=brTeams(hero,size);}draw();};H.appendChild(t);});
     const r=BR_ROST[hero],el=r.type,gs=r.guest?GUEST[r.guest]:null,an=gs?gs.atkName:ATK[el].name,un=gs?gs.ultName:ULTS[el].name;
-    DT.innerHTML=`<b>${r.name}（${ELEM[el].name}）</b>　體力 ${r.hp}　攻擊 ${r.atk}　射程 ${r.rng}　移動 ${r.move}<br><b>攻擊「${an}」</b>${r.vil?BRV[hero].ad:ATK[el].desc}<br><b>必殺「${un}」</b>${r.vil?BRV[hero].ud:ULTS[el].desc}<br><b>移動「${MOVE[el].name}」</b>${MOVE[el].desc}${r.big?'<br><b style="color:#ff9a3c">必殺威力 +40%'+(hero==='lightning'?'，還會連鎖到最近的另外 2 名敵人':'')+'</b>':''}${note?'<br><b style="color:#ffb3b3">「'+BR_ROST[note].name+'」尚未解鎖：在故事模式通關「'+brIsle(note)+'」後可以使用。</b>':''}`;
+    DT.innerHTML=`<b>${r.name}（${ELEM[el].name}）</b>　體力 ${r.hp}　攻擊 ${r.atk}　射程 ${r.rng}　移動 ${r.move}<br><b>攻擊「${an}」</b>${r.vil||r.fx?BRV[hero].ad:ATK[el].desc}<br><b>必殺「${un}」</b>${r.vil||r.fx?BRV[hero].ud:ULTS[el].desc}<br><b>移動「${MOVE[el].name}」</b>${MOVE[el].desc}${r.big?'<br><b style="color:#ff9a3c">必殺威力 +40%'+(hero==='lightning'?'，還會連鎖到最近的另外 2 名敵人':'')+'</b>':''}${note?'<br><b style="color:#ffb3b3">「'+BR_ROST[note].name+'」尚未解鎖：在故事模式通關「'+brIsle(note)+'」後可以使用。</b>':''}`;
     T.innerHTML='';[hero,...teams.mates].forEach((k,i)=>{const s=document.createElement('div');s.className='sl';s.innerHTML=`<img src="${PICS[k]?PICS[k].src:''}" alt=""><b style="font-size:14px">${BR_ROST[k].name}</b><span style="color:${i?'#9cf':'#ffd24a'}">${i?'電腦隊友':'你'}</span>`;T.appendChild(s);});
     SZ.innerHTML='';[3,5].forEach(n=>{const d=document.createElement('div');d.textContent=n+' 對 '+n;if(size===n)d.className='on';d.onclick=()=>{if(size!==n){size=n;teams=brTeams(hero,size);}draw();};SZ.appendChild(d);});
     FF.innerHTML='';['無誤傷','一半誤傷','全額誤傷'].forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;if(ff===i)d.className='on';d.onclick=()=>{ff=i;draw();};FF.appendChild(d);});
@@ -8270,7 +8309,7 @@ function netCreate(){
 // ---------- 房間（選隊、選角） ----------
 function netRoom(id,host,hn){
   netOffAll();
-  Object.assign(NET,{view:'room',id,host,guest:!host,hn:hn||'',joined:{},lob:{size:3,ff:1},side:'',hero:(()=>{const a=BR_KEYS.filter(brOk);return a[Math.floor(Math.random()*a.length)];})(),started:false,ended:false,seq:0});
+  Object.assign(NET,{view:'room',id,host,guest:!host,hn:hn||'',joined:{},lob:{size:3,ff:1},side:'',hero:(()=>{const a=BR_NET.filter(brOk);return a[Math.floor(Math.random()*a.length)];})(),started:false,ended:false,seq:0});
   const J=netRef('m/'+id+'/joined/'+NET.seat);
   NET.myJ=J;
   try{J.onDisconnect().remove();}catch(e){}
@@ -8308,7 +8347,7 @@ function netRoomDraw(){
     <h4>友軍誤傷</h4><div class="seg" id="eNff">${['無誤傷','一半誤傷','全額誤傷'].map((t,i)=>`<div data-v="${i}"${NET.lob.ff===i?' class="on"':''}>${t}</div>`).join('')}</div>`
     :`<div class="sub" style="margin-top:8px">${size} 對 ${size}・${['無誤傷','一半誤傷','全額誤傷'][NET.lob.ff|0]}</div>`;
   const w=netPage(`<div class="sub">${netEsc(NET.hn)} 的房間</div>${set}<div class="tm">${col('A')}${col('B')}</div>
-    <h4>選你的角色</h4><div class="hg" id="eNhg">${BR_KEYS.map(k=>{const ok=brOk(k);return`<div data-k="${k}" class="${NET.hero===k?'on':''}${ok?'':' lk'}"><img src="${PICS[k]?PICS[k].src:''}" alt=""${ok?'':' style="filter:brightness(0) opacity(.5)"'}><small>${ok?BR_ROST[k].name:'未解鎖'}</small></div>`;}).join('')}</div>
+    <h4>選你的角色</h4><div class="hg" id="eNhg">${BR_NET.map(k=>{const ok=brOk(k);return`<div data-k="${k}" class="${NET.hero===k?'on':''}${ok?'':' lk'}"><img src="${PICS[k]?PICS[k].src:''}" alt=""${ok?'':' style="filter:brightness(0) opacity(.5)"'}><small>${ok?BR_ROST[k].name:'未解鎖'}</small></div>`;}).join('')}</div>
     ${NET.host?'<div class="go" id="eNgo">開戰</div><div class="msg" style="font-size:13px;opacity:.75">兩隊都至少要有一位同學才能開戰，空位由電腦補。</div>':'<div class="msg">等房主按「開戰」…</div>'}
     <div class="bk" id="eNout">離開房間</div>`,false);
   if(!w)return;
@@ -8326,12 +8365,12 @@ function netLobSave(){netRef('m/'+NET.id+'/state').set({seq:0,j:JSON.stringify({
 function netHostStart(){
   const j=NET.joined,size=NET.lob.size,mine=j[NET.seat];
   if(!mine){alert('請先選一隊加入。');return;}
-  const t={A:[],B:[]};Object.keys(j).forEach(k=>{const p=j[k];if(p&&t[p.side])t[p.side].push({seat:+k,name:String(p.name||''),hero:BR_ROST[p.hero]?p.hero:BR_KEYS[0],at:p.at||0});});
+  const t={A:[],B:[]};Object.keys(j).forEach(k=>{const p=j[k];if(p&&t[p.side])t[p.side].push({seat:+k,name:String(p.name||''),hero:BR_ROST[p.hero]&&!BR_ROST[p.hero].j9?p.hero:BR_NET[0],at:p.at||0});});
   if(!t.A.length||!t.B.length){alert('兩隊都至少要有一位同學。');return;}
   if(t.A.length>size||t.B.length>size){alert(`每隊最多 ${size} 人，請有人換隊。`);return;}
   const ht=mine.side;
   ['A','B'].forEach(s=>{t[s].sort((x,y)=>(y.seat===NET.seat)-(x.seat===NET.seat)||x.at-y.at);t[s].forEach(p=>delete p.at);
-    while(t[s].length<size)t[s].push({seat:0,name:'',hero:(a=>a[Math.floor(Math.random()*a.length)])(BR_KEYS.filter(brOk))});});
+    while(t[s].length<size)t[s].push({seat:0,name:'',hero:(a=>a[Math.floor(Math.random()*a.length)])(BR_NET.filter(brOk))});});
   const cfg={id:NET.id,size,ff:NET.lob.ff|0,ht,A:t.A,B:t.B,host:NET.seat};
   NET.cfg=cfg;NET.started=true;NET.seq=0;
   netRef('list/'+NET.id+'/open').set(false).catch(()=>{});
