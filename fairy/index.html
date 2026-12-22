@@ -1073,14 +1073,14 @@ function ultimate(u){
   brA=u;if(LV.net)netRec(u,'ult');
   if(u.side==='P'&&!save.tutDone&&lv===0){save.tutDone=1;store();}
   const base=st(u).atk,enemies=alive(u.side==='E'?'P':'E'),area=enemies.filter(e=>md(u,e)<=3);
-  const mvS=()=>{SFX.hit(0);SFX[u.type](0);SFX.hit(.3);},mvD=typeof mvUlt==='function'?mvUlt(u,mvS):0,C=mvD||1150;   // 招式劇場：有全螢幕動畫就等動畫播完才打中
-  if(!mvD)addFx('cutin',u.x,u.y,0,1150,{c:ELEM[u.type].color,text:ultName(u),img:sprite(artOf(u),ELEM[u.type].color)});
-  const tg=u.guest==='vinegod'?alive(u.side).filter(x=>!x.neu&&md(u,x)<=st(u).rng):u.type==='lightning'?[...enemies].sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):area;
+  const mvS=()=>{SFX.hit(0);SFX[u.type](0);SFX.hit(.3);},mvR=typeof mvUlt==='function'?mvUlt(u,mvS):0,mvD=mvR>0?mvR:0,C=mvR<0?80:mvD||1150;   // 招式劇場：有全螢幕動畫就等動畫播完才打中
+  if(!mvR)addFx('cutin',u.x,u.y,0,1150,{c:ELEM[u.type].color,text:ultName(u),img:sprite(artOf(u),ELEM[u.type].color)});
+  const tg=u.guest==='vinegod'?alive(u.side).filter(x=>!x.neu&&md(u,x)<=st(u).rng):ultOne(u)?[...enemies].sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):area;
   const mvH=typeof mvUltHits==='function'&&mvUltHits(u,tg,C);
   if(u.guest!=='vinegod')tg.forEach((e,i)=>{if(!u.guest||fxLite())addFx(u.type,e.x,e.y,C+i*70,850);if(!mvH)addFx('impact',e.x,e.y,C+80+i*70,450,{c:ELEM[u.type].color,shake:18});});
   addFx('flash',u.x,u.y,C,260);if(u.guest==='vinegod')tg.forEach((e,i)=>{addFx('tint',e.x,e.y,C+i*60,900,{c:'#7dff9a'});addFx('shock',e.x,e.y,C+30+i*60,700,{c:'#7dff9a'});});else ultFx(u,tg,C-30);
   if(!tg.length)addFx(u.type,u.x,u.y,C,850,{shake:18});
-  busy=performance.now()+C+1350;fxD=C+100;SFX.ult();if(!mvD){SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);}
+  busy=performance.now()+C+1350;fxD=C+100;SFX.ult();if(!mvR){SFX.hit(1.15);SFX[u.type](1.15);SFX.hit(1.45);}
   tg.forEach(e=>{e.lastHit=0;});
   if(u.guest&&typeof brvOf==='function'&&brvOf(u))brvOf(u).ult(u,area,enemies,base);else switch(u.type){
     case 'water': area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,base*.5));e.mul=Math.min(e.mul,.3);}});break;
@@ -1374,7 +1374,8 @@ function aiAct(e){
 // actState：menu 選指令 / move 選格子 / target 選目標 / anim 演出中
 let moved=false,undo=null,atkKeys=new Set();
 const targetsOf=u=>alive('E').filter(e=>visible(e)&&md(u,e)<=st(u).rng);
-const ultTargets=u=>u.type==='lightning'?alive('E').filter(visible).sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):alive('E').filter(e=>visible(e)&&md(u,e)<=3);
+const ultOne=u=>u.type==='lightning'&&u.guest!=='yukioni';   // 雷屬性必殺只打最近一人，雪鬼例外
+const ultTargets=u=>ultOne(u)?alive('E').filter(visible).sort((a,b)=>md(u,a)-md(u,b)).slice(0,1):alive('E').filter(e=>visible(e)&&md(u,e)<=3);
 function rangeKeys(u,r){const o=new Set();for(let y=u.y-r;y<=u.y+r;y++)for(let x=u.x-r;x<=u.x+r;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d>0&&d<=r&&x>=0&&y>=0&&x<COLS&&y<ROWS&&!obs.has(key(x,y)))o.add(key(x,y));}return o;}
 function toMenu(msg){
   actState='menu';reachKeys=new Set();atkKeys=new Set();
@@ -1398,7 +1399,7 @@ function chooseAttack(){
 function chooseUlt(){
   if(!sel||actState!=='menu'||!canAtk||sel.energy<3)return;
   if(!ultTargets(sel).length&&sel.guest!=='vinegod'){setMsg('必殺範圍（3 格）內沒有敵人');return;}
-  const u=sel;atkKeys=u.type==='lightning'?new Set(ultTargets(u).map(e=>key(e.x,e.y))):rangeKeys(u,u.guest==='vinegod'?st(u).rng:3);
+  const u=sel;atkKeys=ultOne(u)?new Set(ultTargets(u).map(e=>key(e.x,e.y))):rangeKeys(u,u.guest==='vinegod'?st(u).rng:3);
   setMsg(`必殺：${ULTS[u.type].name}！`);
   autoThen(()=>{if(LV.net&&NET.guest){netSend('ult',u);return;}u.energy=0;ultimate(u);endTurn(u);});
 }
@@ -2210,7 +2211,8 @@ function drawUnit(u,now){
   if(u.stun){ctx.fillStyle='#ffb300';ctx.font=`900 ${Math.round(HW*.6)}px sans-serif`;ctx.textAlign='center';ctx.fillText('★ 暈眩 ★',cx,top-8);}
   if(u.nap){ctx.font=`${Math.round(HW*.8)}px sans-serif`;ctx.textAlign='center';drawSv('zzz',cx+HW*.8,top+10,HW*.9);}
   if(u.guard){ctx.fillStyle='#2f7de1';ctx.font=`${Math.round(HW*.6)}px sans-serif`;ctx.textAlign='center';drawSv('shield',cx+HW*.7,base-figH*.4,HW*.7);}
-  if(u.side==='P')for(let k=0;k<3;k++){ctx.fillStyle=k<u.energy?'#ffb300':'#8a735f';ctx.fillRect(cx+HW*.48,iy-11+(2-k)*9,7,7);}
+  if(u.bh&&u.energy>=3){ctx.save();ctx.globalAlpha=.55+.4*Math.sin(now/160);ctx.strokeStyle='#ff4a3a';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,base,HW*.62,HH*.24,0,0,6.283);ctx.stroke();ctx.restore();}
+  if(u.side==='P'||u.bh)for(let k=0;k<3;k++){ctx.fillStyle=k<u.energy?(u.bh?'#ff4a3a':'#ffb300'):'#8a735f';ctx.fillRect(cx+HW*.48,iy-11+(2-k)*9,7,7);}
 }
 
 // ---- 戰鬥特效（熱血打擊風） ----
@@ -7939,7 +7941,7 @@ if(typeof PICS!=='undefined'&&PICS.sea_king){PICS.seaking=Object.assign({},PICS.
 const BR_BIG={oniking:1,seaking:1,lightning:1,giant:1,ignorance:1};
 if(typeof PICS!=='undefined'&&PICS.ignorance)PICS.ignorance.h=1.9;
 // 角色解鎖：故事模式通關該島的最後一關（0 以下＝一開始就有）
-const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,vinegod:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24,ignorance:24,tanuki:30,monk:30,turtle:36,pheasant:36,jizo:42,monkey:42,dog:48,momo:54,oniking:54};
+const BR_UNL={fire:-1,grandma:-1,hunter:-1,boss:-1,earth:-1,straw:10,sticks:10,bear:10,golem:10,wood:15,vinegod:15,braggart:15,water:20,witch:20,seaking:20,lightning:24,giant:24,ignorance:24,tanuki:30,monk:30,turtle:36,pheasant:36,jizo:42,monkey:42,dog:48,momo:54,oniking:54,kettle:30,octopus:36,yukioni:42,neighbor:48};
 const BR_ISN={5:0,10:1,15:2,20:3,24:4},BR_IS9={30:'文福茶釜之島',36:'浦島太郎之島',42:'笠地藏之島',48:'開花爺爺之島',54:'鬼島'};
 const brOk=k=>{const n=BR_UNL[k];return n<0||!!save.open||((save.stars||[])[n]||0)>0;};
 const brIsle=k=>{if(BR_IS9[BR_UNL[k]])return BR_IS9[BR_UNL[k]];const i=BR_ISN[BR_UNL[k]];return(typeof ISLES!=='undefined'&&ISLES[i]&&ISLES[i].n)||('第'+(i+1)+'章');};
@@ -7983,10 +7985,28 @@ const J9BR8={
   monkey:{type:'earth',name:'猴子',hp:186,atk:21,rng:1,move:4,spd:10},
   dog:{type:'wood',name:'小白狗辛巴',hp:158,atk:25,rng:1,move:5,spd:12},
   momo:{type:'lightning',name:'桃太郎',hp:158,atk:27,rng:2,move:4,spd:11},
-  oniking:{type:'earth',name:'鬼王',hp:264,atk:27,rng:2,move:3,spd:7,vil:1,big:1}};
+  oniking:{type:'earth',name:'鬼王',hp:264,atk:27,rng:2,move:3,spd:7,vil:1,big:1},
+  kettle:{type:'fire',name:'燒過頭的茶釜',hp:236,atk:26,rng:2,move:3,spd:8,vil:1},
+  octopus:{type:'water',name:'迷航大章魚',hp:190,atk:22,rng:3,move:3,spd:7,vil:1},
+  yukioni:{type:'lightning',name:'寒流雪鬼',hp:182,atk:24,rng:3,move:3,spd:8,vil:1},
+  neighbor:{type:'earth',name:'貪心鄰居',hp:178,atk:23,rng:3,move:3,spd:9,vil:1}};
+const J9B4={kettle:['茶釜','滾燙蒸氣','沸騰大爆炸'],octopus:['章魚','墨汁彈','八爪墨海'],yukioni:['雪鬼','冰晶飛鏢','絕對零度'],neighbor:['鄰居','垃圾投擲','黑煙滾滾']};
+for(const k in J9B4)if(!GUEST[k]){const r=J9BR8[k];GUEST[k]={hero:r.name,short:J9B4[k][0],atk:r.atk,hp:100,spd:r.spd,move:r.move,rng:r.rng,atkName:J9B4[k][1],ultName:J9B4[k][2]};}
 if(!GUEST.oniking)GUEST.oniking={hero:'鬼王',short:'鬼王',atk:27,hp:100,spd:7,move:3,rng:2,def:.9,atkName:'金棒碎地',ultName:'四相鬼面'};
 const brPals=(u,r)=>units.filter(x=>x.alive&&x.side===u.side&&!x.neu&&md(u,x)<=r),brHeal=(x,n)=>{const h=Math.max(0,Math.min(st(x).hp-x.hp,Math.round(n)));if(h){x.hp+=h;popup(x.x,x.y,'+'+h,'#3fb950',false);}},brSh=(x,n)=>{x.shield=Math.min(60,(x.shield||0)+n);popup(x.x,x.y,'盾+'+n,'#c9a24a',false);};
 const J9BRV={
+  kettle:{ad:'蒸氣燙傷：打中後讓目標持續受傷。自己每打一下溫度就升高，下一擊更痛（最多疊 4 層）。',ud:'沸騰大爆炸：一次放掉所有熱量，3 格內敵人受到重傷害並持續受傷，溫度疊越高傷害越大，放完歸零。',
+    atk(a,d){const h=a.heat|0;if(h&&d.alive)hit(d,Math.round(st(a).atk*.12*h));if(d.alive)d.burn=Math.max(d.burn||0,8);a.heat=Math.min(4,h+1);popup(a.x,a.y,'溫度 '+(60+a.heat*10)+'°C','#ff8a3d',false);},
+    ult(u,area,en,b){const h=u.heat|0;area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*(.9+.15*h)));e.burn=Math.max(e.burn||0,14);}});u.heat=0;}},
+  octopus:{ad:'墨汁彈：噴得目標滿臉墨，行動變慢，行動條倒退兩成。',ud:'八爪墨海：把 3 格內的敵人往自己拉近一格，受傷、變慢，並且防護減弱。',
+    atk(a,d){if(d.alive){d.mul=Math.min(d.mul,.8);d.gauge*=.8;popup(d.x,d.y,'視線模糊','#a98be0',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(!e.alive)return;hit(e,ultDmg(u,e,b*.95));if(!e.alive)return;e.mul=Math.min(e.mul,.55);e.weak=true;const ax=u.x-e.x,ay=u.y-e.y,sx=Math.abs(ax)>=Math.abs(ay)?Math.sign(ax):0,sy=sx?0:Math.sign(ay),x=e.x+sx,y=e.y+sy;if(md(u,e)>1&&!at(x,y)&&!obs.has(key(x,y))&&!traps.has(key(x,y))){e.x=x;e.y=y;popup(x,y,'拉近！','#a98be0',false);}});}},
+  yukioni:{ad:'冰晶飛鏢：讓目標變慢，冰屑彈射到旁邊的敵人。',ud:'絕對零度：3 格內敵人全部受傷並結凍，行動條歸零而且走得很慢。',
+    atk(a,d){if(d.alive){d.mul=Math.min(d.mul,.7);popup(d.x,d.y,'凍僵','#9be4ff',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.85));interrupt(e);e.mul=Math.min(e.mul,.35);}});}},
+  neighbor:{ad:'亂丟垃圾：打中目標並讓他吸到廢氣，持續受傷。',ud:'黑煙滾滾：燒垃圾的黑煙蓋住 3 格，敵人受傷、持續受重傷、防護減弱。自己也會嗆到，扣一點體力。',
+    atk(a,d){if(d.alive){d.burn=Math.max(d.burn||0,9);popup(d.x,d.y,'嗆到','#b8aca0',false);}},
+    ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*.95));e.burn=Math.max(e.burn||0,18);e.weak=true;}});const h=Math.min(u.hp-1,Math.round(st(u).hp*.05));if(h>0){u.hp-=h;popup(u.x,u.y,'咳咳 -'+h,'#b8aca0',false);}}},
   oniking:{ad:'金棒碎地：重砸目標，震波波及旁邊的敵人，目標防護減弱。',ud:'四相鬼面：電、磁、雲、地四張面具輪流發威，3 格內敵人受到重傷害、持續受傷、變慢，並全部被震退。',
     atk(a,d){if(d.alive){d.weak=true;popup(d.x,d.y,'防護減弱','#ff8a5a',false);}alive(d.side).filter(e=>e!==d&&md(e,d)===1).forEach(e=>hit(e,Math.round(st(a).atk*.45)));},
     ult(u,area,en,b){area.forEach(e=>{if(e.alive){hit(e,ultDmg(u,e,b*1.05));e.burn=Math.max(e.burn||0,12);e.mul=Math.min(e.mul,.6);knock(u,e);}});}},
@@ -8089,8 +8109,25 @@ function neuAct(e){
   if(e.alive){const t=foes.filter(f=>md(e,f)<=r.rng).sort((a,b)=>a.hp-b.hp)[0];if(t)performAttack(e,t);}
 }
 // 我方電腦隊友的行動
+// 電腦也會集氣、放必殺：每次行動有機率「答對題目」得到 1 格能量，集滿 3 格就找好位置放
+function brCharge(u){const d=(LV.bro&&LV.bro.diff)|0,p=LV.net?.55:u.side==='P'?.6:[.45,.65,.85][d];if((u.energy|0)<3&&Math.random()<p){u.energy=(u.energy|0)+1;if(u.energy===3&&visible(u)){popup(u.x,u.y,'必殺就緒！','#ffd24a',true);try{SFX.tick();}catch(e){}}}else if((u.energy|0)>=3)u.ew=(u.ew|0)+1;}
+function brUlt(u){
+  if((u.energy|0)<3||u.guest==='vinegod')return false;
+  const from=[u.x,u.y],foes=units.filter(f=>f.alive&&!f.neu&&f.side!==u.side),pals=brFF()?units.filter(f=>f.alive&&!f.neu&&f!==u&&f.side===u.side):[],one=ultOne(u),mx=st(u).hp;if(!foes.length)return false;
+  let best=null;
+  for(const [x,y] of [from,...(u.bound?[]:reach(u))]){if((x!==from[0]||y!==from[1])&&traps.has(key(x,y)))continue;
+    u.x=x;u.y=y;let L=foes.filter(f=>md(u,f)<=3);
+    if(one){const n=units.filter(f=>f.alive&&f.side!==u.side).sort((a,b)=>md(u,a)-md(u,b))[0];L=n&&!n.neu&&md(u,n)<=4?[n]:[];}
+    if(!L.length)continue;
+    let sc=0,kill=0;for(const f of L){const d=Math.min(f.hp,ultDmg(u,f,st(u).atk*(one?2:1)));sc+=20+d;if(d>=f.hp){sc+=70;kill++;}}
+    sc-=pals.filter(f=>md(u,f)<=3).length*22;sc-=(Math.abs(x-from[0])+Math.abs(y-from[1]))*.5;
+    const ok=L.length>=2||kill||one||u.hp<mx*.45||(u.ew|0)>=2;
+    if(ok&&(!best||sc>best.sc))best={sc,x,y};}
+  u.x=from[0];u.y=from[1];if(!best||best.sc<=0)return false;
+  u.x=best.x;u.y=best.y;u.energy=0;u.ew=0;if(visible(u))setMsg(`${st(u).hero} 放出必殺「${ultName(u)}」！`);ultimate(u);return true;}
 function allyAct(u){
   if(u.conf)u.conf=0;
+  if(LV.brawl){brCharge(u);if(brUlt(u))return;}
   if(u.guest==='vinegod'&&(u.energy|0)>=3){const rr=st(u).rng,hurt=units.filter(x=>x.alive&&x.side===u.side&&!x.neu&&md(u,x)<=rr&&x.hp<st(x).hp*.7);
     if(hurt.length>=2||(hurt.length&&u.hp<st(u).hp*.5)){u.energy=0;ultimate(u);return;}}
   const foes=brFoes(u);if(!foes.length)return;
@@ -8695,6 +8732,6 @@ if(J9IM)J9ORG0.forEach(([ox,oy],k)=>{const S=J9SHAPE[k],inK=(x,y)=>x>=ox&&x<=ox+
 });
 if(typeof wander!=='undefined')wander=null;
 </script>
-<script src="moves.js?v=3"></script>
+<script src="moves.js?v=4"></script>
 </body>
 </html>
