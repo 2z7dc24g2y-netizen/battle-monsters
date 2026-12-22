@@ -5571,7 +5571,7 @@ function wdraw(now){
   {const d=(P0.x-P0.y)-(P0.dx-P0.dy);if(Math.abs(d)>.05)P0.face=d>0?1:-1;}
   if(ISO)WOCC.push([P0.dx+P0.dy+1,px,py+v*.25,h*.36,h*1.3]);
   tall.push([P0.dx+P0.dy+(ISO?1:0),()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic(rhArt(),ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);},2]);
-  tall.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0)).forEach(t=>{ctx.globalAlpha=1;t[1]();});ctx.globalAlpha=1;curOff=false;   // 每個物件先把透明度歸 1，免得前一個沒還原（圖還沒下載好時會發生）
+  tall.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0)).forEach(t=>{ctx.globalAlpha=1;t[1]();});ctx.globalAlpha=1;curOff=false;if(J9IM&&!mz&&!room)j9Steam(now,h,v);   // 每個物件先把透明度歸 1，免得前一個沒還原（圖還沒下載好時會發生）
   if(room)roomLight(now);
   for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(7,9,15,${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
   over.forEach(f=>{ctx.globalAlpha=1;f();});ctx.globalAlpha=1;
@@ -7010,7 +7010,7 @@ if(J9IM){const O=J9ORG0;
   if(typeof wander!=='undefined')wander=null;}
 // 石燈籠是擺設，不是會說話的人：從路人名單拿掉，改成地圖上的石燈籠
 var J9LANT=[];const J9DECW={'石燈籠':['i11',1.5],'龍宮的鳥居':['i10',2.4]};for(let i=WALKERS.length-1;i>=0;i--){const d=J9DECW[WALKERS[i].name];if(d&&WALKERS[i].y>=46){J9LANT.push([WALKERS[i].x,WALKERS[i].y,d[0],d[1]]);WALKERS.splice(i,1);}}
-if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L){j9RMLayout(L);j9ApplyLayout(L);}j9SakuraFill(L);try{if(typeof inWorld==='undefined'||inWorld)j9Unstick();}catch(e){}}).catch(()=>{try{j9SakuraFill();}catch(e){}});}
+if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L){j9RMLayout(L);j9ApplyLayout(L);}j9SakuraFill(L);try{j9Onsen();}catch(e){console.error(e);}try{if(typeof inWorld==='undefined'||inWorld)j9Unstick();}catch(e){}}).catch(()=>{try{j9SakuraFill();}catch(e){}try{j9Onsen();}catch(e){}});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
   if(!j9Show())return;
@@ -7028,15 +7028,15 @@ const J9SQI={
   kasa:{x:15,y:63,art:'d08',name:'被風吹走的紅紙傘',to:'浴衣少女小櫻',q:'kasa'}};
 const J9SQN=['bill','dango','tan','kasa','apple'];
 function j9SQ(){return save.j9sq=save.j9sq||{};}
-function j9SQObjs(o){j9SQ2Objs(o);j9SQ3Objs(o);if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
+function j9SQObjs(o){j9SQ2Objs(o);j9SQ3Objs(o);j9SQ5Objs(o);if(!J9IM||!j9IslOpen(0))return;const S=j9SQ();
   for(const k in J9SQI){const it=J9SQI[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
-function j9SQPick(o){if(J9SQI2[o.key])return j9SQ2Pick(o);if(J9SQI3[o.key])return j9SQ3Pick(o);const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+function j9SQPick(o){if(J9SQI5[o.key])return j9SQ5Pick(o);if(J9SQI2[o.key])return j9SQ2Pick(o);if(J9SQI3[o.key])return j9SQ3Pick(o);const S=j9SQ(),it=J9SQI[o.key];S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
   if(it.q==='tan'){const n=['tan1','tan2','tan3'].filter(k=>S['g_'+k]).length;return say([['系統',`找到一隻${it.name}（${n}/3）。`+(n===3?'\n三隻都找到了，帶回去給神社的巫女！':'')]]);}
   say([['系統',`撿到${it.name}！拿回去給${it.to}。`]]);}
 function j9SQDone(){const S=j9SQ();return J9SQN.filter(k=>S[k]===2).length;}
 function j9SQReward(g,item,n,text,after){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
   say([['系統',`任務完成！${text}`+(j9SQDone()===5&&!j9SQ().all?'\n五個委託都完成了，去找茂林寺的茶釜看看。':'')]],null,after);}
-function j9SQMark(o){if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9SQ3Mark(o);if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9SQ2Mark(o);if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
+function j9SQMark(o){if(osIn5(o))return j9SQ5Mark(o);if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9SQ3Mark(o);if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9SQ2Mark(o);if(!J9IM||!j9IslOpen(0)||o.y>65)return '';const S=j9SQ(),a=save.fruits||{};
   switch(o.name){
     case '電費阿伯':return !S.bill?'？':S.bill===1&&S.g_bill?'！':'';
     case '賣糰子的老闆':return !S.dango?'？':S.dango===1&&S.d1&&S.d2?'！':'';
@@ -7045,7 +7045,7 @@ function j9SQMark(o){if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9SQ3Mark(o);i
     case '延長線大嬸':return !S.apple?'？':S.apple===1&&(a.apple||0)>=2?'！':'';
     case '茂林寺的茶釜':return S.dango===1&&!S.d2?'！':j9SQDone()===5&&!S.all?'！':'';}
   return '';}
-function j9Side(o){if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9Side3(o);if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9Side2(o);
+function j9Side(o){if(osIn5(o))return j9Side5(o);if(o.x>=30&&o.x<=55&&o.y>=67&&o.y<=86)return j9Side3(o);if(o.x>=30&&o.x<=55&&o.y>=46&&o.y<=65)return j9Side2(o);
   if(!J9IM||!j9IslOpen(0)||o.y>65||o.x>25)return false;
   const S=j9SQ(),n=o.name,remind=t=>{say([[n,t]]);return true;};
   if(n==='電費阿伯'){
@@ -7425,6 +7425,328 @@ function j9Tamate(){
     ['不要打開']]);
 }
 const J9DI={g02:j9Koi,g08:j9Koi,i19:j9Tamate};
+// ===================== 鬼之湯溫泉鄉（第 5 島改版，2026-12-23） =====================
+// 鬼島改成溫泉鄉：島中央的湯畑、四座「地獄」溫泉、足湯；鬼民委託五個；小遊戲：溫泉蛋、射的屋、溫泉桌球。
+// 正式圖還沒來之前用程式畫的暫代圖；把 j9/img/<代號>.webp 放進 J9IMG 就自動換成正式圖（代號見懶人表單「鬼之湯溫泉鄉」）。
+(function(){if(typeof document==='undefined')return;
+  const D=window.J9IMG||{};
+  const mk=(k,w,h,ph,draw)=>{if(D[k]||PICS[k])return;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.lineJoin='round';g.lineCap='round';draw(g,w,h);const src=c.toDataURL('image/png'),im=new Image();im.src=src;PICS[k]={h:ph,src,img:im};};
+  const al=(to,from,h)=>{if(D[to]||PICS[to]||!PICS[from])return;const e={h:h||PICS[from].h,src:PICS[from].src};Object.defineProperty(e,'img',{enumerable:true,get(){return PICS[from].img;}});PICS[to]=e;};
+  // 等距地塊（2×2 擺設用）：白邊、土色側面、石頭邊框
+  const slab=(g,W,H,top,side)=>{const cx=W/2,cy=H*.6,rx=W*.47,ry=rx*.56;
+    const dia=(dy,s)=>{g.beginPath();g.moveTo(cx,cy-ry*s+dy);g.lineTo(cx+rx*s,cy+dy);g.lineTo(cx,cy+ry*s+dy);g.lineTo(cx-rx*s,cy+dy);g.closePath();};
+    g.fillStyle='#fff';dia(22,1.04);g.fill();dia(0,1.04);g.fill();
+    g.fillStyle=side;g.beginPath();g.moveTo(cx-rx,cy);g.lineTo(cx,cy+ry);g.lineTo(cx+rx,cy);g.lineTo(cx+rx,cy+18);g.lineTo(cx,cy+ry+18);g.lineTo(cx-rx,cy+18);g.closePath();g.fill();
+    g.fillStyle=top;dia(0,1);g.fill();return {cx,cy,rx,ry,dia};};
+  const rocks=(g,cx,cy,rx,ry,n,col)=>{for(let i=0;i<n;i++){const a=i/n*6.283+.3,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry,r=10+((i*37)%9);g.fillStyle='#3a3a40';g.beginPath();g.ellipse(x,y+3,r+2,r*.7+2,0,0,6.283);g.fill();g.fillStyle=col||'#8c8a90';g.beginPath();g.ellipse(x,y,r,r*.7,0,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x-r*.3,y-r*.25,r*.35,r*.2,0,0,6.283);g.fill();}};
+  const pool=(g,s,c1,c2)=>{const {cx,cy,rx,ry}=s,gr=g.createRadialGradient(cx,cy-6,4,cx,cy,rx*.7);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,rx*.66,ry*.64,0,0,6.283);g.fill();
+    g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=3;for(let i=0;i<3;i++){g.beginPath();g.ellipse(cx-rx*.12+i*14,cy-ry*.1+i*6,rx*.18-i*3,ry*.12,0,.2,2.8);g.stroke();}};
+  const steamP=(g,x,y,n)=>{for(let i=0;i<n;i++){g.fillStyle='rgba(255,255,255,'+(.55-i*.08)+')';g.beginPath();g.arc(x+Math.sin(i*1.7)*14,y-i*20,12+i*5,0,6.283);g.fill();}};
+  const fence=(g,s)=>{const {cx,cy,rx,ry}=s;g.strokeStyle='#5a3a22';g.lineWidth=5;for(let i=0;i<=6;i++){const u=i/6,x=cx-rx*.98+u*rx*.98,y=cy+ry*.02+u*ry*.96;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-26);g.stroke();}
+    g.beginPath();g.moveTo(cx-rx*.98,cy-14);g.lineTo(cx,cy+ry*.98-14);g.stroke();g.beginPath();g.moveTo(cx-rx*.98,cy-24);g.lineTo(cx,cy+ry*.98-24);g.stroke();};
+  // 湯畑：木頭水道裡流著熱水，下面是翡翠色的湯池
+  mk('os_yubatake',512,420,1,(g,W,H)=>{const s=slab(g,W,H,'#9a9a92','#6a5a48');pool(g,s,'#bff5e6','#3fb59b');
+    const {cx,cy,rx,ry}=s;for(let i=0;i<7;i++){const u=i/6,x0=cx-rx*.62+u*rx*.5,y0=cy-ry*.62+u*ry*.5;g.fillStyle='#7a4a26';g.save();g.translate(x0,y0);g.rotate(.52);g.fillRect(0,-7,rx*.95,14);g.fillStyle='#a9e8d8';g.fillRect(4,-3,rx*.95-8,6);g.restore();}
+    g.fillStyle='#5a3a22';for(let i=0;i<4;i++)g.fillRect(cx-rx*.5+i*rx*.32,cy-ry*.6+i*ry*.32,7,30);
+    rocks(g,cx,cy,rx*.74,ry*.74,9);fence(g,s);steamP(g,cx-30,cy-40,5);steamP(g,cx+50,cy-10,4);});
+  const jigoku=(k,c1,c2,deco)=>mk(k,512,420,1,(g,W,H)=>{const s=slab(g,W,H,'#8a8478','#5e4e3e');pool(g,s,c1,c2);rocks(g,s.cx,s.cy,s.rx*.72,s.ry*.72,10);if(deco)deco(g,s);steamP(g,s.cx+20,s.cy-30,5);});
+  jigoku('os_chi','#ff8a6a','#b0201a',(g,s)=>{g.fillStyle='rgba(255,220,200,.5)';for(let i=0;i<6;i++){g.beginPath();g.arc(s.cx-50+i*22,s.cy+(i%2)*14,5,0,6.283);g.fill();}});
+  jigoku('os_umi','#b8f0ff','#1f6fd0',(g,s)=>{g.fillStyle='#e8433a';g.beginPath();g.moveTo(s.cx+s.rx*.5,s.cy-s.ry*.62);g.lineTo(s.cx+s.rx*.5,s.cy-s.ry*.62-70);g.lineTo(s.cx+s.rx*.5+40,s.cy-s.ry*.62-58);g.lineTo(s.cx+s.rx*.5,s.cy-s.ry*.62-46);g.fill();g.fillStyle='#3a2a1a';g.fillRect(s.cx+s.rx*.5-3,s.cy-s.ry*.62-72,6,80);});
+  jigoku('os_bozu','#b8b0a8','#6a6058',(g,s)=>{for(let i=0;i<7;i++){const x=s.cx-60+(i*41)%120,y=s.cy-20+(i*23)%40,r=9+(i%3)*5;g.fillStyle='#8a8278';g.beginPath();g.arc(x,y,r,3.14,6.283);g.fill();g.strokeStyle='#5a5048';g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(x-r*.3,y-r*.5,r*.25,0,6.283);g.fill();}});
+  jigoku('os_tatsu','#d8f0f8','#6aa0b8',(g,s)=>{const {cx,cy}=s;g.fillStyle='#5a5a62';g.beginPath();g.moveTo(cx-34,cy+10);g.lineTo(cx-18,cy-40);g.lineTo(cx+18,cy-40);g.lineTo(cx+34,cy+10);g.closePath();g.fill();g.fillStyle='#2a2a30';g.beginPath();g.ellipse(cx,cy-40,18,7,0,0,6.283);g.fill();
+    g.fillStyle='rgba(235,250,255,.9)';g.beginPath();g.moveTo(cx-12,cy-42);g.quadraticCurveTo(cx-30,cy-170,cx,cy-200);g.quadraticCurveTo(cx+30,cy-170,cx+12,cy-42);g.fill();});
+  // 足湯：有屋頂的小木池
+  mk('os_ashiyu',300,300,1,(g,W,H)=>{const cx=W/2,cy=H*.66;g.fillStyle='#fff';g.fillRect(cx-112,cy-30,224,96);g.fillStyle='#6a4a2a';g.fillRect(cx-104,cy-22,208,80);g.fillStyle='#8fd8e8';g.fillRect(cx-92,cy-12,184,40);g.fillStyle='#a87a4a';g.fillRect(cx-104,cy+28,208,14);
+    g.fillStyle='#4a3a2a';g.fillRect(cx-100,cy-120,10,110);g.fillRect(cx+90,cy-120,10,110);g.fillStyle='#fff';g.beginPath();g.moveTo(cx-140,cy-110);g.lineTo(cx,cy-176);g.lineTo(cx+140,cy-110);g.closePath();g.fill();g.fillStyle='#3a3a48';g.beginPath();g.moveTo(cx-128,cy-114);g.lineTo(cx,cy-168);g.lineTo(cx+128,cy-114);g.closePath();g.fill();
+    g.fillStyle='#e8433a';g.fillRect(cx-40,cy-108,80,30);g.fillStyle='#fff';g.font='900 22px serif';g.textAlign='center';g.fillText('足湯',cx,cy-86);steamP(g,cx-30,cy-20,3);steamP(g,cx+34,cy-26,3);});
+  // 屋台／桌球桌／牛奶冰箱
+  const stall=(k,col,word,extra)=>mk(k,300,300,1.25,(g,W,H)=>{const cx=W/2;g.fillStyle='#fff';g.fillRect(cx-118,74,236,206);g.fillStyle='#8a5a32';g.fillRect(cx-110,82,12,190);g.fillRect(cx+98,82,12,190);
+    g.fillStyle=col;g.fillRect(cx-118,74,236,44);g.fillStyle='#fff';for(let i=0;i<6;i++)if(i%2)g.fillRect(cx-118+i*39.3,74,39.3,44);g.fillStyle='#6a4426';g.fillRect(cx-110,190,220,26);g.fillStyle='#a8784a';g.fillRect(cx-110,210,220,62);
+    g.fillStyle='#fffbe8';g.fillRect(cx-46,122,92,40);g.fillStyle='#222';g.font='900 30px serif';g.textAlign='center';g.fillText(word,cx,152);if(extra)extra(g,cx);});
+  stall('os_manju','#7a4a8a','饅頭',(g,cx)=>{for(let i=0;i<5;i++){g.fillStyle='#c8905a';g.beginPath();g.arc(cx-64+i*32,196,14,3.14,6.283);g.fill();}steamP(g,cx,180,3);});
+  stall('os_shateki','#d8323a','射的',(g,cx)=>{g.fillStyle='#4a2a1a';g.fillRect(cx-90,170,180,8);for(let i=0;i<4;i++){g.fillStyle=['#e8433a','#4a8ae0','#f4c430','#7a5ab0'][i];g.fillRect(cx-80+i*44,150,24,22);}});
+  stall('os_eggst','#e0902a','溫泉蛋',(g,cx)=>{for(let i=0;i<4;i++){g.fillStyle='#f5ecd8';g.beginPath();g.ellipse(cx-50+i*33,192,12,15,0,0,6.283);g.fill();g.strokeStyle='#a88a5a';g.lineWidth=2;g.stroke();}steamP(g,cx+60,180,3);});
+  mk('os_pingpong',300,300,1.1,(g,W,H)=>{const cx=W/2,cy=H*.62;g.fillStyle='#fff';g.beginPath();g.moveTo(cx,cy-74);g.lineTo(cx+136,cy);g.lineTo(cx,cy+74);g.lineTo(cx-136,cy);g.closePath();g.fill();
+    g.fillStyle='#1f7a4a';g.beginPath();g.moveTo(cx,cy-64);g.lineTo(cx+124,cy);g.lineTo(cx,cy+64);g.lineTo(cx-124,cy);g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(cx-62,cy-32);g.lineTo(cx+62,cy+32);g.stroke();
+    g.fillStyle='#4a3a2a';for(const [x,y] of [[cx-110,cy],[cx+110,cy],[cx,cy+56]])g.fillRect(x-4,y,8,46);g.fillStyle='#ddd';g.fillRect(cx-64,cy-50,6,24);g.fillRect(cx+58,cy+12,6,24);
+    g.fillStyle='#d8323a';g.beginPath();g.arc(cx-70,cy+40,16,0,6.283);g.fill();g.fillStyle='#2a4ad8';g.beginPath();g.arc(cx+76,cy-38,16,0,6.283);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(cx+10,cy-6,6,0,6.283);g.fill();});
+  mk('os_milk',260,300,1.2,(g,W,H)=>{const cx=W/2;g.fillStyle='#fff';g.fillRect(cx-82,36,164,250);g.fillStyle='#d8eef8';g.fillRect(cx-74,44,148,234);g.fillStyle='#bfe4f4';g.fillRect(cx-62,64,124,150);
+    for(let r=0;r<3;r++)for(let i=0;i<4;i++){const x=cx-46+i*31,y=84+r*46;g.fillStyle=r===1?'#c89a62':'#fffdf4';g.fillRect(x-9,y,18,32);g.fillStyle='#e8433a';g.fillRect(x-10,y-4,20,6);}
+    g.fillStyle='#e8433a';g.fillRect(cx-74,228,148,26);g.fillStyle='#fff';g.font='900 18px sans-serif';g.textAlign='center';g.fillText('牛乳',cx,248);});
+  // 疊起來的木頭湯桶
+  mk('os_oke',256,256,1,(g,W,H)=>{const cx=W/2;g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(cx,226,92,22,0,0,6.283);g.fill();
+    const tub=(x,y,s)=>{g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,40*s+6,15*s+5,0,0,6.283);g.fill();g.fillRect(x-40*s-6,y,80*s+12,46*s+4);g.beginPath();g.ellipse(x,y+46*s,40*s+6,15*s+5,0,0,6.283);g.fill();
+      g.fillStyle='#d8a868';g.fillRect(x-40*s,y,80*s,46*s);g.beginPath();g.ellipse(x,y+46*s,40*s,15*s,0,0,6.283);g.fill();g.fillStyle='#b88848';g.beginPath();g.ellipse(x,y,40*s,15*s,0,0,6.283);g.fill();g.fillStyle='#8a6a3a';g.beginPath();g.ellipse(x,y+2,32*s,10*s,0,0,6.283);g.fill();
+      g.strokeStyle='#5a4a3a';g.lineWidth=4;for(const k of [.25,.75]){g.beginPath();g.moveTo(x-40*s,y+46*s*k);g.lineTo(x+40*s,y+46*s*k);g.stroke();}};
+    tub(cx-44,170,1);tub(cx+44,170,1);tub(cx,112,1);});
+  mk('os_towel',128,128,.5,g=>{g.fillStyle='#fff';g.beginPath();g.ellipse(64,80,50,30,0,0,6.283);g.fill();g.fillStyle='#f4f4ee';g.strokeStyle='#4a6ab0';g.lineWidth=3;g.beginPath();g.moveTo(22,70);g.quadraticCurveTo(64,40,106,70);g.lineTo(100,96);g.quadraticCurveTo(64,74,28,96);g.closePath();g.fill();g.stroke();
+    g.strokeStyle='#4a6ab0';g.lineWidth=4;g.beginPath();g.moveTo(30,84);g.quadraticCurveTo(64,62,98,84);g.stroke();});
+  // 鬼民：正式圖來之前先借現有的紅鬼、青鬼和老婆婆
+  al('os_guide','i02',1.35);al('os_bandai','j9_baasan',1.25);al('os_kid','i01',1.05);al('os_massage','i01',1.35);al('os_milkoni','i02',1.35);al('os_akaoni','i01',1.4);al('os_pponi','i02',1.35);al('os_sign','j_sign',1);
+})();
+Object.assign(J9DW,{os_ashiyu:1.9});
+const OS_JG={os_chi:['血池地獄','血池地獄的水是紅色的，因為溫泉裡溶了很多含鐵的礦物，鐵和氧結合成紅色的氧化鐵——跟生鏽是同一件事。','水溫大約 78°C，手伸進去會燙傷，看就好。'],
+  os_umi:['海地獄','海地獄藍得像大海，水溫將近 98°C。水裡溶了很多礦物，還有很細的微粒，會把陽光裡的藍光散射出來，所以看起來是藍的。','旁邊的鬼在籃子裡煮溫泉蛋，十分鐘就好。'],
+  os_bozu:['泥地獄','灰色的熱泥一直冒出圓圓的泡泡，像和尚的光頭，所以也叫「坊主地獄」。泡泡是地底冒上來的氣體。','熱泥底下熱、上面冷，熱的往上、冷的往下，泥就一直翻動——這就是對流。'],
+  os_tatsu:['龍卷地獄','這是間歇泉！地下水被地底的熱加熱，壓力越積越大，大到壓不住就「轟」地噴出來，噴完再慢慢累積。','看，大概每隔一陣子就會噴一次。噴出來的熱水和蒸氣有 100°C 以上，要站遠一點。']};
+const OS_PLACE={jg:['os_chi','os_umi','os_bozu','os_tatsu']};
+var J9OSD=0;const OS_VENT=[];
+function osFree(x,y,avoid){const ok=(a,b)=>{const t=tile(a,b);return '.fgs'.includes(t)&&!(J9SOL&&J9SOL.has(a+','+b))&&!objAt(a,b)&&!(avoid&&avoid.has(a+','+b))&&!BATTLE.some(p=>p[0]===a&&p[1]===b)&&a>=1&&a<=25&&b>=89&&b<=106;};
+  if(ok(x,y))return [x,y];for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.abs(dx)+Math.abs(dy)===r&&ok(x+dx,y+dy))return [x+dx,y+dy];return null;}
+function j9Onsen(){
+  if(!J9IM||J9OSD)return;J9OSD=1;const E=J9X[4];if(!E)return;
+  // 五個 2×2 擺設：中間那個變湯畑，其他四個變地獄
+  const big=E.dec.filter(d=>d.n>=2&&d.y>=88);
+  const pref=['g09','b06','g12','g01','b03'];big.sort((a,b)=>{const ia=pref.indexOf(a.art),ib=pref.indexOf(b.art);return (ia<0?99:ia)-(ib<0?99:ib);});
+  const five=big.slice(0,5);if(five.length){const c=five.slice().sort((a,b)=>(Math.abs(a.x-11)+Math.abs(a.y-97))-(Math.abs(b.x-11)+Math.abs(b.y-97)))[0];c.art='os_yubatake';c.os=1;
+    five.filter(d=>d!==c).forEach((d,i)=>{d.art=OS_PLACE.jg[i];d.os=1;});}
+  // 足湯：旅館旁邊的小擺設換成足湯
+  E.dec.forEach(d=>{if(d.y>=88&&d.art==='d12'){d.art='os_oke';d.w=1.6;}});   // 太鼓換成疊起來的湯桶
+  const inn=HOUSES.find(h=>h.who==='inn9');const sm=E.dec.filter(d=>!(d.n>=2)&&d.y>=88&&d.art!=='d01'&&d.art!=='os_oke');
+  if(inn&&sm.length){const a=sm.sort((p,q)=>(Math.abs(p.x-inn.x)+Math.abs(p.y-inn.y))-(Math.abs(q.x-inn.x)+Math.abs(q.y-inn.y)))[0];a.art='os_ashiyu';a.w=J9DW.os_ashiyu;a.os=1;}
+  // 河邊的大桃子搬到南邊沙灘的水邊
+  const pk=WALKERS.find(w=>w.name==='河邊的大桃子'&&w.y>=88);
+  const taken=new Set();[...WALKERS,...HOUSES,...CHESTS].forEach(o=>taken.add(o.x+','+o.y));MAZES.forEach(m=>taken.add(m.spot[0]+','+m.spot[1]));['market','fish','plots','fruit'].forEach(k=>E[k].forEach(o=>taken.add(o.x+','+o.y)));E.dec.forEach(d=>{const n=d.n>=2?d.n:1;for(let i=0;i<n;i++)for(let j=0;j<n;j++)taken.add((d.x-i)+','+(d.y-j));});try{objects().forEach(o=>taken.add(o.x+','+o.y));}catch(e){}(typeof J9WILD!=='undefined'&&J9WILD[4]||[]).forEach(([x,y])=>taken.add(x+','+(y+42)));
+  if(pk){taken.delete(pk.x+','+pk.y);const q=osFree(10,105,taken);if(q){pk.x=q[0];pk.y=q[1];taken.add(q.join());}}
+  // 鬼民和攤位
+  const add=(x,y,o)=>{const q=osFree(x,y,taken);if(!q)return;taken.add(q.join());WALKERS.push(Object.assign({x:q[0],y:q[1],hue:0,when:()=>j9IslOpen(4)},o));};
+  add(12,91,{name:'鬼之湯看板',art:'os_sign',act:osSign,say:['…']});
+  add(11,98,{name:'地獄導遊青鬼',art:'os_guide',say:['地獄巡禮，一個一個看，不要掉進去。','我是導遊，不是壞鬼。我的角是用來指路的。']});
+  add(8,103,{name:'番台婆婆',art:'os_bandai',act:osBath,say:['…']});
+  add(14,97,{name:'擦背小鬼',art:'os_kid',say:['我的工作是幫客人擦背。但是……我的手太短了。']});
+  add(21,100,{name:'按摩椅紅鬼',art:'os_massage',say:['這張按摩椅是我的寶貝，投十元按三分鐘。']});
+  add(16,95,{name:'喝咖啡牛奶的鬼',art:'os_milkoni',act:osMilkGag,say:['…']});
+  add(17,90,{name:'想交朋友的赤鬼',art:'os_akaoni',say:['……人類會來泡湯嗎？']});
+  add(10,95,{name:'賣溫泉蛋的紅鬼',art:'os_eggst',stall:1,act:j9Egg,say:['…']});
+  add(20,103,{name:'射的屋',art:'os_shateki',stall:1,act:j9Shateki,say:['…']});
+  add(11,102,{name:'溫泉桌球',art:'os_pingpong',stall:1,act:j9Pingpong,say:['…']});
+  add(5,95,{name:'溫泉饅頭店',art:'os_manju',stall:1,act:osManju,say:['…']});
+  add(19,96,{name:'牛奶冰箱',art:'os_milk',stall:1,act:osFridge,say:['…']});
+  // 地上冒白煙的小裂縫（溫泉鄉的感覺）
+  OS_VENT.length=0;for(const [x,y] of [[4,91],[10,92],[22,95],[18,96],[4,100],[13,103],[22,101],[19,91],[7,99],[24,104]]){const q=osFree(x,y,taken);if(q&&Math.abs(q[0]-x)+Math.abs(q[1]-y)<=2)OS_VENT.push(q);}
+  // 委託用的毛巾放在島上三個角落
+  [['o_t1',6,93],['o_t2',21,95],['o_t3',8,106]].forEach(([k,x,y])=>{const q=osFree(x,y,taken);if(q){taken.add(q.join());J9SQI5[k].x=q[0];J9SQI5[k].y=q[1];}});
+  if(typeof wander!=='undefined')wander=null;
+}
+// 地獄：點池子看介紹，接了導遊的委託就蓋章
+function osJigoku(o){const it=OS_JG[o.art];if(!it)return;const S=j9SQ(),k='o_s_'+o.art;
+  const lines=[['系統',`【${it[0]}】`],['地獄導遊青鬼',it[1]],['地獄導遊青鬼',it[2]]];
+  if(S.o_stamp===1&&!S[k]){S[k]=1;store();try{SFX.chest();}catch(e){}const n=OS_PLACE.jg.filter(a=>S['o_s_'+a]).length;lines.push(['系統',`蓋上「${it[0]}」的章（${n}/4）。`+(n===4?'\n四座地獄都蓋到章了，回去找地獄導遊青鬼！':'')]);}
+  else if(!S.o_stamp)lines.push(['小紅帽','旁邊有一本空白的集章冊……導遊青鬼好像在發。']);
+  if(o.art==='os_umi'&&cleared(54)&&!save.quest.j9osumi)lines.push(...j9Once('j9osumi',40,[['青鬼','偷偷告訴你：以前黑影大人說「藍色的水一定有毒」，我們都信了。'],['青鬼','現在我知道了，它只是把藍光散射出來而已。']]));
+  say(lines);}
+Object.assign(J9DI,{os_chi:osJigoku,os_umi:osJigoku,os_bozu:osJigoku,os_tatsu:osJigoku,
+  os_yubatake:()=>say([['系統','【湯畑】'],['地獄導遊青鬼','源泉剛湧出來太燙，人泡不了，所以讓熱水流過這些木頭水道，一邊流一邊散熱，流到下面剛好四十幾度。'],['地獄導遊青鬼','熱水把熱傳給空氣和木頭，溫度就降下來了。熱總是從高溫的地方跑到低溫的地方。'],['小紅帽','而且木頭水道上還長出了黃色的「湯之花」——溫泉裡的礦物結晶。']]),
+  os_ashiyu:()=>{const r=j9Once('j9osashi',30,[['小紅帽','（把腳泡進足湯）……啊——好舒服。'],['桃太郎','明明只泡腳，怎麼全身都暖起來了？'],['猴子','因為血液在腳那裡被加熱，流回全身，熱就跟著血跑到身體各處。'],['雉雞','我沒有腳可以泡……我是說，我的腳太細了。']]);say(r.length>4?r:[['小紅帽','（又泡了一次腳）熱從溫泉傳進腳裡，再跟著血液傳遍全身。']]);}});
+function osSign(){say(cleared(54)?[['系統','（看板）「鬼之湯溫泉鄉　重新營業中」'],['系統','「本湯為天然地熱溫泉，非電熱水器加熱。」'],['系統','「人類、鬼、桃子出生的人，一律歡迎。」']]:[['系統','（看板）「歡迎光臨　鬼之湯溫泉鄉」'],['系統','下面被人用黑墨塗掉，改寫成「鬼島　閒人勿進」……'],['桃太郎','鬼島原來是溫泉鄉？'],['系統','（看板角落還有一行小字：「黑影大人說：溫泉是電熱水器偷偷加熱的，不要相信。」）']]);}
+// 番台婆婆：泡湯回滿血（每天第一次免費）
+function osBath(){const n='番台婆婆',q=save.quest,free=q.j9osbath!==dayKey(),cost=30;
+  const rules=!q.j9osrule?[[n,'客人，第一次來？鬼之湯的規矩聽好：'],[n,'一、進池子前先沖身體。二、毛巾不可以放進池子裡。三、鬼的角不可以泡進去——上次有一隻鬼泡太久，角都泡軟了。'],['小紅帽','角……會泡軟？'],[n,'騙你的。'],[n,'四、泡完要喝水。泡湯會流很多汗，汗水蒸發時會把身體的熱帶走，所以要補充水分。']]:[[n,'歡迎光臨。今天想泡哪一池？']];
+  q.j9osrule=1;store();
+  say(rules,[[free?'泡湯（今天第一次免費）':`泡湯 💰${cost}`,()=>{if(!free&&save.gold<cost)return say([[n,'錢不夠喔。去幫鬼民跑跑腿，賺一點再來。']]);if(!free)save.gold-=cost;q.j9osbath=dayKey();save.hp={};store();hud();try{SFX.win();}catch(e){}
+    say([['系統','大家泡進溫泉裡……全隊體力回滿了！'],['猴子','我泡紅了，跟紅鬼一樣紅。'],['雉雞','羽毛濕了會變重，我先在岸邊烘乾。'],[n,'泡完記得喝水！']]);}],['改天']]);}
+function osMilkGag(o){say([[o.name,'泡完湯，手插腰，一口氣喝完——這是規矩。'],[o.name,'冰牛奶喝下去，是身體的熱傳給牛奶，所以覺得涼。']]);}
+function osManju(){const n='溫泉饅頭店';say([[n,'溫泉饅頭！用溫泉的蒸氣蒸出來的。'],[n,'蒸氣碰到冷冷的饅頭，會凝結成水，同時放出很多熱，所以蒸東西比用熱水燙更快熟。'],[n,'一個 💰15，吃了回一點體力？……騙你的，是回一點心情。']],[['買一個 💰15',()=>{if(save.gold<15)return say([[n,'錢不夠喔！']]);save.gold-=15;save.quest.j9manju=(save.quest.j9manju|0)+1;store();hud();try{SFX.step();}catch(e){}
+    say(save.quest.j9manju===10?j9Once('j9manju10',80,[['小紅帽','（第十個饅頭）'],[n,'你已經吃了十個了！送你一張「饅頭大胃王」證書。']]):[['小紅帽','好吃！外皮有黑糖的味道。']]);}],['不用了']]);}
+function osFridge(){const S=j9SQ();if(S.o_milk===1&&!S.o_mgot){S.o_mgot=1;store();try{SFX.chest();}catch(e){}return say([['系統','從冰箱拿出兩瓶咖啡牛奶，冰冰涼涼的。'],['系統','送給番台婆婆和地獄導遊青鬼。']]);}
+  say([['系統','（牛奶冰箱）裡面有白牛奶、咖啡牛奶和水果牛奶。'],['系統','冰箱靠壓縮機把裡面的熱搬到外面，所以背後摸起來是熱的。']]);}
+
+// ---------- 委託（第 5 島） ----------
+const J9SQI5={
+  o_t1:{x:3,y:91,art:'os_towel',name:'被風吹走的毛巾',q:'o_towel'},
+  o_t2:{x:24,y:92,art:'os_towel',name:'被風吹走的毛巾',q:'o_towel'},
+  o_t3:{x:6,y:105,art:'os_towel',name:'被風吹走的毛巾',q:'o_towel'}};
+const J9SQN5=['o_stamp','o_towel','o_massage','o_milk','o_friend'];
+function j9SQ5Objs(o){if(!J9IM||!j9IslOpen(4))return;const S=j9SQ();
+  for(const k in J9SQI5){const it=J9SQI5[k];if(S[it.q]===1&&!S['g_'+k])o.push({x:it.x,y:it.y,kind:'j9q',key:k,art:it.art,name:it.name});}}
+function j9SQ5Done(){const S=j9SQ();return J9SQN5.filter(k=>S[k]===2).length;}
+function j9SQ5Reward(g,item,n,text){if(g)save.gold+=g;if(item)save.items[item]=(save.items[item]||0)+(n||1);store();try{SFX.win();}catch(e){}hud();
+  say([['系統',`任務完成！${text}`+(j9SQ5Done()===5&&!j9SQ().o_all?'\n五個委託都完成了，去找番台婆婆。':'')]]);}
+function j9SQ5Pick(o){const S=j9SQ();S['g_'+o.key]=1;store();try{SFX.chest();}catch(e){}
+  const n=['o_t1','o_t2','o_t3'].filter(k=>S['g_'+k]).length;say([['系統',`撿到一條毛巾（${n}/3）。`+(n===3?'\n三條都找到了！拿回去給擦背小鬼。':'')]]);}
+const osIn5=o=>o.x>=0&&o.x<=27&&o.y>=88&&o.y<=107;
+function j9SQ5Mark(o){if(!J9IM||!j9IslOpen(4))return '';const S=j9SQ(),G=k=>S['g_'+k],st=OS_PLACE.jg.every(a=>S['o_s_'+a]);
+  switch(o.name){
+    case '地獄導遊青鬼':return S.o_milk===1&&S.o_mgot&&!S.o_m2?'！':!S.o_stamp?'？':S.o_stamp===1&&st?'！':'';
+    case '擦背小鬼':return !S.o_towel?'？':S.o_towel===1&&G('o_t1')&&G('o_t2')&&G('o_t3')?'！':'';
+    case '按摩椅紅鬼':return S.o_massage!==2?'？':'';
+    case '喝咖啡牛奶的鬼':return !S.o_milk?'？':S.o_milk===1&&S.o_m1&&S.o_m2?'！':'';
+    case '想交朋友的赤鬼':return S.o_friend!==2?'？':'';
+    case '番台婆婆':return S.o_milk===1&&S.o_mgot&&!S.o_m1?'！':j9SQ5Done()===5&&!S.o_all?'！':'';
+    case '牛奶冰箱':return S.o_milk===1&&!S.o_mgot?'！':'';}
+  return '';}
+function j9Side5(o){
+  if(!J9IM||!j9IslOpen(4))return false;
+  const S=j9SQ(),n=o.name,G=k=>S['g_'+k],remind=t=>{say([[n,t]]);return true;};
+  if(n==='地獄導遊青鬼'){
+    if(S.o_milk===1&&S.o_mgot&&!S.o_m2){S.o_m2=1;store();say([[n,'咖啡牛奶？給我的？'],[n,'（手插腰，一口氣喝完）……導遊這份工作，值得了。'],['系統','咖啡牛奶送到了（地獄導遊青鬼）。']]);return true;}
+    if(S.o_stamp===2)return false;
+    if(!S.o_stamp){S.o_stamp=1;store();say([[n,'歡迎來到鬼之湯！我是地獄導遊。'],[n,'這裡有四座「地獄」：血池、海、泥、龍卷。不是真的地獄，是四座特別燙、不能泡的溫泉，只能看。'],[n,'拿著這本集章冊，四座都去看一看、蓋個章。'],['系統','委託「地獄巡禮」：到四座地獄溫泉蓋章（點池子就能看）。']]);return true;}
+    if(!OS_PLACE.jg.every(a=>S['o_s_'+a]))return remind(`還差 ${OS_PLACE.jg.filter(a=>!S['o_s_'+a]).length} 座。島上冒白煙的池子就是。`);
+    j9SQ2Quiz(n,[[n,'四座都蓋到了！導遊考你一題——']],[
+      ['溫泉的熱，主要是從哪裡來的？','地底的熱（地熱）把地下水加熱',['太陽把水曬熱','鬼在地下燒柴','電熱水器'],'地底深處溫度很高，地下水流過高溫的岩層被加熱，再冒出地面就是溫泉。'],
+      ['利用地底的熱來發電，屬於哪一種能源？','再生能源',['化石燃料','核能','不能用來發電'],'地熱幾乎用不完，發電時也幾乎不排放二氧化碳，和太陽能、風力一樣屬於再生能源。'],
+      ['龍卷地獄（間歇泉）為什麼會隔一段時間才噴一次？','地下的水被加熱，壓力慢慢累積，夠大才噴出',['鬼在下面吹氣','月亮在拉它','因為颳風'],'地下水被加熱、變成蒸氣，壓力越來越大，大到壓不住就噴出來，噴完再重新累積。']],
+      ()=>{S.o_stamp=2;j9SQ5Reward(150,'glass',1,'地獄導遊青鬼：「下次我要開『地獄巡禮一日遊』，你是第一位客人！」\n獲得 💰150、⏳沙漏 ×1');});
+    return true;}
+  if(n==='擦背小鬼'){
+    if(S.o_towel===2)return false;
+    if(!S.o_towel){S.o_towel=1;store();say([[n,'嗚哇——剛剛一陣大風，把曬在竹竿上的毛巾吹走了三條！'],[n,'沒有毛巾，我就不能幫客人擦背了……雖然我的手本來就太短。'],['系統','委託「被風吹走的毛巾」：找回 3 條毛巾，交給擦背小鬼。']]);return true;}
+    if(!(G('o_t1')&&G('o_t2')&&G('o_t3')))return remind(`還差 ${3-['o_t1','o_t2','o_t3'].filter(G).length} 條。好像飛到島的西北角、東北角和南邊的沙灘了。`);
+    j9SQ2Quiz(n,[[n,'都找回來了！毛巾還濕濕的……我問你喔——']],[
+      ['濕毛巾掛在竹竿上，慢慢變乾，是因為水怎麼了？','蒸發成水蒸氣',['凝固成冰','被竹竿吸走','沉到地下'],'水吸收熱量，從液態變成氣態的水蒸氣跑到空氣裡，這就是蒸發。'],
+      ['泡完湯，浴室的鏡子會起一層霧，是因為？','熱的水蒸氣碰到冷鏡子，凝結成小水滴',['鏡子在流汗','溫泉水噴上去','鏡子變熱了'],'空氣裡的水蒸氣遇冷，溫度降低就凝結成小水滴，雲和霧也是這樣形成的。']],
+      ()=>{S.o_towel=2;j9SQ5Reward(110,'eraser',1,'擦背小鬼：「我決定改用長柄刷幫客人擦背！」\n獲得 💰110、🧽橡皮擦 ×1');});
+    return true;}
+  if(n==='按摩椅紅鬼'){
+    if(S.o_massage===2)return false;
+    S.o_massage=1;store();
+    j9SQ2Quiz(n,[[n,'這張按摩椅的電費要我自己付……我數學不好，你幫我算？']],[
+      ['按摩椅的功率是 200 瓦，按 30 分鐘，用掉幾度電？','0.1 度',['100 度','6 度','1 度'],'1 度＝1 千瓦用 1 小時。0.2 千瓦×0.5 小時＝0.1 度。'],
+      ['按摩椅插頭標示「110V、2A」，它的電功率是多少？','220 瓦',['55 瓦','112 瓦','2 瓦'],'電功率＝電壓×電流＝110×2＝220 瓦。'],
+      ['同樣按 10 分鐘，功率 300 瓦的按摩椅和 150 瓦的比，耗電是幾倍？','2 倍',['一樣','一半','4 倍'],'時間相同時，耗電和功率成正比，300 瓦是 150 瓦的 2 倍。']],
+      ()=>{S.o_massage=2;j9SQ5Reward(120,'glass',1,'按摩椅紅鬼：「原來一天按三小時才 0.6 度……那我再多按一點。」\n獲得 💰120、⏳沙漏 ×1');});
+    return true;}
+  if(n==='喝咖啡牛奶的鬼'){
+    if(S.o_milk===2)return false;
+    if(!S.o_milk){S.o_milk=1;store();say([[n,'泡完湯，就是要喝咖啡牛奶！'],[n,'幫我送兩瓶：一瓶給番台婆婆，一瓶給地獄導遊青鬼。牛奶在寶物庫旁邊的牛奶冰箱裡。'],['小紅帽','你自己不送？'],[n,'我泡太久，站不起來了。'],['系統','委託「咖啡牛奶快遞」：到牛奶冰箱拿牛奶，送給番台婆婆和地獄導遊青鬼。']]);return true;}
+    if(!S.o_mgot)return remind('牛奶冰箱在寶物庫旁邊，白色那台。');
+    if(!(S.o_m1&&S.o_m2))return remind(`還沒送完！${S.o_m1?'':'番台婆婆'}${!S.o_m1&&!S.o_m2?'、':''}${S.o_m2?'':'地獄導遊青鬼'}在等。`);
+    S.o_milk=2;j9SQ5Reward(100,'pie',1,'喝咖啡牛奶的鬼：「泡完湯喝冰牛奶，身體的熱傳給牛奶，所以特別涼快。」\n獲得 💰100、🥧蘋果派 ×1');return true;}
+  if(n==='番台婆婆'){
+    if(S.o_milk===1&&S.o_mgot&&!S.o_m1){S.o_m1=1;store();say([[n,'給我的？婆婆我收下了。'],[n,'（手插腰，一口氣喝完）……噗哈！'],['系統','咖啡牛奶送到了（番台婆婆）。']]);return true;}
+    if(j9SQ5Done()===5&&!S.o_all){S.o_all=1;j9SQ5Reward(300,'pie',2,'番台婆婆：「你幫鬼之湯做了這麼多事，送你一張『終身免費泡湯券』。」\n（鬼不會老，所以「終身」很久很久。）\n獲得 💰300、🥧蘋果派 ×2');return true;}
+    return false;}
+  if(n==='想交朋友的赤鬼'){
+    if(S.o_friend===2)return say([[n,'看板立好了！今天來了三個人類客人。'],[n,'……其中兩個是你們。']]),true;
+    S.o_friend=1;store();
+    say([[n,'我一直想交人類朋友。我想在門口立一塊看板，可是不知道寫什麼……'],['系統','（這個故事叫「哭泣的赤鬼」：善良的紅鬼想和人類做朋友，大家卻怕他。）'],[n,'你幫我選一句？']],[
+      ['「人類快來！不來就吃掉你！」',()=>say([[n,'這樣……會有人來嗎？'],['小紅帽','會跑掉。'],['系統','再選一次吧。']])],
+      ['「心地善良的鬼之家，歡迎人類來泡湯，有茶和點心。」',()=>{
+        say([[n,'就是這句！'],['青鬼','赤鬼，要不要我去村子裡搗蛋，你再來把我趕走，讓人類覺得你是好鬼？'],['小紅帽','不用演壞人。大家一起泡湯、一起吃饅頭，就會變成朋友了。'],[n,'……嗚嗚，我好感動。'],['猴子','他真的哭了。'],[n,'因為……泡太久，眼睛進了溫泉水。']],[['（拍拍他的肩膀）',()=>j9SQ2Quiz(n,[[n,'看板晚上要點燈。我想用 LED 燈……']],[
+          ['LED 燈比傳統燈泡省電，主要是因為？','同樣亮度，LED 把電能變成光能的比例比較高',['LED 不用電','LED 比較小','燈泡比較貴'],'傳統燈泡大部分的電能變成熱，LED 把更多電能變成光，所以同樣亮度更省電。']],
+          ()=>{S.o_friend=2;j9SQ5Reward(120,'eraser',1,'想交朋友的赤鬼：「看板立好了！不用演壞人，也可以交到朋友。」\n獲得 💰120、🧽橡皮擦 ×1');})]]);}],
+      ['「鬼島。閒人勿進。」',()=>say([[n,'這是黑影大人以前叫我們寫的……我不要了。'],['系統','再選一次吧。']])]]);
+    return true;}
+  if(n==='牛奶冰箱')return false;
+  return false;}
+
+// ---------- 小遊戲 1：溫泉蛋 ----------
+function j9Egg(){
+  const n='賣溫泉蛋的紅鬼';
+  say([[n,'來做溫泉蛋！把裝蛋的籃子放進湯畑的水道裡。'],[n,'上游最燙、下游最涼。把籃子放在 65 到 70 度的地方，蛋黃剛好熟、蛋白還軟軟的，就是溫泉蛋。'],[n,'源泉的溫度會變，籃子要跟著移動喔！點左邊往上游、點右邊往下游。']],[['開始煮蛋',()=>{
+    let x=.5,cook=0,hard=0,t=0,msg='',src=92,done=false;const TL=24;
+    const S=j9Scene('egg','#3a2a20','#7a5a3a','溫泉蛋','點左右移動籃子，待在 65～70°C',(g,W,H,now,S)=>{
+      const dt=S.dt||.016;if(!done){t+=dt;src=92+Math.sin(t*.55)*6+Math.sin(t*1.7)*2.5;}
+      const T=u=>src-(src-38)*u,cur=T(x);
+      if(!done){if(cur>=64&&cur<=71)cook+=dt*9;else if(cur>71)hard+=dt*(cur>78?16:7);else cook+=dt*(cur>58?2:0);
+        if(cook>=100||hard>=100||t>=TL){done=true;S.run=false;setTimeout(()=>{S.root.remove();hud();endE();},700);}}
+      const y0=H*.5,L=W*.08,R=W*.92;
+      // 水道
+      const gr=g.createLinearGradient(L,0,R,0);gr.addColorStop(0,'#ff6a3a');gr.addColorStop(.45,'#f4c430');gr.addColorStop(.7,'#7fe0c0');gr.addColorStop(1,'#4aa8e0');
+      g.fillStyle='#5a3a22';g.fillRect(L-10,y0-50,R-L+20,100);g.fillStyle=gr;g.fillRect(L,y0-36,R-L,72);
+      for(let i=0;i<9;i++){const u=(i/8),xx=L+u*(R-L);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(xx+((now/12)%40)-20,y0-30,22,4);}
+      // 目標區
+      const zx=u=>L+u*(R-L),u65=(src-65)/(src-38),u70=(src-70)/(src-38);g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([8,6]);g.strokeRect(zx(u70),y0-44,zx(u65)-zx(u70),88);g.setLineDash([]);
+      g.fillStyle='#fff';g.font='800 13px sans-serif';g.textAlign='center';g.fillText('65～70°C',(zx(u70)+zx(u65))/2,y0-52);
+      g.fillText('上游 '+Math.round(src)+'°C',L+36,y0+70);g.fillText('下游 38°C',R-36,y0+70);
+      // 蒸氣
+      for(let i=0;i<8;i++){const u=i/7;g.fillStyle='rgba(255,255,255,'+(.25*(1-u))+')';g.beginPath();g.arc(zx(u)+Math.sin(now/400+i)*8,y0-60-((now/25+i*40)%80),10+i,0,6.283);g.fill();}
+      // 籃子
+      const bx=zx(x),im=picOK('os_egg_basket');
+      if(im){const w=86,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,bx-w/2,y0-h*.62,w,h);}else{g.fillStyle='#b88a4a';g.beginPath();g.ellipse(bx,y0,40,26,0,0,6.283);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=3;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(bx+i*14,y0-24);g.lineTo(bx+i*14,y0+24);g.stroke();}
+        g.beginPath();g.arc(bx,y0-20,30,3.4,6.0);g.stroke();for(let i=0;i<3;i++){g.fillStyle='#f5ecd8';g.beginPath();g.ellipse(bx-16+i*16,y0-6,9,11,0,0,6.283);g.fill();}}
+      g.fillStyle=cur>71?'#ff6a3a':cur<64?'#7fc8ff':'#ffe066';g.font='900 22px sans-serif';g.fillText(Math.round(cur)+'°C',bx,y0-70);
+      // 進度
+      const bar=(yy,v,c,label)=>{g.fillStyle='#0006';g.fillRect(W*.15,yy,W*.7,14);g.fillStyle=c;g.fillRect(W*.15,yy,W*.7*Math.min(1,v/100),14);g.fillStyle='#fff';g.font='800 13px sans-serif';g.textAlign='left';g.fillText(label,W*.15,yy-4);};
+      bar(H*.72,cook,'#ffd24a','蛋黃熟度');bar(H*.8,hard,'#e8433a','煮過頭（變成白煮蛋）');
+      g.textAlign='center';g.fillStyle='#ffe9b0';g.font='900 16px sans-serif';g.fillText('剩 '+Math.max(0,Math.ceil(TL-t))+' 秒',W/2,H*.18);
+      g.fillStyle='#ffffff55';g.font='900 40px sans-serif';g.fillText('◀',W*.12,H*.92);g.fillText('▶',W*.88,H*.92);},
+      (px,py,S)=>{if(done)return;x=Math.max(0,Math.min(1,x+(px<S.W/2?-.07:.07)));try{SFX.step();}catch(e){}});
+    function endE(){const ok=cook>=100&&hard<60;const lines=ok?j9Reward('j9egg',100):[];
+      say(ok?[[n,'完美的溫泉蛋！蛋黃軟軟的，蛋白滑滑的。'],[n,'蛋黃大約 65～70 度就會凝固，蛋白要到 80 度左右才會完全變硬。所以泡在 65～70 度，就會「蛋黃先熟、蛋白還軟」。'],['猴子','跟一般的水煮蛋剛好相反！'],...lines]
+        :hard>=60?[[n,'煮過頭啦，變成白煮蛋了。'],[n,'超過 80 度，蛋白也全部變硬。溫泉蛋要待在 65～70 度。'],['桃太郎','白煮蛋也很好吃啊。'],[n,'……謝謝你。']]
+        :[[n,'時間到，蛋還是生的。'],[n,'太涼的地方煮不熟，要待在 65～70 度那一段。']]);}
+  }],['先不要']]);
+}
+// ---------- 小遊戲 2：射的屋 ----------
+function j9Shateki(){
+  const n='射的屋老闆';
+  say([[n,'射的屋！用軟木塞槍打架子上的立牌。'],[n,'打「無知小兵」得 1 分，跑得很快的「黑影」得 3 分。打到桃太郎或番台婆婆的立牌要扣 2 分！'],['桃太郎','為什麼有我的立牌？'],[n,'因為你最有名。']],[['開始（12 發）',()=>{
+    const KIND=[['minion',1,'無知小兵','#7a5ab0'],['shadow',3,'黑影','#2a2a3a'],['momo',-2,'桃太郎','#e8433a'],['baba',-2,'番台婆婆','#c8905a']];
+    let ammo=12,score=0,list=[],nextSp=.4,t=0,shots=[],msg='',ended=false;const rows=[.34,.5,.66];
+    const S=j9Scene('shateki','#4a1a14','#8a3a20','射的屋','點架子上的立牌射擊',(g,W,H,now,S)=>{
+      const dt=S.dt||.016;t+=dt;nextSp-=dt;
+      if(nextSp<=0&&!ended){const r=Math.random(),k=r<.12?1:r<.32?2:r<.44?3:0,row=Math.floor(Math.random()*3),dir=Math.random()<.5?1:-1;list.push({k,row,x:dir>0?-.1:1.1,v:dir*(k===1?.42:.16+Math.random()*.08),hit:0,fall:0});nextSp=.55+Math.random()*.5;}
+      // 架子
+      rows.forEach(y=>{g.fillStyle='#5a3218';g.fillRect(0,H*y+30,W,12);g.fillStyle='#3a2010';g.fillRect(0,H*y+42,W,6);});
+      for(const o of list){if(!o.hit)o.x+=o.v*dt;else o.fall+=dt;const K=KIND[o.k],x=o.x*W,y=H*rows[o.row],im=picOK('os_t_'+K[0]);
+        g.save();g.translate(x,y+30);if(o.hit)g.rotate(Math.min(1.5,o.fall*6));
+        if(im){const h=72,w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,-w/2,-h,w,h);}
+        else{g.fillStyle='#fff';g.fillRect(-26,-70,52,70);g.fillStyle=K[3];g.fillRect(-22,-66,44,62);g.fillStyle='#fff';g.font='900 12px sans-serif';g.textAlign='center';g.fillText(K[2],0,-34);g.fillStyle='#4a3a2a';g.fillRect(-4,0,8,6);}
+        g.restore();}
+      list=list.filter(o=>o.x>-.2&&o.x<1.2&&o.fall<.5);
+      // 木塞
+      shots=shots.filter(s=>{s.t+=dt;const u=Math.min(1,s.t/.16);g.fillStyle='#d8a86a';g.beginPath();g.arc(W/2+(s.x-W/2)*u,H*.95+(s.y-H*.95)*u,8*(1.4-u*.6),0,6.283);g.fill();
+        if(u>=1&&!s.done){s.done=1;const o=list.find(o=>!o.hit&&Math.abs(o.x*S.W-s.x)<34&&Math.abs(H*rows[o.row]-s.y)<56);if(o){o.hit=1;const p=KIND[o.k][1];score+=p;msg=p>0?'+'+p:p+'';try{SFX[p>0?'ok':'no']();}catch(e){}}else msg='沒打中';}
+        return s.t<.3;});
+      // 槍
+      const gi=picOK('os_cork');if(gi){const w=150,h=w*gi.naturalHeight/gi.naturalWidth;g.drawImage(gi,W/2-w/2,H-h,w,h);}else{g.fillStyle='#6a4426';g.fillRect(W/2-14,H*.88,28,H*.12);g.fillStyle='#3a2a1a';g.fillRect(W/2-6,H*.84,12,24);}
+      g.fillStyle='#fff';g.font='900 18px sans-serif';g.textAlign='center';g.fillText('得分 '+score+'　剩 '+ammo+' 發',W/2,H*.14);g.fillStyle='#ffe066';g.font='900 22px sans-serif';g.fillText(msg,W/2,H*.22);
+      if(ammo<=0&&!shots.length&&!ended){ended=true;setTimeout(()=>{S.run=false;S.root.remove();hud();endS();},600);}},
+      (px,py,S)=>{if(ammo<=0||ended)return;ammo--;shots.push({x:px,y:py,t:0});try{SFX.step();}catch(e){}});
+    function endS(){const ok=score>=7,lines=ok?j9Reward('j9shateki',100):[];
+      say(ok?[[n,`得 ${score} 分！神射手！`],[n,'軟木塞槍是靠壓縮空氣把木塞推出去的：空氣被擠得越緊，推的力越大。'],...lines]:[[n,`得 ${score} 分。`],['桃太郎','你剛剛是不是一直打我的立牌？'],[n,'7 分以上有獎品，再來一次？']]);}
+  }],['先不要']]);
+}
+// ---------- 小遊戲 3：溫泉桌球 ----------
+function j9Pingpong(){
+  const n='桌球鬼兄弟';
+  say([[n,'泡完湯就是要打桌球！穿著浴衣打，才是正宗的溫泉桌球。'],[n,'球飛到你面前的亮圈時，點一下就能打回去。連續回 10 球你就贏；漏接 3 球就輸。'],['小紅帽','你的浴衣快掉下來了。'],[n,'這是戰術。']],[['開打！',()=>{
+    let ret=0,miss=0,ball=null,wait=.8,msg='',sp=1,ended=false,flash=0;
+    const serve=()=>{const smash=ret>=4&&Math.random()<.3,curve=Math.random()<.35;ball={t:0,dur:(smash?.75:1.15)/sp,x0:.5+(Math.random()-.5)*.3,x1:.5+(Math.random()-.5)*.5,curve:curve?(Math.random()<.5?-1:1):0,smash};msg=smash?'鬼殺球！':curve?'旋轉球！':'';};
+    const S=j9Scene('pingpong','#1d3a34','#3d6a5a','溫泉桌球','球到亮圈時點一下',(g,W,H,now,S)=>{
+      const dt=S.dt||.016;
+      // 桌子（透視）
+      const ty=H*.2,by=H*.86,tw=W*.5,bw=W*.92;g.fillStyle='#fff';g.beginPath();g.moveTo(W/2-tw/2-6,ty-6);g.lineTo(W/2+tw/2+6,ty-6);g.lineTo(W/2+bw/2+6,by+6);g.lineTo(W/2-bw/2-6,by+6);g.closePath();g.fill();
+      g.fillStyle='#1f7a4a';g.beginPath();g.moveTo(W/2-tw/2,ty);g.lineTo(W/2+tw/2,ty);g.lineTo(W/2+bw/2,by);g.lineTo(W/2-bw/2,by);g.closePath();g.fill();
+      g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(W/2,ty);g.lineTo(W/2,by);g.stroke();const ny=ty+(by-ty)*.42;g.fillStyle='#eee';g.fillRect(W/2-(tw+(bw-tw)*.42)/2-10,ny-14,tw+(bw-tw)*.42+20,14);
+      // 對手
+      const oi=picOK('os_pponi');const ox=W/2+(ball?(ball.x0-.5)*tw:0);if(oi){const h=H*.2,w=h*oi.naturalWidth/oi.naturalHeight;g.drawImage(oi,ox-w/2,ty-h*.95,w,h);}else{g.fillStyle='#4a8ae0';g.beginPath();g.arc(ox,ty-40,30,0,6.283);g.fill();}
+      // 擊球區
+      const hy=H*.8;const hz=ball?ball.x1:.5,hx=W/2+(hz-.5)*bw*.8;g.strokeStyle=flash>0?'#fff':'rgba(255,230,120,.8)';g.lineWidth=4;g.beginPath();g.ellipse(hx,hy,46,18,0,0,6.283);g.stroke();
+      if(flash>0)flash-=dt;
+      if(!ended){
+        if(!ball){wait-=dt;if(wait<=0)serve();}
+        else{ball.t+=dt;const u=ball.t/ball.dur;
+          if(u>1.18){ball=null;miss++;msg='漏接！';wait=.9;try{SFX.no();}catch(e){}if(miss>=3){ended=true;setTimeout(()=>{S.run=false;S.root.remove();hud();endP(false);},700);}}
+          else{const yy=ty+(hy-ty)*u,wid=tw+(bw*.8-tw)*u,xx=W/2+((ball.x0+(ball.x1-ball.x0)*u)-.5)*wid+ball.curve*Math.sin(u*3.14)*W*.12,hop=Math.abs(Math.sin(u*3.14*(ball.smash?1:2)))*H*(ball.smash?.04:.08),r=6+u*8;
+            g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(xx,yy+r,r,r*.4,0,0,6.283);g.fill();g.fillStyle=ball.smash?'#ff6a3a':'#fff';g.beginPath();g.arc(xx,yy-hop,r,0,6.283);g.fill();ball.sx=xx;ball.sy=yy;ball.u=u;}}}
+      // 自己的球拍
+      const pi=picOK('os_pp_paddle');if(pi){const w=80,h=w*pi.naturalHeight/pi.naturalWidth;g.drawImage(pi,hx-w/2,hy-h/2,w,h);}else{g.fillStyle='#d8323a';g.beginPath();g.arc(hx,hy,24,0,6.283);g.fill();g.fillStyle='#8a5a32';g.fillRect(hx-5,hy+18,10,26);}
+      g.fillStyle='#fff';g.font='900 18px sans-serif';g.textAlign='center';g.fillText('回球 '+ret+' ／ 10　漏接 '+miss+' ／ 3',W/2,H*.08);g.fillStyle='#ffe066';g.font='900 22px sans-serif';g.fillText(msg,W/2,H*.14);},
+      (px,py,S)=>{if(ended||!ball||ball.whiff)return;const u=ball.u||0;
+        if(u>.84&&u<1.12){ret++;flash=.15;msg=u>.93&&u<1.05?'漂亮！':'回去了！';ball=null;wait=.35;sp=Math.min(1.9,sp+.07);try{SFX.ok();}catch(e){}
+          if(ret>=10){ended=true;setTimeout(()=>{S.run=false;S.root.remove();hud();endP(true);},600);}}
+        else if(u>.45&&!ball.whiff){ball.whiff=1;msg='揮空了！';}});
+    function endP(win){const lines=win?j9Reward('j9pingpong',110):[];
+      say(win?[[n,'我、我輸了……浴衣也掉了。'],['小紅帽','快穿好！'],[n,'桌球很輕，空氣阻力的影響很大，所以旋轉球會轉彎、球飛久了也會變慢。'],...lines]:[[n,'我贏了！鬼殺球天下無敵！'],[n,'提示：球碰到亮圈的那一下再點，太早點會揮空。']]);}
+  }],['先不要']]);
+}
+// ---------- 大地圖：溫泉冒煙、間歇泉噴發 ----------
+function j9Steam(now,h,v){
+  if(!J9IM||!J9X[4])return;const L=J9X[4].dec;let any=0;
+  for(const d of L){if(!d.os)continue;const [cx,cy]=wpos(d.x-(d.n>=2?.5:0),d.y-(d.n>=2?.5:0));if(cx<-3*h||cx>innerWidth+3*h||cy<-4*h||cy>innerHeight+3*h)continue;any=1;
+    const big=d.n>=2,k=d.x*7+d.y*13;
+    for(let i=0;i<(big?5:3);i++){const ph=((now/(big?1700:1400))+i/(big?5:3)+k*.07)%1,x=cx+Math.sin(ph*5+i*2+k)*h*.25+(i-2)*h*.18,y=cy-v*.6-ph*h*(big?2.4:1.6),r=h*(.16+ph*.32);
+      ctx.fillStyle=`rgba(255,255,255,${(1-ph)*.42})`;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+    if(d.art==='os_tatsu'){const c=(now/1000+k)%9;if(c<1.6){const p=c<.3?c/.3:c>1.2?(1.6-c)/.4:1,top=cy-v*.4-h*3.6*p;
+      const gr=ctx.createLinearGradient(0,top,0,cy-v*.4);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.25,'rgba(235,250,255,.85)');gr.addColorStop(1,'rgba(210,240,255,.9)');ctx.fillStyle=gr;
+      ctx.beginPath();ctx.moveTo(cx-h*.12,cy-v*.4);ctx.quadraticCurveTo(cx-h*.3,top+h*.6,cx,top);ctx.quadraticCurveTo(cx+h*.3,top+h*.6,cx+h*.12,cy-v*.4);ctx.fill();
+      for(let i=0;i<6;i++){const a=i/6*6.283+now/300;ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(cx+Math.cos(a)*h*.35*p,top+h*.2+Math.sin(a)*h*.15,h*.12,0,6.283);ctx.fill();}}}}
+  for(const [x,y] of OS_VENT){const [cx,cy]=wpos(x,y);if(cx<-h||cx>innerWidth+h||cy<-2*h||cy>innerHeight+h)continue;const k=x*5+y*3;
+    for(let i=0;i<3;i++){const ph=((now/1500)+i/3+k*.11)%1;ctx.fillStyle=`rgba(255,255,255,${(1-ph)*.32})`;ctx.beginPath();ctx.arc(cx+Math.sin(ph*4+k)*h*.12,cy-ph*h*1.1,h*(.08+ph*.2),0,6.283);ctx.fill();}}
+  return any;}
 // 庭園、建築、小物如果擋到後面的人、房子、戰鬥點、寶箱或主角，就變半透明，讓玩家看得到
 let J9OCC={t:0,pts:[]};
 // 大地圖遮擋：WOCC 每格 [排序值, 螢幕x, 腳底y, 半寬, 身高]。排序比 key 小（先畫）的人物，身體有一塊被這個矩形蓋住，就回傳 .42（讓擋住的東西變半透明）
