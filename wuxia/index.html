@@ -761,8 +761,30 @@ function swU(ds,ko){return[ // 絕式 直刺穿雲：蓄勢、直線突進、一
   {d:120,X:{p:PS.THR,x:-2},Y:{p:PS.HURT,x:96,arc:10},ev:s=>hit(s,ds[1],0,1)},
   {d:150,X:{p:PS.THR,x:0},Y:{p:PS.HURT,x:110,arc:12},ev:s=>{hit(s,ds[2],1,1);FX.shake=Math.max(FX.shake,14)}},
   {d:300,e:'out',X:{p:PS.THR,x:2},Y:{p:PS.HURT,x:168,arc:40}},...endSeq(ko)]}
+
+/* ===== 刀法三式：劈、纏頭裹腦、藏刀 ===== */
+function daoA(dmg,ko){return[ // 一式 斜劈：舉刀過肩，斜向下大劈
+  {d:210,e:'in',X:{p:PS.RAISE,x:-70},Y:{p:PS.G,x:72},gh:'X',nm:['X!斜劈']},
+  {d:100,e:'out',X:{p:PS.CHOP,x:-34},tr:'X',sw:1,spd:1,ev:s=>hit(s,dmg,1)},
+  {d:270,e:'out',X:{p:PS.CHOP,x:-32},Y:{p:PS.HURT,x:130,arc:24}},...endSeq(ko)]}
+function daoB(d1,d2,ko){return[ // 二式 纏頭裹腦：刀繞頭背一圈，再接正劈與反撩
+  {d:170,X:{p:PS.RAISE,x:-84},Y:{p:PS.G,x:72},nm:['X*!纏頭裹腦']},
+  {d:130,e:'in',X:{p:PS.ZANG,x:-70},tr:'X',sw:1},
+  {d:120,e:'in',X:{p:PS.PHI,x:-56},tr:'X',sw:1},
+  {d:110,e:'in',X:{p:PS.CHOP,x:-36},Y:{p:PS.HURT,x:90,arc:10},tr:'X',sw:1,ev:s=>hit(s,d1)},
+  {d:130,e:'out',X:{p:PS.LIAO1,x:-32},Y:{p:PS.HURT,x:110,arc:14},tr:'X',sw:1,spd:1,ev:s=>{spark(s.Y.P.nk[0],s.Y.P.nk[1],10);hit(s,d2,1)}},
+  {d:270,e:'out',X:{p:PS.LIAO1,x:-30},Y:{p:PS.HURT,x:150,arc:30}},...endSeq(ko)]}
+function daoU(ds,ko){return[ // 絕式 藏刀回斬：背身藏刀、猛然轉身一記橫掃
+  {d:460,X:{p:PS.ZANG,x:-104,flip:1},Y:{p:PS.G,x:74},nm:['X*!藏刀回斬'],st:()=>{SFX.ult();FX.dark=.5;FX.darkT=1},glow:1},
+  {d:130,e:'in',X:{p:PS.ZANG,x:-56,flip:1},gh:'X',spd:1},
+  {d:100,e:'out',X:{p:PS.LOW,x:-22},Y:{p:PS.G,x:76},tr:'X',sw:1,spd:1,ev:s=>{FX.white=.6;spark(s.Y.P.nk[0],s.Y.P.nk[1],16);hit(s,ds[0],0,1);FX.shake=Math.max(FX.shake,10)}},
+  {d:140,X:{p:PS.CHOP,x:-18},Y:{p:PS.HURT,x:100,arc:10},tr:'X',sw:1,ev:s=>hit(s,ds[1],0,1)},
+  {d:150,X:{p:PS.CHOP,x:-12},Y:{p:PS.HURT,x:118,arc:14},tr:'X',sw:1,ev:s=>{hit(s,ds[2],1,1);FX.shake=Math.max(FX.shake,14)}},
+  {d:300,e:'out',X:{p:PS.CHOP,x:-10},Y:{p:PS.HURT,x:170,arc:40}},...endSeq(ko)]}
 function strike(kind,dmg,ko){
   if(/^rl\d$/.test(kind))return rlBeats(+kind[2],dmg,ko,0);
+  if(kind==='daoA')return daoA(dmg,ko);
+  if(kind==='daoB'){const a=Math.max(1,Math.round(dmg*.4)),b=Math.max(1,dmg-a);return daoB(a,b,ko)}
   if(kind==='swA')return swA(dmg,ko);
   if(kind==='swB'){const a=Math.max(1,Math.round(dmg*.3)),b=Math.max(1,Math.round(dmg*.3)),c=Math.max(1,dmg-a-b);return swB(a,b,c,ko)}
   const end=endSeq(ko);
@@ -983,8 +1005,8 @@ function rpg(q,right){
     let petFx=1;if(K==='fight'&&SV.pet){const hv=petVal('que');if(hv)A.hp=Math.min(A.mhp,A.hp+Math.round(A.mhp*hv));
       if(Math.random()<petVal('long',1)){petFx=1.4;PET.hop=performance.now()/1000;fb.textContent+='　青龍龍息助陣！';banner(PETS.long.nm+'助陣')}else if(hv&&Math.random()<.5)PET.hop=performance.now()/1000}
     const bgm=GS.bg||1;GS.bg=0;if(bgm!==1)fb.textContent+='　掌門護體，傷害 ×'+bgm;const mu=pmul()*(GS.pw?1.8:1)*petFx*bgm,fight=K==='fight';
-    if(GS.streak%3===0){GS.ult++;if(A.blade==='sword'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=swU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
-    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu)),kk=A.blade==='sword'?(GS.streak%3===2?'swB':'swA'):kPick(A);beats=quick(strike(kk,d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
+    if(GS.streak%3===0){GS.ult++;if(A.blade==='sword'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=swU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else if(A.blade==='dao'){const tt=Math.round(40*mu),ds=[.25,.25,.5].map(f=>Math.max(1,Math.round(tt*f)));beats=daoU(ds,fight&&B.hp-ds.reduce((x,y)=>x+y,0)<=0)}else beats=ultBeats(A,B,Math.round(40*mu),fight,cfg.ult||(A.blade==='fist'?ULT.fist:fight?VOLS[GS.vol].ult:ULT[A.blade]))}
+    else{const d=Math.max(1,Math.round(STARD[q.s||2]*mu)),kk=A.blade==='sword'?(GS.streak%3===2?'swB':'swA'):A.blade==='dao'?(GS.streak%3===2?'daoB':'daoA'):kPick(A);beats=quick(strike(kk,d,fight&&B.hp-d<=0),fight&&B.hp-d<=0)}}
   else{
     if(ix!=null){SV.miss[ix]=(SV.miss[ix]||0)+1;SV.missAll=(SV.missAll||0)+1}
     if(cd&&SV.cards[q.c]&&!SV.grey[q.c]){SV.grey[q.c]=1;eraseFx();fb.textContent+=`　「${cd.m}」被擦掉了，下次答對同概念就能寫回來`}
