@@ -16,7 +16,7 @@ var GAME = {
   CC_PER_DAY: 5,        // 色塊對決：每天前幾場有經驗（之後照玩，不加經驗；null = 不限）
   GS_PER_DAY: 5,        // Go shoot 單機對戰：每天前幾場有經驗（之後照玩，不加經驗）
   GSPK_PER_DAY: 5,      // Go shoot 真人 PK：每天前幾場有經驗（同一位對手仍最多 3 場）
-  FPK_PER_DAY: 5,       // 童話勇者大亂鬥真人分隊：每天前幾場有經驗
+  FPK_PER_DAY: 5,       // 童話勇者大亂鬥（練習賽＋真人分隊合計）：每天前幾場有經驗
   TEAM_PER_DAY: 5,      // 私人組隊對戰：每天前幾場有經驗
   BOSS_PER_DAY: 5,      // 單機挑戰理化大魔王：每天場數上限（null = 不限）；開放時間見 config.js 的 BOSS_OPEN_AT
   BOSS_WIN: { easy: 15, norm: 30, hard: 60 },   // 勝利經驗（地獄模式是標準的 2 倍）

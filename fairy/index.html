@@ -1249,7 +1249,7 @@ function finish(win){
   const g=game,sec=Math.round((performance.now()-stats.start)/1000);
   const rate=stats.total?Math.round(stats.right/stats.total*100):0,safe=units.filter(u=>u.side==='P').every(u=>u.alive);
   const stars=!win?0:1+(rate>=80)+safe;
-  const got=reward(win);
+  const got=reward(win);brSettle(win);
   if(LV.maze&&mz){const S=mst();
     if(win){for(const u of units)if(u.side==='P')S.hp[u.guest||u.type]=u.alive?u.hp/st(u).hp:.3;if(LV.maze==='guard')S.guard=1;}
     else{S.pos=null;S.hp={};}
@@ -5284,7 +5284,7 @@ function practice(){
 }
 // 戰鬥結束結算
 function reward(win){
-  if(LV.brawl)return LV.net?'真人分隊只計勝負（另有理化獸經驗）':'大亂鬥只計勝負，不給金幣和經驗';
+  if(LV.brawl)return LV.net?'真人分隊只計勝負（另有理化獸經驗）':'大亂鬥沒有金幣和勇者經驗';
   const first=win&&lv<NCH&&!cleared(lv);
   const xp=(win?(lv===NCH?(cleared(5)?70:35):first?60+j9Lv(lv)*10:25):0)+stats.right*2;
   const gold=win?(lv===NCH?(cleared(5)?45:25):first?50+j9Lv(lv)*10:15):0;
@@ -8728,8 +8728,9 @@ function brHub(){
   root.innerHTML=`<style>#eBrHub .m{border-radius:18px;padding:16px 16px 14px;margin-top:14px;background:#ffffff16;border:2px solid #ffffff30;cursor:pointer;-webkit-tap-highlight-color:transparent}#eBrHub .m b{font-size:20px;display:block}#eBrHub .m p{margin:6px 0 0;font-size:15px;opacity:.85;line-height:1.5}#eBrHub .m.go{background:linear-gradient(135deg,#ff9a3c,#e8572a);border-color:#ffd9a0;box-shadow:0 6px 0 #a63a18}#eBrHub .m.off{opacity:.55;cursor:default}#eBrHub .tag{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:10px;background:#0006;font-size:13px;vertical-align:middle}</style>
   <div style="width:100%;max-width:430px"><div style="text-align:center;margin-top:6px"><div style="font-size:32px;font-weight:900;letter-spacing:4px;text-shadow:0 3px 0 #0006">大亂鬥</div><div style="opacity:.8;font-size:14px;margin-top:2px">累計勝 ${rec.w}　負 ${rec.l}</div></div>
   ${gradeBar()}
-  <div class="m go" id="brM1"><b>3 對 3 練習賽</b><p>你操控一位英雄，隊友和對手都由電腦操控。大地圖、戰爭迷霧、寶箱、莓果和陷阱，只計勝負。</p></div>
+  <div class="m go" id="brM1"><b>3 對 3 練習賽</b><p>你操控一位英雄，隊友和對手都由電腦操控。大地圖、戰爭迷霧、寶箱、莓果和陷阱。打完一整場：勝 理化獸經驗 +30、敗 +5。</p></div>
   <div class="m go" id="brM2"><b>真人分隊</b><p>同班同學開房間，自己選藍隊或紅隊對戰，人數不足時由電腦補位。打完一整場：勝 理化獸經驗 +30、敗 +5。</p></div>
+  <div style="text-align:center;font-size:14px;opacity:.85;margin-top:12px;line-height:1.5">練習賽和真人分隊合計，每天前 5 場有理化獸經驗。<br>要用學生帳號登入，中途離開沒有經驗。</div>
   ${brHome()?'<div id="brHome" style="text-align:center;margin-top:16px;padding:12px;border-radius:14px;background:#ffffff1c;border:2px solid #ffffff38;font-size:16px;font-weight:700;cursor:pointer">回到「對戰吧！理化獸」</div>':''}
   <div id="brBk" style="text-align:center;margin-top:22px;color:#cdd;font-size:17px;padding:12px;cursor:pointer">返回</div></div>`;
   document.body.appendChild(root);
@@ -8743,7 +8744,7 @@ if(/[?&]brawl=1/.test(location.search)){let n=0;const iv=setInterval(()=>{n++;co
 
 function brHbGo(){const h=document.getElementById('eHb');if(h)h.style.display='none';brHub();}
 const HB_BR=()=>{const rec=save.brw||{w:0,l:0},n=BR_KEYS.filter(brOk).length;
-  return`<h4>大亂鬥</h4><div class="card"><div><b>大地圖團體戰</b><br><small>累計勝 ${rec.w}　負 ${rec.l}　已解鎖角色 ${n} / ${BR_KEYS.length}</small><br><small>3 對 3、5 對 5，隊友與對手由電腦操控；也可以和同班同學真人分隊（勝 理化獸經驗 +30、敗 +5）。在故事模式通關各島就能解鎖新角色。</small></div><button onclick="brHbGo()">進入</button></div>`;};
+  return`<h4>大亂鬥</h4><div class="card"><div><b>大地圖團體戰</b><br><small>累計勝 ${rec.w}　負 ${rec.l}　已解鎖角色 ${n} / ${BR_KEYS.length}</small><br><small>3 對 3、5 對 5，隊友與對手由電腦操控；也可以和同班同學真人分隊。兩種都是勝 理化獸經驗 +30、敗 +5，合計每天前 5 場。在故事模式通關各島就能解鎖新角色。</small></div><button onclick="brHbGo()">進入</button></div>`;};
 if(typeof HBT!=='undefined'&&HBT.indexOf('大亂鬥')<0){const k=HBT.indexOf('設定');if(k>=0){HBT.splice(k,0,'大亂鬥');HB.splice(k,0,HB_BR);}else{HBT.push('大亂鬥');HB.push(HB_BR);}}
 
 // ===== 大亂鬥・真人分隊（同班連線）=====
@@ -9057,6 +9058,21 @@ function netHostLost(){
 // ---------- 結算 ----------
 function netXpEl(){let el=document.getElementById('eNetXp');const box=$('eGot');
   if(!el&&box){el=document.createElement('div');el.id='eNetXp';el.style.cssText='margin-top:8px;font-weight:bold;color:#2f6b1f;font-size:17px';box.insertAdjacentElement('afterend',el);}return el;}
+// 練習賽（隊友、對手都是電腦）也給理化獸經驗：和真人分隊同樣勝 +30、敗 +5，兩種合計每天前 5 場。打完一整場才結算，中途離開不會走到這裡
+function brSettle(win,id){
+  const old=document.getElementById('eNetXp');if(old){old.textContent='';old.onclick=null;}
+  if(!LV.brawl||LV.net)return;
+  const a=netAuth();if(!STU.on||!a)return;
+  id=id||'s'+Date.now().toString(36)+a.seat+Math.floor(Math.random()*90+10);
+  const el=netXpEl(),g=game;if(!el)return;el.textContent='理化獸經驗結算中…';
+  const show=t=>{if(g===game)el.textContent=t;};
+  netFB().then(fb=>fb.call('fairyPkEnd',Object.assign({id,result:win?'win':'lose'},a))).then(r=>{
+    if(r&&r.xpGain>0)show(`${win?'勝利':'雖敗猶榮'}！理化獸經驗 +${r.xpGain}`);
+    else if(r&&r.dup)show('這場已經結算過了');
+    else if(r&&r.capped)show(`今天大亂鬥前 ${r.lim||5} 場的經驗已經拿完，這場不加經驗`);
+    else show('你還沒有孵化的理化獸，這次沒有經驗');
+  },e=>{show('經驗結算失敗：'+netErr(e)+'（點這裡再試一次）');if(g===game)el.onclick=()=>{el.onclick=null;if(g===game)brSettle(win,id);};});
+}
 function netSettle(win,pre,quit){
   if(NET.settled||!NET.cfg)return;NET.settled=true;
   const el=netXpEl();if(el)el.textContent=(pre||'')+'理化獸經驗結算中…';

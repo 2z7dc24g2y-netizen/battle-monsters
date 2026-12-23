@@ -2050,7 +2050,7 @@ function xpDayHtml() {
   }).join(' ');
   return '<div class="stack" style="gap:6px">' +
     (chips ? '<div class="small"><b>今天還有經驗的場數</b>（每天 0:00 重新計算）</div><div class="row" style="flex-wrap:wrap;gap:6px">' + chips + '</div>' : '') +
-    '<p class="small muted" style="margin:0">每個遊戲都是每天前 5 場有經驗。理化獸 PK、大魔王、跨班 PK 打滿 5 場就要等明天；其他遊戲超過還能玩，只是不加經驗。PK 每隻出戰的理化獸贏 +15、輸 +5；大魔王標準 +30、地獄 +60，輸了 +5（地獄 +10）。</p></div>';
+    '<p class="small muted" style="margin:0">每個遊戲都是每天前 5 場有經驗。理化獸 PK、大魔王、跨班 PK 打滿 5 場就要等明天；其他遊戲超過還能玩，只是不加經驗。PK 每隻出戰的理化獸贏 +15、輸 +5；大魔王標準 +30、地獄 +60，輸了 +5（地獄 +10）；大亂鬥的練習賽和真人分隊合計 5 場，贏 +30、輸 +5。</p></div>';
 }
 function bossTag() {
   var bo = window.BOSS_OPEN_AT ? Date.parse(window.BOSS_OPEN_AT) : 0; if (!bo || Date.now() >= bo) return '';
