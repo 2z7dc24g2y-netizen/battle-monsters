@@ -3042,7 +3042,7 @@ function innStay(){
   const dry=room.who==='inn3'?'先用吹風機把你們吹乾，紙片人最怕受潮了。':'';
   const hi=J9INN[room.who];
   say((hi?[[who,hi]]:[]).concat([[who,pay?`${dry}住一晚 ${INN} 金幣，全隊體力補滿，明天精神特別好。`:'錢不夠？沒關係，先賒帳，好好睡一覺吧。']]),
-    [[pay?`住一晚 💰${INN}`:'賒帳住一晚',()=>{if(pay)save.gold-=INN;save.hp={};save.rested=1;store();SFX.win();hud();
+    [[pay?`住一晚 💰${INN}`:'賒帳住一晚',()=>{if(pay)save.gold-=INN;save.hp={};save.rested=1;store();window.TRANS&&TRANS.start('sleep',{})||SFX.win();hud();
       say([['系統','呼……呼……全隊體力補滿！\n好眠加成：下一場戰鬥開場能量 +1。']]);}],['先不要']]);
 }
 const FOLK={
@@ -3657,7 +3657,7 @@ function roomUse(o){
   if(o.kind==='folk')return talkFolk(o.id);
   if(o.kind==='bed'&&room.inn)return innStay();
   if(o.kind==='bed'&&room.cot)return say([['系統','別人家的床不能亂睡。想休息就去旅館，或回小紅帽的家。']]);
-  if(o.kind==='bed')return say([['系統',`在${room.name}睡一覺？`]],[['睡覺',()=>{save.hp={};store();SFX.win();hud();say([['系統','呼……呼……睡飽了！全隊體力補滿。']]);}],['先不要']]);
+  if(o.kind==='bed')return say([['系統',`在${room.name}睡一覺？`]],[['睡覺',()=>{save.hp={};store();window.TRANS&&TRANS.start('sleep',{})||SFX.win();hud();say([['系統','呼……呼……睡飽了！全隊體力補滿。']]);}],['先不要']]);
   if(o.used)return say([['系統','這裡翻過了。']]);
   const f=room.find[o.i];save.quest['f_'+room.x+'_'+room.y+'_'+o.i]=1;
   let got='';
@@ -9228,6 +9228,7 @@ if(J9IM)J9ORG0.forEach(([ox,oy],k)=>{const S=J9SHAPE[k],inK=(x,y)=>x>=ox&&x<=ox+
 if(typeof wander!=='undefined')wander=null;
 </script>
 <script src="moves.js?v=4"></script>
+<script src="trans.js?v=1"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
