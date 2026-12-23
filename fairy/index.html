@@ -2913,7 +2913,8 @@ let WMAP=[
 '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'];
 let WW=WMAP[0].length,WH=WMAP.length,WOX=5,WOY=5;
 var J9CLR=null,J9TR=null;
-const tile=(x,y)=>{const r=WMAP[y+WOY];const c=(r&&r[x+WOX])||'~';if(J9TR&&J9TR.size&&J9TR.has(x+','+y))return 'A';if(J9CLR&&'ARfgTSs'.includes(c)&&J9CLR(x,y,c)){const q=J9CLR(x,y,c);return(J9TR&&J9TR.has(x+','+y))?'A':(q==='w'?'w':'.');}return c;};
+var J9NOFL=0;   // 鬼島溫泉鄉：地上的裝飾花不畫
+const tile=(x,y)=>{const r=WMAP[y+WOY];const c=(r&&r[x+WOX])||'~';if(J9NOFL&&c==='f'&&y>=88&&x<28)return '.';if(J9TR&&J9TR.size&&J9TR.has(x+','+y))return 'A';if(J9CLR&&'ARfgTSs'.includes(c)&&J9CLR(x,y,c)){const q=J9CLR(x,y,c);return(J9TR&&J9TR.has(x+','+y))?'A':(q==='w'?'w':'.');}return c;};
 var ISL=null,ISLm=null,ISLn=[],ISLbb=[],curIsl=-1;
 function islInit(){if(ISLm===WMAP)return;ISLm=WMAP;ISL=new Int16Array(WW*WH).fill(-1);ISLn=[];ISLbb=[];let id=0;const land=c=>c&&!'~Bb=cdjklno'.includes(c);
   for(let y0=0;y0<WH;y0++)for(let x0=0;x0<WW;x0++){if(ISL[y0*WW+x0]>=0||!land(WMAP[y0][x0]))continue;const st=[[x0,y0]],bb=[x0,y0,x0,y0];let n=0;ISL[y0*WW+x0]=id;
@@ -4050,7 +4051,7 @@ function bch(){const k=dayKey();let b=save.bch;if(!b||b.d!==k)b=save.bch={d:k,b:
 function bottleSpots(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const ix=[];let i=h%8;while(ix.length<3){if(!ix.includes(i))ix.push(i);i=(i+3)%8;}return ix.map(n=>BOTTLE_C[n]);}
 const J9WILD=[[[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]], [[4, 49], [5, 51], [4, 58], [6, 59], [3, 60], [5, 61], [20, 61]]];
 function j9Wild(){if(!J9IM)return [];const k=dayKey();let hh=11;for(const c of k)hh=(hh*31+c.charCodeAt(0))>>>0;const g=save.wf&&save.wf.d===k?save.wf.got:{};
-  const O=[[0,0],[30,0],[30,21],[0,21],[0,42]],out=[];J9WILD.forEach((L,k)=>{if(!j9IslOpen(k))return;L.forEach(([x,y])=>{hh=(hh*1103515245+12345)>>>0;const X=x+O[k][0],Y=y+O[k][1];if(!g['j'+X+','+Y])out.push({x:X,y:Y,k:FLOWERS[hh%FLOWERS.length],id:'j'+X+','+Y});});});return out;}
+  const O=[[0,0],[30,0],[30,21],[0,21],[0,42]],out=[];J9WILD.forEach((L,k)=>{if(!j9IslOpen(k)||k===4)return;L.forEach(([x,y])=>{hh=(hh*1103515245+12345)>>>0;const X=x+O[k][0],Y=y+O[k][1];if(!g['j'+X+','+Y])out.push({x:X,y:Y,k:FLOWERS[hh%FLOWERS.length],id:'j'+X+','+Y});});});return out;}
 function wildSpots(){return wildSpots0().concat(j9Wild());}
 function wildSpots0(){if(!isle3())return [];const k=dayKey();let hh=7;for(const c of k)hh=(hh*31+c.charCodeAt(0))>>>0;const rnd=()=>{hh=(hh*1103515245+12345)>>>0;return hh/4294967296;};
   if(!wildSpots.c||wildSpots.k!==k){const cand=[];for(let y=-2;y<=2;y++)for(let x=24;x<=38;x++)if('.f'.includes(tile(x,y)))cand.push([x,y]);const out=[];
@@ -7495,6 +7496,8 @@ function osFree(x,y,avoid){const ok=(a,b)=>{const t=tile(a,b);return '.fgs'.incl
   if(ok(x,y))return [x,y];for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.abs(dx)+Math.abs(dy)===r&&ok(x+dx,y+dy))return [x+dx,y+dy];return null;}
 function j9Onsen(){
   if(!J9IM||J9OSD)return;J9OSD=1;const E=J9X[4];if(!E)return;
+  // 溫泉鄉太擠：果樹、花、寶箱拿掉
+  E.fruit.length=0;J9NOFL=1;CHESTS.forEach(c=>{if(c.y>=88&&c.x<28)c.gone=true;});
   // 五個 2×2 擺設：中間那個變湯畑，其他四個變地獄
   const big=E.dec.filter(d=>d.n>=2&&d.y>=88);
   const pref=['g09','b06','g12','g01','b03'];big.sort((a,b)=>{const ia=pref.indexOf(a.art),ib=pref.indexOf(b.art);return (ia<0?99:ia)-(ib<0?99:ib);});
