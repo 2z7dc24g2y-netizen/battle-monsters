@@ -210,7 +210,7 @@
       if (s) { s.t += dt; if (s.t < .5) { s.vA = s.VA * s.t / .5; s.vB = s.VB * s.t / .5; } else { s.vA = Math.max(0, s.vA - .25 * dt); s.vB = Math.max(0, s.vB - .25 * dt); } s.xA += s.vA * dt * 40; s.xB += s.vB * dt * 40; }
       X.fillStyle = C.paper; X.fillRect(0, 0, W, H); X.fillStyle = '#e8dcc4'; X.fillRect(0, gy + 12, W, 6);
       function guy(x, m, col, name) {
-        var sc = .75 + (m - 40) / 160; X.fillStyle = '#8a6a4c'; X.fillRect(x - 22, gy, 44, 6); X.fillStyle = C.ink; X.beginPath(); X.arc(x - 14, gy + 9, 4, 0, 7); X.arc(x + 14, gy + 9, 4, 0, 7); X.fill();
+        var sc = .75 + (m - 40) / 160; if (!(window.LART && LART.d(X, 'mv-skate', x, gy + 16, 20, false, 54))) { X.fillStyle = '#8a6a4c'; X.fillRect(x - 22, gy, 44, 6); X.fillStyle = C.ink; X.beginPath(); X.arc(x - 14, gy + 9, 4, 0, 7); X.arc(x + 14, gy + 9, 4, 0, 7); X.fill(); }
         X.fillStyle = col; rr(X, x - 12 * sc, gy - 56 * sc, 24 * sc, 56 * sc, 8 * sc); X.fill(); X.fillStyle = '#f3d2b5'; X.beginPath(); X.arc(x, gy - 64 * sc, 9 * sc, 0, 7); X.fill();
         txt(X, name + ' ' + m + ' kg', x, gy + 30, C.ink, 'bold 12px sans-serif', 'center');
       }
@@ -541,6 +541,8 @@
         else if (test === 'i') col = SUGAR[i] > .9 ? '#d8b45a' : '#2f3e66';
         else col = SUGAR[i] > .9 ? '#d9573a' : (SUGAR[i] > .1 ? '#7fae7a' : '#5c8fd6');
         var base = test === 'b' ? '#5c8fd6' : (test === 'i' ? '#d8b45a' : '#f3f0e6');
+        var A = window.LART, from = test === 'b' ? 'en-benblue' : test === 'i' ? 'en-iodneg' : 'en-starch', to = !test ? from : test === 'i' ? (SUGAR[i] > .9 ? 'en-iodneg' : 'en-iodpos') : (SUGAR[i] > .9 ? 'en-benred' : SUGAR[i] > .1 ? 'en-bengreen' : 'en-benblue');
+        if (A && A.ok(from) && A.ok(to)) { A.d(X, from, x, top + bh + 4, bh + 6, false, 30); if (to !== from) A.d(X, to, x, top + bh + 4, bh + 6, false, 30, a); txt(X, tb[0], x, top - 10, C.ink, 'bold 14px sans-serif', 'center'); txt(X, tb[1], x, top + bh + 18, C.ink, '11px sans-serif', 'center'); txt(X, tb[2], x, top + bh + 33, C.soft, '11px sans-serif', 'center'); return; }
         X.fillStyle = '#dff3f7'; X.strokeStyle = C.soft; X.lineWidth = 2; X.beginPath(); X.moveTo(x - 12, top); X.lineTo(x - 12, top + bh - 12); X.arc(x, top + bh - 12, 12, Math.PI, 0, true); X.lineTo(x + 12, top); X.stroke();
         X.globalAlpha = 1; X.fillStyle = test ? mix(base, col, a) : col; X.beginPath(); X.moveTo(x - 10, top + 40); X.lineTo(x - 10, top + bh - 12); X.arc(x, top + bh - 12, 10, Math.PI, 0, true); X.lineTo(x + 10, top + 40); X.fill();
         txt(X, tb[0], x, top - 10, C.ink, 'bold 14px sans-serif', 'center'); txt(X, tb[1], x, top + bh + 18, C.ink, '11px sans-serif', 'center'); txt(X, tb[2], x, top + bh + 33, C.soft, '11px sans-serif', 'center');
