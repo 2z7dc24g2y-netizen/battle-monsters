@@ -5592,6 +5592,7 @@ var wLast=0,wBusyAt=0,padDir=null;
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pd.addEventListener(t,up));})();
 function wloop(now){
   if(!inWorld)return;
+  if(window.CINE&&CINE.on){wLast=now;requestAnimationFrame(wloop);return;}   // 劇情動畫播放中，底下的地圖先不畫
   const wBusy=path.length||wptr.size||talking||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05||Math.abs(wpan[0])+Math.abs(wpan[1])>.5;
   if(wBusy)wBusyAt=now;
   if(now-wLast<(now-wBusyAt>2500?60:FCAP)){requestAnimationFrame(wloop);return;}
@@ -5838,7 +5839,7 @@ const HB=[
   return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
-  ${gradeCard()}${cloudCard()}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${STU.on||CLOUD.ok?'':`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
+  ${gradeCard()}${cloudCard()}${window.CINE?CINE.card():''}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${STU.on||CLOUD.ok?'':`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
   <div class="card"><div><b>開新遊戲</b><br><small>清空全部進度，從頭開始。清空前會自動備份一份舊存檔，不會立刻消失。</small></div><button id="hbNew">開新遊戲</button></div>
   <p style="font-size:14px;opacity:.8;margin:8px 2px">如果貼上存檔碼後遊戲怪怪的，可以用開新遊戲重新開始。</p>`;
 if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備');HB.splice(2,0,HB_GEAR);HBT.push('島嶼');HB.push(HB_ISLE);HBT.push('錯題本');HB.push(HB_WRONG);HBT.push('設定');HB.push(HB_SET);}
@@ -9229,6 +9230,7 @@ if(typeof wander!=='undefined')wander=null;
 </script>
 <script src="moves.js?v=4"></script>
 <script src="trans.js?v=1"></script>
+<script src="cine.js?v=1"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
