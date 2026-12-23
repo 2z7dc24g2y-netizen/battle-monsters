@@ -7483,7 +7483,7 @@ const J9DI={g02:j9Koi,g08:j9Koi,i19:j9Tamate};
   mk('os_towel',128,128,.5,g=>{g.fillStyle='#fff';g.beginPath();g.ellipse(64,80,50,30,0,0,6.283);g.fill();g.fillStyle='#f4f4ee';g.strokeStyle='#4a6ab0';g.lineWidth=3;g.beginPath();g.moveTo(22,70);g.quadraticCurveTo(64,40,106,70);g.lineTo(100,96);g.quadraticCurveTo(64,74,28,96);g.closePath();g.fill();g.stroke();
     g.strokeStyle='#4a6ab0';g.lineWidth=4;g.beginPath();g.moveTo(30,84);g.quadraticCurveTo(64,62,98,84);g.stroke();});
   // 鬼民：正式圖來之前先借現有的紅鬼、青鬼和老婆婆
-  al('os_guide','i02',1.35);al('os_bandai','j9_baasan',1.25);al('os_kid','i01',1.05);al('os_massage','i01',1.35);al('os_milkoni','i02',1.35);al('os_akaoni','i01',1.4);al('os_pponi','i02',1.35);al('os_sign','j_sign',1);
+  al('os_guide','i02',1.35);al('os_bandai','j9_baasan',1.25);al('os_kid','i01',1.05);al('os_massage','i01',1.35);al('os_milkoni','i02',1.35);al('os_akaoni','i01',1.4);al('os_pponi','i02',1.35);al('os_robber','i01',1.35);al('os_sign','j_sign',1);
 })();
 Object.assign(J9DW,{os_ashiyu:1.9});
 const OS_JG={os_chi:['血池地獄','血池地獄的水是紅色的，因為溫泉裡溶了很多含鐵的礦物，鐵和氧結合成紅色的氧化鐵——跟生鏽是同一件事。','水溫大約 78°C，手伸進去會燙傷，看就好。'],
@@ -7497,7 +7497,7 @@ function osFree(x,y,avoid){const ok=(a,b)=>{const t=tile(a,b);return '.fgs'.incl
 function j9Onsen(){
   if(!J9IM||J9OSD)return;J9OSD=1;const E=J9X[4];if(!E)return;
   // 溫泉鄉太擠：果樹、花、寶箱拿掉
-  E.fruit.length=0;J9NOFL=1;CHESTS.forEach(c=>{if(c.y>=88&&c.x<28)c.gone=true;});
+  E.fruit.length=0;E.plots.length=0;J9NOFL=1;CHESTS.forEach(c=>{if(c.y>=88&&c.x<28)c.gone=true;});
   // 五個 2×2 擺設：中間那個變湯畑，其他四個變地獄
   const big=E.dec.filter(d=>d.n>=2&&d.y>=88);
   const pref=['g09','b06','g12','g01','b03'];big.sort((a,b)=>{const ia=pref.indexOf(a.art),ib=pref.indexOf(b.art);return (ia<0?99:ia)-(ib<0?99:ib);});
@@ -7520,6 +7520,7 @@ function j9Onsen(){
   add(21,100,{name:'按摩椅紅鬼',art:'os_massage',say:['這張按摩椅是我的寶貝，投十元按三分鐘。']});
   add(16,95,{name:'喝咖啡牛奶的鬼',art:'os_milkoni',act:osMilkGag,say:['…']});
   add(17,90,{name:'想交朋友的赤鬼',art:'os_akaoni',say:['……人類會來泡湯嗎？']});
+  add(5,101,{name:'搶糧的鬼',art:'os_robber',say:['…'],act:()=>say([['小紅帽','請問，鬼島的田在哪裡？'],['搶糧的鬼','田？我們是鬼耶，糧食當然都是去搶的！'],['搶糧的鬼','種田要翻土、播種、澆水，還要等好幾個月。鬼哪有那種耐心！'],['小紅帽','……難怪桃太郎要來打你們。']])});
   add(11,97,{name:'賣溫泉蛋的紅鬼',art:'os_eggst',stall:1,act:j9Egg,say:['…']});
   add(20,103,{name:'射的屋',art:'os_shateki',stall:1,act:j9Shateki,say:['…']});
   add(11,102,{name:'溫泉桌球',art:'os_pingpong',stall:1,act:j9Pingpong,say:['…']});
