@@ -1156,7 +1156,7 @@ function checkOver(){
     const ob=units.find(u=>u.kind==='oniking');spawn(['earth',ob?ob.x:3,ob?ob.y:1,'ignorance']);
     busy=performance.now()+2600;SFX.ult();popup(ob?ob.x:3,ob?ob.y:1,'面具碎了！','#ff6a6a',true);
     setMsg('鬼王的面具裂開，無知獸現身！第二階段開始。');
-    try{say([['鬼王','不……不可能！'],['系統','啪！鬼王的面具裂開，掉了下來。'],['小紅帽','面具底下是……無知獸！'],['無知獸','只要有人不想弄懂，我就會一直戴著不同的面具出現……'],['桃太郎','那我們就一直弄懂下去！']]);}catch(e){}
+    const j9P2=()=>{try{say([['鬼王','不……不可能！'],['系統','啪！鬼王的面具裂開，掉了下來。'],['小紅帽','面具底下是……無知獸！'],['無知獸','只要有人不想弄懂，我就會一直戴著不同的面具出現……'],['桃太郎','那我們就一直弄懂下去！']]);}catch(e){}};if(!(window.CINE&&CINE.phase2(j9P2)))j9P2();
     return false;}
   const g=LV.goal,red=units.find(u=>u.side==='P'&&u.type==='fire'&&!u.guest);
   if(!alive('P').length||(LV.maxDown&&units.filter(u=>u.side==='P'&&!u.alive).length>=LV.maxDown))end(false,LV.maxDown&&alive('P').length?`倒下 ${LV.maxDown} 人，撤退了…`:'勇者全倒了…再挑戰一次');
@@ -2714,7 +2714,7 @@ function loop(now){
     if(Math.abs(u.x-u.dx)<.01)u.dx=u.x;
     if(Math.abs(u.y-u.dy)<.01)u.dy=u.y;
   }
-  if(typeof mvHide==='function'&&mvHide(now)){requestAnimationFrame(loop);return;}   // 全螢幕大招播放中，底下的棋盤先不畫，省電又順
+  if((typeof mvHide==='function'&&mvHide(now))||(window.CINE&&CINE.on)){requestAnimationFrame(loop);return;}   // 全螢幕大招播放中，底下的棋盤先不畫，省電又順
   const W=innerWidth,H=innerHeight;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky(now,W,H);
@@ -8183,7 +8183,7 @@ function j9Heat(){const b=units.find(u=>u.alive&&J9BOSS[u.kind]);if(!b)return ''
   if(b.kind==='kettle'){const h=b.heat||0;return `　溫度 ${'■'.repeat(h)}${'□'.repeat(4-h)}`;}
   if(b.kind==='neighbor'){const h=b.smoke||0;return `　黑煙 ${'■'.repeat(h)}${'□'.repeat(5-h)}`;}
   if(b.kind==='oniking')return `　型態：${['電流鬼','電磁鬼','天氣鬼','氣候鬼'][b.form|0]}`;if(b.kind==='ignorance')return '　第二階段：無知獸';return '';}
-const J9END={30:'九下第一島完成！紅鬼逃走，茶釜冷靜下來了',36:'九下第二島完成！青鬼不再迷航',42:'九下第三島完成！寒流過去了',48:'九下第四島完成！櫻花又開了',54:'九下全破！鬼王的面具掉下來了'};
+const J9END={30:'九下第一島完成！紅鬼逃走，茶釜冷靜下來了',36:'九下第二島完成！青鬼不再迷航',42:'九下第三島完成！寒流過去了',48:'九下第四島完成！櫻花又開了',54:'九下全破！無知獸被打敗了'};
 // ---- 迷宮：開關盤與燈門 ----
 function j9MazeUse(o,S,done){
   if(o.kind==='ldoor')return say([['燈門','門上的燈沒亮，門打不開。附近應該有開關盤。']]);
@@ -9230,7 +9230,7 @@ if(typeof wander!=='undefined')wander=null;
 </script>
 <script src="moves.js?v=4"></script>
 <script src="trans.js?v=1"></script>
-<script src="cine.js?v=2"></script>
+<script src="cine.js?v=3"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
