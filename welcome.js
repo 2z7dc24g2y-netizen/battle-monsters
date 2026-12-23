@@ -37,7 +37,7 @@
       '@media (prefers-reduced-motion:reduce){#wlc .bx{animation:none}}';
     document.head.appendChild(css);
     var m = document.createElement('div'); m.id = 'wlc';
-    m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-labelledby="wlcH"><img class="wlc-hero" src="' + base + 'art/welcome.webp?v=1" alt="">' +
+    m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-labelledby="wlcH"><img class="wlc-hero" src="' + base + 'art/welcome.webp?v=2" alt="">' +
       '<div class="ey">' + T.e + '</div><h3 id="wlcH">' + T.h + '</h3><p>' + T.p + '</p><p>' + T.s + '</p>' +
       '<div class="row"><button class="pri" type="button" data-a="go">' + T.a + '</button><button class="sec" type="button" data-a="later">' + T.b + '</button></div></div>';
     document.body.appendChild(m);
