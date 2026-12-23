@@ -51,6 +51,7 @@ var MINERALS=[
  ['sp-feldspar',['正長石','Orthoclase'],['長石的一種，常呈肉紅色，硬度約 6。','A feldspar, often flesh-pink, hardness about 6.']],
  ['sp-mica',['雲母','Mica'],['可以一片一片剝成薄片。','Splits into thin sheets.']],
  ['sp-calcite',['方解石','Calcite'],['硬度 3，滴稀鹽酸會冒泡。','Hardness 3; fizzes with dilute hydrochloric acid.']],
+ ['sp-graphite',['石墨','Graphite'],['由碳組成，很軟，在紙上一劃就留下黑痕，能導電。','Made of carbon; very soft, leaves a black mark on paper and conducts electricity.']],
  ['sp-pyrite',['黃鐵礦','Pyrite'],['外表金黃，條痕卻是黑綠色；常見立方體晶體。','Looks golden but has a greenish-black streak; often cubic crystals.']]];
 var F={
  tri:['sp-trilobite',['三葉蟲','Trilobite'],['古生代的海洋生物。','Sea animal of the Paleozoic Era.']],

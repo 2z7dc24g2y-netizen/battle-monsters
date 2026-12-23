@@ -463,5 +463,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){P=l
 })();
 </script>
 <script>/* 木系是精靈：圖片比其他系小一號（底部對齊） */(function(){if(!window.STAND)return;var W=[STAND.wood1,STAND.wood2,STAND.wood3];var st=document.createElement('style');st.textContent='img.el-wood{scale:.8;transform-origin:50% 100%}';document.head.appendChild(st);function mark(r){if(!r||!r.querySelectorAll)return;r.querySelectorAll('img').forEach(function(i){if(!i.classList.contains('el-wood')&&W.indexOf(i.getAttribute('src'))>=0&&!i.closest('.spr'))i.classList.add('el-wood')})}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)mark(n.tagName==='IMG'?n.parentNode:n)})})}).observe(document.body,{childList:true,subtree:true});mark(document)})();</script>
-<script src="art.js?v=1"></script></body>
+<script src="art.js?v=2"></script></body>
 </html>
