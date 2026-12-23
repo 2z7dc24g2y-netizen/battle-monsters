@@ -905,6 +905,7 @@ html,body{overflow-x:hidden}
 .pn-lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8;margin-right:6px;vertical-align:middle}
 .pn-row.on .pn-lamp{background:#30d158;box-shadow:0 0 8px #30d158}
 .pn-row.auto .pn-lamp{background:#f59e0b}
+html.boss-on [id^="v-"]{visibility:hidden}
 </style>
 
 
@@ -1073,7 +1074,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="moves.js?v=1"></script><script src="stand.js?v=20261223a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="moves.js?v=1"></script><script src="stand.js?v=20261224a"></script>
 <script></script>
 <script></script>
 <script>
@@ -2037,7 +2038,7 @@ function vpLock(on) {
 }
 function bossOpen(url) {
   bossClose(); vpLock(true); var f = document.createElement('iframe'); f.src = url; f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen',''); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10001;background:#0b0b14;touch-action:none';
-  document.body.appendChild(f); BOSS.frame = f; BEAT.last = Date.now(); beat();
+  document.body.appendChild(f); BOSS.frame = f; if (/^boss\.html/.test(url)) document.documentElement.classList.add('boss-on'); /* 打大魔王時，後面的頁面先不畫，省效能 */ BEAT.last = Date.now(); beat();
 }
 /* 理化大魔王開放時間（config.js 的 BOSS_OPEN_AT）：還沒到的話，按鈕下方顯示幾月幾號幾點開放 */
 /* 對戰吧卡片：今天還有經驗的場數（每天 0:00 重新計算） */
@@ -2057,7 +2058,7 @@ function bossTag() {
   var bt = new Date(bo + 288e5);
   return '<small style="display:block;font-size:12px;opacity:.85">' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' ' + bt.getUTCHours() + ':' + String(bt.getUTCMinutes()).padStart(2, '0') + ' 開放</small>';
 }
-function bossClose() { gsCleanup(); if (BOSS.frame) { try { var cw = BOSS.frame.contentWindow; if (cw.__ccStop) cw.__ccStop(); cw.postMessage({ cc: 'stop' }, location.origin); BOSS.frame.contentWindow.document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); m.removeAttribute('src'); m.load(); }); } catch (x) {} BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; vpLock(false); BEAT.last = Date.now(); beat(); } }
+function bossClose() { gsCleanup(); if (BOSS.frame) { try { var cw = BOSS.frame.contentWindow; if (cw.__ccStop) cw.__ccStop(); cw.postMessage({ cc: 'stop' }, location.origin); BOSS.frame.contentWindow.document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); m.removeAttribute('src'); m.load(); }); } catch (x) {} BOSS.frame.src = 'about:blank'; BOSS.frame.remove(); BOSS.frame = null; document.documentElement.classList.remove('boss-on'); vpLock(false); BEAT.last = Date.now(); beat(); } }
 window.addEventListener('message', function (e) {
   if (e.origin === location.origin && e.data && e.data.t === 'cb-wrong' && BOSS.frame && e.source === BOSS.frame.contentWindow) { wbAdd(e.data.list); return; }
   if (e.origin === location.origin && e.data && e.data.gsnet && BOSS.frame && e.source === BOSS.frame.contentWindow) { gsFromGame(e.data); return; }

@@ -15,7 +15,7 @@
   if (LANG !== 'en') return;
   document.documentElement.lang = 'en';
   /* 對照表要在畫面出來前到位：用一般 script 同步載入 */
-  document.write('<script src="' + BASE + 'i18n-en.js?v=2"><\/script>');
+  document.write('<script src="' + BASE + 'i18n-en.js?v=3"><\/script>');
   document.write('<script>window.SCI_I18N_START&&SCI_I18N_START()<\/script>');
 
   var CJK = /[\u3400-\u9fff]/;
