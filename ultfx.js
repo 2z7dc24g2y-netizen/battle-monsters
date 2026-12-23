@@ -365,7 +365,7 @@
   E.start = function (o) {
     this.o = o; this.def = SC[o.key]; if (typeof this.def === 'function') this.def = this.def(o.step || 0);
     this.t = 0; this.dt = 16; this.did = {}; this.acc = {}; this.ps.length = 0; this.sh = 0; this.fl = 0; this.lf = -999; this.zb = 0; this.hitd = 0; this.fast = 1; this.fastSet = 0; this.sp0 = (o.speed || 1) * (RM.matches ? 1.8 : 1); this.mem = {}; this.hs = 0; this.im = 0; this.imt = 0; this.imd = 0; this.hurt = 0; this.cf = 0; this.wv = []; this.fb = []; this.ff = []; this.bgS = null; this.cm = { z: 1, x: 0, y: 0, r: 0, ox: 0, oy: 0, ca: 0 }; var IC = IMC[o.key.slice(0, -1)] || ['#0a0612', '#fff6e0']; this.i1 = IC[0]; this.i2 = IC[1];
-    this.cv.style.display = 'block'; this.cv.style.opacity = 0; this.size(); this.layout();
+    var hq = fxq(); if (hq === 'hi') { if (this.capd) { this.q = 1; this.capd = 0; } } else if (this.q > .62) { this.q = .62; this.capd = 1; } this.cv.style.display = 'block'; this.cv.style.opacity = 0; this.size(); this.layout();
   };
   E.stop = function () { this.hitAll(); this.cv.style.display = 'none'; if (this.gl) { this.gl.free(); this.ly.width = this.ly.height = 1; } this.cv.width = this.cv.height = 1; this.ps.length = 0; };
   E.run = function (o) {
@@ -906,6 +906,9 @@
 
   /* ===== 對外的介面 ===== */
   var stages = new WeakMap(), fullE = null, busy = new WeakMap();
+  function fxq() { return window.HitFX ? HitFX.q() : 'hi'; }
+  /* 省電＝2D 畫法；切換畫質時換一個畫布 */
+  function mkEng(old, box, full, z) { var lo = fxq() === 'lo'; if (old && old.cv.isConnected && (!!old.lo === lo || old.cv.style.display === 'block')) return old; if (old && old.cv.isConnected) old.cv.remove(); var g0 = NOGL; if (lo) NOGL = true; var e = new Eng(box, full, z); if (lo) NOGL = g0; e.lo = lo; return e; }
   window.UltFX = {
     v: 4, SC: SC,
     has: function (key) { return !!SC[key]; },
@@ -914,7 +917,7 @@
     /* 開戰時先把著色器編好，第一次放大招才不會卡一下；空檔時一次編一個 */
     warm: function (st, full, keys) {
       if (NOGL || RM.matches) return; var e;
-      if (full) { if (!fullE || !fullE.cv.isConnected) fullE = new Eng(document.body, true, 46); e = fullE; } else { e = stages.get(st); if (!e || !e.cv.isConnected) { e = new Eng(st, false, 44); stages.set(st, e); } }
+      if (full) e = fullE = mkEng(fullE, document.body, true, 46); else { e = mkEng(stages.get(st), st, false, 44); stages.set(st, e); }
       if (!e.gl) return; var G = e.gl, L = Object.keys(FX).map(function (k) { return function () { G.fxp(k); }; }), els = (keys || []).join(); if (/fire2|fire3|water2|water3|wood[23]|earth|elec[23]|wind2/.test(els)) L.unshift(function () { G.bgp('sky'); }); if (/(fire|water|wood|elec|wind)1/.test(els)) L.push(function () { G.bgp('pop'); }); if (/water3/.test(els)) L.push(function () { G.bgp('under'); }); if (/wind3/.test(els)) L.push(function () { G.bgp('typhoon'); });
       (function next() { var f = L.shift(); if (!f) return; try { f(); } catch (er) { console.warn('[UltFX]', er); return; } setTimeout(next, 90); })();
     },
@@ -922,8 +925,8 @@
     play: function (key, o) {
       if (!SC[key] || !o || !o.stage || !Array.isArray(o.targets)) return Promise.reject(new Error('UltFX.play 參數不完整'));
       o.key = key; o.dir = o.dir || 1; var st = o.stage, e;
-      if (o.full) { if (!fullE || !fullE.cv.isConnected) fullE = new Eng(document.body, true, 46); e = fullE; e.cv.style.zIndex = o.z || 46; }
-      else { e = stages.get(st); if (!e || !e.cv.isConnected) { e = new Eng(st, false, 44); stages.set(st, e); } }
+      if (o.full) { e = fullE = mkEng(fullE, document.body, true, 46); e.cv.style.zIndex = o.z || 46; }
+      else { e = mkEng(stages.get(st), st, false, 44); stages.set(st, e); }
       pic(o.caster && o.caster.img); hd(o.caster); o.targets.forEach(function (t) { pic(t.img); hd(t); });
       /* 前一招還沒放完就排在後面 */
       var prev = busy.get(st) || Promise.resolve(), run = prev.then(function () { return e.run(o); });

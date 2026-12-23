@@ -1073,7 +1073,7 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="moves.js?v=1"></script><script src="stand.js?v=20261222b"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=6"></script><script src="hot-w.js?v=1"></script><script src="moves.js?v=1"></script><script src="stand.js?v=20261223a"></script>
 <script></script>
 <script></script>
 <script>
@@ -1097,7 +1097,7 @@ function moveList(k) { return '<div class="small" style="margin-top:6px;display:
 /* 圖鑑裡直接看大招：第一次按才載入特效 */
 var ULTV = null;
 function ultView(key) {
-  if (!ULTV) ULTV = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ultfx.js?v=4'; s.onload = ok; s.onerror = function () { ULTV = null; no(); }; document.head.appendChild(s); });
+  if (!ULTV) ULTV = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ultfx.js?v=5'; s.onload = ok; s.onerror = function () { ULTV = null; no(); }; document.head.appendChild(s); });
   ULTV.then(function () {
     var k = key.slice(0, -1), g = function (n, x) { return Object.assign({ img: STAND[n], key: n }, x || {}); }, me = g(key, { self: true }), ts;
     if (k === 'wood') ts = [me, g('fire3'), g('water3')];
