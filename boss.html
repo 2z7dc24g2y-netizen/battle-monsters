@@ -199,28 +199,10 @@ svg.i{width:1em;height:1em;display:block}
 #gear{display:flex;gap:4px;margin-bottom:7px}#gear:empty{display:none}#gear span{width:24px;height:33px;border-radius:4px;border:2px solid #fff;background:var(--rc);display:grid;place-items:center;font-size:17px;color:#fff;animation:gin .35s both}@keyframes gin{from{transform:translateY(-60px) scale(2);opacity:0}}
 .mep{background:rgba(6,34,36,.88);border-radius:9px;padding:7px 9px 8px;left:8px;bottom:8px;box-shadow:0 0 0 1.5px var(--brass);width:44%;max-width:290px}.ul{margin-top:9px}
 #chk{outline:1.5px solid var(--brass)}
-.hand .kbk{flex:1 1 0;max-width:150px;font-size:14px;min-height:136px;aspect-ratio:10/14;min-width:0;rotate:calc((var(--i) - 1.5)*3.2deg);margin-top:var(--dy);align-self:flex-start;animation:hand .35s both;animation-delay:calc(var(--i)*90ms)}
 /* 手牌區 */
 #qa{background:radial-gradient(130% 80% at 50% 0,#14635b,var(--felt2));border-top:6px solid #6d4320;box-shadow:inset 0 2px 0 var(--brass);color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));gap:10px;overflow-x:hidden}
 .qc{background:#fff;color:var(--pink);border-radius:10px;padding:8px 13px 11px;flex:none;box-shadow:0 3px 0 #052021}
 .qm{border-bottom:2px solid #1d2b63;color:#4a5566;padding-bottom:4px;margin-bottom:7px}.qm b{color:#1d2b63}
-.opts{flex:1 1 auto;min-height:0}
-.opt{--s:#6a45c9;background:var(--s);border:3px solid #fff;border-radius:10px;padding:5px;box-shadow:0 0 0 1.5px #052021,0 4px 0 1px rgba(3,24,25,.7);animation:hand .3s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i)*45ms);color:var(--pink);will-change:transform}
-.opt.s1{--s:#1f74c9}.opt.s2{--s:#d9741a}.opt.s3{--s:#c23b7c}
-@keyframes hand{from{opacity:0;transform:translate(60vw,40px) rotate(24deg)}}
-.opt .k{color:#fff;font-size:21px;line-height:1;width:auto}.opt .tx{flex:1;background:#fff;border-radius:6px;display:grid;place-items:center;text-align:center;font-weight:700;overflow-wrap:anywhere;padding:4px 5px;align-self:stretch}
-.opt .k2{display:none}
-.opt:active:not([disabled]){background:var(--s);translate:0 -8px}.opt:focus-visible{outline:3px solid #ffe27a}
-.opts.hand{display:flex;justify-content:center;gap:6px;padding:6px 4px 12px;align-items:stretch}
-.hand .opt{flex:1 1 0;min-width:0;max-width:150px;min-height:136px;max-height:210px;flex-direction:column;gap:3px;align-items:stretch;rotate:calc((var(--i) - 1.5)*3.2deg);margin-top:var(--dy);padding:6px 5px}
-.hand .opt .k{text-align:left;padding-left:2px}.hand .opt .k2{display:block;transform:rotate(180deg)}
-.hand .opt .tx{font-size:var(--ts,18px);line-height:1.3;padding:2px}
-.opts.wide{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:9px}.wide .opt{min-height:66px;gap:6px;padding:5px 5px 5px 8px}.wide .opt .tx{font-size:clamp(15px,4vw,18px);line-height:1.32}
-.opt .mkr{width:40px;height:40px;right:50%;margin:-20px -20px 0 0;filter:none;background:#fff;border-radius:50%;padding:5px;box-shadow:0 0 0 2px currentColor}.opt .ty{color:var(--ok)}
-.opt.right{border-color:#8ef5b0;background:var(--s)}.opt.wrong{border-color:#fff;background:#5d6670}.opt.right,.opt.wrong{border-width:3px}
-.opt.dim{opacity:.35}.opt.played{visibility:hidden}
-.opts.miss{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:10px}.miss .opt{rotate:none;margin:0;max-width:none;min-height:74px;flex-direction:row;align-items:center;animation:none}.miss .opt .k2{display:none!important}.miss .opt .tx{font-size:clamp(16px,2.6vh,22px);padding-right:22px}
-.miss .opt .mkr{right:-2px;top:0;margin:-6px 0 0;width:30px;height:30px;padding:4px}.miss .wrong{animation:tear .45s both}@keyframes tear{25%{transform:translateX(-7px) rotate(-3deg)}60%{transform:translateX(6px) rotate(3deg)}100%{transform:rotate(-2.5deg)}}
 .ex{background:#fff;border-radius:10px;padding:9px 13px;color:#a3152c;flex:none}
 .btn{background:#1f6f69;border-radius:9px}.btn.dark{background:#1d2b63;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),0 0 0 2px var(--brass)}
 /* 出牌 */
@@ -268,11 +250,10 @@ svg.i{width:1em;height:1em;display:block}
  #qa{border-top:0;border-left:7px solid #6d4320;box-shadow:inset 2px 0 0 var(--brass);justify-content:center}
  #nx{margin-top:0}.fan{font-size:min(2.35vh,26px);min-height:0}.home .fan{flex:0 0 38vh}.home .logo{width:min(30vw,40vh)!important}
  #fb{left:31%}#hb{left:31%}#fm{left:73%}#hm{left:73%}#mebox{height:60%}
- .hand .opt{min-height:clamp(150px,34vh,270px);max-height:none;max-width:190px;--ts:clamp(18px,3vh,28px)}.opts{flex:0 0 auto}.wide .opt{min-height:clamp(66px,13vh,120px)}.wide .opt .tx{font-size:clamp(16px,2.6vh,24px)}.miss .opt{min-height:80px}
  .home{flex-flow:column;justify-content:center}.home .logo{width:min(34vw,46vh)}.home .act{flex:none}.cd{width:18%}
 }
-@media (prefers-reduced-motion:reduce){.opt,.cd,.cd .in,.fan .kc,#shc .kc{animation-duration:.01s!important;animation-delay:0s!important}}
-@media (max-height:700px) and (max-aspect-ratio:11/10){#qa{height:max(50%,318px);gap:7px;padding-top:7px}.mep{padding:4px 8px 6px;width:41%}.mep .nm{margin-bottom:2px;font-size:13px}.ul{margin-top:5px}#pips i{width:11px;height:15px}#gear{margin-bottom:3px;position:absolute;bottom:calc(100% + 4px)}.bar.me{height:9px}.hand .opt{min-height:118px}#bossbox{top:70px;bottom:30%}#fb{bottom:calc(30% - 7em)}#hb{bottom:27%}#bubble{top:84px}.cd .ds{font-size:13px}.hand .kbk{min-height:0}}
+@media (prefers-reduced-motion:reduce){.cd,.cd .in,.fan .kc,#shc .kc{animation-duration:.01s!important;animation-delay:0s!important}}
+@media (max-height:700px) and (max-aspect-ratio:11/10){#qa{height:max(50%,318px);gap:7px;padding-top:7px}.mep{padding:4px 8px 6px;width:41%}.mep .nm{margin-bottom:2px;font-size:13px}.ul{margin-top:5px}#pips i{width:11px;height:15px}#gear{margin-bottom:3px;position:absolute;bottom:calc(100% + 4px)}.bar.me{height:9px}#bossbox{top:70px;bottom:30%}#fb{bottom:calc(30% - 7em)}#hb{bottom:27%}#bubble{top:84px}.cd .ds{font-size:13px}}
 /* ========== 商業卡面：整張預先畫好的圖 ========== */
 .kc{background:#0b0d12;padding:0;border-radius:.56em;box-shadow:0 .1em 0 #aab3bd,0 .16em 0 #4b535d,0 .5em .7em rgba(0,0,0,.45);overflow:hidden}.kc>img{width:100%;height:100%;display:block}
 .kbk{background:#0b0d12 url(boss/card/back.webp) 50%/100% 100%;border-radius:.56em;box-shadow:0 .1em 0 #aab3bd,0 .16em 0 #4b535d}
@@ -280,11 +261,6 @@ svg.i{width:1em;height:1em;display:block}
 .kc .hol{position:absolute;inset:0;overflow:hidden;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.2;pointer-events:none}.kc .hol:before{content:"";position:absolute;inset:-60% -160%;background:repeating-linear-gradient(115deg,transparent 0 12%,#ff5fae 15%,#ffe66b 18%,#5affc0 21%,#58c4ff 24%,#b57bff 27%,transparent 31% 40%);animation:hol 5s ease-in-out infinite alternate;will-change:transform}@keyframes hol{from{transform:translateX(-22%)}to{transform:translateX(22%)}}
 #shc .kc{animation:flipin .35s both}#shc .tilt{animation:sway 4.6s ease-in-out infinite;will-change:transform}@keyframes sway{0%,100%{transform:perspective(700px) rotateY(-13deg) rotateX(4deg)}50%{transform:perspective(700px) rotateY(13deg) rotateX(-3deg)}}
 #shc{font-size:min(5vw,20px)}#shc:before{display:none}.show{padding-block:18px 20px}
-.opt{background:none;border:5px solid transparent;border-image:url(boss/card/a0.webp) 40 fill/13px;border-radius:0;box-shadow:none;filter:none}.opt.s1{border-image-source:url(boss/card/a1.webp)}.opt.s2{border-image-source:url(boss/card/a2.webp)}.opt.s3{border-image-source:url(boss/card/a3.webp)}
-.opt.right,.opt.wrong{background:none;border:5px solid transparent;border-image:url(boss/card/a0.webp) 40 fill/13px}.opt.s1.right{border-image-source:url(boss/card/a1.webp)}.opt.s2.right{border-image-source:url(boss/card/a2.webp)}.opt.s3.right{border-image-source:url(boss/card/a3.webp)}.opt.wrong{border-image-source:url(boss/card/ax.webp)}.opt:active:not([disabled]){background:none}
-.opt .k{text-shadow:0 2px 0 rgba(0,0,0,.55);font-size:22px}.opt .tx{background:linear-gradient(150deg,#fff,#eef1f5 60%,#d9dfe7);box-shadow:inset 0 0 0 1.5px #a4761b,inset 0 0 0 3px #fff3c4;border-radius:5px}
-.hand .opt{padding:7px 4px}.wide .opt{padding:7px 7px 7px 10px}.miss .opt{padding:7px 7px 7px 10px!important}
-.fly .a{border:.12em solid transparent;border-image:url(boss/card/a0.webp) 40 fill/.3em;background:none;box-shadow:none;border-radius:0;text-shadow:0 .05em 0 rgba(0,0,0,.5)}
 .qc{background:linear-gradient(150deg,#fff,#f0f3f7);border-radius:8px;box-shadow:0 0 0 2px #0b0d12,0 0 0 5px #d79f34,0 0 0 6.5px #0b0d12;margin:7px 6px 3px}
 .mc{height:auto;aspect-ratio:10/14;background:none;border:0;border-radius:6px;overflow:visible}.mc img{width:100%;height:100%;object-fit:fill;border-radius:6px}.mc[aria-pressed=true]{background:none;border-radius:7px}
 .cd .fr{background:url(boss/card/up-c.webp) 50%/100% 100%;border:0;display:block;box-shadow:none!important}.r-r .fr{background-image:url(boss/card/up-r.webp)}.r-e .fr{background-image:url(boss/card/up-e.webp)}.cd{aspect-ratio:10/16.4}
@@ -309,6 +285,19 @@ svg.i{width:1em;height:1em;display:block}
 @media (max-width:600px){#rbar{grid-template-columns:1fr 1fr}#rbar .x{grid-column:1/3;min-height:40px}}
 .show #shc img{position:static;width:100%;height:100%;transform:none;object-fit:fill}
 .show .inf b{font-size:clamp(19px,5.6vw,25px)}
+/* ---------- 答題按鈕：一般按鈕，不做成卡牌 ---------- */
+.opts{gap:8px}.opt{background:#fff;color:var(--pink);border:2px solid #0b0d12;border-radius:9px;padding:7px 44px 7px 8px;min-height:52px;gap:11px;font-weight:700;box-shadow:0 3px 0 rgba(3,24,25,.75)}
+.opt .k{width:36px;height:36px;border-radius:7px;background:#1d2b63;color:#fff;display:grid;place-items:center;font-size:20px}
+.opt:active:not([disabled]){background:#dcebe8;border-color:#0b0d12;transform:translateY(2px);box-shadow:0 1px 0 rgba(3,24,25,.75)}.opt:focus-visible{outline:3px solid #ffe27a;outline-offset:1px}
+.opts.two .opt{min-height:66px;padding-right:10px}.opt.right{border:3px solid var(--ok);background:#dcf5e5}.opt.wrong{border:3px solid var(--red);background:#fde3e6}.opt.right .k{background:var(--ok)}.opt.wrong .k{background:var(--red)}
+.opts.two .opt .mkr{right:6px;width:26px;height:26px;margin-top:-13px}
+.wt{margin:auto;text-align:center;font-size:18px;font-weight:700;line-height:1.7;color:#d3ebe5}
+@media (min-aspect-ratio:11/10){.opts{gap:clamp(8px,1.6vh,14px)}.opt{min-height:clamp(52px,9.5vh,84px)}.opts.two .opt{min-height:clamp(70px,14vh,120px)}.opt .k{width:clamp(36px,5.4vh,50px);height:clamp(36px,5.4vh,50px);font-size:clamp(20px,3vh,28px)}}
+.home .act{flex-flow:row wrap;justify-content:center;gap:6px 10px}.home .act>p,.home .act>.go,.home .act>.rec,.home .act>.rd{width:100%}.home .act>.plain{padding:6px 10px;min-height:40px}
+@media (min-aspect-ratio:11/10){.home .act{max-width:520px;padding-block:6px 10px}.home .act>.go{min-height:52px}.home .fan{flex-basis:36vh}}
+@media (max-aspect-ratio:11/10){#qa{height:max(47%,346px);gap:8px;padding-top:7px}.qc{margin:5px 4px 1px;padding:6px 12px 9px}.qm{margin-bottom:5px}.opts{gap:7px}.opt{min-height:47px;padding-block:4px;line-height:1.28}.opts.two .opt{min-height:58px}.opt .k{width:32px;height:32px;font-size:18px}
+ .opts.miss{gap:6px}.opts.miss .opt{min-height:40px;padding-block:2px}.opts.miss .k{width:28px;height:28px}.ex{padding:6px 12px;font-size:15px;line-height:1.45}#nx{min-height:44px;padding-block:6px}}
+@media (max-height:700px) and (max-aspect-ratio:11/10){#qa{height:max(52%,330px);gap:6px}.stem{font-size:16.5px;line-height:1.42}.opt{min-height:42px;font-size:15.5px}.opts{gap:6px}.opts.two .opt{min-height:50px}.opt .k{width:28px;height:28px;font-size:17px}}
 </style>
 <script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "boss", "keys": ["bossSolo.v1"], "home": "index.html"};</script><script src="config.js?v=2"></script><script src="fbstub.js?v=29"></script><script src="sync.js?v=2026122102"></script>
 </head>
@@ -628,11 +617,11 @@ function renderQ(fb){
     qa.querySelectorAll('.opt').forEach(function(b,i){b.disabled=true;b.classList.add(i===q.ans?'right':i===fb.pick?'wrong':'dim')});
     if(!fb.ok){qa.querySelector('.opts').classList.add('miss');
       qa.insertAdjacentHTML('beforeend','<div class="ex">正確答案是 '+'ABCD'[q.ans]+'。'+(q.ex?esc(q.ex):'')+'</div><button class="btn dark" id="nx" disabled>下一題</button>');
-      var nx=$('#nx');setTimeout(function(){nx.disabled=false},900);nx.onclick=function(){if(nx.disabled||G.hold)return;nx.disabled=true;G.paused=false;if(!G.over)afterFb()}}
+      qa.scrollTop=qa.scrollHeight;var nx=$('#nx');setTimeout(function(){nx.disabled=false},900);nx.onclick=function(){if(nx.disabled||G.hold)return;nx.disabled=true;G.paused=false;if(!G.over)afterFb()}}
     return}
-  var mx=Math.max.apply(0,q.opts.map(function(o){return String(o).length})),hand=mx<=8;
-  qa.innerHTML='<div class="qc"><div class="qm"><b>第 '+(G.stats.ans+1)+' 題</b><span>'+esc(q.isl)+'</span></div><div class="stem">'+qh(q.stem)+'</div></div><div class="opts '+(hand?'hand':'wide')+'"'+(hand&&mx<=4?' style="--ts:'+(mx<=2?28:21)+'px"':'')+'>'+q.opts.map(function(o,i){
-    return '<button class="opt s'+i+'" data-i="'+i+'" style="--i:'+i+';--dy:'+[12,2,2,12][i]+'px"><span class="k">'+'ABCD'[i]+'</span><span class="tx"><span>'+esc(o)+'</span></span><span class="k k2" aria-hidden="true">'+'ABCD'[i]+'</span><svg class="mkr ty" viewBox="0 0 24 24"><path d="M4 13l5 6L20 4"/></svg><svg class="mkr tn" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'}).join('')+'</div>';
+  var two=q.opts.every(function(o){return String(o).length<=8});
+  qa.innerHTML='<div class="qc"><div class="qm"><b>第 '+(G.stats.ans+1)+' 題</b><span>'+esc(q.isl)+'</span></div><div class="stem">'+qh(q.stem)+'</div></div><div class="opts'+(two?' two':'')+'">'+q.opts.map(function(o,i){
+    return '<button class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span>'+esc(o)+'</span><svg class="mkr ty" viewBox="0 0 24 24"><path d="M4 13l5 6L20 4"/></svg><svg class="mkr tn" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'}).join('')+'</div>';
   qa.scrollTop=0;
 }
 $('#qa').addEventListener('click',function(e){var b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)});
@@ -777,7 +766,7 @@ function banner(t,c,ms,top){var b=$('#banner');b.innerHTML='<b style="background
 function cutin(img,small,big,c1,dur){var d=document.createElement('div');d.className='cutin';var CD=dur||1.4;d.style.setProperty('--cd',CD+'s');d.innerHTML='<div class="shade"></div><div class="band" style="background:linear-gradient(90deg,'+c1+',#2b1a4a)">'+(img?'<img src="'+img+'" alt="">':'')+'<div class="t"><small>'+esc(small)+'</small><b>'+esc(big)+'</b></div></div>';$('#stage').appendChild(d);setTimeout(function(){d.remove()},CD*1000+60)}
 function at(ms,f){return setTimeout(function(){if(G&&!G.over||f.always)f()},ms)}
 
-function ultCard(i){var g=G;G.fxn=(G.fxn||0)+1;var b=$('#qa .opt[data-i="'+i+'"]');if(b)b.classList.add('played');fx('ultcharge');bigCard(G.el,G.stage,'連對 '+ultNeed()+' 題，'+EL[G.el].n+'系奧義卡發動',SKN[G.el][1]+'！',EL[G.el].c,1.9);setTimeout(function(){fx('ultfire')},640);
+function ultCard(i){var g=G;G.fxn=(G.fxn||0)+1;fx('ultcharge');bigCard(G.el,G.stage,'連對 '+ultNeed()+' 題，'+EL[G.el].n+'系奧義卡發動',SKN[G.el][1]+'！',EL[G.el].c,1.9);setTimeout(function(){fx('ultfire')},640);
   return sleep(1500).then(function(){g.fxn--;return G===g&&!g.over})}
 /* 玩家出招：普攻 2 秒、大招約 4.8 秒。回傳 Promise（招式演完才 resolve） */
 function hitBoss(d,ult,cr){
@@ -1108,10 +1097,8 @@ function flyCard(front,back,x0,y0,z0,x1,y1,ms,flip){
   try{d.animate([{opacity:1},{opacity:1,offset:.88},{opacity:0}],{duration:ms,fill:'both'});d.firstChild.animate([{transform:T(x0,y0,0,flip?-12:0,z0),easing:'cubic-bezier(.3,.7,.3,1)'},{transform:T(x1,ym,0,8,1.05),offset:.36,easing:'ease-in-out'},{transform:T(x1,y1,180,0,1.12),offset:.68},{transform:T(x1,y1,180,0,1.16),offset:.88},{transform:T(x1,y1,180,0,1.9)}],{duration:ms,fill:'both'})}catch(e){}
   setTimeout(function(){d.remove()},ms+30)}
 function appXY(x,y){var a=$('#app').getBoundingClientRect(),s=$('#stage').getBoundingClientRect();return{x:s.left-a.left+x,y:s.top-a.top+y}}
-/* 答對：手上那張牌飛上場、翻面成攻擊卡（疊在原本 0.8 秒的蓄力上，不會變慢） */
-function playCard(i){
-  var b=$('#qa .opt[data-i="'+i+'"]');if(!b)return;var r=b.getBoundingClientRect(),a=$('#app').getBoundingClientRect(),t=appXY(FW*.5,FH*.5);b.classList.add('played');
-  flyCard('<div class="a" style="border-image-source:url(boss/card/a'+i+'.webp)">'+'ABCD'[i]+'</div>',skCard('k-'+G.el),r.left-a.left+r.width/2,r.top-a.top+r.height/2,Math.min(1,r.width/130),t.x,t.y,900,1)}
+/* 答對：從場上抽出一張蓋牌，飛到中央翻成攻擊卡（疊在原本 0.8 秒的蓄力上，不會變慢） */
+function playCard(){var m=mePt(),p=appXY(m.x,m.y),t=appXY(FW*.5,FH*.5);flyCard('<div class="kbk"></div>',skCard('k-'+G.el),p.x,p.y,.35,t.x,t.y,900,1)}
 function bossCard(id){var bo=bossPt(),p=appXY(bo.x,bo.y),t=appXY(FW*.5,FH*.46);flyCard('<div class="kbk"></div>',skCard(id),p.x,p.y,.3,t.x,t.y,900)}
 /* 奧義：大卡旋轉登場，角色從卡片裡跳出來 */
 function bigCard(k,st,small,big,c,dur){
@@ -1212,7 +1199,7 @@ function stopAll(){run(false);MU.stop(0);if(bossSpr)bossSpr.stop();if(meSpr)meSp
 var LK='style="text-decoration:none"';
 function title(){
   var ov=$('#ov'),wk=weekEl();ov.className='ov';ov.hidden=false;
-  ov.innerHTML='<div class="home"><img class="logo" src="boss/ui/logo.webp" alt="挑戰理化大魔王" width="760" height="465"><div class="fan" aria-hidden="true">'+[['wood',3,'-7em','1.4em','-24deg',.74],['elec',3,'7em','1.4em','24deg',.74],['fire',3,'-4.3em','.1em','-12deg',.86],['water',3,'4.3em','.1em','12deg',.86],['boss',1,'0em','.3em','0deg',1.1]].map(function(a,i){return monCard(a[0],a[1],'--x:'+a[2]+';--y:'+a[3]+';--r:'+a[4]+';--z:'+a[5]+';--d:'+i*.08+'s',a[0]==='boss')}).join('')+'</div><div class="act"><p>四張手牌，一張是正解。打對就攻擊，打錯魔王會越來越快。</p><button class="btn go" id="go0">挑戰魔王</button><button class="btn plain" id="opv">看開頭動畫</button><a class="btn plain" href="./">'+(QS.from==='lab'?'回對戰吧':'對戰吧！理化獸首頁')+'</a>'+(EMB?'':'<button class="btn rd" id="go30">看 30 人打 1 展示</button>')+'<div class="rec">本週魔王怕'+EL[wk].n+'系'+(SV.plays?'。你打倒過 '+SV.wins+' 次'+(SV.bestT?'，最快 '+mmss(SV.bestT):'')+(SV.bestRank?'，最高評價 '+SV.bestRank:''):'')+'</div></div></div>';
+  ov.innerHTML='<div class="home"><img class="logo" src="boss/ui/logo.webp" alt="挑戰理化大魔王" width="760" height="465"><div class="fan" aria-hidden="true">'+[['wood',3,'-7em','1.4em','-24deg',.74],['elec',3,'7em','1.4em','24deg',.74],['fire',3,'-4.3em','.1em','-12deg',.86],['water',3,'4.3em','.1em','12deg',.86],['boss',1,'0em','.3em','0deg',1.1]].map(function(a,i){return monCard(a[0],a[1],'--x:'+a[2]+';--y:'+a[3]+';--r:'+a[4]+';--z:'+a[5]+';--d:'+i*.08+'s',a[0]==='boss')}).join('')+'</div><div class="act"><p>答對就出牌攻擊，答錯魔王會越來越快。一場約 5 分鐘。</p><button class="btn go" id="go0">挑戰魔王</button><button class="btn plain" id="opv">看開頭動畫</button><a class="btn plain" href="./">'+(QS.from==='lab'?'回對戰吧':'對戰吧！理化獸首頁')+'</a>'+(EMB?'':'<button class="btn rd" id="go30">看 30 人打 1 展示</button>')+'<div class="rec">本週魔王怕'+EL[wk].n+'系'+(SV.plays?'。你打倒過 '+SV.wins+' 次'+(SV.bestT?'，最快 '+mmss(SV.bestT):'')+(SV.bestRank?'，最高評價 '+SV.bestRank:''):'')+'</div></div></div>';
   if($('#go30'))$('#go30').onclick=function(){au();MU.prep(1);raid()};$('#go0').onclick=function(){au();MU.prep(1);if(opSeen())setup();else opening(setup)};
   $('#opv').onclick=function(){au();opening(title)};
 }
@@ -1278,7 +1265,7 @@ var G0=0;
 function startReal(){
   stopAll();newGame();G.state='loading';$('#gear').innerHTML='';$('#fb').innerHTML='<div class="kbk"></div>'+monCard('boss');$('#fm').innerHTML='<div class="kbk"></div>'+monCard(G.el,G.stage);$('#fm').classList.remove('down');$('#fm').style.setProperty('--g',EL[G.el].c);$('#hm').style.setProperty('--g',EL[G.el].c);['fb','fm','hb','hm','bossbox','mebox'].forEach(function(x){$('#'+x).style.visibility='hidden'});new Image().src=art(G.el,G.stage,1);Qd=0;Qn=Qs=0;
   fxClear();fxIdle=0;DIM.style.opacity=VIG.style.opacity=0;CAM.zt=CAM.z=1;CAM.tr=0;CAM.on=1;FZ=0;FLN=0;PTS={};CHL='';CHU=null;CLK='';
-  document.querySelectorAll('.cutin,.float,.confetti,.fly,.ci,.shard').forEach(function(e){e.remove()});$('#qa').classList.remove('lock');$('#qa').innerHTML='<div class="opts hand" style="margin-top:auto">'+[0,1,2,3].map(function(i){return '<div class="kbk" style="--i:'+i+';--dy:'+[12,2,2,12][i]+'px"></div>'}).join('')+'</div>';$('#banner').hidden=true;$('#pm').hidden=true;
+  document.querySelectorAll('.cutin,.float,.confetti,.fly,.ci,.shard').forEach(function(e){e.remove()});$('#qa').classList.remove('lock');$('#qa').innerHTML='<p class="wt">答對就出牌攻擊<br>答錯魔王會越來越快</p>';$('#banner').hidden=true;$('#pm').hidden=true;
   $('#stage').classList.remove('p3','doom');$('#phase').textContent='第 1 階段';$('#clock').textContent='0:00';updBars();
   var key=G.key=G.el+G.stage,g=G,ov=$('#ov');dropFrames(['boss',key]);
   $('#menm').textContent=EL[G.el].st[G.stage-1];updMe();updCharge();
