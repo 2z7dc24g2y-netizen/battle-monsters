@@ -63,8 +63,44 @@
   function union(a, b) { var o = {}; [b, a].forEach(function (x) { if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { if (x[k] && (!o[k] || typeof x[k] === 'object')) o[k] = x[k]; }); }); return o; }
   function scoreP(p) { return (p.bxp || 0) + (p.mons || []).reduce(function (s, m) { return s + (m.xp || 0) + 20; }, 0) + Object.keys(p.clear || {}).length * 50 + (p.battles || 0); }
   /* 同一個人在兩台裝置都玩過：島的進度取聯集，其他取進度較多的一份 */
+  /* 錯題本合併：同一題留最後答錯的那次；在任一台「重做答對」移除過的，不會被別台的舊資料帶回來 */
+  function wbMerge(a, b) {
+    var m = {}, rm = {}, now = Date.now();
+    [a, b].forEach(function (x) { var r = (x && x.rm) || {}; Object.keys(r).forEach(function (k) { if (now - r[k] < 5184e6) rm[k] = Math.max(rm[k] || 0, Number(r[k]) || 0); }); });
+    [a, b].forEach(function (x) { ((x && x.l) || []).forEach(function (q) { if (!q || !q.id || (rm[q.id] || 0) >= (q.t || 0)) return; var o = m[q.id]; if (!o || (q.t || 0) > (o.t || 0)) m[q.id] = o ? Object.assign({}, q, { n: Math.max(q.n || 1, o.n || 1) }) : q; }); });
+    return { l: Object.keys(m).map(function (k) { return m[k]; }).sort(function (p, q) { return (q.t || 0) - (p.t || 0); }).slice(0, 150), rm: rm };
+  }
+  /* ---------- 錯題本（存在學生帳號，跟著科學島進度一起同步） ---------- */
+  var WK = 'sciIsles.wb', wbT = 0;
+  function wbOk() { var a = auth(); return !!a && ls(OK) === who(a); }
+  function wbGet() { var x = J(ls(WK)); return { l: Array.isArray(x.l) ? x.l : [], rm: x.rm || {} }; }
+  function wbPut(x) { ls(WK, JSON.stringify(x)); clearTimeout(wbT); wbT = setTimeout(function () { try { push(); } catch (e) {} }, 6000); }
+  function wbHash(t) { var h = 5381; t = String(t); for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return 'h' + h.toString(36); }
+  window.SciWB = {
+    ok: wbOk,
+    list: function () { return wbOk() ? wbGet().l : []; },
+    /* q：{ id, stem, A, B, C, D, answer, explanation, isl, image }，g：哪個遊戲 */
+    add: function (list, g) {
+      if (!wbOk() || !Array.isArray(list)) return 0;
+      var x = wbGet(), now = Date.now(), n = 0;
+      list.forEach(function (q) {
+        if (!q || !q.stem || !q.answer) return;
+        var stem = String(q.stem).slice(0, 600), id = String(q.id || wbHash(stem + '|' + q.A + '|' + q.B)), img = typeof q.image === 'string' ? q.image : '', old = null;
+        x.l = x.l.filter(function (o) { if (o.id === id || (o.stem === stem && o.A === String(q.A == null ? '' : q.A))) { old = old || o; return false; } return true; });
+        if (old) id = old.id;
+        var e = { id: id, stem: stem, A: String(q.A == null ? '' : q.A), B: String(q.B == null ? '' : q.B), C: String(q.C == null ? '' : q.C), D: String(q.D == null ? '' : q.D), answer: String(q.answer).trim().toUpperCase(), explanation: String(q.explanation || '').slice(0, 300), isl: String(q.isl || ''), g: g || q.g || '', t: q.t || now, n: old ? (old.n || 1) + 1 : 1 };
+        if (img) { if (img.length <= 1500) e.image = img; else e.im = 1; }   /* 大張附圖不存，打開時再從題庫拿 */
+        x.l.unshift(e); n++;
+      });
+      if (n) wbPut(wbMerge(x, null)); return n;
+    },
+    done: function (id) { if (!wbOk()) return; var x = wbGet(); x.rm[id] = Date.now(); x.l = x.l.filter(function (o) { return o.id !== id; }); wbPut(x); },
+    /* 先存再拿：打開錯題本時叫一次，就會有別台裝置收的題 */
+    sync: function () { var a = auth(); if (!a) return Promise.resolve(); return Promise.resolve(push()).then(function () { return pull(a); }); }
+  };
   function mergeKey(k, loc, srv) {
     if (loc == null) return srv;
+    if (k === 'sciIsles.wb') return JSON.stringify(wbMerge(J(loc), J(srv)));
     if (ISLE.test(k)) {
       var a = J(loc), b = J(srv);
       ['answered', 'labs', 'stamps', 'visited'].forEach(function (f) { if (a[f] || b[f]) a[f] = union(a[f], b[f]); });

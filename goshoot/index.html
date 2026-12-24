@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "goshoot", "keys": ["goshoot-proto"], "home": "../index.html"};</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=33"></script><script src="../sync.js?v=2026122401"></script>
+</style><script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "goshoot", "keys": ["goshoot-proto"], "home": "../index.html"};</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=34"></script><script src="../sync.js?v=2026122403"></script>
 </head><body>
 
 <style>
@@ -648,7 +648,7 @@ function answer(i,j,btn){
  if(q.lock[0]>t||P[me].frozen>t)return;
  initAudio();
  if(j===q.ans){btn.className='ok';STK[me]++;WS[me]=0;sfx('ok');if(STK[me]>=2)sfx('combo');combo(me);fact(q);if(NETG)netOk(q);else resolve(i,me)}
- else{btn.className='no';STK[me]=0;WS[me]++;combo(me);sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if((!DUO||NETM)&&q.meta&&!WRONG.some(x=>x.id===q.meta.id))WRONG.push(q.meta);q.lock[0]=t+(q.owner===me?2000:3000)}
+ else{btn.className='no';STK[me]=0;WS[me]++;combo(me);sfx('no');buzz(60);const cc=cards[i];if(q.meta&&q.meta.explanation){cc.tip.textContent='📘 '+q.meta.explanation;cc.tip.classList.add('ex')}if((!DUO||NETM)&&q.meta&&!WRONG.some(x=>x.id===q.meta.id)){WRONG.push(q.meta);post({t:'cb-wrong',list:[q.meta]})}q.lock[0]=t+(q.owner===me?2000:3000)}
 }
 let cmbT=0;
 function combo(i){
@@ -774,7 +774,7 @@ function result(win,how){
  $('#res').hidden=false;state='result';
  if(end&&LOGIN&&!DUO){const p=document.createElement('p');p.id='xpline';p.textContent=XPGO&&XPGO.ok===false?'這場不計經驗：'+(XPGO.msg||''):'結算經驗中…';b.insertBefore(p,b.querySelector('button'));showXp()}
 }
-function matchEnd(win,left){if(!MATCHON)return;MATCHON=false;if(WRONG.length)post({t:'cb-wrong',list:WRONG.slice()});WRONG=[];if(NETM){NET.done=1;post({gsnet:'end',left:!!left,win:!!win,secs:Math.round((now()-(NET&&NET.t0||now()))/1000),used:[MYMONS[0]?MYMONS[0].i:0]});return}if(!left&&LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
+function matchEnd(win,left){if(!MATCHON)return;MATCHON=false;WRONG=[];if(NETM){NET.done=1;post({gsnet:'end',left:!!left,win:!!win,secs:Math.round((now()-(NET&&NET.t0||now()))/1000),used:[MYMONS[0]?MYMONS[0].i:0]});return}if(!left&&LOGIN&&XPGO&&XPGO.ok!==false)post({boss:'end',g:'gs',win:!!win})}
 function showXp(){const p=$('#xpline');if(!p||!XPRES)return;p.textContent=(XPRES.nx?'今天前 '+(XPRES.lim||5)+' 場的經驗已經拿完，這場不加經驗':XPRES.gain?'主力理化獸獲得 +'+XPRES.gain+' XP':'這場沒有拿到經驗')+(XPRES.up?'，升級了！':'')}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;
  if(e.data.bossgo&&XPGO&&e.data.bossgo.id===XPGO.id){XPGO.ok=!!e.data.bossgo.ok;XPGO.msg=e.data.bossgo.msg||''}

@@ -350,7 +350,7 @@ body.tut #btnTac,body.tut .khint{display:none}
  .opt .mk{display:none!important}
 }
 </style>
-<script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "cc", "keys": ["cc_story2", "cc_custom", "cc_bks", "cc_cb"], "home": "../index.html"};</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=33"></script><script src="../sync.js?v=2026122401"></script>
+<script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "cc", "keys": ["cc_story2", "cc_custom", "cc_bks", "cc_cb"], "home": "../index.html"};</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=34"></script><script src="../sync.js?v=2026122403"></script>
 </head>
 <body>
 <div id="app">
@@ -1249,7 +1249,9 @@ const Quiz = {
   close() { this.cur = null; UI.showQuiz(); },
   noteWrong(q) {   // 答錯的題目送回對戰吧的錯題本（只限從對戰吧開啟、且是自然題庫的題）
     try {
-      if (!CC_ME.from || !q || !q.row || window.parent === window) return; const r = q.row, i = (window.BQ || []).indexOf(r); if (i < 0) return;
+      if (!CC_ME.from || !q || window.parent === window) return;
+      if (!q.row) { const o = (q.opts || []).map(String), k = o.indexOf(String(q.ans)); if (o.length === 4 && k >= 0) parent.postMessage({ t: 'cb-wrong', list: [{ id: '', stem: String(q.text), A: o[0], B: o[1], C: o[2], D: o[3], answer: 'ABCD'[k], explanation: '', isl: q.sci ? '自然' : '計算題' }] }, location.origin); return; }
+      const r = q.row, i = (window.BQ || []).indexOf(r); if (i < 0) return;
       const BK = ['', '七上・生物', '七下・生物', '八上・理化', '八下・理化', '九上・理化・地科', '九下・理化・地科'];
       parent.postMessage({ t: 'cb-wrong', list: [{ id: 'bq' + i, stem: r[3], A: r[4], B: r[5], C: r[6], D: r[7], answer: 'ABCD'[r[8]], explanation: r[9] || '', isl: BK[r[0]] || '' }] }, location.origin);
     } catch (e) {}

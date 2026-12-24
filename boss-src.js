@@ -524,7 +524,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
       var dmg = Math.round(P.BASE * (1 + P.LVK * (u.lv - 1)) * (ult ? P.ULT : 1));
       u.fb = { ok: 1, d: dmg, ult: ult ? 1 : 0 }; hitBoss(u, dmg, ult); nextQ(u);
     } else {
-      qmWrong(u.qq); u.streak = 0; u.n++; u.stt = 'lock'; u.fb = { ok: 0, ans: ans }; var n = u.n;
+      qmWrong(u.qq); u.streak = 0; u.n++; u.stt = 'lock'; u.fb = Object.assign({ ok: 0, ans: ans }, fbQ(u.qq)); var n = u.n;
       setTimeout(function () { if (!B.over && u.stt === 'lock' && u.n === n) nextQ(u); }, P.LOCK);
     }
     bars(); pub();

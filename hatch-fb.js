@@ -1104,6 +1104,15 @@ API.isleLoad = function (S, p) {
   var a = authStudent_(S, p), st = a.st, sv = S.getIsle ? S.getIsle(st.key || (st.code + '-' + st.seat)) : null;
   return { team: isleTeam_(st), isle: pub_(st, a.cls).isle, data: sv ? sv.data : '', at: sv ? sv.at : 0, me: { code: st.code, seat: st.seat, name: st.name || '', clsName: a.cls.name || '' } };
 };
+/* 錯題本合併：同一題留最後答錯的那次；在任一台「重做答對」移除過的，不會被別台的舊資料帶回來 */
+function wbMerge(a, b) {
+  var m = {}, rm = {}, now = Date.now();
+  [a, b].forEach(function (x) { var r = (x && x.rm) || {}; Object.keys(r).forEach(function (k) { if (now - r[k] < 5184e6) rm[k] = Math.max(rm[k] || 0, Number(r[k]) || 0); }); });
+  [a, b].forEach(function (x) { ((x && x.l) || []).forEach(function (q) { if (!q || !q.id || (rm[q.id] || 0) >= (q.t || 0)) return; var o = m[q.id]; if (!o || (q.t || 0) > (o.t || 0)) m[q.id] = o ? Object.assign({}, q, { n: Math.max(q.n || 1, o.n || 1) }) : q; }); });
+  return { l: Object.keys(m).map(function (k) { return m[k]; }).sort(function (p, q) { return (q.t || 0) - (p.t || 0); }).slice(0, 150), rm: rm };
+}
+/* 錯題本裡的大張附圖：只存題號，打開時再拿 */
+API.wbImgs = function (S, p) { authStudent_(S, p); var o = {}; S.getQuestions((p.ids || []).slice(0, 150).map(String)).forEach(function (q) { if (q && q.image) o[q.id] = q.image; }); return o; };
 API.isleSave = function (S, p) {
   var a = authStudent_(S, p), st = a.st, raw = String(p.data || '');
   if (raw.length > GAME.ISLE_MAX_CHARS) fail_('存檔太大，無法上傳。');
@@ -1126,6 +1135,7 @@ API.isleSave = function (S, p) {
         });
         data[k] = JSON.stringify(x);
       });
+      if (typeof pd['sciIsles.wb'] === 'string') { try { data['sciIsles.wb'] = JSON.stringify(wbMerge(JSON.parse(data['sciIsles.wb'] || '{}'), JSON.parse(pd['sciIsles.wb']))); } catch (e) { data['sciIsles.wb'] = data['sciIsles.wb'] || pd['sciIsles.wb']; } }
       /* Iron Lab 健身紀錄：這次沒帶上來（別的頁面、舊的存檔）就保留雲端那份；兩份都有時留時間比較新的 */
       if (typeof pd['sciIsles.ironlab'] === 'string') {
         var ilT = function (s) { try { return Number(JSON.parse(s).t) || 0; } catch (e) { return 0; } };
@@ -1891,7 +1901,7 @@ var FBX = (function () {
   function call(action, payload) {
     var p = payload || {}, staff = STAFF_ACT.test(action) || (!!p.tok && !p.pin), stu = !staff && p.code != null && p.pin != null && action !== 'teacherApply';
     var pre;
-    var needQ = /^(bankInfo|daily|answer|classQuestion|mission(Set|Q|A))$/.test(action);
+    var needQ = /^(bankInfo|daily|answer|wbImgs|classQuestion|mission(Set|Q|A))$/.test(action);
     if (action === 'teacherLogin' && !p.id) pre = staffIn(!p.tok);
     else if (action === 'logout') { ME = null; drop(); return appS.auth().signOut().then(function () { return {}; }); }
     else if (staff && action !== 'teacherApply') pre = staffIn(false);

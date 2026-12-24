@@ -418,7 +418,7 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.imp,.cutin .burst,.vs .crack,.vs .shock{display:none}}
 </style>
 
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="config.js"></script><script src="fbstub.js?v=33"></script><script>window.SCI_PAGE="isle"</script><script src="sync.js?v=2026122401"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="config.js"></script><script src="fbstub.js?v=34"></script><script>window.SCI_PAGE="isle"</script><script src="sync.js?v=2026122403"></script>
 </head><body>
 <div class="game">
   <div class="hud">
@@ -1014,6 +1014,7 @@ function askQuestion(u){
       if(done)return;done=true;clearInterval(t);window.removeEventListener('keydown',key);var ok=k===ans;
       c.querySelectorAll('.opt').forEach(function(o){o.disabled=true;if(o.dataset.k===ans)o.classList.add('right');else if(o.dataset.k===k)o.classList.add('wrong');else o.classList.add('dim')});
       Snd.fx(ok?'correct':'wrong');
+      if(!ok&&!cpu&&window.SciWB)SciWB.add([Object.assign({},q,{isl:q.isl+' '+(ISLANDS[q.isl]||'')})],'競技島');
       $('#qfb').innerHTML=(ok?'<b class="ok">答對！集氣 +1</b>':'<b class="no">'+(k?'答錯了':'時間到')+'，答案是（'+esc(ans)+'）</b>')+(q.explanation?'　'+esc(String(q.explanation).slice(0,110)):'');
       setTimeout(function(){resolve(ok)},ok?850:1700);
     };
