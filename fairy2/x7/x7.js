@@ -1,7 +1,8 @@
 /* 第五冊（九上）《西遊記》第 1 島「花果山」，課本第 1 章 直線運動。由 index.html 在 X7 打開時載入，蓋掉原本的地圖、關卡和人物；存檔分開（fairy2.b5）。
    正式圖放 x7/img/代號.webp，並把代號加進 X7HAVE；沒有圖的先用下面的暫代圖。 */
 (function(){
-const B2=BOOK===2,DIR=B2?'b2':'x7';   // 第二冊也用這一套共用程式，島放在 b2/
+const B3=BOOK===3,B2=BOOK===2||B3,DIR=B3?'b3':B2?'b2':'x7';   // B2＝第二、三冊共用的設定，B3＝只有第三冊
+//   // 第二冊也用這一套共用程式，島放在 b2/
 const X=200;                       // 世界座標的起點：離原本的地圖很遠，不會碰到寫死座標的舊東西
 const X7HAVE=[];                   // 已經有正式圖的代號
 const at_=(x,y)=>[X+x,y],q=()=>save.quest;
@@ -44,7 +45,7 @@ tintFrom('tongbei','monkey','grayscale(1) brightness(1.35)');tintFrom('x_mk1','m
 tintFrom('x_puti','j9_jiisan' in PICS&&PICS.j9_jiisan?'j9_jiisan':'v_monk','hue-rotate(80deg) saturate(.8)');tintFrom('x_tudi','v_farmer','saturate(1.1)',.8);tintFrom('x_dragon','sea_king','hue-rotate(20deg)');
 PICS.hunshi=PICS.x_hunshi;PICS.maze_gate=PICS.x_cave;
 /* ---------- 年級、題庫 ---------- */
-GRADES.g7a=B2?{n:'第二冊・七年級下學期',s:'七年級下',sub:'生物',range:'第 1 章 新生命的誕生'}:{n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
+GRADES.g7a=B3?{n:'第三冊・八年級上學期',s:'八年級上',sub:'理化',range:'第 1 章 基本測量'}:B2?{n:'第二冊・七年級下學期',s:'七年級下',sub:'生物',range:'第 1 章 新生命的誕生'}:{n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
 GCACHE.g7a=[];save.grade='g7a';
 const ISL=save.x7i||1;   // 現在在第幾座島；第 2 座以後由 x7/i幾.js 蓋掉這裡的地圖和人物
 if(ISL===1&&!B2)fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
@@ -368,10 +369,11 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B2?5:7;   // OPEN＝做好的島數
+const ISN=B3?['','大鵬島','銅瓶島','芝麻島','神燈島','木馬島','黃銅城']:B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B3?1:B2?5:7;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push(['飛去第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
+ if(B3)return L.length?say([['飛毯','（捲起一個角，拍拍自己的背：上來！）']],[...L,['先不要']]):cleared(5)&&ISL<OPEN?say([['系統','飛毯用流蘇在沙地上寫字：「下一座島『'+(ISN[ISL+1]||'')+'』，準備中。」']]):say([['小紅帽','飛毯鋪在地上，假裝自己是普通的地毯。'],['系統','打倒這座島的島主以後，飛毯就會載你們去下一座島。']]);
  if(B2)return L.length?say([['燕子','坐穩囉！要去哪裡？']],[...L,['先不要']]):cleared(5)&&ISL<OPEN?say([['燕子','下一座島「'+(ISN[ISL+1]||'')+'」還在整理。等弄好了，我就載你們去。']]):say([['小紅帽','這隻燕子好大！背上可以坐三個人。'],['系統','打倒這座島的島主以後，燕子就會載你們去下一座島。']]);
  if(!L.length)return say([['小紅帽','一朵金色的雲停在這裡，軟綿綿的。'],['系統','打倒這座島的魔王以後，就能搭筋斗雲去下一座島。']]);
  say([['孫悟空','上來上來！俺老孫的筋斗雲，要去哪裡？']],[...L,['先不要']]);};
@@ -380,10 +382,11 @@ const start=(x,y,w,h)=>{if(!save.pos||!(save.pos[0]>=X))save.pos=at_(x,y);[P0.x,
  if(typeof save.fog==='string'&&save.fog.length!==w*h)save.fog=null;showPage();if(save.seen)showWorld();};
 fogMigrate=()=>{fogReveal(P0.x,P0.y,6);fogSave();};X7C.no=ISL;
 {const s0=showWorld;showWorld=function(){const f=!save.seen,r=s0();if(f&&!mz)setTimeout(j9Epi,350);return r;};}
-if(B2)J9DI.b_perch=J9DI.x_nimbus;
+if(B2)J9DI.b_perch=J9DI.c_carpet=J9DI.x_nimbus;
 window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:X7HAVE,LAY5};
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if(BOOK===2)document.write('<script src="x7/kit.js?v=6"><\/script><script src="b2/b2.js?v=5"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
+if(BOOK===3)document.write('<script src="x7/kit.js?v=6"><\/script><script src="b3/b3.js?v=1"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=1"><\/script>');
+else if(BOOK===2)document.write('<script src="x7/kit.js?v=6"><\/script><script src="b2/b2.js?v=5"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
 else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=6"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
