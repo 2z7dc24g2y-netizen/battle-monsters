@@ -17,7 +17,7 @@ function showMenu(){
 }
 
 /* ---------- menu ---------- */
-let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','normal');
+let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','solo');
 if(!lsGet('chromaXmas26','')){ curStyle='xmas'; lsSet('chromaXmas26','1'); lsSet('chromaStyle','xmas'); }
 let curSpeed=parseFloat(lsGet('chromaSpeed','1')); if(!C.SPEEDS.includes(curSpeed)) curSpeed=1;
 C.getSpeed=()=>curSpeed;
@@ -49,10 +49,10 @@ function renderSongs(){
     list.appendChild(el);
   });
   if(curStyle==='custom'){
-    const add=document.createElement('button'); add.className='btn secondary small'; add.textContent='匯入自訂歌曲';
-    add.onclick=()=>{ C.sfxClick(); $('customMsg').textContent=''; show('customScreen'); };
+    const add=document.createElement('button'); add.className='btn secondary small'; add.textContent='輸入簡譜做新歌';
+    add.onclick=()=>{ C.sfxClick(); $('customMsg').textContent=''; renderSimpList(); show('customScreen'); };
     list.appendChild(add);
-    if(!songs.length){ const p=document.createElement('p'); p.className='note-small'; p.textContent='還沒有自訂歌曲。可請 ChatGPT 或 Gemini 依指令包格式寫歌，再貼進來。'; list.insertBefore(p,add); }
+    if(!songs.length){ const p=document.createElement('p'); p.className='note-small'; p.textContent='還沒有自己的歌。按下面的按鈕，輸入簡譜就能做出來。'; list.insertBefore(p,add); }
   }
 }
 document.querySelectorAll('#diffSeg button').forEach(b=>{
@@ -277,6 +277,70 @@ function saveCustom(){
   C.rebuildSongs(); curStyle='custom'; lsSet('chromaStyle','custom'); renderTabs(); renderSongs();
   msg.textContent='已儲存 '+added.length+' 首。'; $('customText').value='';
 }
+
+/* ---------- friendly notation input (簡譜) ---------- */
+const SIMP_CHORDS={C:[1,3,5],F:[4,6,1],G:[5,7,2],Am:[6,1,3],Dm:[2,4,6],Em:[3,5,7]};
+function normNotes(s){
+  s=String(s).replace(/[\uFF10-\uFF17]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFF10+48))
+    .replace(/[\uFF0D\u2014\u2013\u30FC\u2015]/g,'-').replace(/\uFF03/g,'#').replace(/[\u2019\u2032\uFF07]/g,"'")
+    .replace(/[\uFF0C\u3001\u3002\uFF1B\uFF5C\u00B7]/g,' ').replace(/\u266F/g,'#').replace(/\u266D/g,'b');
+  return s.split(/[\s|]+/).filter(Boolean).map(t=>{ const m=/^([0-7]{2,})([',_.\-]*)$/.exec(t); if(!m) return t; const d=m[1].split(''); d[d.length-1]+=m[2]; return d.join(' '); }).join(' ');
+}
+function autoChords(notesStr,bpb){
+  const p=C.parseNotes(notesStr,bpb), bars=Math.max(1,Math.ceil(p.total/bpb-1e-6)), out=[];
+  for(let b=0;b<bars;b++){
+    let best='C',bs=-1;
+    for(const name in SIMP_CHORDS){
+      let sc=0; for(const n of p.notes){ if(n.beat>=b*bpb-1e-6&&n.beat<(b+1)*bpb-1e-6){ const w=(n.beat-b*bpb<.01?2:1)*n.dur; if(SIMP_CHORDS[name].includes(n.deg)) sc+=w; } }
+      if(sc>bs+1e-6){ bs=sc; best=name; }
+    }
+    out.push(best);
+  }
+  return out.join(' ');
+}
+function simpDef(){
+  const name=$('simpName').value.trim().slice(0,12)||'我的歌';
+  const notes=normNotes($('simpNotes').value);
+  if(!notes) throw new Error('請先輸入簡譜');
+  const bpm=Math.max(50,Math.min(200,+$('simpBpm').value||100));
+  const chords=autoChords(notes,4);
+  const def={id:'c_'+Date.now().toString(36),name,style:$('simpStyle').value||'pop',bpm,bpb:4,repeat:1,notes,chords,tail:'',tailChords:'C',tag:'我的歌'};
+  const sg=C.buildSong(def); if(sg.notes.length<2) throw new Error('至少要有 2 個音');
+  return {def,sg};
+}
+function renderSimpList(){
+  const ul=$('simpList'); ul.innerHTML='';
+  C.loadCustomDefs().forEach(d=>{
+    const li=document.createElement('li'); li.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0';
+    li.innerHTML=`<span class="note-small">${escapeHtml(d.name)}</span>`;
+    const del=document.createElement('button'); del.className='btn secondary small'; del.textContent='刪除';
+    del.onclick=()=>{ lsSet('chromaCustom',JSON.stringify(C.loadCustomDefs().filter(x=>x.id!==d.id))); C.rebuildSongs(); renderSimpList(); renderSongs(); };
+    li.appendChild(del); ul.appendChild(li);
+  });
+}
+(function(){
+  const sel=$('simpStyle'); STYLES.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent='風格：'+s.name; sel.appendChild(o); }); sel.value='pop';
+  $('simpEx').onclick=()=>{ C.sfxClick(); $('simpName').value='小星星'; $('simpNotes').value="1 1 5 5 6 6 5- | 4 4 3 3 2 2 1- | 5 5 4 4 3 3 2- | 5 5 4 4 3 3 2- | 1 1 5 5 6 6 5- | 4 4 3 3 2 2 1-"; $('simpBpm').value=100; $('customMsg').textContent='範例已放入，按「試聽」或「存成歌曲」。'; };
+  $('simpPlay').onclick=()=>{
+    C.ensureAudio(); const msg=$('customMsg');
+    try{
+      const {sg}=simpDef(); const ac=C.getAC(); if(!ac){ msg.textContent='瀏覽器還沒開啟聲音，請再按一次。'; return; }
+      const spb=60/sg.bpm, t0=ac.currentTime+.12;
+      sg.notes.filter(n=>n.beat<24).forEach(n=>C.playMelody('piano',C.midiFreq(60+12*n.oct+C.SEMI[n.deg]+n.acc),t0+n.beat*spb,Math.max(.25,n.dur*spb),.34));
+      msg.textContent='試聽中（最多聽前 24 拍）…共 '+sg.notes.length+' 個音。';
+    }catch(e){ msg.textContent=e.message; }
+  };
+  $('simpSave').onclick=()=>{
+    C.sfxClick(); const msg=$('customMsg');
+    try{
+      const {def}=simpDef(); const cur=C.loadCustomDefs();
+      if(cur.length>=30) throw new Error('最多存 30 首，請先刪除幾首');
+      lsSet('chromaCustom',JSON.stringify(cur.concat([def]))); C.rebuildSongs();
+      curStyle='custom'; lsSet('chromaStyle','custom'); renderTabs(); renderSongs(); renderSimpList();
+      msg.textContent='已存好「'+def.name+'」！到「自訂」分頁就能玩。'; $('simpName').value=''; $('simpNotes').value='';
+    }catch(e){ msg.textContent=e.message; }
+  };
+})();
 $('customSave').onclick=()=>{ C.sfxClick(); saveCustom(); };
 $('customClear').onclick=()=>{ lsSet('chromaCustom','[]'); C.rebuildSongs(); renderSongs(); $('customMsg').textContent='已清除。'; };
 $('customClose').onclick=()=>{ C.sfxClick(); show('menu'); };

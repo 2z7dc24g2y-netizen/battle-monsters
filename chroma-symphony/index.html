@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script src="../classvol.js?v=1"></script>
+<head><script src="../../classvol.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>光譜交響戰</title>
@@ -120,7 +120,7 @@
   .btn.small{padding:5px 13px; font-size:13px; box-shadow:0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.3);}
   .row{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center;}
   .note-small{font-size:12px; font-weight:500; color:var(--text-dim); line-height:1.6; margin:0;}
-  .how{font-size:13.5px; font-weight:500; color:var(--text-dim); line-height:1.75; text-align:left; width:100%; max-width:380px; background:var(--panel); border:2.5px solid var(--ink); border-radius:var(--r); padding:12px 14px;}
+  .how{font-size:13.5px; font-weight:500; color:var(--text-dim); line-height:1.75; text-align:left; width:100%; max-width:380px; background:var(--panel); border:2.5px solid var(--ink); border-radius:var(--r); padding:12px 14px; max-height:calc(100% - 190px); overflow-y:auto; font-size:12.5px; line-height:1.65;}
   .how b{color:#fff; font-weight:900;}
   .legend{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; width:100%; max-width:380px;}
   .legend div{padding:6px 0; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12px; border:2px solid var(--ink); border-radius:10px; background:var(--panel);}
@@ -138,7 +138,7 @@
     font-family:inherit; font-weight:700; font-size:14px;
   }
   #nameInput{width:160px; text-align:center;}
-  textarea{width:100%; max-width:380px; height:150px; font-size:12px; resize:vertical; font-family:ui-monospace,monospace; font-weight:500;}
+  textarea{width:100%; max-width:380px; height:110px; font-size:12px; resize:vertical; font-family:ui-monospace,monospace; font-weight:500;}
   select{max-width:260px;}
   #lbList,#lbListGo{list-style:none; margin:0; padding:0; width:100%; max-width:340px; max-height:300px; overflow-y:auto; border:2.5px solid var(--ink)!important; border-radius:var(--r); background:var(--panel)!important;}
   #lbList li,#lbListGo li{display:flex; gap:10px; padding:6px 12px; font-size:13px; border-bottom:1px solid rgba(255,255,255,.07);}
@@ -202,7 +202,6 @@
   #introWrap video{width:100%;height:100%;object-fit:cover}
   #introWrap span{position:absolute;bottom:14px;right:16px;font-size:12px;color:#fffb;letter-spacing:.12em;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
 </style>
-<script>window.SCI_PAGE='ext';window.SCI_EXT={"id": "chroma", "keys": ["chromaCustom", "chromaDiff", "chromaMuted", "chromaOffset", "chromaSeen", "chromaSpeed", "chromaStyle", "chromaTutDone", "chromaXmas26"], "home": "../index.html"};</script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=34"></script><script src="../sync.js?v=2026122403"></script>
 </head>
 <body>
 <div id="stage-wrap">
@@ -239,7 +238,7 @@
       <h1 class="title">光譜交響戰</h1>
       <p class="subtitle">CHROMA SYMPHONY DEFENSE</p>
       <div class="seg" id="diffSeg">
-        <button data-d="easy"><span class="stars">&#9733;</span>輕鬆</button><button data-d="normal" class="on"><span class="stars">&#9733;&#9733;</span>標準</button><button data-d="hard"><span class="stars">&#9733;&#9733;&#9733;</span>極限</button>
+        <button data-d="solo"><span class="stars">&#9733;</span>單鍵</button><button data-d="easy"><span class="stars">&#9733;</span>輕鬆</button><button data-d="normal" class="on"><span class="stars">&#9733;&#9733;</span>標準</button><button data-d="hard"><span class="stars">&#9733;&#9733;&#9733;</span>極限</button>
       </div>
       <div class="tabs" id="styleTabs"></div>
       <div id="songList"></div>
@@ -257,6 +256,7 @@
       <div class="how">
         天空佈滿外星人！每一隻外星人代表一個音符，牠們會依照歌曲節拍俯衝下來，在<b>光環</b>被擊破的瞬間要<b>按對顏色</b>，砲台就會替你演奏出旋律。<br>
         七種色光對應七個音：<b>R=Do、G=Mi、B=Sol</b> 是三原色；<b>黃(R+G)=Re、青(G+B)=Fa、紫(R+B)=La、白(R+G+B)=Si</b>。同時按下的顏色會混成新色光。<br>
+        <b>新手先選「單鍵」</b>：不用分顏色，光環亮起時點螢幕或按任何鍵（空白鍵最方便）就會打中，砲台一樣會彈出正確的音。熟了再換「輕鬆」學混色。<br>
         外星人身上有 <b>♯</b> 或 <b>♭</b> 記號時，要<b>同時按住</b>左邊的升音或降音鍵。<br>
         時機越準分數越高；漏掉或按錯會讓地球護盾受損，護盾歸零任務失敗。<br>
         電腦鍵盤有多組按法，可依手勢自選：<br>紅 <b>R / Z / F / J / 1</b>　綠 <b>G / X / H / K / 2</b>　藍 <b>B / C / V / L / 3</b><br>升音 <b>S / W / → / ; / 4</b>　降音 <b>A / Q / ← / ' / 5</b>　暫停 <b>Esc</b>。<br>建議左手 Z X C、右手 J K L 都能打，雙手交替更輕鬆；數字鍵盤的 1 2 3 4 5 也可用。
@@ -307,15 +307,26 @@
 
     <!-- CUSTOM SONG -->
     <div id="customScreen" class="overlay hidden">
-      <p class="panel-title">匯入自訂歌曲</p>
-      <p class="note-small">貼上 JSON 歌曲資料（可請 ChatGPT／Gemini 依指令包格式產生）。資料只存在這台裝置。</p>
-      <textarea id="customText" spellcheck="false" placeholder='{"id":"my1","name":"我的歌","style":"pop","bpm":100,"bpb":4,"notes":"1 2 3 1","chords":"C"}'></textarea>
+      <p class="panel-title">我的歌：輸入簡譜</p>
+      <input id="simpName" maxlength="12" placeholder="歌名" autocomplete="off">
+      <textarea id="simpNotes" spellcheck="false" placeholder="例：1 1 5 5 6 6 5- 4 4 3 3 2 2 1-"></textarea>
+      <div class="row">
+        <label class="note-small">速度 <input id="simpBpm" type="number" min="50" max="200" value="100" style="width:64px"> BPM</label>
+        <select id="simpStyle"></select>
+      </div>
+      <p class="note-small">1到7是Do到Si，0是休息。音後面加 <b>'</b> 高八度、<b>,</b> 低八度，<b>-</b> 多撐一拍，<b>_</b> 縮短一半；前面加 <b>#</b> 升、<b>b</b> 降。用空白或 | 分隔。</p>
       <p class="note-small" id="customMsg"></p>
       <div class="row">
-        <button class="btn small" id="customSave">儲存</button>
-        <button class="btn secondary small" id="customClear">清除全部自訂歌曲</button>
-        <button class="btn secondary small" id="customClose">關閉</button>
+        <button class="btn small secondary" id="simpEx">放入範例</button>
+        <button class="btn small secondary" id="simpPlay">試聽</button>
+        <button class="btn small" id="simpSave">存成歌曲</button>
       </div>
+      <ul id="simpList" style="list-style:none;margin:0;padding:0;width:100%;max-width:380px"></ul>
+      <details style="max-width:380px"><summary class="note-small">進階：貼 JSON</summary>
+        <textarea id="customText" spellcheck="false" placeholder='{"id":"my1","name":"我的歌","style":"pop","bpm":100,"bpb":4,"notes":"1 2 3 1","chords":"C"}'></textarea>
+        <div class="row"><button class="btn small secondary" id="customSave">儲存 JSON</button><button class="btn secondary small" id="customClear">清除全部自訂歌曲</button></div>
+      </details>
+      <button class="btn secondary small" id="customClose">關閉</button>
     </div>
   </div>
 
@@ -360,6 +371,7 @@ const STYLES=[
 const SPEEDS=[.75,1,1.25,1.5];
 function speedScore(sp){ return sp<1?sp:1+(sp-1)*.6; }
 const DIFFS={
+  solo:  {name:'單鍵',approach:3.2, win:{p:.16,g:.26,o:.38}, chord:.24,  minGap:.5,  acc:false, hpMiss:4,  hpWrong:0, bpm:.75, mult:.6, cue:0, solo:true},
   easy:  {name:'輕鬆',approach:3.0, win:{p:.14,g:.23,o:.33}, chord:.24,  minGap:.62, acc:false, hpMiss:6,  hpWrong:1, bpm:.78, mult:1, cue:1.2},
   normal:{name:'標準',approach:2.5, win:{p:.11,g:.18,o:.27},chord:.17, minGap:.34, acc:true,  hpMiss:10, hpWrong:2, bpm:.9,  mult:1.25,cue:.9},
   hard:  {name:'極限',approach:2.0, win:{p:.08,g:.14,o:.21}, chord:.12,  minGap:.15, acc:true,  hpMiss:14, hpWrong:3, bpm:1,   mult:1.5, cue:0}
@@ -856,8 +868,17 @@ function tutorialHit(){
   S.rings.push({x:a.x,y:a.y,r:10,maxR:110,life:.55,age:0,color:col}); S.tutAlien=null; setCue(0);
   C.sfxSpark('perfect');
 }
+/* single-key mode: any key / tap hits the nearest note, the sound is still the right note */
+function soloFire(evTs){
+  if(S.screen!=='play'||S.paused||!S.diff||!S.diff.solo||S.over) return;
+  const t=songTimeFromEvent(evTs); S.shoot={t:S.gt};
+  let best=null,bd=9;
+  for(const n of S.notes){ if(n.judged||!n.play) continue; const d=Math.abs(t-n.t); if(d<=S.diff.win.o&&d<bd){ best=n; bd=d; } }
+  if(best) applyHit(best,t-best.t); else S.recoil=.6;
+}
 function chDown(bit,evTs){
   if(S.screen!=='play'||S.paused){ heldMask|=bit; refreshButtons(); freeDown(bit); return; }
+  if(S.diff&&S.diff.solo){ if(bit&7){ heldMask|=bit; refreshButtons(); soloFire(evTs); } return; }
   heldMask|=bit; refreshButtons();
   const t=songTimeFromEvent(evTs);
   pressT[bit]=t;
@@ -1036,6 +1057,7 @@ const KEYMAP={};
 window.addEventListener('keydown',e=>{
   if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if(e.code==='Escape'||e.code==='KeyP'){ e.preventDefault(); document.dispatchEvent(new CustomEvent('chroma:togglepause')); return; }
+  if((e.code==='Space'||e.code==='Enter')&&S.screen==='play'&&S.diff&&S.diff.solo){ e.preventDefault(); if(!e.repeat){ C.ensureAudio(); soloFire(e.timeStamp); } return; }
   const bit=KEYMAP[e.code]; if(!bit||e.repeat) return;
   e.preventDefault(); keyBitCount[bit]=(keyBitCount[bit]||0)+1; C.ensureAudio(); chDown(bit,e.timeStamp);
 });
@@ -1043,6 +1065,8 @@ window.addEventListener('keyup',e=>{
   const bit=KEYMAP[e.code]; if(!bit) return;
   keyBitCount[bit]=Math.max(0,(keyBitCount[bit]||0)-1); if(!keyBitCount[bit]) chUp(bit);
 });
+
+canvas.addEventListener('pointerdown',e=>{ if(S.screen==='play'&&S.diff&&S.diff.solo){ e.preventDefault(); C.ensureAudio(); soloFire(e.timeStamp); } });
 
 /* ================= rendering ================= */
 let bgCache=null, stars=[], buildings=[], windows=[], clouds=[];
@@ -1377,6 +1401,7 @@ function drawHud(){
       ctx.globalAlpha=a; ctx.fillStyle='#fff'; ctx.font='700 20px "Noto Sans TC",sans-serif'; ctx.fillText(S.song.name,CX,282);
       ctx.fillStyle='#ffb238'; ctx.font='11px "Baloo 2","Noto Sans TC",sans-serif';
       ctx.fillText(C.STYLES.find(s=>s.id===S.song.style).name+'  ·  '+S.diff.name+'  ·  '+Math.round(S.song.bpm*S.diff.bpm*(S.speed||1))+' BPM'+((S.speed||1)!==1?'  ·  '+S.speed+'x':''),CX,306);
+      if(S.diff.solo){ ctx.fillStyle='#fff'; ctx.font='700 13px "Noto Sans TC",sans-serif'; ctx.fillText('光環亮起時，點螢幕或按任意鍵',CX,328); }
       ctx.globalAlpha=1;
     }
     if(beatsToStart>0&&beatsToStart<=3.02){
@@ -1471,7 +1496,7 @@ function showMenu(){
 }
 
 /* ---------- menu ---------- */
-let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','normal');
+let curStyle=lsGet('chromaStyle','xmas'), curDiff=lsGet('chromaDiff','solo');
 if(!lsGet('chromaXmas26','')){ curStyle='xmas'; lsSet('chromaXmas26','1'); lsSet('chromaStyle','xmas'); }
 let curSpeed=parseFloat(lsGet('chromaSpeed','1')); if(!C.SPEEDS.includes(curSpeed)) curSpeed=1;
 C.getSpeed=()=>curSpeed;
@@ -1503,10 +1528,10 @@ function renderSongs(){
     list.appendChild(el);
   });
   if(curStyle==='custom'){
-    const add=document.createElement('button'); add.className='btn secondary small'; add.textContent='匯入自訂歌曲';
-    add.onclick=()=>{ C.sfxClick(); $('customMsg').textContent=''; show('customScreen'); };
+    const add=document.createElement('button'); add.className='btn secondary small'; add.textContent='輸入簡譜做新歌';
+    add.onclick=()=>{ C.sfxClick(); $('customMsg').textContent=''; renderSimpList(); show('customScreen'); };
     list.appendChild(add);
-    if(!songs.length){ const p=document.createElement('p'); p.className='note-small'; p.textContent='還沒有自訂歌曲。可請 ChatGPT 或 Gemini 依指令包格式寫歌，再貼進來。'; list.insertBefore(p,add); }
+    if(!songs.length){ const p=document.createElement('p'); p.className='note-small'; p.textContent='還沒有自己的歌。按下面的按鈕，輸入簡譜就能做出來。'; list.insertBefore(p,add); }
   }
 }
 document.querySelectorAll('#diffSeg button').forEach(b=>{
@@ -1731,6 +1756,70 @@ function saveCustom(){
   C.rebuildSongs(); curStyle='custom'; lsSet('chromaStyle','custom'); renderTabs(); renderSongs();
   msg.textContent='已儲存 '+added.length+' 首。'; $('customText').value='';
 }
+
+/* ---------- friendly notation input (簡譜) ---------- */
+const SIMP_CHORDS={C:[1,3,5],F:[4,6,1],G:[5,7,2],Am:[6,1,3],Dm:[2,4,6],Em:[3,5,7]};
+function normNotes(s){
+  s=String(s).replace(/[\uFF10-\uFF17]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFF10+48))
+    .replace(/[\uFF0D\u2014\u2013\u30FC\u2015]/g,'-').replace(/\uFF03/g,'#').replace(/[\u2019\u2032\uFF07]/g,"'")
+    .replace(/[\uFF0C\u3001\u3002\uFF1B\uFF5C\u00B7]/g,' ').replace(/\u266F/g,'#').replace(/\u266D/g,'b');
+  return s.split(/[\s|]+/).filter(Boolean).map(t=>{ const m=/^([0-7]{2,})([',_.\-]*)$/.exec(t); if(!m) return t; const d=m[1].split(''); d[d.length-1]+=m[2]; return d.join(' '); }).join(' ');
+}
+function autoChords(notesStr,bpb){
+  const p=C.parseNotes(notesStr,bpb), bars=Math.max(1,Math.ceil(p.total/bpb-1e-6)), out=[];
+  for(let b=0;b<bars;b++){
+    let best='C',bs=-1;
+    for(const name in SIMP_CHORDS){
+      let sc=0; for(const n of p.notes){ if(n.beat>=b*bpb-1e-6&&n.beat<(b+1)*bpb-1e-6){ const w=(n.beat-b*bpb<.01?2:1)*n.dur; if(SIMP_CHORDS[name].includes(n.deg)) sc+=w; } }
+      if(sc>bs+1e-6){ bs=sc; best=name; }
+    }
+    out.push(best);
+  }
+  return out.join(' ');
+}
+function simpDef(){
+  const name=$('simpName').value.trim().slice(0,12)||'我的歌';
+  const notes=normNotes($('simpNotes').value);
+  if(!notes) throw new Error('請先輸入簡譜');
+  const bpm=Math.max(50,Math.min(200,+$('simpBpm').value||100));
+  const chords=autoChords(notes,4);
+  const def={id:'c_'+Date.now().toString(36),name,style:$('simpStyle').value||'pop',bpm,bpb:4,repeat:1,notes,chords,tail:'',tailChords:'C',tag:'我的歌'};
+  const sg=C.buildSong(def); if(sg.notes.length<2) throw new Error('至少要有 2 個音');
+  return {def,sg};
+}
+function renderSimpList(){
+  const ul=$('simpList'); ul.innerHTML='';
+  C.loadCustomDefs().forEach(d=>{
+    const li=document.createElement('li'); li.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0';
+    li.innerHTML=`<span class="note-small">${escapeHtml(d.name)}</span>`;
+    const del=document.createElement('button'); del.className='btn secondary small'; del.textContent='刪除';
+    del.onclick=()=>{ lsSet('chromaCustom',JSON.stringify(C.loadCustomDefs().filter(x=>x.id!==d.id))); C.rebuildSongs(); renderSimpList(); renderSongs(); };
+    li.appendChild(del); ul.appendChild(li);
+  });
+}
+(function(){
+  const sel=$('simpStyle'); STYLES.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent='風格：'+s.name; sel.appendChild(o); }); sel.value='pop';
+  $('simpEx').onclick=()=>{ C.sfxClick(); $('simpName').value='小星星'; $('simpNotes').value="1 1 5 5 6 6 5- | 4 4 3 3 2 2 1- | 5 5 4 4 3 3 2- | 5 5 4 4 3 3 2- | 1 1 5 5 6 6 5- | 4 4 3 3 2 2 1-"; $('simpBpm').value=100; $('customMsg').textContent='範例已放入，按「試聽」或「存成歌曲」。'; };
+  $('simpPlay').onclick=()=>{
+    C.ensureAudio(); const msg=$('customMsg');
+    try{
+      const {sg}=simpDef(); const ac=C.getAC(); if(!ac){ msg.textContent='瀏覽器還沒開啟聲音，請再按一次。'; return; }
+      const spb=60/sg.bpm, t0=ac.currentTime+.12;
+      sg.notes.filter(n=>n.beat<24).forEach(n=>C.playMelody('piano',C.midiFreq(60+12*n.oct+C.SEMI[n.deg]+n.acc),t0+n.beat*spb,Math.max(.25,n.dur*spb),.34));
+      msg.textContent='試聽中（最多聽前 24 拍）…共 '+sg.notes.length+' 個音。';
+    }catch(e){ msg.textContent=e.message; }
+  };
+  $('simpSave').onclick=()=>{
+    C.sfxClick(); const msg=$('customMsg');
+    try{
+      const {def}=simpDef(); const cur=C.loadCustomDefs();
+      if(cur.length>=30) throw new Error('最多存 30 首，請先刪除幾首');
+      lsSet('chromaCustom',JSON.stringify(cur.concat([def]))); C.rebuildSongs();
+      curStyle='custom'; lsSet('chromaStyle','custom'); renderTabs(); renderSongs(); renderSimpList();
+      msg.textContent='已存好「'+def.name+'」！到「自訂」分頁就能玩。'; $('simpName').value=''; $('simpNotes').value='';
+    }catch(e){ msg.textContent=e.message; }
+  };
+})();
 $('customSave').onclick=()=>{ C.sfxClick(); saveCustom(); };
 $('customClear').onclick=()=>{ lsSet('chromaCustom','[]'); C.rebuildSongs(); renderSongs(); $('customMsg').textContent='已清除。'; };
 $('customClose').onclick=()=>{ C.sfxClick(); show('menu'); };
@@ -1739,6 +1828,5 @@ window.__UI={showMenu,setPaused};
 })();
 
 </script>
-<script src="../live-beat.js?v=3"></script>
 </body>
 </html>

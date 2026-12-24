@@ -165,8 +165,17 @@ function tutorialHit(){
   S.rings.push({x:a.x,y:a.y,r:10,maxR:110,life:.55,age:0,color:col}); S.tutAlien=null; setCue(0);
   C.sfxSpark('perfect');
 }
+/* single-key mode: any key / tap hits the nearest note, the sound is still the right note */
+function soloFire(evTs){
+  if(S.screen!=='play'||S.paused||!S.diff||!S.diff.solo||S.over) return;
+  const t=songTimeFromEvent(evTs); S.shoot={t:S.gt};
+  let best=null,bd=9;
+  for(const n of S.notes){ if(n.judged||!n.play) continue; const d=Math.abs(t-n.t); if(d<=S.diff.win.o&&d<bd){ best=n; bd=d; } }
+  if(best) applyHit(best,t-best.t); else S.recoil=.6;
+}
 function chDown(bit,evTs){
   if(S.screen!=='play'||S.paused){ heldMask|=bit; refreshButtons(); freeDown(bit); return; }
+  if(S.diff&&S.diff.solo){ if(bit&7){ heldMask|=bit; refreshButtons(); soloFire(evTs); } return; }
   heldMask|=bit; refreshButtons();
   const t=songTimeFromEvent(evTs);
   pressT[bit]=t;
@@ -345,6 +354,7 @@ const KEYMAP={};
 window.addEventListener('keydown',e=>{
   if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if(e.code==='Escape'||e.code==='KeyP'){ e.preventDefault(); document.dispatchEvent(new CustomEvent('chroma:togglepause')); return; }
+  if((e.code==='Space'||e.code==='Enter')&&S.screen==='play'&&S.diff&&S.diff.solo){ e.preventDefault(); if(!e.repeat){ C.ensureAudio(); soloFire(e.timeStamp); } return; }
   const bit=KEYMAP[e.code]; if(!bit||e.repeat) return;
   e.preventDefault(); keyBitCount[bit]=(keyBitCount[bit]||0)+1; C.ensureAudio(); chDown(bit,e.timeStamp);
 });
@@ -352,6 +362,8 @@ window.addEventListener('keyup',e=>{
   const bit=KEYMAP[e.code]; if(!bit) return;
   keyBitCount[bit]=Math.max(0,(keyBitCount[bit]||0)-1); if(!keyBitCount[bit]) chUp(bit);
 });
+
+canvas.addEventListener('pointerdown',e=>{ if(S.screen==='play'&&S.diff&&S.diff.solo){ e.preventDefault(); C.ensureAudio(); soloFire(e.timeStamp); } });
 
 /* ================= rendering ================= */
 let bgCache=null, stars=[], buildings=[], windows=[], clouds=[];
@@ -686,6 +698,7 @@ function drawHud(){
       ctx.globalAlpha=a; ctx.fillStyle='#fff'; ctx.font='700 20px "Noto Sans TC",sans-serif'; ctx.fillText(S.song.name,CX,282);
       ctx.fillStyle='#ffb238'; ctx.font='11px "Baloo 2","Noto Sans TC",sans-serif';
       ctx.fillText(C.STYLES.find(s=>s.id===S.song.style).name+'  ·  '+S.diff.name+'  ·  '+Math.round(S.song.bpm*S.diff.bpm*(S.speed||1))+' BPM'+((S.speed||1)!==1?'  ·  '+S.speed+'x':''),CX,306);
+      if(S.diff.solo){ ctx.fillStyle='#fff'; ctx.font='700 13px "Noto Sans TC",sans-serif'; ctx.fillText('光環亮起時，點螢幕或按任意鍵',CX,328); }
       ctx.globalAlpha=1;
     }
     if(beatsToStart>0&&beatsToStart<=3.02){

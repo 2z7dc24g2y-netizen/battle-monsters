@@ -25,6 +25,7 @@ const STYLES=[
 const SPEEDS=[.75,1,1.25,1.5];
 function speedScore(sp){ return sp<1?sp:1+(sp-1)*.6; }
 const DIFFS={
+  solo:  {name:'單鍵',approach:3.2, win:{p:.16,g:.26,o:.38}, chord:.24,  minGap:.5,  acc:false, hpMiss:4,  hpWrong:0, bpm:.75, mult:.6, cue:0, solo:true},
   easy:  {name:'輕鬆',approach:3.0, win:{p:.14,g:.23,o:.33}, chord:.24,  minGap:.62, acc:false, hpMiss:6,  hpWrong:1, bpm:.78, mult:1, cue:1.2},
   normal:{name:'標準',approach:2.5, win:{p:.11,g:.18,o:.27},chord:.17, minGap:.34, acc:true,  hpMiss:10, hpWrong:2, bpm:.9,  mult:1.25,cue:.9},
   hard:  {name:'極限',approach:2.0, win:{p:.08,g:.14,o:.21}, chord:.12,  minGap:.15, acc:true,  hpMiss:14, hpWrong:3, bpm:1,   mult:1.5, cue:0}

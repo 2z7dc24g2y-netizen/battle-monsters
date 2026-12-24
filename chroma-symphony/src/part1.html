@@ -120,7 +120,7 @@
   .btn.small{padding:5px 13px; font-size:13px; box-shadow:0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,.3);}
   .row{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center;}
   .note-small{font-size:12px; font-weight:500; color:var(--text-dim); line-height:1.6; margin:0;}
-  .how{font-size:13.5px; font-weight:500; color:var(--text-dim); line-height:1.75; text-align:left; width:100%; max-width:380px; background:var(--panel); border:2.5px solid var(--ink); border-radius:var(--r); padding:12px 14px;}
+  .how{font-size:13.5px; font-weight:500; color:var(--text-dim); line-height:1.75; text-align:left; width:100%; max-width:380px; background:var(--panel); border:2.5px solid var(--ink); border-radius:var(--r); padding:12px 14px; max-height:calc(100% - 190px); overflow-y:auto; font-size:12.5px; line-height:1.65;}
   .how b{color:#fff; font-weight:900;}
   .legend{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; width:100%; max-width:380px;}
   .legend div{padding:6px 0; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12px; border:2px solid var(--ink); border-radius:10px; background:var(--panel);}
@@ -138,7 +138,7 @@
     font-family:inherit; font-weight:700; font-size:14px;
   }
   #nameInput{width:160px; text-align:center;}
-  textarea{width:100%; max-width:380px; height:150px; font-size:12px; resize:vertical; font-family:ui-monospace,monospace; font-weight:500;}
+  textarea{width:100%; max-width:380px; height:110px; font-size:12px; resize:vertical; font-family:ui-monospace,monospace; font-weight:500;}
   select{max-width:260px;}
   #lbList,#lbListGo{list-style:none; margin:0; padding:0; width:100%; max-width:340px; max-height:300px; overflow-y:auto; border:2.5px solid var(--ink)!important; border-radius:var(--r); background:var(--panel)!important;}
   #lbList li,#lbListGo li{display:flex; gap:10px; padding:6px 12px; font-size:13px; border-bottom:1px solid rgba(255,255,255,.07);}
@@ -238,7 +238,7 @@
       <h1 class="title">光譜交響戰</h1>
       <p class="subtitle">CHROMA SYMPHONY DEFENSE</p>
       <div class="seg" id="diffSeg">
-        <button data-d="easy"><span class="stars">&#9733;</span>輕鬆</button><button data-d="normal" class="on"><span class="stars">&#9733;&#9733;</span>標準</button><button data-d="hard"><span class="stars">&#9733;&#9733;&#9733;</span>極限</button>
+        <button data-d="solo"><span class="stars">&#9733;</span>單鍵</button><button data-d="easy"><span class="stars">&#9733;</span>輕鬆</button><button data-d="normal" class="on"><span class="stars">&#9733;&#9733;</span>標準</button><button data-d="hard"><span class="stars">&#9733;&#9733;&#9733;</span>極限</button>
       </div>
       <div class="tabs" id="styleTabs"></div>
       <div id="songList"></div>
@@ -256,6 +256,7 @@
       <div class="how">
         天空佈滿外星人！每一隻外星人代表一個音符，牠們會依照歌曲節拍俯衝下來，在<b>光環</b>被擊破的瞬間要<b>按對顏色</b>，砲台就會替你演奏出旋律。<br>
         七種色光對應七個音：<b>R=Do、G=Mi、B=Sol</b> 是三原色；<b>黃(R+G)=Re、青(G+B)=Fa、紫(R+B)=La、白(R+G+B)=Si</b>。同時按下的顏色會混成新色光。<br>
+        <b>新手先選「單鍵」</b>：不用分顏色，光環亮起時點螢幕或按任何鍵（空白鍵最方便）就會打中，砲台一樣會彈出正確的音。熟了再換「輕鬆」學混色。<br>
         外星人身上有 <b>♯</b> 或 <b>♭</b> 記號時，要<b>同時按住</b>左邊的升音或降音鍵。<br>
         時機越準分數越高；漏掉或按錯會讓地球護盾受損，護盾歸零任務失敗。<br>
         電腦鍵盤有多組按法，可依手勢自選：<br>紅 <b>R / Z / F / J / 1</b>　綠 <b>G / X / H / K / 2</b>　藍 <b>B / C / V / L / 3</b><br>升音 <b>S / W / → / ; / 4</b>　降音 <b>A / Q / ← / ' / 5</b>　暫停 <b>Esc</b>。<br>建議左手 Z X C、右手 J K L 都能打，雙手交替更輕鬆；數字鍵盤的 1 2 3 4 5 也可用。
@@ -306,15 +307,26 @@
 
     <!-- CUSTOM SONG -->
     <div id="customScreen" class="overlay hidden">
-      <p class="panel-title">匯入自訂歌曲</p>
-      <p class="note-small">貼上 JSON 歌曲資料（可請 ChatGPT／Gemini 依指令包格式產生）。資料只存在這台裝置。</p>
-      <textarea id="customText" spellcheck="false" placeholder='{"id":"my1","name":"我的歌","style":"pop","bpm":100,"bpb":4,"notes":"1 2 3 1","chords":"C"}'></textarea>
+      <p class="panel-title">我的歌：輸入簡譜</p>
+      <input id="simpName" maxlength="12" placeholder="歌名" autocomplete="off">
+      <textarea id="simpNotes" spellcheck="false" placeholder="例：1 1 5 5 6 6 5- 4 4 3 3 2 2 1-"></textarea>
+      <div class="row">
+        <label class="note-small">速度 <input id="simpBpm" type="number" min="50" max="200" value="100" style="width:64px"> BPM</label>
+        <select id="simpStyle"></select>
+      </div>
+      <p class="note-small">1到7是Do到Si，0是休息。音後面加 <b>'</b> 高八度、<b>,</b> 低八度，<b>-</b> 多撐一拍，<b>_</b> 縮短一半；前面加 <b>#</b> 升、<b>b</b> 降。用空白或 | 分隔。</p>
       <p class="note-small" id="customMsg"></p>
       <div class="row">
-        <button class="btn small" id="customSave">儲存</button>
-        <button class="btn secondary small" id="customClear">清除全部自訂歌曲</button>
-        <button class="btn secondary small" id="customClose">關閉</button>
+        <button class="btn small secondary" id="simpEx">放入範例</button>
+        <button class="btn small secondary" id="simpPlay">試聽</button>
+        <button class="btn small" id="simpSave">存成歌曲</button>
       </div>
+      <ul id="simpList" style="list-style:none;margin:0;padding:0;width:100%;max-width:380px"></ul>
+      <details style="max-width:380px"><summary class="note-small">進階：貼 JSON</summary>
+        <textarea id="customText" spellcheck="false" placeholder='{"id":"my1","name":"我的歌","style":"pop","bpm":100,"bpb":4,"notes":"1 2 3 1","chords":"C"}'></textarea>
+        <div class="row"><button class="btn small secondary" id="customSave">儲存 JSON</button><button class="btn secondary small" id="customClear">清除全部自訂歌曲</button></div>
+      </details>
+      <button class="btn secondary small" id="customClose">關閉</button>
     </div>
   </div>
 
