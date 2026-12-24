@@ -1,6 +1,8 @@
 /* 第五冊第 2 座島以後共用的「蓋島工具」：把 def 裡的資料換進遊戲。每座島一個檔案 i2.js、i3.js… */
 (function(){const {X,at_,q,hs}=X7K;
 const put=(a,l)=>{a.length=0;a.push(...l);};
+/* 暫代圖：有正式圖的（X7HAVE）自動改用 x7/img/ */
+X7K.pics=o=>{for(const k in o)X7K.setPic(k,X7K.HAVE.includes(k)?`x7/img/${k}.webp`:o[k]);};
 /* 題庫 */
 X7K.bank=(file,range)=>{GRADES.g7a.range=range;fetch('x7/'+file).then(r=>r.json()).then(L=>{GCACHE.g7a.length=0;L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});};
 X7K.road=(set)=>(x0,y0,x1,y1)=>{for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)set(x,y,'-');};
@@ -10,6 +12,7 @@ X7K.world=function(d){const {W,HH}=d,G=[];
  d.paint({set,get,near,seg:X7K.road(set),W,HH});
  put(BATTLE,d.bt.map(([x,y])=>at_(x,y)));put(HOUSES,d.houses.map(h=>({...h,x:X+h.x})));HOUSES.forEach(h=>set(h.x-X,h.y,'H'));put(NPCS,d.npcs.map(n=>({...n,x:X+n.x})));
  put(WALKERS,d.walkers.map(w=>({...w,x:X+w.x})));wander=null;put(CHESTS,d.chests.map(([x,y,o])=>({x:X+x,y,...o})));put(MAZES,[d.maze]);J9MQ[d.maze.id]=d.mq;
+ for(const [x,y] of [...d.bt,...d.chests,...d.walkers.map(w=>[w.x,w.y]),...(d.picks||[]).flatMap(p=>p.at)])if(get(x,y)==='R')set(x,y,'.');
  const DEC=d.dec.map(o=>({...o,x:X+o.x,kind:'j9d'})),cells=o=>{const L=[];for(let j=0;j<o.n;j++)for(let i=0;i<o.n;i++)L.push([o.x-X-i,o.y-j]);return L;};
  const busy=new Set(),keep=(x,y,r=1)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)busy.add((x+i)+','+(y+j));};
  d.bt.forEach(([x,y])=>keep(x,y));d.houses.forEach(h=>keep(h.x,h.y));d.npcs.forEach(n=>keep(n.x,n.y));d.walkers.forEach(w=>keep(w.x,w.y,2));d.chests.forEach(([x,y])=>keep(x,y));(d.picks||[]).forEach(p=>p.at.forEach(([x,y])=>keep(x,y)));keep(d.maze.spot[0]-X,d.maze.spot[1]);DEC.forEach(o=>cells(o).forEach(([x,y])=>keep(x,y)));
