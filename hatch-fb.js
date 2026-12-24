@@ -1514,10 +1514,30 @@ var FBX = (function () {
       }, 200);
     });
   }
+  /* 頁面開很久、手機睡過，資料庫認得的登入憑證可能已失效（畫面用的是先前讀好的資料，看不出來）：
+   * 寫入被拒絕時，先換新的憑證、重連，再寫一次 */
+  function denied(e) { return /permission[_ ]denied/i.test((e && e.code || '') + ' ' + (e && e.message || '')); }
+  function renew(k) {
+    var u = (k === 'T' ? appT : appS).auth().currentUser;
+    if (!u) return Promise.reject(new Error('登入已過期，請登出後重新登入，再按一次。'));
+    return limit(u.getIdToken(true), 10000, '登入伺服器沒有回應，請檢查網路後再按一次。').catch(function (e) {
+      if (/expired|revoked|disabled|not-found|invalid-user/.test(e.code || '')) throw new Error('登入已過期，請登出後重新登入，再按一次。');
+      if (e.code) throw new Error('登入憑證沒有更新成功，請檢查網路後再按一次。');
+      throw e;
+    }).then(function () { UP[k] = false; kick(k, true); return ready(k); });
+  }
+  /* 換過憑證還是被拒絕：寫出是哪個帳號、哪一班，看得出是帳號不對還是資料庫規則不對 */
+  function whyRoom(code) {
+    var u = appS.auth().currentUser, who = u && u.email || '（沒有登入）', c = C.classes[code] || {}, k = u ? ekey(u.email) : '';
+    var own = c.owner === k ? '這一班的導師' : C.coIdx[code] ? '這一班的共同導師' : ME && ME.role === 'admin' ? '網管（不是這一班的導師）' : '不是這一班的導師';
+    return new Error('資料庫不讓這個帳號開 ' + code + ' 班的戰鬥房間。目前登入：' + who + '，身分：' + own + '。' +
+      (c.owner === k ? '請網管檢查 Firebase 資料庫規則裡的 rooms。' : '請改用這一班導師的 Google 帳號登入，或請網管檢查 Firebase 資料庫規則裡的 rooms。'));
+  }
   /* 寫入 7 秒沒有回應＝連線其實已經斷了（例如電腦睡過），換一條新連線再寫一次 */
   function sure(k, fn) {
     var MSG = '遊戲伺服器沒有回應，請檢查網路後再按一次。';
     return ready(k).then(function () { return limit(fn(), 7000, MSG); }).catch(function (e) {
+      if (denied(e)) return renew(k).then(function () { return limit(fn(), 7000, MSG); });
       if (e.message !== MSG) throw e;
       UP[k] = false; kick(k, true); return ready(k).then(function () { return limit(fn(), 7000, MSG); });
     });
@@ -2017,7 +2037,7 @@ var FBX = (function () {
    * rooms/{班級}/turn      輪到誰、要做什麼；手機回 ack（收到）與 resp（結果） */
   var Room = {
     T: {
-      reset: function (code) { var h = hostAt(dbS, 'rooms/' + code); return sure('S', function () { return h.reset(); }).catch(function (e) { h.close().catch(function () {}); throw e; }); },
+      reset: function (code) { var h = hostAt(dbS, 'rooms/' + code); return sure('S', function () { return h.reset(); }).catch(function (e) { h.close().catch(function () {}); throw denied(e) ? whyRoom(code) : e; }); },
       close: function (code) { return hostAt(dbS, 'rooms/' + code).close(); },
       state: function (code, o) { return hostAt(dbS, 'rooms/' + code).state(o); },
       watch: function (code, cb) { return hostAt(dbS, 'rooms/' + code).watch(cb); },
