@@ -285,12 +285,23 @@
     var old = auth(), prev = old && who(old) !== who(x) ? push() : Promise.resolve();
     return prev.then(function () { return call('isleLoad', x); }).then(function () {
       if (name) x.name = name;
-      ls(AK, JSON.stringify(x)); return pull(x);
+      ls(AK, JSON.stringify(x)); return pull(x).then(function (c) { push(); return c; });   /* 上次沒存成功、留在這台的進度，登入後補存 */
     });
   }
-  function logout() {
-    ls(MK, null);
-    return push().then(function () { clearLocal(); ls(OK, null); ls(AK, null); }, function () { clearLocal(); ls(OK, null); ls(AK, null); });
+  /* 確定存好才算數：有別的存檔正在送就等它；15 秒沒回應或失敗都回報（進度還在這台） */
+  function save() {
+    var work = (function go() {
+      if (busy) return new Promise(function (ok) { setTimeout(ok, 200); }).then(go);
+      pushFail = false;
+      return Promise.resolve(push()).then(function () { if (pushFail) throw new Error('save'); });
+    })();
+    return new Promise(function (ok, no) { var t = setTimeout(function () { busy = false; no(new Error('timeout')); }, 15000); work.then(function () { clearTimeout(t); ok(); }, function (e) { clearTimeout(t); no(e); }); });
+  }
+  /* 登出：存好才清掉這台的資料；存不上去就不登出（回報失敗，由畫面問學生）。
+   * keep＝存不上去仍要離開：只登出，進度留在這台，同一位同學下次在這台登入會接回去並補存；換別人登入才會清掉 */
+  function logout(keep) {
+    if (keep) { ls(MK, null); ls(AK, null); return Promise.resolve(); }
+    return save().then(function () { ls(MK, null); clearLocal(); ls(OK, null); ls(AK, null); });
   }
   if ((API || LOCAL) && !inFrame) mirror();
   /* 滿級的理化獸換屬性：在伺服器扣經驗、換屬性，再把新的隊伍拉回島上的存檔 */

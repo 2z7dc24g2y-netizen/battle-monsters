@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261224d2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=32"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261224d2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=32"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122401"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1152,10 +1152,26 @@ function renderWho(id) {
     html = '<span>' + esc(S.clsName) + ' ' + S.auth.seat + ' 號</span><button class="btn ghost sm" id="w-out">登出</button>';
   }
   w.innerHTML = html;
-  var o = $('#w-out'); if (o) o.onclick = function () { wLogout(); };
+  var o = $('#w-out'); if (o) o.onclick = function () { if (S.auth && window.SciSync) stuLogout(); else wLogout(); };
   var c = $('#w-classes'); if (c) c.onclick = function () { S.select = false; S.picked = {}; renderSelbar(); teacherHome(); };
 }
-function wLogout() { var wbb = $('#wb-ban'); if (wbb) wbb.hidden = true; if (LIVE.on) stopLive(); bossClose(); if (S.auth) rtStop(); if (S.auth && window.SciSync) SciSync.logout(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
+/* 學生登出：先把進度存上雲端，存好才登出；存不上去就說明，進度留在這台 */
+var LOING = false;
+function stuLogout(idle) {
+  if (LOING) return; LOING = true;
+  var b = $('#w-out'); if (b) { b.disabled = true; b.textContent = '存檔中…'; }
+  var bye = function (msg) { LOING = false; wLogout(); toast(msg); };
+  SciSync.logout().then(function () { bye(idle ? '閒置超過 1 小時，進度已存好，已自動登出。' : '✓ 進度已存好，已登出，可以關掉網頁了。'); }, function () {
+    if (idle) { SciSync.logout(true); bye('閒置超過 1 小時，已自動登出。剛才網路不穩，進度先留在這台，請在這台再登入一次補存。'); return; }
+    LOING = false; b = $('#w-out'); if (b) { b.disabled = false; b.textContent = '登出'; }
+    openOv('<h2>還沒存好，先不要關網頁</h2><p>網路不穩，科學島的進度還沒存到雲端。進度還在這台裝置裡，沒有不見。</p>' +
+      '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn green" id="lo-re">再存一次</button><button class="btn ghost" id="lo-go">還是要登出</button></div>' +
+      '<p class="small muted">選「還是要登出」的話，進度會留在這台。下次要用<b>這一台</b>、自己的帳號登入才會補存；別的同學先登入，這份進度就會被清掉。</p>');
+    $('#lo-re').onclick = function () { closeOv(); stuLogout(); };
+    $('#lo-go').onclick = function () { SciSync.logout(true); bye('已登出。進度還留在這台，記得回這台登入補存。'); };
+  });
+}
+function wLogout() { var wbb = $('#wb-ban'); if (wbb) wbb.hidden = true; if (LIVE.on) stopLive(); bossClose(); if (S.auth) rtStop(); if (S.tok) { call('logout', { tok: S.tok }).catch(function () {}); sstore('tok', ''); } S.tok = ''; S.role = ''; S.staff = null; S.auth = null; S.select = false; S.picked = {}; renderSelbar(); closeOv(); show('v-home'); }
 function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
 function busy(btn, on, label) {
   if (!btn) return;
@@ -2119,7 +2135,7 @@ function misCelebrate(g, me) {
 function startBeat() { clearInterval(BEAT.timer); BEAT.last = Date.now(); beat(); BEAT.timer = setInterval(function () { idleCheck(); beat(); }, 60000); }
 /* 學生閒置超過 1 小時自動登出（戰鬥中、打大魔王中都算有動作，不會被登出） */
 var IDLE_MS = 60 * 60 * 1000;
-function idleCheck() { if (!S.auth || S.tok) return; if (Date.now() - BEAT.last > IDLE_MS) { wLogout(); toast('閒置超過 1 小時，已自動登出。'); } }
+function idleCheck() { if (!S.auth || S.tok) return; if (Date.now() - BEAT.last > IDLE_MS) { if (window.SciSync) stuLogout(true); else { wLogout(); toast('閒置超過 1 小時，已自動登出。'); } } }
 document.addEventListener('visibilitychange', function () { if (S.auth) { idleCheck(); if (S.auth) beat(); } });
 $('#b-select').onclick = function () { S.select = !S.select; S.picked = {}; renderBoard(); if (S.select) toast('點同學的卡片來選取，再按下方按鈕加分'); };
 function renderSelbar() {
