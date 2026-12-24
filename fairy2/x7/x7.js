@@ -5,7 +5,7 @@ const X=200;                       // 世界座標的起點：離原本的地圖
 const X7HAVE=[];                   // 已經有正式圖的代號
 const at_=(x,y)=>[X+x,y],q=()=>save.quest;
 /* ---------- 圖 ---------- */
-const setPic=(k,src,h=1)=>{const i=new Image();i.src=src;PICS[k]={h,src,img:i};try{SPR.delete('pic:'+k);}catch(e){}};
+const setPic=(k,src,h=1)=>{if(k.startsWith('tx_'))src=src.replace(/width%3D%22512%22%20height%3D%22512%22/,'width%3D%22384%22%20height%3D%22384%22');const i=new Image();i.src=src;PICS[k]={h,src,img:i};try{SPR.delete('pic:'+k);}catch(e){}};
 const svg=(w,h,b)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w*2}" height="${h*2}">${b}</svg>`);
 const O_='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
 const roof=(y,c)=>`<path ${O_} fill="${c}" d="M20 ${y+34}Q60 ${y+30} 100 ${y-22}Q140 ${y+30} 180 ${y+34}Q172 ${y+44} 160 ${y+42}H40Q28 ${y+44} 20 ${y+34}Z"/><path d="M52 ${y+38}L96 ${y-10}M148 ${y+38}L104 ${y-10}M76 ${y+40}L98 ${y}M124 ${y+40}L102 ${y}" stroke="#0002" stroke-width="3"/>`;
@@ -65,10 +65,11 @@ GUEST.bajie={hero:'豬八戒',short:'八戒',atk:26,hp:150,spd:7,move:3,rng:1,de
 GEAR.xpa=['⚒️','九齒釘耙',0,'攻擊 +55%、體力 +20%'];
 {const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xpa'){b.atk=Math.round(b.atk*1.55);b.hp=Math.round(b.hp*1.2);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xpa'?76:s0(g,e);}
 GUEST.shaseng={hero:'沙悟淨',short:'沙僧',atk:21,hp:140,spd:8,move:3,rng:2,def:.9,atkName:'降魔寶杖',ultName:'流沙陷落'};HITFX.shaseng='earth';
+GEAR.xcape=['🧥','月光披風',0,'攻擊 +65%、體力 +45%'];
 GEAR.xding=['🟢','定風珠',0,'攻擊 +45%、體力 +45%'];
 GEAR.xpearl=['🔮','龍宮明珠',0,'攻擊 +45%、速度 +3'];
 GEAR.xchan=['🌙','降魔寶杖',0,'攻擊 +45%、體力 +40%'];
-{const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xding'){b.atk=Math.round(b.atk*1.45);b.hp=Math.round(b.hp*1.45);return;}if(g==='xpearl'){b.atk=Math.round(b.atk*1.45);b.spd=(b.spd||0)+3;return;}if(g==='xchan'){b.atk=Math.round(b.atk*1.45);b.hp=Math.round(b.hp*1.4);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xchan'||g==='xpearl'||g==='xding'?80:s0(g,e);}
+{const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xcape'){b.atk=Math.round(b.atk*1.65);b.hp=Math.round(b.hp*1.45);return;}if(g==='xding'){b.atk=Math.round(b.atk*1.45);b.hp=Math.round(b.hp*1.45);return;}if(g==='xpearl'){b.atk=Math.round(b.atk*1.45);b.spd=(b.spd||0)+3;return;}if(g==='xchan'){b.atk=Math.round(b.atk*1.45);b.hp=Math.round(b.hp*1.4);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xchan'||g==='xpearl'||g==='xding'||g==='xcape'?80:s0(g,e);}
 const LAY5=[1,2,3,4,5].map(n=>'每秒 '+n*2+' 公尺');
 {const b0=j9BossAct;j9BossAct=function(e){if(e.kind!=='hunshi')return b0(e);
   const step=(e.step=(e.step||0)+1)%3;
@@ -366,7 +367,7 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=6;   // OPEN＝做好的島數
+const ISN=['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=7;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push(['飛去第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
@@ -381,4 +382,4 @@ window.X7K={X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1)start(15,25,W,HH);
 })();
-if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=4"><\/script><script src="x7/i'+save.x7i+'.js?v=7"><\/script>');
+if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=4"><\/script><script src="x7/i'+save.x7i+'.js?v=8"><\/script>');
