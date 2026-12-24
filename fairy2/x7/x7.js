@@ -1,6 +1,7 @@
 /* 第五冊（九上）《西遊記》第 1 島「花果山」，課本第 1 章 直線運動。由 index.html 在 X7 打開時載入，蓋掉原本的地圖、關卡和人物；存檔分開（fairy2.b5）。
    正式圖放 x7/img/代號.webp，並把代號加進 X7HAVE；沒有圖的先用下面的暫代圖。 */
 (function(){
+const B2=BOOK===2,DIR=B2?'b2':'x7';   // 第二冊也用這一套共用程式，島放在 b2/
 const X=200;                       // 世界座標的起點：離原本的地圖很遠，不會碰到寫死座標的舊東西
 const X7HAVE=[];                   // 已經有正式圖的代號
 const at_=(x,y)=>[X+x,y],q=()=>save.quest;
@@ -33,9 +34,9 @@ const TMP={
  x_horse:svg(200,180,`<g ${O_}><path fill="#fff" d="M46 150V108Q40 78 74 74H124L142 34L160 28L172 52L160 62L152 104V150H138V118H72V150Z"/><path fill="#a8d8f5" d="M142 34Q122 40 124 74L140 70ZM46 90Q18 90 22 128Q36 112 48 116Z"/></g><circle cx="156" cy="46" r="4" fill="#2a2030"/><g fill="#dff1fb"><ellipse cx="58" cy="160" rx="28" ry="11"/><ellipse cx="144" cy="160" rx="28" ry="11"/></g><circle cx="146" cy="86" r="8" fill="#e63f3f"/>`),
  x_hunshi:svg(240,240,`<g ${O_}><path fill="#3b4a6e" d="M52 226L64 116Q120 84 176 116L188 226Z"/><path fill="#7f98b8" d="M78 98Q72 34 120 30Q168 34 162 98Q120 122 78 98Z"/><path fill="#2b2e3a" d="M70 60Q76 16 120 14Q164 16 170 60Q120 40 70 60Z"/><path fill="#c9d4de" d="M186 40Q236 20 226 96L204 146L190 140Z"/><path fill="#7a3b2a" d="M188 138L206 146L190 184L176 176Z"/></g><g stroke="#8fa3c8" stroke-width="5" fill="none"><path d="M66 132Q120 112 174 132M64 150Q120 130 176 150M62 168Q120 148 180 168M60 186Q120 166 182 186M57 204Q120 184 184 204"/></g><g fill="#fff"><circle cx="102" cy="68" r="9"/><circle cx="138" cy="68" r="9"/><path d="M100 90L106 104L112 92ZM128 92L134 104L140 90Z"/></g><g fill="#1b1424"><circle cx="104" cy="70" r="4"/><circle cx="136" cy="70" r="4"/></g><path d="M88 54L112 62M152 54L128 62" stroke="#1b1424" stroke-width="7" stroke-linecap="round"/>`),
 };
-for(const k in TMP)setPic(k,X7HAVE.includes(k)?`x7/img/${k}.webp`:TMP[k]);
+for(const k in TMP)setPic(k,X7HAVE.includes(k)?`${DIR}/img/${k}.webp`:TMP[k]);
 /* 人物：先借猴子和老和尚的圖調色 */
-const tintFrom=(k,src,filter,h=1)=>{if(X7HAVE.includes(k))return setPic(k,`x7/img/${k}.webp`,h);
+const tintFrom=(k,src,filter,h=1)=>{if(X7HAVE.includes(k))return setPic(k,`${DIR}/img/${k}.webp`,h);
   PICS[k]=Object.assign({},PICS[src],{h});const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.filter=filter;g.drawImage(i,0,0);setPic(k,c.toDataURL('image/png'),h);};i.src=src.includes('/')?src:PICS[src].src;};
 const MK='j9/img/monkey.webp';
 tintFrom('wukong','monkey','hue-rotate(18deg) saturate(1.7) brightness(1.06)');tintFrom('x_wukid','monkey','hue-rotate(18deg) saturate(1.7) brightness(1.06)',.8);
@@ -43,10 +44,10 @@ tintFrom('tongbei','monkey','grayscale(1) brightness(1.35)');tintFrom('x_mk1','m
 tintFrom('x_puti','j9_jiisan' in PICS&&PICS.j9_jiisan?'j9_jiisan':'v_monk','hue-rotate(80deg) saturate(.8)');tintFrom('x_tudi','v_farmer','saturate(1.1)',.8);tintFrom('x_dragon','sea_king','hue-rotate(20deg)');
 PICS.hunshi=PICS.x_hunshi;PICS.maze_gate=PICS.x_cave;
 /* ---------- 年級、題庫 ---------- */
-GRADES.g7a={n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
+GRADES.g7a=B2?{n:'第二冊・七年級下學期',s:'七年級下',sub:'生物',range:'第 1 章 新生命的誕生'}:{n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
 GCACHE.g7a=[];save.grade='g7a';
 const ISL=save.x7i||1;   // 現在在第幾座島；第 2 座以後由 x7/i幾.js 蓋掉這裡的地圖和人物
-if(ISL===1)fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
+if(ISL===1&&!B2)fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
 gradePick=()=>bookShelf();
 Object.assign(X7C,{doneTxt:'花果山完成！搭海邊的筋斗雲去「鷹愁澗」',endTxt:'花果山完成！小猴子都回家了',slowTxt:'太慢了，瀑布的水把大家沖回岸邊…',bart:{5:'hunshi',0:'mush',1:'ink',2:'cloud',3:'mush',4:'ink'}});
 /* ---------- 夥伴、魔王 ---------- */
@@ -133,7 +134,7 @@ HOUSES.forEach(h=>set(h.x-X,h.y,'H'));
 Object.assign(FOLK,{xinn:{name:'客棧老闆娘',art:'v_inn1'},xputi:{name:'菩提祖師',art:'x_puti'},xold:{name:'通背猿猴',art:'tongbei'}});
 Object.assign(FACE,{'石猴':'wukong','孫悟空':'wukong','通背猿猴':'tongbei','菩提祖師':'x_puti','混世魔王':'hunshi','小猴子':'x_mk1','小妖':'mush','土地公':'x_tudi','東海龍王':'x_dragon','客棧老闆娘':'v_inn1','打鐵猴':'x_mk2','擺攤猴':'x_mk3','馬元帥':'x_mk2','流元帥':'x_mk3','天馬':'x_horse','判官':'j_banto','偷吃猴':'x_mk1','糖葫蘆伯':'v_farmer','麵人師傅':'v_mason','皮影戲團長':'v_trader','放桃子的小猴':'x_mk1'});
 NPCS.length=0;NPCS.push({id:'smith',name:'打鐵猴',x:X+12,y:22,col:'#8a5a3a'},{id:'shop',name:'擺攤猴',x:X+18,y:22,col:'#b98a4a'});
-PICS.smith=PICS.x_mk2;PICS.shop=PICS.x_mk3;setTimeout(()=>{PICS.smith=PICS.x_mk2;PICS.shop=PICS.x_mk3;['smith','shop'].forEach(k=>SPR.delete('pic:'+k));},1500);
+if(!B2)PICS.smith=PICS.x_mk2,PICS.shop=PICS.x_mk3,setTimeout(()=>{PICS.smith=PICS.x_mk2;PICS.shop=PICS.x_mk3;['smith','shop'].forEach(k=>SPR.delete('pic:'+k));},1500);
 const day=(k,g)=>j9Reward(k,g);
 const W1=[
  {name:'偷吃猴',art:'x_mk1',x:14,y:18,act:()=>peach()},
@@ -367,10 +368,11 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=7;   // OPEN＝做好的島數
+const ISN=B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B2?1:7;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push(['飛去第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
+ if(B2)return L.length?say([['燕子','坐穩囉！要去哪裡？']],[...L,['先不要']]):cleared(5)?say([['燕子','下一座島「'+(ISN[ISL+1]||'')+'」還在整理。等弄好了，我就載你們去。']]):say([['小紅帽','這隻燕子好大！背上可以坐三個人。'],['系統','打倒這座島的島主以後，燕子就會載你們去下一座島。']]);
  if(!L.length)return say([['小紅帽','一朵金色的雲停在這裡，軟綿綿的。'],['系統','打倒這座島的魔王以後，就能搭筋斗雲去下一座島。']]);
  say([['孫悟空','上來上來！俺老孫的筋斗雲，要去哪裡？']],[...L,['先不要']]);};
 /* ---------- 開始 ---------- */
@@ -378,8 +380,10 @@ const start=(x,y,w,h)=>{if(!save.pos||!(save.pos[0]>=X))save.pos=at_(x,y);[P0.x,
  if(typeof save.fog==='string'&&save.fog.length!==w*h)save.fog=null;showPage();if(save.seen)showWorld();};
 fogMigrate=()=>{fogReveal(P0.x,P0.y,6);fogSave();};X7C.no=ISL;
 {const s0=showWorld;showWorld=function(){const f=!save.seen,r=s0();if(f&&!mz)setTimeout(j9Epi,350);return r;};}
-window.X7K={X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:X7HAVE,LAY5};
+if(B2)J9DI.b_perch=J9DI.x_nimbus;
+window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:X7HAVE,LAY5};
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
-if(ISL===1)start(15,25,W,HH);
+if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=4"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
+if(BOOK===2)document.write('<script src="x7/kit.js?v=5"><\/script><script src="b2/b2.js?v=1"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=1"><\/script>');
+else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=5"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');

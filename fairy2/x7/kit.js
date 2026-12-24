@@ -2,11 +2,11 @@
 (function(){const {X,at_,q,hs}=X7K;
 const put=(a,l)=>{a.length=0;a.push(...l);};
 /* 暫代圖：有正式圖的（X7HAVE）自動改用 x7/img/ */
-X7K.pics=o=>{for(const k in o)X7K.setPic(k,X7K.HAVE.includes(k)?`x7/img/${k}.webp`:o[k]);};
+X7K.pics=o=>{for(const k in o)X7K.setPic(k,X7K.HAVE.includes(k)?`${X7K.DIR}/img/${k}.webp`:o[k]);};
 /* 沙悟淨：第 4 島入隊以後每座島都會用到 */
 {const {svg,O_}=X7K;X7K.pics({shaseng:svg(220,250,`<ellipse cx="110" cy="236" rx="66" ry="11" fill="#0002"/><path d="M186 232V40" stroke="#fff" stroke-width="16"/><path d="M186 232V40" stroke="#6a4a30" stroke-width="9"/><path d="M160 30Q186 66 212 30Q206 6 186 14Q166 6 160 30Z" fill="#c9d4de" stroke="#fff" stroke-width="5"/><g ${O_}><path fill="#4a6a8a" d="M56 232L70 128Q110 108 150 128L164 232Z"/><path fill="#4a6a8a" d="M146 132Q180 144 190 170L172 188L140 166ZM74 132Q42 154 44 188L66 192L84 160Z"/><path fill="#7fa8b0" d="M72 82Q68 40 110 38Q152 40 148 82Q146 124 110 126Q74 124 72 82Z"/><path fill="#b0402c" d="M64 70Q56 28 86 34Q92 12 114 24Q140 10 144 34Q168 36 156 72Q148 50 110 48Q72 50 64 70Z"/><path fill="#b0402c" d="M80 100Q82 144 110 148Q138 144 140 100Q124 112 110 108Q96 112 80 100Z"/></g><path d="M98 116Q110 124 122 116" stroke="#3a1a12" stroke-width="4" fill="none"/><g fill="#fff"><circle cx="94" cy="80" r="9"/><circle cx="126" cy="80" r="9"/></g><g fill="#1c120c"><circle cx="95" cy="81" r="5"/><circle cx="125" cy="81" r="5"/></g><g fill="#fff6e0" stroke="#5a4a3a" stroke-width="2">${[[72,146],[82,162],[96,172],[110,176],[124,172],[138,162],[148,146]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="9"/><circle cx="${a-3}" cy="${b-1}" r="2" fill="#5a4a3a"/><circle cx="${a+3}" cy="${b-1}" r="2" fill="#5a4a3a"/>`).join('')}</g>`)});}
 /* 題庫 */
-X7K.bank=(file,range)=>{GRADES.g7a.range=range;fetch('x7/'+file).then(r=>r.json()).then(L=>{GCACHE.g7a.length=0;L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});};
+X7K.bank=(file,range)=>{GRADES.g7a.range=range;fetch(X7K.DIR+'/'+file).then(r=>r.json()).then(L=>{GCACHE.g7a.length=0;L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});};
 X7K.road=(set)=>(x0,y0,x1,y1)=>{for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)set(x,y,'-');};
 X7K.world=function(d){const {W,HH}=d,G=[];
  for(let y=0;y<HH;y++){G.push([]);for(let x=0;x<W;x++)G[y].push(x>0&&y>0&&x<W-1&&y<HH-1&&d.land(x,y)?'.':'~');}
@@ -25,7 +25,7 @@ X7K.world=function(d){const {W,HH}=d,G=[];
  const PK=(d.picks||[]).flatMap(p=>p.at.map(([x,y],i)=>({kind:'xpick',p,i,x:X+x,y,name:p.names?p.names[i]:p.name,key:p.id+i})));
  objects=function(){if(mz)return mazeObjs();if(room)return roomObjs();const o=NPCS.map(n=>({...n,kind:'npc'}));BATTLE.forEach(([x,y],i)=>{if(!cleared(i))o.push({x,y,kind:'battle',i});});
   HOUSES.forEach(h=>o.push({...h,kind:'house'}));o.push(...walkers().filter(w=>!w.when||w.when()));MAZES.forEach((m,i)=>o.push({x:m.spot[0],y:m.spot[1],kind:'maze',i}));CHESTS.forEach((c,i)=>o.push({...c,kind:'chest',i}));DEC.forEach(e=>o.push({...e}));PK.forEach(p=>{if(p.p.when()&&!q()[p.key])o.push({...p});});return o;};
- j9TreeKey=function(x,y){if(room||mz)return null;return tile(x,y)==='T'?d.tree||'x_peach':null;};
+ j9TreeKey=function(x,y){if(room||mz)return null;const t=tile(x,y);if(d.trees){const L=d.trees;return 'TSA'.includes(t)?L[(x*7+y*13+((x*y)%5))%L.length]:null;}return t==='T'?d.tree||'x_peach':null;};
  {const m0=mazeDraw;mazeDraw=function(o,cx,cy,h,v,bob,bubble,label){if(o.kind==='xpick'){O('#0002',cx,cy+v*.2,h*.3,v*.16);prop(o.p.art,cx,cy+v*.2+bob*.4,h*.75);bubble(cx,cy-h*1+bob,'？','#2f7de1');label(o.name,cx,cy+v*.7);return;}return m0(o,cx,cy,h,v,bob,bubble,label);};
   const i0=interact;interact=function(o){if(o.kind==='xpick'){q()[o.key]=1;store();SFX.ok();const n=o.p.at.filter((_,i)=>q()[o.p.id+i]).length;return say([['系統',`撿到${o.name}（${n}／${o.p.at.length}）${n===o.p.at.length?'，'+o.p.back:''}`]]);}return i0(o);};}
  j9SQMark=o=>o&&d.marks[o.name]?d.marks[o.name]():'';
