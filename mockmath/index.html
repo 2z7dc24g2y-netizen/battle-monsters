@@ -4,6 +4,7 @@
 <title>AI 學習診斷系統｜第二次模擬考數學</title>
 <meta name="claude:search" content="第二次模擬考的國中數學考後檢討儀表板，25 題選擇題加 2 題非選擇題，範圍七、八年級。學生點出寫錯的題號，得分環圖、試題地圖、補強排行和檢討進度會即時更新，再逐題看步驟、練對戰題和類題。老師有全螢幕上課模式。附 81 秒童話勇者預告片。畫面是黑底亮綠的科技感儀表板，也可以當錯題本或試題分析。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<script src="../mockacct.js?v=1" data-id="mockmath"></script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=32"></script><script src="../sync.js?v=2026122102"></script>
 <style>
 @font-face{font-family:Ox;src:url(oxanium.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{color-scheme:dark;--bg:#0b0c0f;--card:#14161b;--pale:#1c1f26;--line:#2d323d;--ink:#f1f3f5;--soft:#a5adba;--acc:#cdfb4a;--on:#12160a;--act:#cdfb4a;--hit:#ff7364;--hitbg:#3a1a18;--ok:#cdfb4a;--okbg:#26300f;--figf:.2}
@@ -56,7 +57,7 @@ main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px
 <section id="home"><div class="top"><div><h1>AI 學習診斷系統</h1><p><b>第二次模擬考・數學</b></p><p class="soft">點出寫錯的題號，下面的數據會跟著變。</p></div><small class="soft">115 學年度會考模擬測驗，範圍第 1～4 冊</small></div>
 <div class="bento">
 <div class="tile s4" id="score"><h2>我的得分</h2><div id="ring" aria-live="polite"></div><div class="kp" id="kp"></div></div>
-<div class="tile s8" id="pad"><h2>拿出考卷，點你寫錯的題號</h2><p>再點一次可以取消。記錄只存在這台裝置。</p><div id="nums"></div><div class="key2"><span><i></i>答對</span><span><i class="w"></i>寫錯</span><span><i class="d"></i>已經弄懂</span></div><div class="act" id="act"></div></div>
+<div class="tile s8" id="pad"><h2>拿出考卷，點你寫錯的題號</h2><p>再點一次可以取消。</p><p><small id="acct">記錄只存在這台裝置。</small></p><div id="nums"></div><div class="key2"><span><i></i>答對</span><span><i class="w"></i>寫錯</span><span><i class="d"></i>已經弄懂</span></div><div class="act" id="act"></div></div>
 <div class="tile s7"><h2>試題地圖</h2><p>往上愈難。點題號直接看解析。</p><div id="map"></div></div>
 <div class="s5 col"><div class="tile"><h2>先補這些單元</h2><p id="fixp"></p><div id="fix"></div></div>
 <div class="tile"><h2>四冊答對率</h2><p>包含非選題</p><div class="bk" id="bk"></div></div></div>
@@ -101,11 +102,11 @@ main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px
 </style>
 <style>
 #ad{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:clamp(14px,2vw,24px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);overflow:auto}#ad::backdrop{background:#04070ccc}.hd2{display:flex;justify-content:space-between;align-items:center;gap:12px}.hd2 .btn{flex:none}
-#ag{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}#ad [data-n]{border:1px solid var(--line);border-radius:10px;background:var(--pale)}#ad [data-n]:hover{border-color:var(--acc)}#ad [data-n].xx{background:var(--hitbg);border-color:var(--hit);color:var(--ink)}#ad .xx small{color:#ffb9b1!important}#ag button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:4px 0}#ag small{color:var(--soft);font-weight:700}#ag b{font-size:26px;line-height:1.1}
+#ag{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}#ad [data-n]{border:1px solid var(--line);border-radius:10px;background:var(--pale)}#ad [data-n]:hover{border-color:var(--acc)}#ad [data-n].xx{background:var(--hitbg);border-color:var(--hit);color:var(--ink)}#ad .xx small{color:#ffb9b1!important}#ad [data-n].yy{background:var(--okbg);border-color:var(--ok)}#ag button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:4px 0}#ag small{color:var(--soft);font-weight:700}#ag b{font-size:26px;line-height:1.1}
 #an button{display:block;width:100%;padding:12px 14px;text-align:left}#an button+button{margin-top:8px}#an b{display:block}
 @media(max-width:700px){#ag{gap:6px}#ag button{min-height:50px;gap:7px}#ag b{font-size:23px}}
 </style>
-<dialog id="ad" aria-labelledby="adh"><div class="hd2"><h2 id="adh">數學科 27 題解答</h2><button class="btn g" id="adx">關閉</button></div><p class="soft"><small id="adp"></small></p><div id="ag"></div><div id="an"></div></dialog>
+<dialog id="ad" aria-labelledby="adh"><div class="hd2"><h2 id="adh">數學科 27 題解答</h2><button class="btn g" id="adx">完成</button></div><p class="soft"><small id="adp"></small></p><div id="ag"></div><div id="an"></div></dialog>
 <div id="cls" role="dialog" aria-modal="true" aria-label="上課檢討"><header><b id="cN"></b><label>跳到 <select id="cj"></select></label><span class="sp"></span><button class="btn g" id="clk">計時 1 分鐘</button><button class="btn g" id="pb" aria-pressed="false">畫筆</button><button class="btn g" id="un">復原</button><button class="btn g" id="er">擦掉</button><button class="btn g" id="zm" aria-label="字縮小">字小</button><button class="btn g" id="zp" aria-label="字放大">字大</button><button class="btn" id="end">結束</button></header>
 <div id="sc"><div id="cb"><div id="cL"></div><div id="cR"></div><canvas id="pen"></canvas></div></div>
 <footer><button class="btn g" id="cp">上一題</button><button class="btn g" id="cn">下一題</button><span id="pos"></span><span class="sp"></span><button class="btn g" id="cv">做類題</button><button class="btn g" id="ca">公布答案</button><button class="btn" id="cs">下一步解法</button></footer></div>
@@ -121,7 +122,7 @@ const nm=q=>q.no||'第 '+q.n+' 題',sh=q=>q.no?q.no.replace(' ',''):q.n,by=n=>Q[
 const T={t1:['表(一)',['','甲','乙','丙','丁','戊'],['身高（公分）',170,165,177,180,'？'],['體重（公斤）','？',65,70,75,70]],t2:['表(二)',['機器人程式','直接回答（題）','未直接回答（題）'],['ChatAI',320,80],['ChatBOT',370,30]],t3:['表(三) 最低（基本）工資',['年分','每月（元）','每小時（元）'],['110 年',24000,160],['111 年',25250,168],['112 年',26400,176],['113 年',27470,183],['114 年',28590,190]]};
 const PS='依據臺灣《勞動基準法》規定，工資由勞雇雙方議定之，但不得低於基本工資，且自 114 年起基本工資改稱為最低工資。表(三)為 110 年～114 年「按月計酬」與「按時計酬」的最低（基本）工資表，且勞工每日正常工作時數不得超過 8 小時，每週正常工作時數不得超過 40 小時。當雇主延長勞工工作時數（即加班時數）時，一日的正常工作時數與加班時數，總時數不得超過 12 小時，且一個月的加班時數不得超過 46 小時。';
 let st={w:[],d:[],v:{},cur:1,f:'all',show:false,z:1},sub={};try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(window.ACCT)ACCT.touch()};
 const tab=k=>`<table class="t"><caption>${T[k][0]}</caption>${T[k].slice(1).map((r,i)=>'<tr>'+r.map((c,j)=>i&&j?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')}</table>`;
 const figs=q=>(q.f&&q.f[0]!='t'?`<img class="fig" src="fig/${q.f}.webp" alt="${nm(q)}附圖">`:q.f&&!q.ps?tab(q.f):'');
 const pass=q=>q.ps?`<div class="pass"><p>${esc(PS)}</p>${tab('t3')}</div>`:'';
@@ -195,10 +196,11 @@ addEventListener('resize',()=>open()&&draw());$('cL').addEventListener('load',()
 $('nums').onclick=e=>{const x=e.target.closest('button');if(!x)return;const n=+x.dataset.n;if(st.w.includes(n)){st.w=st.w.filter(k=>k!=n);st.d=st.d.filter(k=>k!=n)}else st.w=[...st.w,n].sort((a,c)=>a-c);save();mark()};
 $('act').onclick=e=>{const i=e.target.id;if(i=='go'){const u=st.w.filter(n=>!st.d.includes(n));go(u[0]??st.w[0],u.length?'u':'w')}if(i=='all1')go(1,'all');if(i=='ans')ansAll();if(i=='clr'){st.w=[];st.d=[];st.f='all';save();mark()}};
 document.querySelector('.bento').onpointermove=e=>{const t=e.target.closest('.tile');if(t){const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}};
-function ansAll(){const w=n=>st.w.includes(n)?'xx':'';$('adp').textContent=(st.w.length?'紅色是你點的錯題。':'')+'點題號可以看那一題的解析。';
- $('ag').innerHTML=Q.filter(q=>q.o).map(q=>`<button data-n="${q.n}" class="${w(q.n)}" aria-label="第 ${q.n} 題，答案 ${L[q.a]}"><small>${q.n}</small><b>${L[q.a]}</b></button>`).join('');
- $('an').innerHTML=Q.filter(q=>!q.o).map(q=>`<button data-n="${q.n}" class="${w(q.n)}"><b>${q.no}</b>${E(q.ans)}</button>`).join('');$('ad').showModal();$('ad').scrollTop=0}
-$('adx').onclick=()=>$('ad').close();$('ad').onclick=e=>{if(e.target==$('ad'))return $('ad').close();const b=e.target.closest('[data-n]');if(b){$('ad').close();go(+b.dataset.n,'all')}};
+const tog=n=>{if(st.w.includes(n)){st.w=st.w.filter(k=>k!=n);st.d=st.d.filter(k=>k!=n)}else st.w=[...st.w,n].sort((a,c)=>a-c);save();mark()};
+function key(){$('adp').textContent=(st.w.length?`已點 ${st.w.length} 題錯題。`:'')+'對照考卷，點你寫錯的題號，再點一次可以取消。';$('ad').querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,w=st.w.includes(n);b.className=w?(st.d.includes(n)?'yy':'xx'):'';b.setAttribute('aria-pressed',w)})}
+function ansAll(){$('ag').innerHTML=Q.filter(q=>q.o).map(q=>`<button data-n="${q.n}" aria-label="第 ${q.n} 題，答案 ${L[q.a]}"><small>${q.n}</small><b>${L[q.a]}</b></button>`).join('');
+ $('an').innerHTML=Q.filter(q=>!q.o).map(q=>`<button data-n="${q.n}"><b>${q.no}</b>${E(q.ans)}</button>`).join('');key();$('ad').showModal();$('ad').scrollTop=0;$('adx').focus()}
+$('adx').onclick=()=>$('ad').close();$('ad').onclick=e=>{if(e.target==$('ad'))return $('ad').close();const b=e.target.closest('[data-n]');if(b){tog(+b.dataset.n);key()}};
 $('strip').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n)};
 $('map').onclick=$('fix').onclick=$('tb').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n,'all')};
 $('flt').onchange=e=>{st.f=e.target.value;sub={};read()};$('show').onchange=e=>{st.show=e.target.checked;read()};

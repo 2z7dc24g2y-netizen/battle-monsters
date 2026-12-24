@@ -29,7 +29,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,50px);line-height:1.18;font-weig
 <a class="card" href="../mocksci/index.html"><img src="sci.webp" alt="" width="960" height="422"><div class="in"><h3>自然科</h3><p class="soft">共 50 題。看解析、練對戰吧的同概念題，再回科學島複習。</p><div class="st" data-k="simba.mock115.v1"></div><span class="go">選自然科</span></div></a>
 <a class="card m" href="../mockmath/index.html"><img src="math.webp" alt="" width="960" height="422"><div class="in"><h3>數學科</h3><p class="soft">選擇題 25 題，非選擇題 2 題。看步驟，再做類題。</p><div class="st" data-k="simba.mockmath115.v1"></div><span class="go">選數學科</span></div></a>
 </div></section>
-</main><script>
+</main><script src="../mockacct.js?v=1"></script><script>
 /* 兩科的記錄都存在這台裝置的瀏覽器：讀出錯題數和弄懂的題數。作者：辛巴王 */
 function draw(){document.querySelectorAll('.st').forEach(function(e){var s={};try{s=JSON.parse(localStorage.getItem(e.dataset.k)||'{}')||{}}catch(x){}
  var m={};(s.w||[]).concat(s.d||[]).forEach(function(n){m[n]=1});var all=Object.keys(m).length,d=(s.d||[]).length;

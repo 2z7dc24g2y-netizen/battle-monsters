@@ -4,6 +4,7 @@
 <title>AI 學習診斷系統｜第二次模擬考自然</title>
 <meta name="claude:search" content="AI 學習診斷系統：國中自然科第二次模擬考的考後檢討儀表板，共 50 題。學生點出寫錯的題號，知識星圖、答對率圓環和各島掌握度會立刻更新，並排出下一題該補什麼。每題可以重做，附核心概念、解題步驟、錯誤選項診斷、對戰吧對應題和歷屆會考題。深色科技風儀表板，有 50 秒使用教學影片，也可以當作錯題本或學習分析面板。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oxanium:wght@500;700;800&display=swap">
+<script src="../mockacct.js?v=1" data-id="mocksci"></script><script src="../config.js?v=2"></script><script src="../fbstub.js?v=32"></script><script src="../sync.js?v=2026122102"></script>
 <style>
 :root{color-scheme:dark;--bg:#090c12;--pan:#11161f;--pan2:#19202c;--line:#27303f;--ink:#eef3fa;--soft:#a3b0c2;--ac:#3fb8e8;--on:#04141c;--hit:#f0585a;--hitbg:#3a1a20;--ok:#7be0aa;--okbg:#12352a;--num:"Oxanium","Noto Sans TC",sans-serif}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
@@ -46,7 +47,7 @@ small{font-size:14px}.soft{color:var(--soft)}button,select,input{font:inherit;co
 .bq1+.bq1{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.nw{margin-left:8px;padding:1px 8px;border-radius:99px;background:#17402c;color:var(--ok);font-weight:700}
 .dg{margin:10px 0 14px;padding:12px 14px 12px 30px;border-radius:12px;background:var(--pan2);border-left:3px solid var(--ac)}.dg li+li{margin-top:6px}#nx h3{margin-bottom:8px}
 #ad{width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:clamp(14px,2vw,24px);border:1px solid #3a465a;border-radius:18px;background:var(--pan);color:var(--ink);overflow:auto}#ad::backdrop{background:#04070ccc}.hd2{display:flex;justify-content:space-between;align-items:center;gap:12px}.hd2 .btn{flex:none}
-#ag{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:12px}#ag button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;padding:4px 0;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-family:var(--num);line-height:1.15}#ag button:hover{border-color:var(--ac)}#ag small{color:var(--soft);font-weight:700}#ag b{font-size:28px;font-weight:800}#ag .w{background:var(--hitbg);border-color:var(--hit)}#ag .w small{color:#ffb3b3}
+#ag{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:12px}#ag button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;padding:4px 0;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-family:var(--num);line-height:1.15}#ag button:hover{border-color:var(--ac)}#ag small{color:var(--soft);font-weight:700}#ag b{font-size:28px;font-weight:800}#ag .w{background:var(--hitbg);border-color:var(--hit)}#ag .w small{color:#ffb3b3}#ag .f{background:var(--okbg);border-color:var(--ok)}
 @media(max-width:700px){#ag{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#ag button{min-height:48px;flex-direction:row;gap:7px}#ag b{font-size:23px}}
 #tip{position:fixed;z-index:30;pointer-events:none;background:#eef3fa;color:#0b1018;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:700;max-width:250px;line-height:1.4;box-shadow:0 8px 24px #000a}
 @media(max-width:1180px){#top,#kpi{grid-column:span 6}#kpi{grid-template-columns:140px minmax(0,1fr);gap:16px}#star,#mk{grid-column:1/-1}#mk{order:-1}#top{order:-3}#kpi{order:-2}#nx,#is{grid-column:span 6}#cv{grid-column:1/-1}#cv .pets{max-width:460px}}
@@ -56,7 +57,7 @@ small{font-size:14px}.soft{color:var(--soft)}button,select,input{font:inherit;co
 <div class="pan" id="top"><video id="lp" muted loop playsinline autoplay aria-hidden="true"></video><div><h1>AI 學習診斷系統</h1><p><b>第二次模擬考・自然</b><br><small>115 學年度國中教育會考模擬測驗，第 1～4 冊。答案依試務中心的標準答案。</small></p></div></div>
 <div class="pan" id="kpi" aria-live="polite"></div>
 <div class="pan" id="star"><h2>知識星圖</h2><p class="lg"><span><i style="background:#5d6c82"></i>還沒標記</span><span><i class="k1"></i>答對</span><span><i class="k3"></i>答錯</span><span><i class="k2"></i>弄懂了</span></p><svg id="sky" role="img" aria-label="50 題依自然科學島分群，點題目可以打開"></svg></div>
-<div class="pan" id="mk"><div class="hd"><div><h2>拿出考卷，點你寫錯的題號</h2><p class="soft"><small>大魔王收走了哪幾題？再點一次可以取消。</small></p></div><img src="img/boss.webp" alt="理化大魔王" width="320" height="300"></div><div id="nums"></div><div class="act"><button class="btn" id="go">開始診斷</button><button class="btn g" id="ans">全部解答</button><button class="btn g" id="clr">全部清除</button></div><p class="soft" style="margin-top:12px"><small>記錄存在這台裝置的瀏覽器，換一台就看不到。</small></p></div>
+<div class="pan" id="mk"><div class="hd"><div><h2>拿出考卷，點你寫錯的題號</h2><p class="soft"><small>大魔王收走了哪幾題？再點一次可以取消。</small></p></div><img src="img/boss.webp" alt="理化大魔王" width="320" height="300"></div><div id="nums"></div><div class="act"><button class="btn" id="go">開始診斷</button><button class="btn g" id="ans">全部解答</button><button class="btn g" id="clr">全部清除</button></div><p class="soft" style="margin-top:12px"><small id="acct">記錄存在這台裝置的瀏覽器，換一台就看不到。</small></p></div>
 <div class="pan" id="nx"></div><div class="pan" id="is"></div><div class="pan" id="cv"></div>
 </section>
 
@@ -79,14 +80,14 @@ small{font-size:14px}.soft{color:var(--soft)}button,select,input{font:inherit;co
 </main></div>
 <div id="tip" hidden></div>
 <style>#th{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center}#th video{width:100%;height:100%;object-fit:contain}#th .c{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px}</style>
-<dialog id="ad" aria-labelledby="adh"><div class="hd2"><h2 id="adh">自然科 50 題解答</h2><button class="btn g" id="adx">關閉</button></div><p class="soft"><small id="adp"></small></p><div id="ag"></div></dialog>
+<dialog id="ad" aria-labelledby="adh"><div class="hd2"><h2 id="adh">自然科 50 題解答</h2><button class="btn g" id="adx">完成</button></div><p class="soft"><small id="adp"></small></p><div id="ag"></div></dialog>
 <div id="th" hidden role="dialog" aria-label="使用教學影片"><video id="tv" playsinline preload="none"></video><div class="c"><button class="btn" id="son" hidden>開啟聲音</button><button class="btn g" id="skip">跳過</button></div></div>
 <script src="data.js"></script>
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/([＞＜＝])/g,'\u2060$1\u2060'),L='ABCD',SITE='https://claude.ai/artifact/9YwGx1opFNJZb9D6PVed4h',K='simba.mock115.v1';
 const Q=window.QS,ISL={...window.ISL,S:['科學探究','#6f6359']},P={g1:'小林在燒杯中加入某種醣類溶液與某種由人體取得的消化酵素（甲物質），充分混合後置於適宜且穩定的環境中反應。小林每隔一段時間記錄燒杯內原有醣類與 X 物質的含量，結果如圖(十九)所示，已知 X 物質是由原有醣類經甲物質作用而分解產生的物質。',g2:'保溫（冷）袋是現代生活中常見日用品，不論是保溫或是保冷，都有良好效果。其中 EVA 保溫（冷）袋的原理是利用 EVA（乙烯-醋酸乙烯酯聚合物）材質的閉孔發泡結構，在內部形成無數獨立的微小氣泡，這些封閉獨立的氣泡能有效阻絕空氣流動，並且氣體熱傳導效果不佳，是很好的熱絕緣體，同時 EVA 屬於低導熱特性的塑料材質，再加上保溫（冷）袋內層搭配亮面鋁膜，可強化整體保溫（冷）效果。'},T={t1:['表(一)',['物質','流出 X 器官後的濃度變化'],['氧氣','下降'],['尿素','上升']],t2:['表(二)',['表現型','A 型','B 型','AB 型','O 型'],['基因型','IᴬIᴬ、Iᴬi','IᴮIᴮ、Iᴮi','IᴬIᴮ','ii']],t3:['表(三)',['粒子種類','質子數','中子數','電子數'],['甲',8,9,9],['乙',8,10,10],['丙',9,9,10],['丁',11,12,11]]};
 let st={w:[],d:[],p:{},cur:1,f:'all',show:false};try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}st.d=st.d||[];st.d=st.d.filter(n=>!st.w.includes(n));
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},by=n=>Q[n-1],num=(a,b)=>a-b,cnt={};Q.forEach(q=>(cnt[q.u[0]]=cnt[q.u[0]]||[]).push(q.n));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(window.ACCT)ACCT.touch()},by=n=>Q[n-1],num=(a,b)=>a-b,cnt={};Q.forEach(q=>(cnt[q.u[0]]=cnt[q.u[0]]||[]).push(q.n));
 const order=Object.keys(cnt).filter(k=>k!='S').sort((a,b)=>cnt[b].length-cnt[a].length),all=[...order,'S'],begun=()=>st.w.length+st.d.length>0,S=n=>st.w.includes(n)?'w':st.d.includes(n)?'f':begun()?'o':'',COL={w:'var(--hit)',f:'var(--ok)',o:'var(--ac)','':'#5d6c82'};
 $('flt').innerHTML='<option value="all">全部 50 題</option><option value="w">我的錯題</option><option value="生">生物</option><option value="理">理化</option>'+all.map(k=>`<option value="${k}">${ISL[k][0]}（${cnt[k].length} 題）</option>`).join('');
 const list=()=>{const r=Q.filter(q=>st.f=='all'||(st.f=='w'?st.w.includes(q.n):q.su==st.f||q.u[0]==st.f));return r.length?r:(st.f='all',Q)};
@@ -130,8 +131,9 @@ function route(){const h=location.hash.slice(1),m=h.match(/^q(\d+)$/),v=m||h=='r
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!=v);document.querySelectorAll('#nav a').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('tip').hidden=true;v=='home'?home():v=='read'?read():table();scrollTo(0,0)}
 const go=(n,f)=>{if(f)st.f=f;st.cur=n;sub={};save();if(location.hash=='#q'+n)route();else location.hash='q'+n},wrong=(n,on)=>{st.w=st.w.filter(x=>x!=n);st.d=st.d.filter(x=>x!=n);if(on)st.w=[...st.w,n].sort(num);save()};
 $('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;wrong(n,!st.w.includes(n));home();$('nums').children[n-1].focus({preventScroll:true})};
-$('ans').onclick=()=>{$('adp').textContent=(st.w.length?'紅色是你點的錯題。':'')+'點題號可以看那一題的解析。';$('ag').innerHTML=Q.map(q=>`<button data-n="${q.n}" class="${st.w.includes(q.n)?'w':''}" aria-label="第 ${q.n} 題，答案 ${L[q.a]}"><small>${q.n}</small><b>${L[q.a]}</b></button>`).join('');$('ad').showModal();$('ad').scrollTop=0};
-$('adx').onclick=()=>$('ad').close();$('ad').onclick=e=>{if(e.target==$('ad'))return $('ad').close();const b=e.target.closest('[data-n]');if(b){$('ad').close();go(+b.dataset.n,'all')}};
+function key(){$('adp').textContent=(st.w.length?`已點 ${st.w.length} 題錯題。`:'')+'對照考卷，點你寫錯的題號，再點一次可以取消。';$('ag').querySelectorAll('button').forEach(b=>{const n=+b.dataset.n,w=st.w.includes(n);b.className=w?'w':st.d.includes(n)?'f':'';b.setAttribute('aria-pressed',w)})}
+$('ans').onclick=()=>{$('ag').innerHTML=Q.map(q=>`<button data-n="${q.n}" aria-label="第 ${q.n} 題，答案 ${L[q.a]}"><small>${q.n}</small><b>${L[q.a]}</b></button>`).join('');key();$('ad').showModal();$('ad').scrollTop=0;$('adx').focus()};
+$('adx').onclick=()=>$('ad').close();$('ad').onclick=e=>{if(e.target==$('ad'))return $('ad').close();const b=e.target.closest('[data-n]');if(b){const n=+b.dataset.n;wrong(n,!st.w.includes(n));key();home()}};
 $('go').onclick=()=>st.w.length?go(+($('nx').querySelector('[data-q]')||{dataset:{q:st.w[0]}}).dataset.q,'w'):go(1,'all');$('clr').onclick=()=>{st.w=[];st.d=[];st.p={};st.f='all';save();home()};
 $('home').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),k=e.target.closest('[data-k]');if(q)go(+q.dataset.q,q.closest('#nx')?'w':by(+q.dataset.q).u[0]);else if(k)go(cnt[k.dataset.k][0],k.dataset.k)});
 $('sky').addEventListener('keydown',e=>{const k=e.target.closest('[data-k]');if(k&&(e.key=='Enter'||e.key==' ')){e.preventDefault();go(cnt[k.dataset.k][0],k.dataset.k)}});
