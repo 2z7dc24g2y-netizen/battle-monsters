@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第二次模擬考數學檢討</title>
+<title>AI 學習診斷系統｜第二次模擬考數學</title>
 <meta name="claude:search" content="第二次模擬考的國中數學考後檢討儀表板，25 題選擇題加 2 題非選擇題，範圍七、八年級。學生點出寫錯的題號，得分環圖、試題地圖、補強排行和檢討進度會即時更新，再逐題看步驟、練對戰題和類題。老師有全螢幕上課模式。附 81 秒童話勇者預告片。畫面是黑底亮綠的科技感儀表板，也可以當錯題本或試題分析。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -27,7 +27,8 @@ h1,h2,h3,p,ol,ul,dl,dd{margin:0}h1{font-size:clamp(26px,3.4vw,38px);line-height:
 main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px;width:100%;margin:auto}
 @media(max-width:900px){#app{display:block}#nav{position:fixed;inset:auto 0 0;height:auto;flex-direction:row;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}#nav b{display:none}#nav a,#nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px;font-size:13px;margin:0;line-height:1.2;box-shadow:none!important}#nav button{color:var(--soft)}main{padding-bottom:104px}}
 </style>
-<div id="app"><nav id="nav" aria-label="功能"><b>第二次模擬考<br>數學檢討</b>
+<div id="app"><nav id="nav" aria-label="功能"><b>AI 學習診斷系統<br>第二次模擬考・數學</b>
+<a href="../diag/index.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>換科目</a>
 <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 12h7v8h-7zM4 16h7v4H4z"/></svg>總覽</a>
 <a href="#read"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>逐題檢討</a>
 <a href="#list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M9 4v16"/></svg>概念總表</a>
@@ -52,7 +53,7 @@ main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px
 @media(max-width:1180px){.s4{grid-column:span 5}.s8{grid-column:span 7}#nums{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}.kp div{padding:8px}.tile{padding:16px}}
 @media(max-width:760px){.bento,.col{gap:10px}.bento>*{grid-column:1/-1}.tile{padding:16px;border-radius:16px}#film{padding:0}#pad{order:-2}#score{order:-1}#nums{grid-template-columns:repeat(5,minmax(0,1fr))}#nums button{height:50px}#map .c{padding:6px 2px;gap:4px;min-height:92px}#map button{width:36px;height:36px}#ring{max-width:210px}}
 </style>
-<section id="home"><div class="top"><div><h1>第二次模擬考數學檢討</h1><p class="soft">點出寫錯的題號，下面的數據會跟著變。</p></div><small class="soft">115 學年度會考模擬測驗，範圍第 1～4 冊</small></div>
+<section id="home"><div class="top"><div><h1>AI 學習診斷系統</h1><p><b>第二次模擬考・數學</b></p><p class="soft">點出寫錯的題號，下面的數據會跟著變。</p></div><small class="soft">115 學年度會考模擬測驗，範圍第 1～4 冊</small></div>
 <div class="bento">
 <div class="tile s4" id="score"><h2>我的得分</h2><div id="ring" aria-live="polite"></div><div class="kp" id="kp"></div></div>
 <div class="tile s8" id="pad"><h2>拿出考卷，點你寫錯的題號</h2><p>再點一次可以取消。記錄只存在這台裝置。</p><div id="nums"></div><div class="key2"><span><i></i>答對</span><span><i class="w"></i>寫錯</span><span><i class="d"></i>已經弄懂</span></div><div class="act" id="act"></div></div>
