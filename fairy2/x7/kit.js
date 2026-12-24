@@ -26,7 +26,7 @@ X7K.world=function(d){const {W,HH}=d,G=[];
  objects=function(){if(mz)return mazeObjs();if(room)return roomObjs();const o=NPCS.map(n=>({...n,kind:'npc'}));BATTLE.forEach(([x,y],i)=>{if(!cleared(i))o.push({x,y,kind:'battle',i});});
   HOUSES.forEach(h=>o.push({...h,kind:'house'}));o.push(...walkers().filter(w=>!w.when||w.when()));MAZES.forEach((m,i)=>o.push({x:m.spot[0],y:m.spot[1],kind:'maze',i}));CHESTS.forEach((c,i)=>o.push({...c,kind:'chest',i}));DEC.forEach(e=>o.push({...e}));PK.forEach(p=>{if(p.p.when()&&!q()[p.key])o.push({...p});});return o;};
  j9TreeKey=function(x,y){if(room||mz)return null;const t=tile(x,y);if(d.trees){const L=d.trees;return 'TSA'.includes(t)?L[(x*7+y*13+((x*y)%5))%L.length]:null;}return t==='T'?d.tree||'x_peach':null;};
- {const m0=mazeDraw;mazeDraw=function(o,cx,cy,h,v,bob,bubble,label){if(o.kind==='xpick'){O('#0002',cx,cy+v*.2,h*.3,v*.16);prop(o.p.art,cx,cy+v*.2+bob*.4,h*.75);bubble(cx,cy-h*1+bob,'？','#2f7de1');label(o.name,cx,cy+v*.7);return;}return m0(o,cx,cy,h,v,bob,bubble,label);};
+ {const m0=mazeDraw;mazeDraw=function(o,cx,cy,h,v,bob,bubble,label){if(o.kind==='xpick'){O('#0002',cx,cy+v*.2,h*.3,v*.16);prop(o.p.arts?o.p.arts[o.i]:o.p.art,cx,cy+v*.2+bob*.4,h*.75);bubble(cx,cy-h*1+bob,'？','#2f7de1');label(o.name,cx,cy+v*.7);return;}return m0(o,cx,cy,h,v,bob,bubble,label);};
   const i0=interact;interact=function(o){if(o.kind==='xpick'){q()[o.key]=1;store();SFX.ok();const n=o.p.at.filter((_,i)=>q()[o.p.id+i]).length;return say([['系統',`撿到${o.name}（${n}／${o.p.at.length}）${n===o.p.at.length?'，'+o.p.back:''}`]]);}return i0(o);};}
  j9SQMark=o=>o&&d.marks[o.name]?d.marks[o.name]():'';
  d.levels.forEach((l,i)=>{LEVELS[i]=l;TALK[i]=d.talks[i];});

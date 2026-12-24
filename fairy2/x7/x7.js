@@ -368,7 +368,7 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B2?2:7;   // OPEN＝做好的島數
+const ISN=B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B2?3:7;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push(['飛去第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
@@ -385,5 +385,5 @@ window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,H
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if(BOOK===2)document.write('<script src="x7/kit.js?v=5"><\/script><script src="b2/b2.js?v=2"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=2"><\/script>');
-else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=5"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
+if(BOOK===2)document.write('<script src="x7/kit.js?v=6"><\/script><script src="b2/b2.js?v=3"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=3"><\/script>');
+else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=6"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
