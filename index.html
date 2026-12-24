@@ -2577,10 +2577,12 @@ window.addEventListener('load', function () {
 /* 別台裝置練的、老師加的經驗：這一頁開著也會自動換成最新的等級 */
 (function () { var t = 0;
   window.addEventListener('fb-me', function () {
-    clearTimeout(t); t = setTimeout(function () {
-      if (!S.auth || !S.me || $('#v-lab').hidden || !$('#ov').hidden) return;
+    clearTimeout(t); t = setTimeout(function go() {
+      if (!S.auth || !S.me) return;
+      if ($('#v-lab').hidden || !$('#ov').hidden) { t = setTimeout(go, 2000); return; }   /* 有視窗開著：等關掉再更新 */
       call('meNow', S.auth).then(function (d) {
-        if ($('#v-lab').hidden || !$('#ov').hidden || JSON.stringify(d.me) === JSON.stringify(S.me)) return;
+        if ($('#v-lab').hidden || !$('#ov').hidden) { t = setTimeout(go, 2000); return; }
+        if (JSON.stringify(d.me) === JSON.stringify(S.me)) return;
         S.me = d.me; S.battlesLeft = d.battlesLeft; S.bossLeft = d.bossLeft; S.ccLeft = d.ccLeft; renderLab(true);
       }).catch(function () {});
     }, 1200);
