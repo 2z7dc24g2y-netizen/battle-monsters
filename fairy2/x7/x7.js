@@ -64,6 +64,9 @@ GUEST.baima={hero:'白龍馬',short:'白馬',atk:22,hp:120,spd:13,move:5,rng:1,a
 GUEST.bajie={hero:'豬八戒',short:'八戒',atk:26,hp:150,spd:7,move:3,rng:1,def:.85,atkName:'九齒釘耙',ultName:'天蓬大甩耙'};HITFX.bajie='wood';
 GEAR.xpa=['⚒️','九齒釘耙',0,'攻擊 +55%、體力 +20%'];
 {const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xpa'){b.atk=Math.round(b.atk*1.55);b.hp=Math.round(b.hp*1.2);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xpa'?76:s0(g,e);}
+GUEST.shaseng={hero:'沙悟淨',short:'沙僧',atk:21,hp:140,spd:8,move:3,rng:2,def:.9,atkName:'降魔寶杖',ultName:'流沙陷落'};HITFX.shaseng='earth';
+GEAR.xchan=['🌙','降魔寶杖',0,'攻擊 +45%、體力 +40%'];
+{const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xchan'){b.atk=Math.round(b.atk*1.45);b.hp=Math.round(b.hp*1.4);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xchan'?80:s0(g,e);}
 const LAY5=[1,2,3,4,5].map(n=>'每秒 '+n*2+' 公尺');
 {const b0=j9BossAct;j9BossAct=function(e){if(e.kind!=='hunshi')return b0(e);
   const step=(e.step=(e.step||0)+1)%3;
@@ -361,7 +364,7 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=3;   // OPEN＝做好的島數
+const ISN=['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=4;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push(['飛去第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
@@ -376,4 +379,4 @@ window.X7K={X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1)start(15,25,W,HH);
 })();
-if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=3"><\/script><script src="x7/i'+save.x7i+'.js?v=4"><\/script>');
+if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=3"><\/script><script src="x7/i'+save.x7i+'.js?v=5"><\/script>');
