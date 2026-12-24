@@ -1,6 +1,6 @@
 /* 第五冊第 4 島「車遲國」：課本第 4 章 探索電的世界；西遊記第 20～22、44～46 回 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,tintFrom,svg,O_}=K;
-K.bank('c4.json?v=1','第 4 章 探索電的世界');
+K.bank('c4.json?v=2','第 4 章 探索電的世界');
 /* ---- 圖（暫代） ---- */
 const robe=(c,c2,head,held)=>svg(220,240,`<ellipse cx="110" cy="226" rx="70" ry="11" fill="#0002"/><g ${O_}><path fill="${c}" d="M52 222L70 118Q110 98 150 118L168 222Z"/><path fill="${c}" d="M72 124Q40 146 34 180L60 188L82 150ZM148 124Q180 146 186 180L160 188L138 150Z"/></g><path fill="${c2}" d="M98 110L110 222L122 110ZM60 196H160V206H58Z"/>${held||''}${head}`);
 K.pics({

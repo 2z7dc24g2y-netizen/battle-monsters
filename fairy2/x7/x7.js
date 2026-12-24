@@ -382,4 +382,4 @@ window.X7K={X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1)start(15,25,W,HH);
 })();
-if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=4"><\/script><script src="x7/i'+save.x7i+'.js?v=8"><\/script>');
+if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=4"><\/script><script src="x7/i'+save.x7i+'.js?v=9"><\/script>');
