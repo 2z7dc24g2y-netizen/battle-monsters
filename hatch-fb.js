@@ -1411,7 +1411,31 @@ var FBX = (function () {
     } catch (e) {}
   }
   /* 丟掉舊連線馬上重連，不等 SDK 慢慢重試。ws＝這次仍用快的連線方式（SDK 失敗一次就會改用較慢的備用方式） */
-  function kick(k, ws) { var d = k === 'T' ? dbT : dbS; try { d.goOffline(); if (ws) try { localStorage.removeItem('firebase:previous_websocket_failure'); } catch (e) {} d.goOnline(); } catch (e) {} }
+  var KT = {};                            // 上次重連的時間：剛重連過的 5 秒內不再打斷它
+  function kick(k, ws) { KT[k] = Date.now(); var d = k === 'T' ? dbT : dbS; try { d.goOffline(); if (ws) try { localStorage.removeItem('firebase:previous_websocket_failure'); } catch (e) {} d.goOnline(); } catch (e) {} }
+  /* 等到真的連上才繼續：沒連上就重連，每 5 秒再試一次（第二次改用備用連線方式），15 秒還不行就說明原因（以前會一直等，畫面沒有反應） */
+  function ready(k) {
+    wake(k);
+    if (UP[k]) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var n = 0, m = 0, t = setInterval(function () {
+        if (UP[k]) { clearInterval(t); ok(); return; }
+        n++;
+        if (n >= 5 && Date.now() - (KT[k] || 0) > 5000) { kick(k, m !== 1); m++; }
+        if (n >= 75) { clearInterval(t); no(new Error('連不上遊戲伺服器。可能是網路不穩，或同時上線的人太多，請等 10 秒再按一次。')); }
+      }, 200);
+    });
+  }
+  /* 寫入 7 秒沒有回應＝連線其實已經斷了（例如電腦睡過），換一條新連線再寫一次 */
+  function sure(k, fn) {
+    var MSG = '遊戲伺服器沒有回應，請檢查網路後再按一次。';
+    return ready(k).then(function () { return limit(fn(), 7000, MSG); }).catch(function (e) {
+      if (e.message !== MSG) throw e;
+      UP[k] = false; kick(k, true); return ready(k).then(function () { return limit(fn(), 7000, MSG); });
+    });
+  }
+  /* 電腦、平板睡著再醒來：計時器會停很久，醒來直接換新連線，不等舊連線慢慢逾時 */
+  (function () { var last = Date.now(); setInterval(function () { var n = Date.now(), gap = n - last; last = n; if (gap > 90000 && !document.hidden) ['T', 'S'].forEach(function (k) { if (UP[k] !== undefined) kick(k, true); }); }, 5000); })();
   /* 學生、開帳號用的登入元件：只用 PIN，不需要 Google 登入視窗。
    * 預設的元件在 iPhone／iPad 上會先等 Google 登入視窗的程式載完才肯登入，網路慢或被擋時會卡一分鐘；這裡改成不載。
    * 登入狀態只放在這一頁（每一頁本來就會用 PIN 重新登入），也避開 iPad 上 IndexedDB 卡住的問題。 */
@@ -1667,10 +1691,11 @@ var FBX = (function () {
   /* 等太久就回報，不要一直轉圈圈 */
   function limit(p, ms, msg) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error(msg)); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
   /* 學生讀資料：6、13、20 秒還沒連上就各重連一次，28 秒還是沒有就說明原因讓他重按。連上了但資料多、網路慢時不打斷 */
-  function reading(p) {
-    var a = setTimeout(function () { if (!UP.T) kick('T', true); }, 6000), b = setTimeout(function () { if (!UP.T) kick('T'); }, 13000), c = setTimeout(function () { if (!UP.T) kick('T', true); }, 20000), end = function () { clearTimeout(a); clearTimeout(b); clearTimeout(c); };
-    p.then(end, end); p.then(function () { window.fbDown = false; }, function () {});
-    setTimeout(function () { if (!UP.T) window.fbDown = true; }, 27900);   /* 頁面看到這個旗標，下次按登入會先重新載入再試 */
+  function reading(p, k) {
+    k = k || 'T';
+    var a = setTimeout(function () { if (!UP[k]) kick(k, true); }, 6000), b = setTimeout(function () { if (!UP[k]) kick(k); }, 13000), c = setTimeout(function () { if (!UP[k]) kick(k, true); }, 20000), end = function () { clearTimeout(a); clearTimeout(b); clearTimeout(c); };
+    p.then(end, end); p.then(function () { if (k === 'T') window.fbDown = false; }, function () {});
+    setTimeout(function () { if (k === 'T' && !UP[k]) window.fbDown = true; }, 27900);   /* 頁面看到這個旗標，下次按登入會先重新載入再試 */
     return limit(p, 28000, '連不上遊戲伺服器。可能是網路不穩，或同時上線的人太多，請等 10 秒再按一次。');
   }
 
@@ -1729,7 +1754,7 @@ var FBX = (function () {
         if (e.code === 'auth/unauthorized-domain') throw new Error('這個網址還沒加進 Firebase 的授權網域。');
         throw e; }); }
       return user;
-    }).then(function (user) { return ME ? null : staffSetup(user); });
+    }).then(function (user) { return ME ? null : reading(staffSetup(user), 'S'); });
   }
 
   /* ---------- 入口：取代原本的伺服器呼叫 ---------- */
@@ -1750,7 +1775,7 @@ var FBX = (function () {
     else pre = Promise.resolve();
     CUR.db = staff ? dbS : dbT;
     return pre.then(function () { return needQ ? loadBank() : null; }).then(function () {
-      if (staff && p.code && ME) { var cc = String(p.code).trim(); return action === 'createClass' ? watch(dbS, 'classes/' + cc, function (v) { if (v) C.classes[cc] = v; else delete C.classes[cc]; }) : ensureClass(dbS, cc, true); }
+      if (staff && p.code && ME) { var cc = String(p.code).trim(); return action === 'createClass' ? watch(dbS, 'classes/' + cc, function (v) { if (v) C.classes[cc] = v; else delete C.classes[cc]; }) : reading(ensureClass(dbS, cc, true), 'S'); }
     }).then(function () {
       CUR.db = staff ? dbS : dbT;
       if (action === 'teacherLogin') p = { tok: 'fb' };
@@ -1777,12 +1802,36 @@ var FBX = (function () {
    * rooms/{班級}/state     戰鬥狀態（哪些座號在場上）
    * rooms/{班級}/turn      輪到誰、要做什麼；手機回 ack（收到）與 resp（結果） */
   /* 主持戰鬥的那台裝置（老師白板，或開房的同學）：叫手機操作、廣播戰況 */
+  /* 戰況只送有變動的欄位：以前每次都把全班的題目和血量整包重送給每一台，30 人時流量很大、會卡 */
+  var SENT = {};
+  function flat(o) {
+    var m = {};
+    Object.keys(o || {}).forEach(function (k) {
+      var v = o[k]; if (v === null || v === undefined) return;
+      if ((k === 'units' || k === 'rt' || k === 'boss') && typeof v === 'object') Object.keys(v).forEach(function (i) {
+        var x = v[i]; if (x === null || x === undefined) return;
+        if (typeof x === 'object') Object.keys(x).forEach(function (f) { if (x[f] !== null && x[f] !== undefined) m[k + '/' + i + '/' + f] = JSON.stringify(x[f]); });
+        else m[k + '/' + i] = JSON.stringify(x);
+      });
+      else m[k] = JSON.stringify(v);
+    });
+    return m;
+  }
+  function sendState(db, path, o) {
+    var ref = db.ref(path + '/state'), v = JSON.parse(JSON.stringify(o || null)), now = flat(v), was = SENT[path], up = {}, n = 0;
+    SENT[path] = v ? now : null;
+    var fail = function (e) { delete SENT[path]; throw e; };
+    if (!v || !was) return ref.set(v).catch(fail);
+    Object.keys(now).forEach(function (k) { if (was[k] !== now[k]) { up[k] = JSON.parse(now[k]); n++; } });
+    Object.keys(was).forEach(function (k) { if (now[k] === undefined) { up[k] = null; n++; } });
+    return n ? ref.update(up).catch(fail) : Promise.resolve();
+  }
   function hostAt(db, path, keepOnReset) {
     var base = function () { return db.ref(path); };
     return {
-      reset: function (extra) { return base().set(Object.assign({ open: true, at: Date.now() }, extra || {})); },
-      close: function () { return base().set(null); },
-      state: function (o) { return base().child('state').set(JSON.parse(JSON.stringify(o || null))); },
+      reset: function (extra) { delete SENT[path]; return base().set(Object.assign({ open: true, at: Date.now() }, extra || {})); },
+      close: function () { delete SENT[path]; return base().set(null); },
+      state: function (o) { return sendState(db, path, o); },
       watch: function (cb) {
         var seen = {}, pressed = [], sides = {}, names = {}, lastKey = '', ref = base();
         function calc() {
@@ -1863,7 +1912,7 @@ var FBX = (function () {
    * rooms/{班級}/turn      輪到誰、要做什麼；手機回 ack（收到）與 resp（結果） */
   var Room = {
     T: {
-      reset: function (code) { return hostAt(dbS, 'rooms/' + code).reset(); },
+      reset: function (code) { var h = hostAt(dbS, 'rooms/' + code); return sure('S', function () { return h.reset(); }).catch(function (e) { h.close().catch(function () {}); throw e; }); },
       close: function (code) { return hostAt(dbS, 'rooms/' + code).close(); },
       state: function (code, o) { return hostAt(dbS, 'rooms/' + code).state(o); },
       watch: function (code, cb) { return hostAt(dbS, 'rooms/' + code).watch(cb); },
@@ -1873,7 +1922,7 @@ var FBX = (function () {
     S: {
       watch: function (h) { if (!STU) return function () {}; return playerAt(dbT, 'rooms/' + STU.code).watch(h); },
       beat: function () { if (STU) playerAt(dbT, 'rooms/' + STU.code).beat(); },
-      join: function (on, name, side) { if (!STU) return Promise.resolve(); return playerAt(dbT, 'rooms/' + STU.code).join(on, name, side); },
+      join: function (on, name, side) { if (!STU) return Promise.resolve(); return sure('T', function () { return playerAt(dbT, 'rooms/' + STU.code).join(on, name, side); }); },
       ack: function (id) { return playerAt(dbT, 'rooms/' + STU.code).ack(id); },
       resp: function (id, v) { return playerAt(dbT, 'rooms/' + STU.code).resp(id, v); }
     },

@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121902"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=30"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121902"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=31"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -411,7 +411,7 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .selbar b{font-family:var(--f-num);font-size:22px}
 .xpcus{display:inline-flex;gap:6px;align-items:center}.xpcus input{width:96px;min-height:40px;padding:6px 10px}.selbar .xpcus input{min-height:36px;width:84px;font-size:15px}
 .xprun{color:var(--ok)}
-#wb-ban{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:1950;max-width:620px;margin:0 auto;padding:14px 16px;border-radius:18px;background:rgba(23,18,41,.94);color:#fff;box-shadow:0 0 0 2px var(--accent,#f2c14e),0 20px 40px -14px #000;display:flex;flex-direction:column;gap:10px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#wb-ban{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:10090;max-width:620px;margin:0 auto;padding:14px 16px;border-radius:18px;background:rgba(23,18,41,.94);color:#fff;box-shadow:0 0 0 2px var(--accent,#f2c14e),0 20px 40px -14px #000;display:flex;flex-direction:column;gap:10px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #wb-ban[hidden]{display:none}
 #live-pill{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1900;display:inline-flex;gap:8px;align-items:center;box-shadow:0 10px 24px -10px #000}#live-pill[hidden]{display:none}#wb-ban h3{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}#wb-ban .row{justify-content:stretch}#wb-ban .row .btn{flex:1}
 
@@ -2895,11 +2895,16 @@ $('#b-battle').onclick = function () {
       });
       if (FBR) stopW = FBR.T.watch(code, function (d) { lastJ = { seats: d.online, pressed: d.pressed, sides: d.sides }; reply({ t: 'cb-joined', seats: d.online, pressed: d.pressed, sides: d.sides }); });
     };
-    openOv('<div class="reveal"><h2>白板對戰</h2><p class="muted" style="margin:0">選擇戰鬥方式，同學的手機會一起進入戰鬥。</p>' + turnPickHtml(m) + '<div class="row"><button class="btn orange big" id="wb-go">開始戰鬥</button><button class="btn red2" id="wb-boss">挑戰理化大魔王</button><button class="btn ghost" id="wb-x">取消</button></div><p class="small muted" style="margin:0">理化大魔王：老師當魔王，全班一起打；魔王的攻擊會打在每個人身上，答對率高的同學比較耐打。</p></div>');
+    openOv('<div class="reveal"><h2>白板對戰</h2><p class="muted" style="margin:0">選擇戰鬥方式，同學的手機會一起進入戰鬥。</p>' + turnPickHtml(m) + '<div class="row"><button class="btn orange big" id="wb-go">開始戰鬥</button><button class="btn red2" id="wb-boss">挑戰理化大魔王</button><button class="btn ghost" id="wb-x">取消</button></div><p class="small muted" style="margin:0">理化大魔王：老師當魔王，全班一起打；魔王的攻擊會打在每個人身上，答對率高的同學比較耐打。</p><p class="err" id="wb-err" role="status" hidden style="margin:0"></p></div>');
     turnPickBind(m);
+    /* 先確認連上伺服器、學生端打開了，才關掉這個視窗；連不上就把原因寫在這裡，可以直接再按一次 */
+    var link = function (b, ok, no) {
+      var er = $('#wb-err'), bs = [$('#wb-go'), $('#wb-boss')]; er.hidden = true; bs.forEach(function (x) { x.disabled = true; }); busy(b, true, '連線中');
+      FBR.T.reset(code).then(function () { if (!document.body.contains(b)) { FBR.T.close(code).catch(function () {}); return; } closeOv(); ok(); }, function (e) { if (!document.body.contains(b)) return; busy(b, false); bs.forEach(function (x) { x.disabled = false; }); no(e, er); });
+    };
     $('#wb-x').onclick = function () { closeOv(); };
-    $('#wb-boss').onclick = function () { closeOv(); if (FBR) FBR.T.reset(code).then(function () { go(true); }, function (e) { toast('同學的手機暫時連不上，魔王戰需要同學用手機。'); }); else toast('魔王戰需要同學用手機連線。'); };
-    $('#wb-go').onclick = function () { closeOv(); if (FBR) FBR.T.reset(code).then(go, function (e) { toast('同學的手機暫時連不上，先用白板操作。'); FBR = null; go(); }); else go(); };
+    $('#wb-boss').onclick = function () { if (!FBR) { toast('魔王戰需要同學用手機連線。'); return; } link(this, function () { go(true); }, function (e, er) { er.textContent = e.message; er.hidden = false; }); };
+    $('#wb-go').onclick = function () { if (!FBR) { closeOv(); go(); return; } link(this, go, function () { closeOv(); toast('同學的手機暫時連不上，先用白板操作。'); FBR = null; go(); }); };
   }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
 };
 
@@ -2948,8 +2953,8 @@ function rcLabel() {
 }
 function wbJoin(side) {
   if (!RCs.open) { toast('老師還沒有開放白板作戰。'); return; }
-  RCs.min = false;
-  window.fbRoom.S.join(!!side, myName(), side).then(function () { if (side) window.fbRoom.S.beat(); }).catch(function (er) { toast('加入失敗：' + er.message); });
+  RCs.min = false; if (side) { if (BOSS.frame) bossClose(); /* 正在玩別的遊戲：先關掉，才看得到戰場 */ toast('加入中…'); }
+  window.fbRoom.S.join(!!side, myName(), side).then(function () { if (side) window.fbRoom.S.beat(); }).catch(function (er) { toast('加入失敗：' + er.message); wbBanner(); });
 }
 function rcStart() {
   if (!window.fbRoom || RCs.on || !S.auth) return; RCs.on = true;

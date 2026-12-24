@@ -22,7 +22,7 @@
   window.fbLoad = function () {
     if (P) return P;
     P = ld(B + 'app-compat.js').then(function () { return Promise.all([ld(B + 'auth-compat.js'), ld(B + 'database-compat.js')]); })
-      .then(function () { return ld(HERE + 'fbconfig.js'); }).then(function () { return ld(HERE + 'hatch-fb.js?v=69'); });
+      .then(function () { return ld(HERE + 'fbconfig.js'); }).then(function () { return ld(HERE + 'hatch-fb.js?v=70'); });
     P.catch(function () { P = null; });
     return P;
   };
