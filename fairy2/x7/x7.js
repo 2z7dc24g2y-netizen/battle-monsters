@@ -23,6 +23,12 @@ const TMP={
  x_dough:svg(200,210,`<ellipse cx="100" cy="196" rx="78" ry="12" fill="#0002"/><path ${O_} fill="#c4362c" d="M22 66Q100 20 178 66L170 88H30Z"/><path d="M62 44L58 86M100 34V88M138 44L142 86" stroke="#fff3" stroke-width="10"/><path ${O_} fill="#b98048" d="M34 192V128H166V192Z"/><path fill="#7a4a2a" d="M34 88H42V130H34ZM158 88H166V130H158Z"/><g stroke="#e8d8b0" stroke-width="3"><path d="M62 128V96M100 128V90M138 128V96"/></g><g stroke="#fff" stroke-width="2"><circle cx="62" cy="94" r="12" fill="#ffd34a"/><path d="M52 108H72L68 124H56Z" fill="#e2342c"/><circle cx="100" cy="86" r="13" fill="#ffb3c4"/><path d="M88 101H112L108 122H92Z" fill="#3a6fd0"/><circle cx="138" cy="94" r="12" fill="#fff"/><path d="M128 108H148L144 124H132Z" fill="#2b2b33"/></g><g><circle cx="56" cy="152" r="9" fill="#3a6fd0"/><circle cx="78" cy="152" r="9" fill="#fff"/><circle cx="100" cy="152" r="9" fill="#ffd34a"/><circle cx="122" cy="152" r="9" fill="#2b2b33"/><circle cx="144" cy="152" r="9" fill="#e2342c"/></g>`),
  x_shadow:svg(260,230,`<ellipse cx="130" cy="214" rx="108" ry="14" fill="#0002"/><path ${O_} fill="#8a2f28" d="M22 210V70H238V210Z"/><path ${O_} fill="#c4362c" d="M10 74Q130 20 250 74L238 92H22Z"/><path fill="#ffd34a" d="M22 88H238V96H22Z"/><path fill="#fff1c4" d="M42 104H218V176H42Z"/><ellipse cx="130" cy="142" rx="70" ry="32" fill="#ffd98a" opacity=".8"/><g fill="#3a1f1a"><circle cx="96" cy="126" r="9"/><path d="M88 134H104L108 164H84ZM104 138L122 122L124 126L106 144Z"/><path d="M116 116L148 148L145 151L113 119Z"/><circle cx="164" cy="128" r="9"/><path d="M156 136H172L180 166H148Z"/><path d="M156 138Q134 128 140 112Q160 118 158 134Z"/></g><path fill="#5f1f1a" d="M22 180H238V210H22Z"/><g fill="#ff6a3d"><circle cx="30" cy="106" r="9"/><circle cx="230" cy="106" r="9"/></g>`),
  x_lamp:svg(80,200,`<ellipse cx="40" cy="190" rx="20" ry="6" fill="#0002"/><path ${O_} fill="#7a3b2a" d="M36 188V22H44V188Z"/><path ${O_} fill="#7a3b2a" d="M18 22H62V30H18Z"/><ellipse ${O_} cx="40" cy="62" rx="22" ry="26" fill="#ff4a3d"/><path d="M40 36V88M28 40Q22 62 28 84M52 40Q58 62 52 84" stroke="#ffb0a0" stroke-width="2" fill="none"/><path fill="#ffd34a" d="M30 32H50V40H30ZM30 84H50V92H30ZM37 92H43V108H37Z"/>`),
+ x_bundle:svg(90,90,`<path ${O_} fill="#c9a04a" d="M16 78Q8 44 32 34Q24 16 38 14L45 28L54 12Q68 16 58 34Q84 46 74 78Z"/><path d="M32 34Q45 44 58 34" stroke="#8a5a24" stroke-width="5" fill="none"/>`),
+ x_pinecn:svg(200,240,`<ellipse cx="100" cy="226" rx="48" ry="10" fill="#0002"/><path ${O_} fill="#8a5a3a" d="M88 226Q104 176 86 132Q74 96 96 62L112 68Q98 100 110 130Q128 176 116 226Z"/><g ${O_}><path fill="#3f8a5a" d="M24 128Q34 100 66 104Q100 98 104 124Q96 142 62 140Q32 144 24 128Z"/><path fill="#4a9a66" d="M92 96Q104 70 136 74Q176 72 180 96Q172 114 136 112Q100 116 92 96Z"/><path fill="#57ab72" d="M42 62Q52 28 94 24Q140 22 148 54Q140 74 96 72Q54 78 42 62Z"/></g>`),
+ x_nimbus:svg(200,130,`<ellipse cx="100" cy="116" rx="70" ry="9" fill="#0002"/><path ${O_} fill="#ffd76a" d="M30 92Q6 88 12 66Q20 48 42 54Q48 26 78 30Q98 8 122 28Q156 20 162 50Q190 50 190 74Q188 94 164 92Z"/><path d="M44 74Q40 58 56 58Q70 60 66 74Q60 82 54 74M96 66Q92 46 110 46Q128 48 122 66Q114 76 106 66M146 78Q144 64 156 64Q168 66 164 78" fill="none" stroke="#e0a02a" stroke-width="6" stroke-linecap="round"/>`),
+ x_five:svg(260,260,`<ellipse cx="130" cy="240" rx="112" ry="15" fill="#0002"/><path ${O_} fill="#8f9a7a" d="M14 238Q10 150 30 104Q42 82 56 108L66 150Q64 84 84 48Q98 30 108 54L116 130Q118 60 134 24Q148 10 156 34L160 132Q170 70 186 56Q202 48 206 74L204 154Q214 118 230 112Q246 112 246 140Q250 190 246 238Z"/><path d="M62 160Q58 200 66 226M114 140Q110 190 116 226M162 140Q166 190 162 226M206 160Q212 196 206 226" stroke="#6d7859" stroke-width="6" fill="none"/><g fill="#5f9e55"><circle cx="40" cy="116" r="13"/><circle cx="92" cy="62" r="14"/><circle cx="144" cy="38" r="13"/><circle cx="194" cy="74" r="13"/><circle cx="232" cy="130" r="12"/></g><rect x="118" y="86" width="30" height="42" rx="3" fill="#ffd34a" stroke="#fff" stroke-width="4"/><path fill="#2a1f22" d="M96 238Q96 196 130 194Q166 196 166 238Z"/>`),
+ x_touhu:svg(180,200,`<ellipse cx="90" cy="184" rx="60" ry="11" fill="#0002"/><path ${O_} fill="#4f8f8a" d="M62 180Q34 156 46 128Q56 112 74 108V68H106V108Q124 112 134 128Q146 156 118 180Z"/><path d="M48 138H132M50 150H130" stroke="#d9b95a" stroke-width="5"/><g stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"><path d="M84 74L66 14M94 74L100 8M100 74L128 20"/></g><g fill="#e2553d"><path d="M66 14l-10-4 6 14zM100 8l-7-7-2 15zM128 20l4-12-14 8z"/></g><circle cx="152" cy="168" r="15" fill="none" stroke="#e0a02a" stroke-width="7"/>`),
+ x_cart:svg(220,170,`<ellipse cx="110" cy="154" rx="86" ry="11" fill="#0002"/><path ${O_} fill="#a8683a" d="M26 88H176L166 112H44Z"/><path d="M170 92L210 74M34 90L12 78" stroke="#7a4a2a" stroke-width="8" stroke-linecap="round"/><g ${O_}><path fill="#e8d3a0" d="M44 88Q36 52 66 48Q96 52 90 88Z"/><path fill="#dcc48a" d="M88 88Q82 48 112 44Q144 50 136 88Z"/></g><path d="M58 50L74 50M102 46L122 46" stroke="#b0443a" stroke-width="7" stroke-linecap="round"/><circle cx="104" cy="126" r="26" fill="#8a5a34" stroke="#fff" stroke-width="5"/><path d="M104 102V150M80 126H128M87 109L121 143M121 109L87 143" stroke="#d9b06a" stroke-width="4"/><path d="M152 112L156 148" stroke="#7a4a2a" stroke-width="7"/>`),
  x_fruit:svg(80,80,`<path ${O_} fill="#ff9aa8" d="M40 72Q8 62 12 34Q16 14 40 20Q64 14 68 34Q72 62 40 72Z"/><path d="M40 22Q34 44 40 70" stroke="#e2697c" stroke-width="3" fill="none"/><path fill="#5fae5a" d="M40 20Q48 4 66 8Q62 22 40 20Z"/>`),
  x_horse:svg(200,180,`<g ${O_}><path fill="#fff" d="M46 150V108Q40 78 74 74H124L142 34L160 28L172 52L160 62L152 104V150H138V118H72V150Z"/><path fill="#a8d8f5" d="M142 34Q122 40 124 74L140 70ZM46 90Q18 90 22 128Q36 112 48 116Z"/></g><circle cx="156" cy="46" r="4" fill="#2a2030"/><g fill="#dff1fb"><ellipse cx="58" cy="160" rx="28" ry="11"/><ellipse cx="144" cy="160" rx="28" ry="11"/></g><circle cx="146" cy="86" r="8" fill="#e63f3f"/>`),
  x_hunshi:svg(240,240,`<g ${O_}><path fill="#3b4a6e" d="M52 226L64 116Q120 84 176 116L188 226Z"/><path fill="#7f98b8" d="M78 98Q72 34 120 30Q168 34 162 98Q120 122 78 98Z"/><path fill="#2b2e3a" d="M70 60Q76 16 120 14Q164 16 170 60Q120 40 70 60Z"/><path fill="#c9d4de" d="M186 40Q236 20 226 96L204 146L190 140Z"/><path fill="#7a3b2a" d="M188 138L206 146L190 184L176 176Z"/></g><g stroke="#8fa3c8" stroke-width="5" fill="none"><path d="M66 132Q120 112 174 132M64 150Q120 130 176 150M62 168Q120 148 180 168M60 186Q120 166 182 186M57 204Q120 184 184 204"/></g><g fill="#fff"><circle cx="102" cy="68" r="9"/><circle cx="138" cy="68" r="9"/><path d="M100 90L106 104L112 92ZM128 92L134 104L140 90Z"/></g><g fill="#1b1424"><circle cx="104" cy="70" r="4"/><circle cx="136" cy="70" r="4"/></g><path d="M88 54L112 62M152 54L128 62" stroke="#1b1424" stroke-width="7" stroke-linecap="round"/>`),
@@ -39,9 +45,10 @@ PICS.hunshi=PICS.x_hunshi;PICS.maze_gate=PICS.x_cave;
 /* ---------- 年級、題庫 ---------- */
 GRADES.g7a={n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
 GCACHE.g7a=[];save.grade='g7a';
-fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
+const ISL=save.x7i||1;   // 現在在第幾座島；第 2 座以後由 x7/i幾.js 蓋掉這裡的地圖和人物
+if(ISL===1)fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
 gradePick=()=>bookShelf();
-Object.assign(X7C,{doneTxt:'花果山完成！下一站「高老莊」還在準備中',endTxt:'花果山完成！小猴子都回家了',slowTxt:'太慢了，瀑布的水把大家沖回岸邊…',bart:{5:'hunshi',0:'mush',1:'ink',2:'cloud',3:'mush',4:'ink'}});
+Object.assign(X7C,{doneTxt:'花果山完成！搭海邊的筋斗雲去「鷹愁澗」',endTxt:'花果山完成！小猴子都回家了',slowTxt:'太慢了，瀑布的水把大家沖回岸邊…',bart:{5:'hunshi',0:'mush',1:'ink',2:'cloud',3:'mush',4:'ink'}});
 /* ---------- 夥伴、魔王 ---------- */
 GUEST.wukong={hero:'孫悟空',short:'悟空',atk:30,hp:105,spd:12,move:4,rng:1,atkName:'猴拳',ultName:'身外身法'};
 GUEST.tongbei={hero:'通背猿猴',short:'猿猴',atk:17,hp:118,spd:8,move:3,rng:1,def:.85,atkName:'長臂勾拳',ultName:'老猴長嘯'};
@@ -49,6 +56,10 @@ FOE.hunshi={hero:'混世魔王',short:'魔王',move:2,rng:2,atk:28,hp:400,spd:7,
 J9BOSS.hunshi=1;HITFX.wukong='zap';HITFX.tongbei='earth';HITFX.hunshi='splash';
 GEAR.xdao=['🔪','混世大刀',0,'攻擊 +50%、體力 +25%'];
 {const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xdao'){b.atk=Math.round(b.atk*1.5);b.hp=Math.round(b.hp*1.25);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xdao'?70:s0(g,e);}
+/* 各島的夥伴和寶物放在共用檔，換島以後裝備才不會不見 */
+GUEST.boqin={hero:'鎮山太保劉伯欽',short:'伯欽',atk:19,hp:112,spd:9,move:3,rng:2,atkName:'虎叉突刺',ultName:'獵虎陷阱'};HITFX.boqin='earth';
+GEAR.xfu=['🔱','獵虎鋼叉',0,'攻擊 +45%、體力 +30%'];
+{const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xfu'){b.atk=Math.round(b.atk*1.45);b.hp=Math.round(b.hp*1.3);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xfu'?72:s0(g,e);}
 const LAY5=[1,2,3,4,5].map(n=>'每秒 '+n*2+' 公尺');
 {const b0=j9BossAct;j9BossAct=function(e){if(e.kind!=='hunshi')return b0(e);
   const step=(e.step=(e.step||0)+1)%3;
@@ -102,7 +113,7 @@ seg(19,20,25,20);seg(25,20,25,23);seg(22,23,25,23);                             
 /* ---------- 人、房子、東西 ---------- */
 const bt=[[9,11],[14,10],[24,9],[15,15],[22,23],[8,23]];
 BATTLE.length=0;bt.forEach(([x,y])=>BATTLE.push(at_(x,y)));
-const DEC=[{art:'x_stone',n:2,x:8,y:9},{art:'x_fall',n:3,x:17,y:7},{art:'x_flag',n:1,x:13,y:19,w:1.3},{art:'x_flag',n:1,x:17,y:19,w:1.3},{art:'x_table',n:1,x:18,y:18,w:1.9},{art:'x_table',n:1,x:10,y:21,w:1.9},{art:'x_flag',n:1,x:24,y:22,w:1.3},{art:'x_shadow',n:2,x:9,y:19},{art:'x_sugar',n:1,x:13,y:24,w:2.3},{art:'x_dough',n:1,x:17,y:24,w:2.3},{art:'x_lamp',n:1,x:14,y:22,w:.9},{art:'x_lamp',n:1,x:16,y:22,w:.9},{art:'x_lamp',n:1,x:10,y:22,w:.9},{art:'x_lamp',n:1,x:20,y:21,w:.9},{art:'x_lamp',n:1,x:14,y:17,w:.9},{art:'x_lamp',n:1,x:16,y:17,w:.9}].map(d=>({...d,x:X+d.x,kind:'j9d'}));
+const DEC=[{art:'x_stone',n:2,x:8,y:9},{art:'x_fall',n:3,x:17,y:7},{art:'x_flag',n:1,x:13,y:19,w:1.3},{art:'x_flag',n:1,x:17,y:19,w:1.3},{art:'x_table',n:1,x:18,y:18,w:1.9},{art:'x_table',n:1,x:10,y:21,w:1.9},{art:'x_flag',n:1,x:24,y:22,w:1.3},{art:'x_nimbus',n:1,x:12,y:26,w:2},{art:'x_shadow',n:2,x:9,y:19},{art:'x_sugar',n:1,x:13,y:24,w:2.3},{art:'x_dough',n:1,x:17,y:24,w:2.3},{art:'x_lamp',n:1,x:14,y:22,w:.9},{art:'x_lamp',n:1,x:16,y:22,w:.9},{art:'x_lamp',n:1,x:10,y:22,w:.9},{art:'x_lamp',n:1,x:20,y:21,w:.9},{art:'x_lamp',n:1,x:14,y:17,w:.9},{art:'x_lamp',n:1,x:16,y:17,w:.9}].map(d=>({...d,x:X+d.x,kind:'j9d'}));
 HOUSES.length=0;HOUSES.push(
  {x:X+11,y:19,name:'悟空的石屋',art:'x_hut',bed:1,find:[{gold:20,text:'石碗底下壓著幾枚銅錢。'}]},
  {x:X+20,y:19,name:'仙桃客棧',art:'x_inn',inn:1,who:'xinn',find:[]},
@@ -179,7 +190,7 @@ J9DI.x_fall=()=>say([['小紅帽',cleared(1)?'水簾後面就是水簾洞，猴�
 J9DI.x_table=()=>say([['小紅帽','石桌、石凳、石碗，全都是石頭做的。桃子是真的，咬過一口了。']]);
 {const i0=interact;interact=function(o){if(o.kind==='xpeach'){q()['xpe'+o.i]=1;store();SFX.ok();const n=[0,1,2].filter(i=>q()['xpe'+i]).length;return say([['系統',`撿到仙桃（${n}／3）${n===3?'，拿去還給偷吃猴吧！':''}`]]);}return i0(o);};}
 /* ---------- 屋裡：石室 ---------- */
-j9Room=()=>!!room;j9RType=()=>room&&room.inn?'xinn':room&&room.who==='xputi'?'xdao':'xcave';
+j9Room=()=>!!room;j9RType=()=>room&&room.rm?room.rm:room&&room.inn?'xinn':room&&room.who==='xputi'?'xdao':'xcave';
 Object.assign(J9LAY,{xcave:{xstove:[3,1],xshelf:[5,1],bonsai:[1,3],xtable:[4,3]},xinn:{xstove:[3,1],xscroll:[2,1],bonsai:[1,3],xtable:[4,3]},xdao:{xscroll:[3,1],xincense:[5,1],bonsai:[1,3],xtable:[4,3]}});
 Object.assign(J9DECO,{xstove:[0,0,'石灶','灶上掛著一個小鐘擺，用來算煮桃子湯的時間。'],xshelf:[0,0,'石架','一排石碗、石盆，全是水簾洞裡現成的。原著說「石座石床真可愛，石盆石碗更堪誇」。'],xtable:[0,0,'石桌','桌上的桃子滾到邊邊，再推一下就要自由落體了。'],xscroll:[0,0,'山水掛軸','畫的是花果山。角落有一個小小的猴掌印。'],xincense:[0,0,'香爐','一炷香燒完的時間差不多固定，以前的人拿它來計時。']});
 Object.assign(FURN,{xstove:{wall:'A',clear:1},xshelf:{wall:'any',clear:1},xtable:{wall:null,around:1},xscroll:{wall:'A',clear:0},xincense:{wall:'A',clear:0}});
@@ -189,7 +200,7 @@ Object.assign(J9DRAW,{
  xtable(cx,cy,h,v){iso(cx,cy,.3,h*.34,'#a29eaa','#8f8a98','#77727e');O('#8a8594',cx,cy-h*.34+h*.07,h*.74,v*.62);O('#bdb9c6',cx,cy-h*.4,h*.74,v*.62);O('#ff9aa8',cx-h*.15,cy-h*.5,h*.12);O('#ffb3b8',cx+h*.1,cy-h*.46,h*.12);O('#5fae5a',cx-h*.1,cy-h*.62,h*.07,h*.04);},
  xscroll(cx,cy,h,v){J9DRAW.kakejiku(cx,cy,h,v);},
  xincense(cx,cy,h,v){iso(cx,cy,.4,h*.4,'#8a4a2a','#7a3f24','#66331c');O('#b98a3a',cx,cy-h*.55,h*.2,h*.14);R('#b98a3a',cx-h*.14,cy-h*.45,h*.05,h*.12);R('#b98a3a',cx+h*.09,cy-h*.45,h*.05,h*.12);const t=performance.now()/900;for(let i=0;i<4;i++){const k=(t+i*.25)%1;ctx.globalAlpha=.4*(1-k);O('#fff',cx+Math.sin(k*6+i)*h*.08,cy-h*(.7+k*.8),h*.07);}ctx.globalAlpha=1;}});
-{const r0=j9RoomTile;j9RoomTile=function(x,y,cx,cy,dia){const h=W_h,v=h*.56,hh=h*1.5,dao=room&&(room.who==='xputi'||room.inn);
+{const r0=j9RoomTile;j9RoomTile=function(x,y,cx,cy,dia){const h=W_h,v=h*.56,hh=h*1.5,dao=room&&(room.who==='xputi'||room.inn||room.rm==='xdao');
  dia((dao?['#c99a66','#c2925e','#cfa26e']:['#b9b4bf','#b1acb8','#c1bcc7'])[(x*7+y*3)%3]);ctx.globalAlpha=.4;line([[cx-h,cy],[cx,cy+v],[cx+h,cy]],dao?'#8a5a34':'#7d7888',1.5);ctx.globalAlpha=1;
  const wall=side=>{const p=(u,w)=>side?[cx+h*u,cy-v+v*u-w*hh]:[cx-h+h*u,cy-v*u-w*hh],box=(c,u0,u1,w0,w1)=>P(c,[p(u0,w0),p(u1,w0),p(u1,w1),p(u0,w1)]);
   if(dao){box('#f2e6cc',0,1,0,1);box('#a8342c',0,1,0,.2);box('#a8342c',0,1,.9,1);box('#a8342c',0,.07,0,1);if(side?x===4:y===5){const [a,b]=p(.5,.58);O('#7a3b2a',a,b,h*.3);O(bhour()>=19||bhour()<6?'#25305e':'#bfe6ff',a,b,h*.25);line([[a,b-h*.25],[a,b+h*.25]],'#7a3b2a',3);line([[a-h*.25,b],[a+h*.25,b]],'#7a3b2a',3);}}
@@ -218,7 +229,7 @@ function judge(){if(q().xjudge)return say([['判官','猴子的名字都劃掉�
 function dragon(){const n='東海龍王';if(!cleared(5))return say([[n,'唉，最近老是聽到有猴子在海邊喊「借個東西」。'],['小紅帽','他要借什麼？'],[n,'我怕他開口，所以都躲在水裡只露一顆頭。']]);
  if(q().xstaff)return say([[n,'他說「借」，借了就沒有還。你們人類是不是也這樣？'],['小紅帽','圖書館的書我都有還。']]);
  q().xstaff=1;save.gold+=200;store();SFX.win();hud();
- say([['孫悟空','老鄰居！俺老孫缺一件兵器，借一件來用用！'],[n,'這、這是三千六百斤的叉子……'],['孫悟空','太輕！'],[n,'七千二百斤的戟……'],['孫悟空','太輕太輕！'],[n,'那……那根壓在海底的鐵柱，一萬三千五百斤，你拿得動就拿走！'],['系統','悟空念了一聲「小」，鐵柱縮成繡花針，被他塞進耳朵裡。如意金箍棒到手！'],['小紅帽','塞進耳朵？那樣很不衛生。'],[n,'快走快走……這 200 金幣也給你們，拜託不要再來了。'],['系統','獲得 💰200　（悟空拿著金箍棒的樣子，下一座島就看得到）']]);}
+ say([['孫悟空','老鄰居！俺老孫缺一件兵器，借一件來用用！'],[n,'這、這是三千六百斤的叉子……'],['孫悟空','太輕！'],[n,'七千二百斤的戟……'],['孫悟空','太輕太輕！'],[n,'那……那根壓在海底的鐵柱，一萬三千五百斤，你拿得動就拿走！'],['系統','悟空念了一聲「小」，鐵柱縮成繡花針，被他塞進耳朵裡。如意金箍棒到手！'],['小紅帽','塞進耳朵？那樣很不衛生。'],[n,'快走快走……這 200 金幣也給你們，拜託不要再來了。'],['系統','獲得 💰200　']]);}
 function tudi(){const n='土地公';if(!q().xtudi){q().xtudi=1;save.items.pie+=1;store();return say([['孫悟空','土地公！出來！（咚咚咚，用腳踩地板）'],[n,'來了來了！等我把另一隻袖子穿好！'],['小紅帽','你的鞋子只有一隻……'],[n,'你們每次都敲這麼急！前面就是水臟洞，混世魔王住裡面。'],[n,'他會越衝越快。你們每答對一題，他就慢一點，慢到停下來就好打了。記住了嗎？'],['系統','土地公塞給你一個 🥧']]);}
  return say([[n,['我襪子還沒穿好！','我才剛睡著……','下次可以先按門鈴嗎？'][Math.floor(Math.random()*3)]],[n,'他的加速度是正的，你們要讓它變負的。']]);}
 {const s0=j9Scene;j9Scene=function(...a){const S=s0(...a);S.T.style.padding='0 80px';S.T.style.boxSizing='border-box';if(innerWidth<600)S.T.style.fontSize='15px';return S;};}
@@ -332,7 +343,7 @@ STORY.splice(0,STORY.length,'第五冊　西遊記・花果山','小紅帽找回
 const EM=[{img:'x_em1',k:'石',c1:'#e8f0dc',c2:'#a9c08a',fg:'#3f5a3a',t:'東勝神洲有一座花果山，山頂有一顆仙石。石頭吸了好多年的日月精華，有一天忽然裂開，蹦出一隻石猴。'},{img:'x_em2',k:'瀑',c1:'#dff0fa',c2:'#8fc3e0',fg:'#2f5f8a',t:'群猴說：誰敢跳進瀑布再出來，就拜他為王。石猴閉上眼睛一跳，發現裡面是一個乾乾爽爽的山洞。大家叫他「美猴王」。'},{img:'x_em3',k:'師',c1:'#e4def0',c2:'#a99ac8',fg:'#4a3a7a',t:'美猴王想要長生不老，划著木筏去找神仙。菩提祖師替他取名「孫悟空」，教他七十二變和筋斗雲。'},{img:'x_em4',k:'山',c1:'#f4dcc0',c2:'#c9895a',fg:'#7a3b2e',t:'悟空本領越來越大，也越來越驕傲。他大鬧天宮，最後被如來佛祖的手掌變成五行山，壓在山下。'}];
 const epi=()=>{q().xend=1;save.gold+=150;store();
  say([['混世魔王','不可能……我衝得那麼快，怎麼會停下來？'],['小紅帽','速度再大，只要加速度的方向相反，一秒慢一點，最後就會停。'],['孫悟空','（搶過大刀）這把刀不錯，歸俺了！'],['小猴子','大王萬歲！'],['通背猿猴','從今天起，花果山再也沒有妖怪了。'],['無知獸的黑影','哼……猴子越厲害，就越驕傲。驕傲的人，最不想學新東西……'],['系統','奪回《知識之書》第五冊第 1 章：「走得遠不遠，要看位移」。　💰+150']],null,()=>{
-  const g=window.__x7em=EM.slice(3);j9Emaki('大鬧天宮',g,()=>say([['孫悟空','（被壓在山下）喂——小紅孩兒！記得來看我！'],['小紅帽','我叫小紅帽！我明天就來！'],['系統','五百年後。'],['小紅帽','……故事書裡的「明天」也太久了吧？'],['系統','花果山完成！第二回「高老莊」準備中。去海邊找東海龍王聊聊，他好像很煩惱。']]));});return true;};
+  const g=window.__x7em=EM.slice(3);j9Emaki('大鬧天宮',g,()=>say([['孫悟空','（被壓在山下）喂——小紅孩兒！記得來看我！'],['小紅帽','我叫小紅帽！我明天就來！'],['系統','五百年後。'],['小紅帽','……故事書裡的「明天」也太久了吧？'],['系統','花果山完成！先去海邊找東海龍王聊聊，再搭筋斗雲去下一座島「鷹愁澗」。']]));});return true;};
 j9Epi=()=>{if(cleared(5)&&!q().xend)return epi();if(!q().xin){q().xin=1;store();
  j9Emaki('花果山',EM.slice(0,1),()=>say([['系統','咚！小紅帽從書頁裡掉出來，跌在沙灘上。'],['小紅帽','好痛……這裡就是《西遊記》裡面？'],['土地公','（從沙子裡冒出一顆頭）小姑娘，你怎麼從天上掉下來？'],['小紅帽','我在找《知識之書》第五冊的書頁。有一隻黑黑的怪獸把它撕走了。'],['土地公','書頁啊……有幾張飄到山頂那顆仙石旁邊了。'],['土地公','那顆石頭最近怪怪的，半夜會打嗝。'],['小紅帽','石頭會打嗝？那我一定要去看看！'],['系統','沿著路往北走，再往西，找到仙石旁邊的「！」。']]));return true;}return false;};
 j9Next=()=>{for(let i=0;i<6;i++)if(!cleared(i))return i;return -1;};j9From=()=>0;
@@ -345,10 +356,20 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
  [row('弄丟的仙桃',Q.xpeach===2?'完成':pc===3?'可回報':Q.xpeach?'進行中':'未接',Q.xpeach===2?'偷吃猴說他戒桃子了。':Q.xpeach?`找到 ${pc}／3 顆。`:'廣場上有隻猴子很慌張。'),row('放手接桃子',Q.xmicro?'完成':'未完成','3 次接到 2 次。去西邊找放桃子的小猴。'),row('弼馬溫放天馬',Q.xhorse?'完成':'未完成','拿到 6 分。找馬元帥。'),row('重寫生死簿',Q.xjudge?'完成':'未完成','答對判官三題。他在溪的東邊。'),row('飛到天邊',Q.xcloud?'完成':'未完成','通過 1-3 後，找流元帥搭筋斗雲。'),row('廟會・糖葫蘆',Q.xsugar?'完成':'未完成','146 到 160 度沾糖，成功 2 串。'),row('廟會・捏麵人',Q.xdough?'完成':'未完成','走對 3 條路線。'),row('廟會・皮影戲',Q.xshadow?'完成':'未完成','照著 x–t 圖走，3 齣過 2 齣。'),row('祖師三問',Q.xputi?'完成':'未完成','去三星洞道觀，答對三題。'),row('龍宮借兵器',Q.xstaff?'完成':cleared(5)?'可以去了':'未發現','打倒混世魔王後，去海邊找東海龍王。')].join('');};
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
+/* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
+const ISN=['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=2;   // OPEN＝做好的島數
+const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
+window.x7Go=go;
+J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push(['飛去第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
+ if(!L.length)return say([['小紅帽','一朵金色的雲停在這裡，軟綿綿的。'],['系統','打倒這座島的魔王以後，就能搭筋斗雲去下一座島。']]);
+ say([['孫悟空','上來上來！俺老孫的筋斗雲，要去哪裡？']],[...L,['先不要']]);};
 /* ---------- 開始 ---------- */
-if(!save.pos||!(save.pos[0]>=X))save.pos=at_(15,25);[P0.x,P0.y]=save.pos;P0.dx=P0.x;P0.dy=P0.y;FOG=null;fogMigrate=()=>{fogReveal(P0.x,P0.y,6);fogSave();};fogPos='';
-if(typeof save.fog==='string'&&save.fog.length!==W*HH)save.fog=null;
+const start=(x,y,w,h)=>{if(!save.pos||!(save.pos[0]>=X))save.pos=at_(x,y);[P0.x,P0.y]=save.pos;P0.dx=P0.x;P0.dy=P0.y;FOG=null;fogPos='';
+ if(typeof save.fog==='string'&&save.fog.length!==w*h)save.fog=null;showPage();if(save.seen)showWorld();};
+fogMigrate=()=>{fogReveal(P0.x,P0.y,6);fogSave();};X7C.no=ISL;
 {const s0=showWorld;showWorld=function(){const f=!save.seen,r=s0();if(f&&!mz)setTimeout(j9Epi,350);return r;};}
-showPage();if(save.seen)showWorld();
+window.X7K={X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:X7HAVE,LAY5};
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
+if(ISL===1)start(15,25,W,HH);
 })();
+if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=1"><\/script><script src="x7/i'+save.x7i+'.js?v=1"><\/script>');
