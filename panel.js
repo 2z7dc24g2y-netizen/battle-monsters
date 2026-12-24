@@ -18,7 +18,7 @@
     /* ---- 練功 ---- */
     { id: 'train', study: 1, grp: '練功', ico: '📘', name: '每日訓練', desc: '每天 10 題歷屆會考題', def: 1 },
     { id: 'isle', study: 1, grp: '練功', ico: '🏝️', name: '自然科學島練功', desc: '15 座島散步、做實驗拿經驗', def: 1 },
-    { id: 'mock', study: 1, grp: '練功', ico: '📝', name: '第二次模擬考自然檢討', desc: '考後檢討網頁：點錯題、看解析、回島上複習', def: 1 },
+    { id: 'mock', study: 1, grp: '練功', ico: '📝', name: 'AI 學習診斷系統（二模自然）', desc: '點出錯題，找出弱點，看解析、練同概念題', def: 1 },
     { id: 'mockm', study: 1, grp: '練功', ico: '📐', name: '第二次模擬考數學檢討', desc: '考後檢討網頁：預告片、點錯題、看步驟、做類題', def: 1 },
     { id: 'wbook', study: 1, grp: '練功', ico: '📕', name: '錯題本', desc: '答錯的題目自動收進來複習', def: 1 },
     /* ---- 對戰（即時）---- */
