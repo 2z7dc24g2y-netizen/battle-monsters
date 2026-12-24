@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261224d2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=34"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122403"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261225a"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=34"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122403"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1057,6 +1057,7 @@ html.boss-on [id^="v-"]{visibility:hidden}
       <div class="card labmon" id="lab-mon"></div>
       <div class="stack">
         <div class="card stack mis-card" id="lab-mis" hidden></div>
+        <div class="card stack" id="lab-exam" hidden></div>
         <div class="card stack" id="lab-mock" data-pn="mock">
           <h2 style="margin:0">AI 學習診斷系統</h2>
           <p class="small muted" style="margin:0">點出寫錯的題號，找出弱點，排好先補哪幾題。第二次模擬考有自然科和數學科。</p>
@@ -1746,7 +1747,7 @@ function pnPaint() {
     '<p class="small muted" style="margin:0">新遊戲做好之後會自動出現在這裡。連結型遊戲（更多遊戲）預設是關的，打開之後學生研究室會多一張「更多遊戲」卡片。關掉的功能只是從學生介面隱藏，不會刪除學生的資料。</p>';
   pnBtnLabel();
   box.querySelectorAll('[data-pn-sw]').forEach(function (b) { b.onclick = function () { pnToggle(b.dataset.pnSw, !b.classList.contains('on'), b); }; });
-  box.querySelectorAll('[data-pn-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.pnGo; if (g === 'duel') { duelEditor(); return; } closeOv(); if (g === 'league') { openLeagueT(); return; } var t = document.getElementById(g); if (t) t.click(); }; });
+  box.querySelectorAll('[data-pn-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.pnGo; if (g === 'duel') { duelEditor(); return; } if (g.indexOf('exam:') === 0) { window.open('exam/index.html?b=' + g.slice(5) + '#t', '_blank'); return; } closeOv(); if (g === 'league') { openLeagueT(); return; } var t = document.getElementById(g); if (t) t.click(); }; });
   box.querySelectorAll('[data-pp]').forEach(function (b) { b.onclick = function () { pnPreset(b.dataset.pp, b); }; });
 }
 function pnSave(o, after) {
@@ -1765,7 +1766,7 @@ function pnToggle(id, on, btn) {
 function pnPreset(kind, btn) {
   var o = {}, duelOff = false;
   PANEL.REG.forEach(function (r) {
-    if (r.kind === 'auto' || r.kind === 'duel' || r.snd) return;
+    if (r.kind === 'auto' || r.kind === 'duel' || r.snd || r.exam) return;   /* 考卷只能老師自己一張一張開 */
     o[r.id] = kind === 'all' ? 1 : kind === 'def' ? (r.def ? 1 : 0) : (r.study ? 1 : 0);
   });
   if (kind !== 'all') duelOff = duelLive(S.board.cls.duel);
