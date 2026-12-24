@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二次模擬考數學檢討</title>
+<meta name="claude:search" content="第二次模擬考的國中數學考後檢討網頁，附 81 秒童話勇者預告片，25 題選擇題加 2 題非選擇題，範圍七、八年級。學生點出寫錯的題號，看要先補哪個單元，再逐題重做、看解題步驟和錯因、練對戰吧的對戰題和類題。老師有全螢幕上課模式，可以選題號、逐步公布解法、畫筆標記。畫面是黃色方格紙和藍色題號方塊，也可以當錯題本或試題分析。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a12);--ink:light-dark(#1b1d2b,#f3efdc);--soft:light-dark(#565a6e,#bdb79c);--sun:light-dark(#ffd23f,#4d3d05);--grid:light-dark(#f2bf1d,#5e4c0e);--pale:light-dark(#fff6d6,#29261a);--line:light-dark(#e2d9b4,#4b452e);--blue:light-dark(#2342c4,#a9b8ff);--on:light-dark(#fff,#15172a);--hit:light-dark(#d42a2a,#ff9184);--hitbg:light-dark(#fde7e4,#4b1f1b);--ok:light-dark(#17713f,#83dba5);--okbg:light-dark(#e1f5e8,#143a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0}h1{font-size:clamp(34px,6vw,52px);line-height:1.12;font-weight:900}h2{font-size:clamp(25px,3.6vw,34px);line-height:1.25;font-weight:900}h3{font-size:19px;line-height:1.4;font-weight:700}
+.band{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.soft{color:var(--soft)}small{font-size:14px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.btn{min-height:46px;padding:8px 22px;border:0;border-radius:10px;background:var(--blue);color:var(--on);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.g{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.scroll{overflow-x:auto}select{min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.22;margin:0 .15em;font-size:.9em}.fr>span+span{border-top:1.5px solid}.fr>span{padding:0 .2em}
+.rt,.rn{white-space:nowrap}.rt>span{border-top:1.5px solid;padding:0 .1em}.sg{text-decoration:overline;text-underline-offset:0;white-space:nowrap}
+.sy{display:inline-grid;vertical-align:middle;border-left:2px solid;border-radius:9px;padding-left:.5em;margin:0 .3em;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--sun) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);align-items:end}.hero p{margin-top:14px;max-width:26em}.hero .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hero .btn.g{background:var(--bg)}
+#col{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px);align-items:end}
+#col>div>div{display:grid;gap:4px;border-bottom:4px solid var(--ink);padding-bottom:4px}
+#col button{height:clamp(38px,4.3vw,48px);border:0;border-radius:6px;background:var(--blue);color:var(--on);font-weight:900;font-size:18px;padding:0}#col button.w{background:var(--hit)}#col button:hover{filter:brightness(1.15)}
+#col p{margin:8px 0 0;font-weight:900;font-size:19px;line-height:1.3;text-align:center}#col small{display:block;font-weight:500}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero"><div class="in"><div>
+<h1>第二次模擬考數學檢討</h1>
+<p>七年級和八年級的四冊都有考。先點出你寫錯的題號，就知道要從哪個單元開始補。</p>
+<div class="row"><a class="btn" href="#mark">學生：點出錯題</a><button class="btn g" id="start">老師：上課檢討</button></div>
+<p><small>115 學年度國中教育會考模擬測驗，數學科，範圍第 1～4 冊。答案依試務中心的標準答案。</small></p>
+</div><div id="col" aria-label="每一冊考了哪些題，點題號看解析"></div></div></header>
+
+<style>
+#film{background:#120b26;color:#f6efdc}#film .in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:clamp(18px,3.5vw,48px);align-items:center}#film p{margin-top:10px;color:#cfc4e6}#film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px}
+@media(max-width:760px){#film .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="film"><div class="in"><div><h2>先看預告片</h2><p>童話勇者對上無知獸。81 秒看完這個網頁怎麼用，有聲音。</p></div>
+<video controls playsinline preload="none" poster="poster.webp" src="trailer.mp4" aria-label="第二次模擬考數學檢討預告片"></video></div></section>
+
+<style>
+#mark .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(22px,4vw,56px);margin-top:20px}
+#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-content:start}#nums button{height:50px;border:0;border-radius:8px;background:var(--pale);font-weight:700;padding:0}#nums button[aria-pressed=true]{background:var(--hit);color:var(--on);text-decoration:line-through}
+#sum .big{font-size:48px;line-height:1.1;font-weight:900}.bars{display:grid;gap:12px;margin:16px 0 18px}.bars div{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:0 10px;font-size:15px;font-weight:500;line-height:1.5}.bars u{grid-column:1/-1;height:12px;border-radius:0 6px 6px 0;background:var(--hit);display:block}.bars em{font-style:normal;text-align:right}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:760px){#mark .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="mark"><div class="in"><h2>拿出考卷，點你寫錯的題號</h2>
+<p class="soft">再點一次可以取消。記錄存在這台裝置的瀏覽器，換一台就看不到。</p>
+<div class="two"><div id="nums"></div><div id="sum" aria-live="polite"></div></div></div></section>
+
+<style>
+#read{background:var(--pale)}.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0}.tools label{display:inline-flex;gap:8px;align-items:center;min-height:44px}.tools input{width:22px;height:22px;accent-color:var(--blue)}
+#strip{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--pale)}#strip button{flex:none;min-width:46px;height:44px;padding:0 8px;border:0;border-radius:8px;background:var(--bg);font-weight:700}#strip .w{color:var(--hit);box-shadow:inset 0 -4px 0 var(--hit)}#strip [aria-current=true]{background:var(--blue);color:var(--on)}
+#q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:6px}.card{background:var(--bg);border-radius:14px;padding:clamp(18px,2.6vw,30px)}
+.head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}.head b{font-size:30px;line-height:1.2;font-weight:900}.stem{white-space:pre-line;line-height:1.95}.pass{background:var(--pale);border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:16px}
+.fig{display:block;max-width:100%;max-height:440px;width:auto;height:auto;margin:16px auto;background:#fff;border-radius:8px;padding:8px}
+.opts{display:grid;gap:9px;margin-top:16px}.opts button{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:2px 8px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 14px;min-height:50px;line-height:1.55}.opts b{font-weight:900}.opts .r{border-color:var(--ok);background:var(--okbg)}.opts .x{border-color:var(--hit);background:var(--hitbg)}.opts small{grid-column:2;font-size:15px}
+.msg{margin-top:14px;font-weight:700}.msg.o{color:var(--ok)}.msg.n{color:var(--hit)}.sec+.sec{margin-top:26px}.sec h3{margin-bottom:6px}.key{font-size:23px;line-height:1.35;font-weight:900;margin-bottom:6px}
+.steps{padding-left:1.5em}.steps li{padding-left:.2em;margin-top:8px}.steps li::marker{font-weight:900;color:var(--blue)}
+.dg{display:block;width:100%;max-width:380px;margin:14px auto 0}.dg text{font:700 15px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle}.dg path{fill:none;stroke-width:2.4;stroke-linejoin:round}.dg .l{stroke:var(--ink)}.dg .m{stroke:var(--hit);stroke-width:3.4}.dg .m2{stroke:var(--blue);stroke-width:3.4}.dg .f{fill:var(--sun);stroke:none}.dg .h{stroke-dasharray:6 5}.dg circle{fill:var(--ink)}
+.wide{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.bt{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.id{color:var(--soft);font-size:15px}.gap{margin:6px 0 0}.bt .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.bt .opts button{padding:6px 12px}
+.t{border-collapse:collapse;margin:14px auto;font-size:16px}.t caption{font-weight:700}.t td,.t th{border:1.5px solid var(--soft);padding:5px 12px;text-align:center}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+@media(max-width:860px){#q,.wide{grid-template-columns:minmax(0,1fr)}.t{font-size:15px}.t td,.t th{padding:5px 7px}}
+</style>
+<section class="band" id="read"><div class="in"><h2>一題一題弄懂</h2>
+<div class="tools"><label>看哪些題 <select id="flt"></select></label><label><input type="checkbox" id="show"> 直接顯示答案和解析</label></div>
+<div id="strip" aria-label="題號"></div><div id="q"></div>
+<div class="next"><button class="btn g" id="prev">上一題</button><button class="btn" id="nxt">下一題</button></div></div></section>
+
+<style>
+#all table{border-collapse:collapse;width:100%;min-width:1000px;font-size:15px;margin-top:18px}#all th,#all td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}#all thead th{background:var(--blue);color:var(--on)}#all td button{border:0;background:none;padding:2px 0;font-weight:900;color:var(--blue);text-decoration:underline;min-width:40px;min-height:32px;text-align:left}#all .name{position:sticky;left:0;background:var(--bg);white-space:nowrap}#all thead .name{background:var(--blue)}@media(max-width:600px){#all .name{width:auto}}
+</style>
+<section class="band" id="all"><div class="in"><h2>27 題核心概念總表</h2><p class="soft">點題號可以跳到那一題。難度是照解題步驟多少判斷的。</p>
+<div class="scroll"><table><thead><tr><th class="name">題號</th><th>答案</th><th>難度</th><th>核心概念</th><th>單元</th><th>最接近的對戰題</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
+
+<style>
+#cls{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;grid-template-rows:auto minmax(0,1fr) auto;font-size:calc(clamp(19px,1.75vw,34px)*var(--z,1))}#cls.on{display:grid}body.lock{overflow:hidden}
+#cls header,#cls footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(2vw,10px);background:var(--sun);font-size:17px}#cls header b{font-size:26px;font-weight:900;margin-right:6px}.sp{flex:1}
+#cls header .btn,#cls footer .btn{padding:6px 14px}#cls .btn.g{background:var(--bg)}#cls .btn[aria-pressed=true]{background:var(--hit);color:var(--on);box-shadow:none}
+#sc{overflow:auto;position:relative}#cb{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%}#cb>div{padding:clamp(14px,2vw,34px)}#cR{background:var(--pale)}#cb .fig{max-height:46vh;min-width:min(100%,20vw)}#cb .pass,#cb .t,#cb .opts small{font-size:.8em}#cb h3{font-size:1.1em}#cb .opts button{min-height:2.6em}#cb .dg{max-width:min(100%,30vw)}#cb .key{font-size:1.25em}#cb .steps li{margin-top:.6em}#cb .stem{line-height:1.8}
+#ask{font-weight:700;font-size:1.1em;line-height:1.5}#cR .new{color:var(--hit);font-weight:700}#pen{position:absolute;inset:0;pointer-events:none;z-index:3}#pen.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+#clk{font-variant-numeric:tabular-nums}
+@media(max-width:820px){#cb{grid-template-columns:minmax(0,1fr)}#cb .dg{max-width:340px}#cls header b{font-size:21px}}
+</style>
+<div id="cls" role="dialog" aria-modal="true" aria-label="上課檢討"><header><b id="cN"></b><label>跳到 <select id="cj"></select></label><span class="sp"></span><button class="btn g" id="clk">計時 1 分鐘</button><button class="btn g" id="pb" aria-pressed="false">畫筆</button><button class="btn g" id="un">復原</button><button class="btn g" id="er">擦掉</button><button class="btn g" id="zm" aria-label="字縮小">字小</button><button class="btn g" id="zp" aria-label="字放大">字大</button><button class="btn" id="end">結束</button></header>
+<div id="sc"><div id="cb"><div id="cL"></div><div id="cR"></div><canvas id="pen"></canvas></div></div>
+<footer><button class="btn g" id="cp">上一題</button><button class="btn g" id="cn">下一題</button><span id="pos"></span><span class="sp"></span><button class="btn g" id="cv">做類題</button><button class="btn g" id="ca">公布答案</button><button class="btn" id="cs">下一步解法</button></footer></div>
+
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),L='ABCD',Q=window.QS,K='simba.mockmath115.v1',BK=['七上','七下','八上','八下'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const E=s=>esc(s).replace(/(\d+)(\{[^{}\/]+\/[^{}]+\})/g,'<span class="rn">$1$2</span>').replace(/\{([^{}\/]+)\/([^{}]+)\}/g,(m,a,b)=>fr(a,b)).replace(/r\{([^{}]+)\}/g,'<span class="rt">√<span>$1</span></span>').replace(/\{([^{}，]+)，([^{}]+)\}/g,'<span class="sy"><span>$1</span><span>$2</span></span>').replace(/~([^~]+)~/g,'<span class="sg">$1</span>');
+const B=s=>E(String(s).replace(/(^|[^\d\/])(\d+)\/(\d+)(?![\d\/])/g,'$1{$2/$3}'));
+const nm=q=>q.no||'第 '+q.n+' 題',sh=q=>q.no?q.no.replace(' ',''):q.n,by=n=>Q[n-1];
+const T={t1:['表(一)',['','甲','乙','丙','丁','戊'],['身高（公分）',170,165,177,180,'？'],['體重（公斤）','？',65,70,75,70]],t2:['表(二)',['機器人程式','直接回答（題）','未直接回答（題）'],['ChatAI',320,80],['ChatBOT',370,30]],t3:['表(三) 最低（基本）工資',['年分','每月（元）','每小時（元）'],['110 年',24000,160],['111 年',25250,168],['112 年',26400,176],['113 年',27470,183],['114 年',28590,190]]};
+const PS='依據臺灣《勞動基準法》規定，工資由勞雇雙方議定之，但不得低於基本工資，且自 114 年起基本工資改稱為最低工資。表(三)為 110 年～114 年「按月計酬」與「按時計酬」的最低（基本）工資表，且勞工每日正常工作時數不得超過 8 小時，每週正常工作時數不得超過 40 小時。當雇主延長勞工工作時數（即加班時數）時，一日的正常工作時數與加班時數，總時數不得超過 12 小時，且一個月的加班時數不得超過 46 小時。';
+let st={w:[],cur:1,f:'all',show:false,z:1},sub={};try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const tab=k=>`<table class="t"><caption>${T[k][0]}</caption>${T[k].slice(1).map((r,i)=>'<tr>'+r.map((c,j)=>i&&j?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')}</table>`;
+const figs=q=>(q.f&&q.f[0]!='t'?`<img class="fig" src="fig/${q.f}.webp" alt="${nm(q)}附圖">`:q.f&&!q.ps?tab(q.f):'');
+const pass=q=>q.ps?`<div class="pass"><p>${esc(PS)}</p>${tab('t3')}</div>`:'';
+const opts=(o,a,p,open,w,key,F)=>`<div class="opts" data-o="${key}">${o.map((x,i)=>`<button data-i="${i}" class="${open&&i==a?'r':open&&i==p?'x':''}"><b>${L[i]}</b><span>${F(x)}</span>${open&&w&&w[L[i]]?`<small>${E(w[L[i]])}</small>`:''}</button>`).join('')}</div>`;
+const msg=(p,a)=>p==null?'':p==a?'<p class="msg o">答對了</p>':`<p class="msg n">答案是 ${L[a]}</p>`;
+const dia=q=>q.d?q.d.replace('<svg ','<svg class="dg" role="img" aria-label="解題圖" '):'';
+$('col').innerHTML=BK.map(b=>{const r=Q.filter(q=>q.bk==b);return `<div><div>${r.map(q=>`<button data-n="${q.n}" aria-label="${nm(q)}">${sh(q)}</button>`).join('')}</div><p>${b}<small>${r.length} 題</small></p></div>`}).join('');
+$('flt').innerHTML='<option value="all">全部 27 題</option><option value="w">我的錯題</option>'+BK.map(b=>`<option>${b}</option>`).join('')+'<option value="難">難題</option>';
+const list=()=>{const r=Q.filter(q=>st.f=='all'||(st.f=='w'?st.w.includes(q.n):q.bk==st.f||q.lv==st.f));return r.length?r:(st.f='all',Q)};
+function mark(){
+ $('nums').innerHTML=Q.map(q=>`<button data-n="${q.n}" aria-pressed="${st.w.includes(q.n)}" aria-label="${nm(q)}">${sh(q)}</button>`).join('');
+ document.querySelectorAll('#col button').forEach(b=>b.classList.toggle('w',st.w.includes(+b.dataset.n)));
+ const c={};st.w.forEach(n=>{const k=by(n).bk+' '+by(n).un;c[k]=(c[k]||0)+1});const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]||BK.indexOf(a.slice(0,2))-BK.indexOf(b.slice(0,2))),m=Math.max(1,...Object.values(c)),e=st.w.filter(n=>by(n).lv=='易').length,mc=st.w.filter(n=>n<26).length;
+ $('sum').innerHTML=st.w.length?`<p class="big">選擇題對 ${25-mc} 題</p><p>要補的單元，錯最多的排在上面。${e?`其中 ${e} 題是基本題，先救回來。`:''}</p><div class="bars">${ks.map(k=>`<div><span>${k}</span><em>${c[k]} 題</em><u style="width:${c[k]/m*100}%"></u></div>`).join('')}</div><div class="act"><button class="btn" id="go">檢討我的錯題</button><button class="btn g" id="clr">全部清除</button></div>`:'<h3>還沒有點錯題</h3><p class="soft">點完之後，這裡會列出你要先補的單元，還可以只看錯題。</p>';
+}
+function bank(q){return `<div class="card"><h3>先練基本功：對戰吧的對戰題</h3><p class="gap">${E(q.g)}</p>${q.b.map((x,i)=>{const p=sub['b'+i],op=p!=null||st.show;return `<div class="bt"><p class="id">題號 ${x.id}</p><p class="stem">${B(x.s)}</p>${opts(x.o,x.a,p,op,null,'b'+i,B)}${msg(p,x.a)}${op?`<p>${B(x.e)}</p>`:''}</div>`}).join('')}</div>`}
+function vari(q){const p=sub.v,op=p!=null||st.show;return `<div class="card"><h3>再挑戰：會考型類題</h3><p class="id">照這題的重點新出的題目，數字換過。</p><p class="stem">${E(q.v.s)}</p>${opts(q.v.o,q.v.a,p,op,null,'v',E)}${msg(p,q.v.a)}${op?`<p>${E(q.v.e)}</p>`:'<p class="id gap">點選項就會顯示答案。</p>'}</div>`}
+function read(){
+ const ls=list();if(!ls.some(q=>q.n==st.cur))st.cur=ls[0].n;$('flt').value=st.f;$('show').checked=st.show;
+ $('strip').innerHTML=ls.map(q=>`<button data-n="${q.n}" class="${st.w.includes(q.n)?'w':''}" aria-current="${q.n==st.cur}" aria-label="${nm(q)}">${sh(q)}</button>`).join('');
+ const cur=$('strip').querySelector('[aria-current=true]');$('strip').scrollLeft=cur.offsetLeft-$('strip').clientWidth/2+20;
+ const q=by(st.cur),p=sub.main,open=st.show||p!=null||sub.open,w=st.w.includes(q.n);
+ let h=`<article class="card"><div class="head"><b>${nm(q)}</b><span class="soft">${q.bk} ${q.un}，難度${q.lv}</span></div>${pass(q)}<p class="stem">${E(q.s)}</p>${figs(q)}${q.o?opts(q.o,q.a,p,open,q.w,'main',E)+msg(p,q.a):open?`<p class="msg o">答案：${E(q.ans)}</p>`:'<p class="id gap">先在紙上寫出完整過程，再對答案。</p>'}<div class="act">${open?'':'<button class="btn" id="op">看解析</button>'}<button class="btn g" id="tw">${w?'已弄懂，移出錯題':'加入我的錯題'}</button></div></article>`;
+ if(open)h+=`<article class="card"><div class="sec"><h3>核心概念</h3><p class="key">${E(q.c)}</p><p>${E(q.k)}</p></div><div class="sec"><h3>這樣想</h3>${dia(q)}<ol class="steps">${q.h.map(x=>`<li>${E(x)}</li>`).join('')}</ol></div>${q.r?`<div class="sec"><h3>自己評分</h3><ul>${q.r.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}</article><div class="wide">${bank(q)}${vari(q)}</div>`;
+ $('q').innerHTML=h;const i=ls.findIndex(x=>x.n==st.cur);$('prev').style.visibility=i?'':'hidden';$('nxt').style.visibility=i<ls.length-1?'':'hidden';save();
+}
+const go=(n,f)=>{if(f)st.f=f;st.cur=n;sub={};read();$('read').scrollIntoView()};
+$('tb').innerHTML=Q.map(q=>`<tr><td class="name"><button data-n="${q.n}">${sh(q)}</button></td><td>${q.o?L[q.a]:E(q.ans)}</td><td>${q.lv}</td><td>${E(q.c)}</td><td>${q.bk}<br><span class="soft">${q.un}</span></td><td>${q.b[0]?`<b>${q.b[0].id}</b>${q.t?'':'（只有相近的）'}<br>${B(q.b[0].s)}`:'沒有'}</td></tr>`).join('');
+/* 上課模式 */
+let co=Q,ci=0,cs=0,cans=false,cv=0,cpk=null,ink=[],pen=false,tm=null;const cur=()=>co[ci];
+function cls(top){
+ const q=cur(),x=cv?q.v:q;$('cls').style.setProperty('--z',st.z);$('cN').textContent=nm(q)+(cv?' 類題':'');$('cj').value=ci;$('pos').textContent=`${ci+1} / ${co.length}`;
+ $('cL').innerHTML=cv?`<p class="stem">${E(x.s)}</p>${opts(x.o,x.a,cpk,cans,null,'c',E)}`:`${pass(q)}<p class="stem">${E(q.s)}</p>${figs(q)}${q.o?opts(q.o,q.a,cpk,cans,q.w,'c',E):cans?`<p class="msg o">答案：${E(q.ans)}</p>`:''}`;
+ $('cR').innerHTML=cv?(cans?`<p class="msg o">答案是 ${L[x.a]}</p><p>${E(x.e)}</p>`:'<p id="ask">換你試試看，做法和剛剛那題一樣。</p>'):`<p id="ask">${E(q.q)}</p>${cs?`${dia(q)}<ol class="steps">${q.h.slice(0,cs).map((s,i)=>`<li class="${i==cs-1?'new':''}">${E(s)}</li>`).join('')}</ol>`:''}${cs>=q.h.length?`<div class="sec" style="margin-top:1em"><p class="key">${E(q.c)}</p><p>${E(q.k)}</p></div>`:''}`;
+ $('cs').style.display=cv?'none':'';$('cs').disabled=cs>=q.h.length;$('cs').textContent=cs>=q.h.length?'步驟講完了':`下一步解法（${cs}/${q.h.length}）`;$('ca').disabled=cans;$('cv').textContent=cv?'回到原題':'做類題';$('cp').disabled=!ci;$('cn').disabled=ci==co.length-1;
+ if(top)$('sc').scrollTop=0;else if(cs&&!cv){const l=$('cR').querySelector('.new');l&&l.scrollIntoView({block:'nearest'})}
+ requestAnimationFrame(draw);
+}
+function draw(){const c=$('pen'),b=$('cb'),r=Math.min(2,devicePixelRatio||1),w=b.clientWidth;c.style.width=w+'px';c.style.height='0px';const h=b.scrollHeight;c.style.height=h+'px';c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.lineWidth=4;g.lineCap=g.lineJoin='round';g.strokeStyle='#e0312b';ink.forEach(s=>{g.beginPath();s.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()})}
+const show=i=>{ci=i;cs=0;cans=false;cv=0;cpk=null;ink=[];stop();cls(1)};
+const stop=()=>{clearInterval(tm);tm=null;$('clk').textContent='計時 1 分鐘'};
+const open=()=>$('cls').classList.contains('on');
+$('start').onclick=()=>{$('cls').classList.add('on');document.body.classList.add('lock');try{const p=$('cls').requestFullscreen?.();p&&p.catch(()=>{})}catch(e){}show(0);$('cs').focus()};
+const quit=()=>{stop();$('cls').classList.remove('on');document.body.classList.remove('lock');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('start').focus()};
+$('end').onclick=quit;$('cp').onclick=()=>ci&&show(ci-1);$('cn').onclick=()=>ci<co.length-1&&show(ci+1);
+$('cs').onclick=()=>{if(cs<cur().h.length){cs++;cls()}};$('ca').onclick=()=>{cans=true;cls()};$('cv').onclick=()=>{cv=cv?0:1;cans=false;cpk=null;ink=[];cls(1)};
+$('cj').innerHTML=Q.map((q,i)=>`<option value="${i}">${nm(q)}</option>`).join('');$('cj').onchange=e=>show(+e.target.value);
+$('zp').onclick=()=>{st.z=Math.min(1.6,st.z+.1);save();ink=[];cls()};$('zm').onclick=()=>{st.z=Math.max(.7,st.z-.1);save();ink=[];cls()};
+$('pb').onclick=()=>{pen=!pen;$('pb').setAttribute('aria-pressed',pen);$('pen').classList.toggle('on',pen)};$('un').onclick=()=>{ink.pop();draw()};$('er').onclick=()=>{ink=[];draw()};
+$('clk').onclick=()=>{if(tm)return stop();let s=60;$('clk').textContent='剩 60 秒';tm=setInterval(()=>{s--;if(s>0)$('clk').textContent=`剩 ${s} 秒`;else{clearInterval(tm);tm=null;$('clk').textContent='時間到'}},1000)};
+$('cL').onclick=e=>{const b=e.target.closest('.opts button');if(!b||cans)return;cpk=+b.dataset.i;cans=true;cls()};
+const P=$('pen');let act=null;const pt=e=>{const r=P.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+P.onpointerdown=e=>{act=[pt(e)];ink.push(act);P.setPointerCapture(e.pointerId)};P.onpointermove=e=>{if(!act)return;const a=act.at(-1),b=pt(e);act.push(b);const g=P.getContext('2d');g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()};P.onpointerup=P.onpointercancel=()=>act=null;
+addEventListener('resize',()=>open()&&draw());$('cL').addEventListener('load',()=>draw(),true);
+/* 事件 */
+$('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;st.w=st.w.includes(n)?st.w.filter(x=>x!=n):[...st.w,n].sort((a,b)=>a-b);mark();read();$('nums').children[n-1].focus()};
+$('sum').onclick=e=>{if(e.target.id=='go')go(st.w[0],'w');if(e.target.id=='clr'){st.w=[];st.f='all';mark();read()}};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n)};
+$('col').onclick=$('tb').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n,'all')};
+$('flt').onchange=e=>{st.f=e.target.value;if(st.f=='w'&&!st.w.length){st.f='all';$('mark').scrollIntoView()}sub={};read()};$('show').onchange=e=>{st.show=e.target.checked;read()};
+const step=d=>{const l=list(),i=l.findIndex(q=>q.n==st.cur)+d;if(l[i])go(l[i].n)};$('prev').onclick=()=>step(-1);$('nxt').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(!open())return;const k=e.key;if(k=='ArrowRight'||k=='PageDown'){e.preventDefault();$('cs').disabled||cv?$('cn').click():$('cs').click()}else if(k=='ArrowLeft'||k=='PageUp'){e.preventDefault();$('cp').click()}else if(k=='Escape')quit()});
+$('q').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='op'){sub.open=1;read()}else if(b.id=='tw'){const n=st.cur;if(st.w.includes(n)){const l=list(),i=l.findIndex(q=>q.n==n);if(st.f=='w'&&l.length>1){st.cur=(l[i+1]||l[i-1]).n;sub={}}st.w=st.w.filter(x=>x!=n)}else st.w=[...st.w,n].sort((a,b)=>a-b);mark();read()}else{const o=b.closest('[data-o]');if(!o)return;sub[o.dataset.o]=+b.dataset.i;read()}};
+mark();read();
+}</script></body></html>
