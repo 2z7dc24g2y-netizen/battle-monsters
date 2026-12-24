@@ -343,7 +343,7 @@ let dpr=1,HW=20,HH=10,ORX=0,PAD=20,camX=0,camY=0,camTX=0,camTY=0,baseHW=14,zoom=
 // ===== 童話勇者2：六冊共用一個程式，每一冊有自己的存檔 =====
 // 1 舊島（七上）　2～4 還沒做　5 西遊記（九上，程式在 x7/）　6 日本童話（九下，程式裡叫 j9）
 const BOOKS=[null,
- {n:'第一冊',t:'小紅帽與五座童話島',g:'七年級上學期',art:'cg_title',c:'#c4433a',ok:1,s:'可以玩，內容改編中'},
+ {n:'第一冊',t:'小紅帽與五座童話島',g:'七年級上學期',art:'cg_title',c:'#c4433a',ok:1,s:'五座島都可以玩'},
  {n:'第二冊',t:'花園與動物國',g:'七年級下學期',c:'#5a9a4f'},
  {n:'第三冊',t:'一千零一夜',g:'八年級上學期',c:'#3a6fb0'},
  {n:'第四冊',t:'格林魔法廚房',g:'八年級下學期',c:'#7a4fa8'},
@@ -4623,14 +4623,14 @@ const WFX={
     return say([[name,'真的是珍珠！太棒了！'],['系統','任務完成：💰+200、醉蝶花種子 ×1']]);}
   q.qd=1;store();say([[name,'我想送姊姊一顆珍珠當生日禮物，可是我潛不到那麼深。'],[name,'撿貝殼有機會撿到珍珠。你幫我找一顆好嗎？'],['系統','任務「一顆珍珠」：撿貝殼找到珍珠，交給潛水少年。']]);},
  tide(o){const name=o.name,q=save.quest;
-  if(q.qt)return say([[name,['漲潮退潮一天各兩次，是月亮和太陽拉著海水。','滿月和新月的時候，潮差最大。','月亮自己不發光，是反射太陽的光。'][Math.floor(Math.random()*3)]]]);
+  if(q.qt)return say([[name,BOOK===1?['魚一碰網子，我的手就感覺到了。皮膚也是受器喔。','打瞌睡的時候反應會變慢，所以我睡飽才出海。','緊張的時候心跳會變快，那是激素在幫忙。'][Math.floor(Math.random()*3)]:['漲潮退潮一天各兩次，是月亮和太陽拉著海水。','滿月和新月的時候，潮差最大。','月亮自己不發光，是反射太陽的光。'][Math.floor(Math.random()*3)]]]);
   const pool=gMini(x=>x.u==='7-4 潮汐'||x.u==='7-3 月相、日食與月食');
   const ask=n=>{
-    if(n===3){q.qt=1;seaAdd('pearl',1);save.gold+=150;store();SFX.win();hud();return say([[name,'三題全對！你懂潮汐和月亮。'],['系統','任務完成：💰+150、珍珠 ×1']]);}
+    if(n===3){q.qt=1;seaAdd('pearl',1);save.gold+=150;store();SFX.win();hud();return say([[name,BOOK===1?'三題全對！你的神經比漁網還密！':'三題全對！你懂潮汐和月亮。'],['系統','任務完成：💰+150、珍珠 ×1']]);}
     const it=pickQ(pool);
     say([[name,`第 ${n+1}／3 題：\n${it.q}`]],shuffle([it.a,...it.x]).map(a=>[a,()=>{
       if(a===it.a){markQ(it);SFX.ok();ask(n+1);}else{SFX.no();wrongAdd(it);say([[name,`不對喔，正解是「${it.a}」。${it.e||''}　再來一次！`]]);}}]));};
-  say([[name,'每天看海，我最清楚潮水的脾氣。答對三題潮汐和月亮的問題，我送你一顆珍珠。']],[['來挑戰',()=>ask(0)],['等一下']]);},
+  say([[name,BOOK===1?'我收網只要零點幾秒，全靠眼睛快、神經快、手快！答對三題，我送你一顆珍珠。':'每天看海，我最清楚潮水的脾氣。答對三題潮汐和月亮的問題，我送你一顆珍珠。']],[['來挑戰',()=>ask(0)],['等一下']]);},
  bean(o){const name=o.name,q=save.quest;
   if(!q.w_beanstart){q.w_beanstart=1;addTo('seeds','tomato',2);addTo('seeds','mint',2);store();SFX.ok();return say([[name,'新來的？送你一點種子開張！'],['系統','獲得 蕃茄種子 ×2、薄荷花種子 ×2']]);}
   const ch=[['買種子',seedShop],['賣／吃作物',cropModal]];
@@ -4705,7 +4705,7 @@ const islRows=()=>{const q=save.quest,r=(n,st,h)=>`<div class="card"><div><b>${n
    r('魔豆湯',q.jm===2?'完成':q.jm?((br>=3)?'可回報':'進行中'):'未接',q.jm===2?'傑克的媽媽很開心。':q.jm?`採莓果 ${Math.min(br,3)} / 3，再回傑克的家。`:'拜訪傑克的家。')].concat(isle4()?[
    r('燈塔的油',q.qc===2?'完成':q.qc?(seaN('kelp')>=3?'可回報':'進行中'):'未接',q.qc===2?'燈塔亮了。':q.qc?`海藻 ${Math.min(seaN('kelp'),3)} / 3，交給老船長。`:'拜訪老船長的家。'),
    r('一顆珍珠',q.qd===2?'完成':q.qd?(seaN('pearl')>=1?'可回報':'進行中'):'未接',q.qd===2?'姊姊收到禮物了。':q.qd?'撿貝殼找珍珠，交給潛水少年。':'和潛水少年聊聊。'),
-   r('潮汐小考',q.qt?'完成':'未完成',q.qt?'答對了三題。':'答對海灣漁婦的三個問題。')]:[]);};
+   r(BOOK===1?'漁婦小考':'潮汐小考',q.qt?'完成':'未完成',q.qt?'答對了三題。':'答對海灣漁婦的三個問題。')]:[]);};
 // ----- 戰鬥中的花草 -----
 function flowerMenu(){
   if(!sel||actState!=='menu')return;
@@ -5069,7 +5069,7 @@ function walkerQuest(o){
       say([[name,`第 ${n+1}／3 個為什麼：\n${it.q}`]],shuffle([it.a,...it.x]).map(a=>[a,()=>{
         if(a===it.a){markQ(it);SFX.ok();if(n<2)return ask(n+1);say([[name,'三題全對！你比我的信還準。']],null,()=>reward(60,'獲得 60 金幣、橡皮擦 ×1','eraser'));}
         else{SFX.no();wrongAdd(it);say([[name,`咦？我查到的是「${it.a}」。下次再來！`]]);}}]));};
-    return say([[name,'我的郵包有滑輪和電鈴，三個「為什麼」都答得出來，我就請你。']],[['考我吧',()=>ask(0)],['改天']]);
+    return say([[name,BOOK===1?'我每天送信走一萬步，全靠早餐撐著。三個「為什麼」都答得出來，我就請你。':'我的郵包有滑輪和電鈴，三個「為什麼」都答得出來，我就請你。']],[['考我吧',()=>ask(0)],['改天']]);
   }
 }
 function harvest(o){
@@ -5080,7 +5080,7 @@ function harvest(o){
 function harvestDone(o,sc){
   const apple=o.t==='apple',n=apple?Math.min(6,1+Math.floor(sc/2)):Math.min(8,2+Math.floor(sc/2)),f=save.fruits=save.fruits||{apple:0,berry:0};save.fruitAt=save.fruitAt||{};
   f[o.t]=(f[o.t]||0)+n;save.fruitAt[fruitKey(o)]=Date.now();store();SFX.harvest();
-  say([['系統',`採到 ${n} 顆${apple?'蘋果':'莓果'}！（共 ${f[o.t]} 顆）`],[apple?'小紅帽':'小紅帽',apple?'牛頓看到蘋果掉下來，想到了萬有引力。':'莓果的紅色是花青素，酸性會偏紅、鹼性會偏藍。']]);
+  say([['系統',`採到 ${n} 顆${apple?'蘋果':'莓果'}！（共 ${f[o.t]} 顆）`],[apple?'小紅帽':'小紅帽',apple?BOOK===1?'蘋果是果實，種子就藏在裡面。':'牛頓看到蘋果掉下來，想到了萬有引力。':'莓果的紅色是花青素，酸性會偏紅、鹼性會偏藍。']]);
   hud();
 }
 const j9dCov=(o,x,y)=>o.n>0?(x>o.x-o.n&&x<=o.x&&y>o.y-o.n&&y<=o.y):(o.x===x&&o.y===y);
@@ -5947,7 +5947,7 @@ const GCACHE={};
 let GAPPLIED='g9';
 function gradeKey(){const bk=BOOK===1?'b1':BOOK===6?'g9b':'';if(bk&&GRADES[bk]){save.grade=bk;if(bk!==GAPPLIED)setGrade(bk,true);return bk;}const g=GRADES[save.grade]&&(save.grade!=='g9b'||j9Done())?save.grade:'g9';if(g!==GAPPLIED)setGrade(g,true);return g;}
 function gradeShort(){return GRADES[gradeKey()].s;}
-function gMini(f){const g=gradeKey();if(g==='g9'){const a=QUESTIONS2.filter(f);if(a.length)return a;}return QUESTIONS;}
+function gMini(f){if(BOOK===1)return chPool(progCh(),true);const g=gradeKey();if(g==='g9'){const a=QUESTIONS2.filter(f);if(a.length)return a;}return QUESTIONS;}
 function setGrade(g,keep){
   if(!GRADES[g])g='g9';
   GAPPLIED=g;
@@ -9258,6 +9258,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="trans.js?v=1"></script>
 <script src="cine.js?v=3"></script>
 <script src="books/shelf.js?v=1"></script>
+<script src="books/b1book.js?v=1"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=2"><\/script>');</script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
