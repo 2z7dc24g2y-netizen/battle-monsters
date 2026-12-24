@@ -344,7 +344,7 @@ let dpr=1,HW=20,HH=10,ORX=0,PAD=20,camX=0,camY=0,camTX=0,camTY=0,baseHW=14,zoom=
 // 1 舊島（七上）　2～4 還沒做　5 西遊記（九上，程式在 x7/）　6 日本童話（九下，程式裡叫 j9）
 const BOOKS=[null,
  {n:'第一冊',t:'小紅帽與五座童話島',g:'七年級上學期',art:'cg_title',c:'#c4433a',ok:1,s:'五座島都可以玩'},
- {n:'第二冊',t:'花園與動物國',g:'七年級下學期',c:'#5a9a4f',ok:1,s:'前四座島可以玩'},
+ {n:'第二冊',t:'花園與動物國',g:'七年級下學期',c:'#5a9a4f',ok:1,s:'五座島都可以玩'},
  {n:'第三冊',t:'一千零一夜',g:'八年級上學期',c:'#3a6fb0'},
  {n:'第四冊',t:'格林魔法廚房',g:'八年級下學期',c:'#7a4fa8'},
  {n:'第五冊',t:'西遊記',g:'九年級上學期',c:'#d08a2a',ok:1,s:'七座島全部可以玩'},
@@ -9259,7 +9259,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=3"></script>
 <script src="books/shelf.js?v=1"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=15"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=16"><\/script>');</script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
