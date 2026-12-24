@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121902"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=29"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=2026121902"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=30"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -1045,6 +1045,7 @@ html.boss-on [id^="v-"]{visibility:hidden}
         <label class="f">PIN 碼<input type="password" id="s-pin" inputmode="numeric" maxlength="6" placeholder="老師給的 4 位數"></label>
       </div>
       <div class="err" id="s-err" hidden></div>
+      <p class="small muted" id="s-hint" role="status" hidden style="margin:0"></p>
       <button class="btn big" id="s-login">登入</button>
     </div>
   </section>
@@ -2543,7 +2544,11 @@ $('#go-student').onclick = function () {
 $('#s-pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#s-login').click(); });
 $('#s-login').onclick = function () {
   var b = this, auth = { code: $('#s-code').value.trim(), seat: Number($('#s-seat').value), pin: $('#s-pin').value.trim() };
+  if (b.disabled) return;
+  /* 上一次整個連不上：重新載入頁面，用全新的連線再登入（自動填好，不用重打） */
+  if (window.fbDown) { try { sessionStorage.setItem('hatch-relogin', JSON.stringify(auth)); } catch (e) {} location.reload(); return; }
   showErr('#s-err'); busy(b, true, '登入中');
+  var hint = $('#s-hint'), ht = [setTimeout(function () { hint.textContent = '網路有點慢，正在連線，請不要重新整理。'; hint.hidden = false; }, 5000), setTimeout(function () { hint.textContent = '還在努力連線，正在自動重試。'; }, 14000)];
   call('studentLogin', auth).then(function (d) {
     S.auth = auth; store('code', auth.code); store('seat', String(auth.seat)); $('#s-pin').value = ''; setTimeout(startBeat, 800);
     if (window.SciSync) SciSync.setAuth(auth, d.me && d.me.name);
@@ -2557,8 +2562,13 @@ $('#s-login').onclick = function () {
     if (d.mis && d.mis.evolved) chain = chain.then(function () { return revealEvolve(d.me.mons[d.mis.evolvedIdx]); });
     if (d.newEgg >= 0) chain = chain.then(function () { return revealEgg(d.me.mons[d.newEgg]); });
     if (d.mis) toast('課堂任務完成！獲得 ' + rwTxt(d.mis.reward));
-  }).catch(function (e) { showErr('#s-err', e); }).then(function () { busy(b, false); });
+  }).catch(function (e) { showErr('#s-err', e); }).then(function () { ht.forEach(clearTimeout); hint.hidden = true; busy(b, false); });
 };
+window.addEventListener('load', function () {
+  var a = null; try { a = JSON.parse(sessionStorage.getItem('hatch-relogin') || 'null'); sessionStorage.removeItem('hatch-relogin'); } catch (e) {}
+  if (!a || S.auth) return;
+  show('v-slogin'); $('#s-code').value = a.code; $('#s-seat').value = a.seat; $('#s-pin').value = a.pin; $('#s-login').click();
+});
 function openLab() {
   show('v-lab'); renderLab();
   call('daily', S.auth).then(function (d) { S.daily = d; S.me = d.me; renderLab(); }).catch(function (e) { toast(e.message); });

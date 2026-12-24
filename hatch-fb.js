@@ -1399,7 +1399,32 @@ var FBX = (function () {
   var appS = firebase.initializeApp(cfg, 'staff'), appT = firebase.initializeApp(cfg, 'stu'), appX = firebase.initializeApp(cfg, 'sec');
   var dbS = appS.database(), dbT = appT.database();
   /* 伺服器時間差：學生用 stu、老師用 staff，哪個先連上就用哪個（兩個是同一台伺服器） */
-  [dbT, dbS].forEach(function (d) { try { d.ref('.info/serverTimeOffset').on('value', function (s) { var v = Number(s.val()) || 0; if (v || !SKEW) SKEW = v; }); } catch (e) {} });
+  /* 每個資料庫物件一用到就會佔一條連線，Firebase 免費方案同時只能有 100 條：
+   * 沒登入不連線、學生只連 stu、老師只連 staff（以前每台平板一打開首頁就佔兩條，兩班同時用就可能滿） */
+  var UP = {};                            // T／S 是否已連上
+  function wake(k) {
+    if (UP[k] !== undefined) return; UP[k] = false;
+    var d = k === 'T' ? dbT : dbS;
+    try {
+      d.ref('.info/serverTimeOffset').on('value', function (s) { var v = Number(s.val()) || 0; if (v || !SKEW) SKEW = v; });
+      d.ref('.info/connected').on('value', function (s) { UP[k] = s.val() === true; });
+    } catch (e) {}
+  }
+  /* 丟掉舊連線馬上重連，不等 SDK 慢慢重試。ws＝這次仍用快的連線方式（SDK 失敗一次就會改用較慢的備用方式） */
+  function kick(k, ws) { var d = k === 'T' ? dbT : dbS; try { d.goOffline(); if (ws) try { localStorage.removeItem('firebase:previous_websocket_failure'); } catch (e) {} d.goOnline(); } catch (e) {} }
+  /* 學生、開帳號用的登入元件：只用 PIN，不需要 Google 登入視窗。
+   * 預設的元件在 iPhone／iPad 上會先等 Google 登入視窗的程式載完才肯登入，網路慢或被擋時會卡一分鐘；這裡改成不載。
+   * 登入狀態只放在這一頁（每一頁本來就會用 PIN 重新登入），也避開 iPad 上 IndexedDB 卡住的問題。 */
+  [appT, appX].forEach(function (a) { try { var pv = a.container.getProvider('auth'); if (!pv.isInitialized()) pv.initialize({ options: {} }); } catch (e) { console.warn('[auth]', e); } });
+  /* 分頁放到背景超過 2 分鐘就先讓出連線，回來馬上接上 */
+  (function () { var t = 0, off = false, h0 = 0;
+    document.addEventListener('visibilitychange', function () {
+      clearTimeout(t);
+      if (document.hidden) { h0 = Date.now(); if (UP.T !== undefined) t = setTimeout(function () { if (document.hidden && !UP.S) { off = true; try { dbT.goOffline(); } catch (e) {} } }, 120000); }
+      else if (off) { off = false; try { dbT.goOnline(); } catch (e) {} }
+      else if (h0 && Date.now() - h0 > 120000 && UP.T !== undefined && !UP.S) kick('T', true);   /* 平板睡著時計時器會停，醒來直接換新連線 */
+    });
+  })();
   var C = { teachers: {}, apps: {}, classes: {}, students: {}, pins: {}, gear: {}, isle: {}, live: {}, co: {}, coIdx: {} };
   var ME = null;                          // 目前的老師／網管 { role, id, name }
   var STU = null;                         // 目前的學生 { code, seat, pin }
@@ -1621,13 +1646,32 @@ var FBX = (function () {
     var code = String(p.code || '').trim(), seat = Number(p.seat), pin = String(p.pin || '').trim();
     if (!code || !seat) throw new Error('請輸入班級代碼和座號。');
     if (STU && STU.code === code && STU.seat === seat && STU.pin === pin && appT.auth().currentUser) return Promise.resolve();
-    return appT.auth().signInWithEmailAndPassword(sEmail(code, seat), pin + SUF).then(function () {
-      STU = { code: code, seat: seat, pin: pin };
+    /* 一打開頁面常會同時送出好幾個動作：共用同一次登入，不要重複登入 */
+    var k = code + '|' + seat + '|' + pin;
+    if (SIGN && SIGN.k === k) return SIGN.p;
+    var me = SIGN = { k: k };
+    me.p = limit(appT.auth().signInWithEmailAndPassword(sEmail(code, seat), pin + SUF), 20000, '登入伺服器沒有回應，請檢查網路，再按一次登入。').then(function () {
+      if (SIGN === me) SIGN = null; STU = { code: code, seat: seat, pin: pin };
     }, function (e) {
-      if (e.code === 'auth/too-many-requests') throw new Error('PIN 錯太多次，請稍後再試，或請老師確認 PIN。');
-      if (/network/.test(e.code || '')) throw new Error('連線失敗，請檢查網路後再試。');
-      throw new Error('PIN 碼不正確，請向老師確認（也請確認班級代碼和座號）。');
+      if (SIGN === me) SIGN = null;
+      var c = e.code || '', m = c + ' ' + (e.message || '');
+      if (!c) throw e;
+      if (c === 'auth/too-many-requests') throw new Error('這個帳號或這個網路登入太多次，被暫時擋住了。請等幾分鐘再試，或請老師確認 PIN。');
+      if (/network|timeout/.test(c)) throw new Error('連線失敗，請檢查網路後再試。');
+      if (/credential|wrong-password|user-not-found|invalid-email|LOGIN_CREDENTIALS|PASSWORD|EMAIL_NOT_FOUND/i.test(m)) throw new Error('PIN 碼不正確，請向老師確認（也請確認班級代碼和座號）。');
+      throw new Error('登入沒有成功，請再試一次（' + c.replace('auth/', '') + '）。');
     });
+    return me.p;
+  }
+  var SIGN = null;
+  /* 等太久就回報，不要一直轉圈圈 */
+  function limit(p, ms, msg) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error(msg)); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
+  /* 學生讀資料：6、13、20 秒還沒連上就各重連一次，28 秒還是沒有就說明原因讓他重按。連上了但資料多、網路慢時不打斷 */
+  function reading(p) {
+    var a = setTimeout(function () { if (!UP.T) kick('T', true); }, 6000), b = setTimeout(function () { if (!UP.T) kick('T'); }, 13000), c = setTimeout(function () { if (!UP.T) kick('T', true); }, 20000), end = function () { clearTimeout(a); clearTimeout(b); clearTimeout(c); };
+    p.then(end, end); p.then(function () { window.fbDown = false; }, function () {});
+    setTimeout(function () { if (!UP.T) window.fbDown = true; }, 27900);   /* 頁面看到這個旗標，下次按登入會先重新載入再試 */
+    return limit(p, 28000, '連不上遊戲伺服器。可能是網路不穩，或同時上線的人太多，請等 10 秒再按一次。');
   }
 
   /* ---------- 老師與網管 ---------- */
@@ -1674,6 +1718,7 @@ var FBX = (function () {
     });
   }
   function staffIn(fresh) {
+    wake('S');
     var au = appS.auth();
     var u = au.currentUser ? Promise.resolve(au.currentUser) : new Promise(function (ok) { var off = au.onAuthStateChanged(function (x) { off(); ok(x); }); });
     return u.then(function (user) {
@@ -1701,7 +1746,7 @@ var FBX = (function () {
     if (action === 'teacherLogin' && !p.id) pre = staffIn(!p.tok);
     else if (action === 'logout') { ME = null; drop(); return appS.auth().signOut().then(function () { return {}; }); }
     else if (staff && action !== 'teacherApply') pre = staffIn(false);
-    else if (stu) pre = Promise.resolve().then(function () { return studentIn(p); }).then(function () { return Promise.all([ensureClass(dbT, STU.code, false), watch(dbT, 'isle/' + STU.code + '/' + STU.seat, function (v) { C.isle[STU.code + '-' + STU.seat] = v || null; if (!v) delete C.isle[STU.code + '-' + STU.seat]; })]); });
+    else if (stu) pre = Promise.resolve().then(function () { return studentIn(p); }).then(function () { wake('T'); return reading(Promise.all([ensureClass(dbT, STU.code, false), watch(dbT, 'isle/' + STU.code + '/' + STU.seat, function (v) { C.isle[STU.code + '-' + STU.seat] = v || null; if (!v) delete C.isle[STU.code + '-' + STU.seat]; })])); });
     else pre = Promise.resolve();
     CUR.db = staff ? dbS : dbT;
     return pre.then(function () { return needQ ? loadBank() : null; }).then(function () {
@@ -1716,7 +1761,10 @@ var FBX = (function () {
       try { data = run(action, p); } finally { var mm = MULTI; MULTI = null; }
       var mine = PEND, tasks = TASKS; PEND = []; TASKS = [];
       if (Object.keys(mm).length) mine.push(CUR.db.ref().update(mm));
-      return Promise.all(mine).then(function () {
+      /* 登入時順手寫的小更新（例如發新蛋）不用等它寫完：SDK 會自己在背景送出 */
+      var wrote = Promise.all(mine);
+      if (action === 'studentLogin') wrote = Promise.race([wrote, new Promise(function (ok) { setTimeout(ok, 2500); })]);
+      return wrote.then(function () {
         return tasks.reduce(function (a, t) { return a.then(t); }, Promise.resolve());
       }).then(function () { return data; });
     }).catch(function (e) { PEND = []; TASKS = []; MULTI = null; throw new Error(nice(e)); });
@@ -2076,7 +2124,11 @@ window.fbLeague = (function () {
     PUBK = k;
     return FBX.dbT.ref('league/pubChamp').set({ code: f.code, name: t.name || '', since: Number(f.since) || 0, def: t.def.map(function (m) { return { el: m.el, stage: m.stage, mon: m.mon, lv: m.lv, seat: m.seat || 0 }; }) }).then(function () { return true; }, function () { PUBK = ''; return false; });
   }
-  function readChamp() { return FBX.dbT.ref('league/pubChamp').once('value').then(function (x) { return x.val(); }); }
+  /* 首頁的盟主卡：用一次性的網頁讀取，不佔即時連線；讀不到就沿用這台上次記住的盟主 */
+  function readChamp() {
+    if (FBX.STU()) return FBX.dbT.ref('league/pubChamp').once('value').then(function (x) { return x.val(); });
+    return fetch(window.FB_CONFIG.databaseURL + '/league/pubChamp.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
   function acquire(target, slots, by) {
     var D = FBX.dbT, got = [];
     return Promise.all(slots.map(function (i) {
