@@ -1,4 +1,4 @@
-/* 七上《西遊記篇》第 1 島「花果山」。由 index.html 在 X7 打開時載入，蓋掉原本的地圖、關卡和人物；存檔分開（fairy2.b5）。
+/* 第五冊（九上）《西遊記》第 1 島「花果山」，課本第 1 章 直線運動。由 index.html 在 X7 打開時載入，蓋掉原本的地圖、關卡和人物；存檔分開（fairy2.b5）。
    正式圖放 x7/img/代號.webp，並把代號加進 X7HAVE；沒有圖的先用下面的暫代圖。 */
 (function(){
 const X=200;                       // 世界座標的起點：離原本的地圖很遠，不會碰到寫死座標的舊東西
@@ -37,9 +37,9 @@ tintFrom('tongbei','monkey','grayscale(1) brightness(1.35)');tintFrom('x_mk1','m
 tintFrom('x_puti','j9_jiisan' in PICS&&PICS.j9_jiisan?'j9_jiisan':'v_monk','hue-rotate(80deg) saturate(.8)');tintFrom('x_tudi','v_farmer','saturate(1.1)',.8);tintFrom('x_dragon','sea_king','hue-rotate(20deg)');
 PICS.hunshi=PICS.x_hunshi;PICS.maze_gate=PICS.x_cave;
 /* ---------- 年級、題庫 ---------- */
-GRADES.g7a={n:'第五冊（試作，題目還是七上）',s:'七年級上',sub:'生物',range:'生命的發現'};
+GRADES.g7a={n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
 GCACHE.g7a=[];save.grade='g7a';
-fetch('x7/q1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
+fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
 gradePick=()=>bookShelf();
 Object.assign(X7C,{doneTxt:'花果山完成！下一站「高老莊」還在準備中',endTxt:'花果山完成！小猴子都回家了',slowTxt:'太慢了，瀑布的水把大家沖回岸邊…',bart:{5:'hunshi',0:'mush',1:'ink',2:'cloud',3:'mush',4:'ink'}});
 /* ---------- 夥伴、魔王 ---------- */
@@ -49,16 +49,16 @@ FOE.hunshi={hero:'混世魔王',short:'魔王',move:2,rng:2,atk:28,hp:400,spd:7,
 J9BOSS.hunshi=1;HITFX.wukong='zap';HITFX.tongbei='earth';HITFX.hunshi='splash';
 GEAR.xdao=['🔪','混世大刀',0,'攻擊 +50%、體力 +25%'];
 {const g0=j9GearSt;j9GearSt=function(g,b){if(g==='xdao'){b.atk=Math.round(b.atk*1.5);b.hp=Math.round(b.hp*1.25);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g==='xdao'?70:s0(g,e);}
-const LAY5=['細胞','組織','器官','器官系統','個體'];
+const LAY5=[1,2,3,4,5].map(n=>'每秒 '+n*2+' 公尺');
 {const b0=j9BossAct;j9BossAct=function(e){if(e.kind!=='hunshi')return b0(e);
   const step=(e.step=(e.step||0)+1)%3;
-  if(step===1)tip('hun1','混世魔王穿著五層護甲：個體、器官系統、器官、組織、細胞。每答對一題剝掉一層，剝到細胞就打得動。悟空的雷也剋他的水！');
+  if(step===1)tip('hun1','混世魔王越衝越快，速度越大越打不動。每答對一題，速度就減少 2，減到 0 他會暈倒，趁機全力攻擊！悟空的雷也剋他的水！');
   if(step)return false;
-  if((e.layers||0)<5){e.layers=(e.layers||0)+1;popup(e.x,e.y,'護甲長回「'+LAY5[e.layers-1]+'」','#8be0ff',true);}
+  if((e.layers||0)<5){e.layers=(e.layers||0)+1;popup(e.x,e.y,'加速！'+LAY5[e.layers-1],'#8be0ff',true);}
   alive('P').forEach((p,i)=>{if(md(p,e)<=2){hit(p,Math.round(st(p).hp*.12));addFx('impact',p.x,p.y,i*60,500,{c:'#8be0ff',shake:14});}});
-  SFX.hit();busy=performance.now()+900;setMsg('混世魔王揮動大刀：身邊 2 格的人都受傷，護甲長回一層！');return true;};
- const c0=j9Cool;j9Cool=function(b){if(LV&&LV.kind==='hunshi'&&!b){const e=units.find(u=>u.alive&&u.kind==='hunshi');if(e&&e.layers>0){popup(e.x,e.y,'剝掉「'+LAY5[e.layers-1]+'」！','#ffe46b',true);breakShield(e,1);}return;}return c0(b);};
- const h0=j9Heat;j9Heat=function(){const b=units.find(u=>u.alive&&u.kind==='hunshi');return b?`　護甲：${b.layers?LAY5[b.layers-1]+'（剩 '+b.layers+' 層）':'全剝光了，快打！'}`:h0();};}
+  SFX.hit();busy=performance.now()+900;setMsg('混世魔王加速衝刺：身邊 2 格的人都受傷，速度又變快了！');return true;};
+ const c0=j9Cool;j9Cool=function(b){if(LV&&LV.kind==='hunshi'&&!b){const e=units.find(u=>u.alive&&u.kind==='hunshi');if(e&&e.layers>0){popup(e.x,e.y,'減速！'+(e.layers>1?LAY5[e.layers-2]:'停下來了'),'#ffe46b',true);breakShield(e,1);}return;}return c0(b);};
+ const h0=j9Heat;j9Heat=function(){const b=units.find(u=>u.alive&&u.kind==='hunshi');return b?`　魔王速度：${b.layers?LAY5[b.layers-1]:'0，快打！'}`:h0();};}
 /* ---------- 關卡 ---------- */
 const WK=['lightning',4,8,'wukong'],TB=['earth',2,8,'tongbei'];ALL5.length=0;ALL5.push(RED,WK);
 const Z=[[['grass',2,6,4,8],['rock',5,4,6,5],['water',0,1,1,3],['grass',5,7,7,9],['rock',2,2,3,3]],
@@ -71,15 +71,15 @@ const L1=[
  {name:'三更後門',goal:'pages',pages:['0,3','7,4','2,1','5,0'],n:22,itemName:'口訣',brave:1.8,soft:.75,tip:'走到口訣上結束行動就能撿起。別讓小妖把口訣踩爛！',h:[RED,WK],e:[m('wood',1,4),m('earth',5,4),m('water',3,2)],obs:['2,3','5,3'],traps:['3,5','1,2'],z:Z[2]},
  {name:'守住猴子猴孫',goal:'survive',n:14,winText:'小猴子一隻都沒少！',brave:1.6,soft:.9,tip:'撐過 14 次行動。悟空跑得快，讓他去擋衝過來的小妖。',h:[RED,WK],e:[m('water',1,3),m('earth',6,3),m('wood',3,2)],waves:[[m('water',0,0),m('wood',7,0)]],obs:['1,6','6,6'],z:Z[0]},
  {name:'身外身法',goal:'all',brave:1.35,soft:1.1,tip:'悟空學會拔毛變小猴了！必殺技能打一大片，先存滿能量。',h:[RED,WK,TB],e:[m('water',1,2),m('water',4,2),m('wood',2,4),['earth',5,3,'golem']],waves:[[m('water',1,0),m('wood',6,0),m('fire',3,0)]],obs:['3,3','4,4'],traps:['2,5','5,5'],z:Z[3]},
- {name:'混世魔王',goal:'kill',kind:'hunshi',bossHp:330,deploy:true,brave:1.35,soft:1,tip:'魔王有五層護甲，答對一題剝一層。他是水屬性，怕悟空的雷。',h:[RED,WK,TB],e:[m('wood',1,3),m('wood',6,3),['water',4,1,'hunshi']],obs:['0,4','7,5','3,5'],traps:['2,5','5,5'],z:Z[3]}];
+ {name:'混世魔王',goal:'kill',kind:'hunshi',bossHp:330,deploy:true,brave:1.35,soft:1,tip:'魔王衝得越快越打不動，答對一題就減速。他是水屬性，怕悟空的雷。',h:[RED,WK,TB],e:[m('wood',1,3),m('wood',6,3),['water',4,1,'hunshi']],obs:['0,4','7,5','3,5'],traps:['2,5','5,5'],z:Z[3]}];
 L1.forEach((d,i)=>{LEVELS[i]=d;});
 const T1=[
- [['小紅帽','這顆石頭……在動？'],['系統','轟！仙石裂開，一道金光衝上天。一隻小猴子從石頭裡跳了出來。'],['石猴','哇！這裡是哪裡？你是誰？你頭上那塊紅紅的可以吃嗎？'],['小紅帽','不可以。等等，你是石頭變的，那你算不算生物？'],['石猴','我會長大、會吃桃子、會調皮搗蛋！'],['小紅帽','會長大、會吃東西、會對外面有反應……這些都是生命現象。那你是生物！'],['石猴','我還會打人！'],['小紅帽','……這個不算生命現象。'],['小妖','喂！那顆石頭是我們大王先看到的！把猴子交出來！']],
- [['小猴子','水簾後面有什麼呀？'],['通背猿猴','誰敢穿過瀑布，再平安出來，我們就拜他為王！'],['石猴','我進去！我進去！'],['小紅帽','你要不要先觀察一下水有多深……'],['石猴','（已經跳了）'],['小紅帽','……科學探究的第一步是觀察，不是跳水。'],['小妖','瀑布是我們的！不准過去！'],['小紅帽','26 次行動內衝過瀑布！']],
- [['菩提祖師','悟空，你到底有沒有在聽課？'],['系統','祖師拿戒尺在悟空頭上敲了三下，背著手走進後門，把門關上了。'],['孫悟空','我懂了！敲三下是三更，背著手走後門，是要我半夜從後門去找他！'],['小紅帽','也可能是他生氣了。這只是你的假說，要去驗證。'],['孫悟空','（半夜三更）師父，門果然沒鎖！'],['菩提祖師','算你聰明。這是七十二變的口訣……咦？風把口訣吹走了！'],['小妖','嘿嘿，撿到了！這紙拿來包桃子剛好！'],['孫悟空','那是我的作業！一張都不能少！']],
- [['小猴子','大王！你終於回來了！有妖怪天天來抓我們！'],['孫悟空','俺老孫才去念書幾年，就有人敢欺負我的猴子？'],['小妖','我們是混世魔王的手下！大王說，猴子又小又弱，沒什麼用！'],['小紅帽','小有什麼關係，細胞更小，可是整個身體都是它們組成的。'],['孫悟空','小紅孩兒說得好！'],['小紅帽','我叫小紅帽。'],['孫悟空','守住，一隻猴子都不准少！']],
- [['小妖','大王說了，我們人多，他只有一隻猴子！'],['孫悟空','一隻？看好了！'],['系統','悟空拔下一把毫毛，放進嘴裡嚼碎，往空中一吹：「變！」'],['孫悟空','變成一百隻小猴子！'],['小紅帽','毛的根部有細胞，可是細胞分裂沒有這麼快吧？'],['孫悟空','這叫法術，不叫生物課。'],['通背猿猴','老猴我也來幫忙！']],
- [['混世魔王','哪個是水簾洞洞主？出來！'],['孫悟空','這麼大的眼睛，看不見俺老孫？'],['混世魔王','哈哈哈！你身高不到四尺，手裡連兵器都沒有，也敢來找我？'],['通背猿猴','大王小心，他身上有五層護甲，一層包著一層！'],['小紅帽','個體、器官系統、器官、組織、細胞……就像生物的組成層次！'],['小紅帽','答對一題就剝掉一層，剝到最小的細胞，他就擋不住了！'],['孫悟空','小紅孩兒，你來剝，我來打！'],['小紅帽','小、紅、帽！']]];
+ [['小紅帽','這顆石頭……在動？'],['系統','轟！仙石裂開，一道金光衝上天。一隻小猴子從石頭裡跳了出來。'],['石猴','哇！這裡是哪裡？你頭上那塊紅紅的可以吃嗎？'],['小紅帽','不可以。你剛剛咻一下就跳到我面前，好快！'],['石猴','我繞著山跑了一大圈才停下來喔！'],['小紅帽','跑一大圈又回到石頭旁邊……路徑長很大，位移是零。'],['石猴','位移是什麼？可以吃嗎？'],['小妖','喂！那顆石頭是我們大王先看到的！把猴子交出來！']],
+ [['小猴子','水簾後面有什麼呀？'],['通背猿猴','誰敢穿過瀑布，再平安出來，我們就拜他為王！'],['石猴','我進去！我進去！'],['小紅帽','等一下，先丟一顆石頭，數幾秒聽到水聲，就知道瀑布有多高……'],['石猴','（已經跳了）啊——越——來——越——快——'],['小紅帽','……對，那就是自由落體。'],['小妖','瀑布是我們的！不准過去！'],['小紅帽','26 次行動內衝過瀑布！']],
+ [['菩提祖師','悟空，你到底有沒有在聽課？'],['系統','祖師拿戒尺在悟空頭上敲了三下，背著手走進後門，把門關上了。'],['孫悟空','我懂了！敲三下是三更，背著手走後門，是要我半夜從後門去找他！'],['小紅帽','半夜三更怎麼看時間？'],['孫悟空','看院子裡那個擺來擺去的鐘擺，擺長不變，每一下的時間都一樣。'],['孫悟空','（半夜三更）師父，門果然沒鎖！'],['菩提祖師','算你聰明。這是筋斗雲的口訣……咦？風把口訣吹走了！'],['小妖','嘿嘿，撿到了！這紙拿來包桃子剛好！'],['孫悟空','那是我的作業！一張都不能少！']],
+ [['小猴子','大王！你終於回來了！有妖怪天天來抓我們！'],['孫悟空','俺老孫才去念書幾年，就有人敢欺負我的猴子？'],['小紅帽','你從那麼遠的地方，多久就飛回來了？'],['孫悟空','一眨眼！'],['小紅帽','十萬八千里除以一眨眼……這個平均速率我不想算。'],['小妖','我們是混世魔王的手下！猴子又小又慢，跑不掉的！'],['孫悟空','小紅孩兒，守住，一隻猴子都不准少！'],['小紅帽','我叫小紅帽。']],
+ [['小妖','大王說了，我們人多，他只有一隻猴子！'],['孫悟空','一隻？看好了！'],['系統','悟空拔下一把毫毛，放進嘴裡嚼碎，往空中一吹：「變！」'],['孫悟空','變成一百隻小猴子！'],['小紅帽','他們起跑好慢，怎麼一下子就變這麼快？'],['孫悟空','每過一秒就多快一點，這招叫……'],['小紅帽','叫加速度。'],['孫悟空','叫身外身法！'],['通背猿猴','老猴我也來幫忙！']],
+ [['混世魔王','哪個是水簾洞洞主？出來！'],['孫悟空','這麼大的眼睛，看不見俺老孫？'],['混世魔王','哈哈哈！你身高不到四尺，手裡連兵器都沒有，也敢來找我？'],['通背猿猴','大王小心，他一衝起來，每一秒都比上一秒更快！'],['小紅帽','那就讓他的加速度變成負的！答對一題，他就慢一點。'],['小紅帽','速度減到零，他就會停下來發暈。'],['孫悟空','小紅孩兒，你來踩煞車，我來打！'],['小紅帽','小、紅、帽！']]];
 T1.forEach((t,i)=>{TALK[i]=t;});
 /* ---------- 地圖 ---------- */
 const W=34,HH=30,G=[];
@@ -110,7 +110,7 @@ HOUSES.length=0;HOUSES.push(
  {x:X+8,y:15,name:'猿猴長老家',art:'x_hut',who:'xold',find:[{item:'eraser',text:'石架上有一個橡皮擦。'}]});
 HOUSES.forEach(h=>set(h.x-X,h.y,'H'));
 Object.assign(FOLK,{xinn:{name:'客棧老闆娘',art:'v_inn1'},xputi:{name:'菩提祖師',art:'x_puti'},xold:{name:'通背猿猴',art:'tongbei'}});
-Object.assign(FACE,{'石猴':'wukong','孫悟空':'wukong','通背猿猴':'tongbei','菩提祖師':'x_puti','混世魔王':'hunshi','小猴子':'x_mk1','小妖':'mush','土地公':'x_tudi','東海龍王':'x_dragon','客棧老闆娘':'v_inn1','打鐵猴':'x_mk2','擺攤猴':'x_mk3','馬元帥':'x_mk2','流元帥':'x_mk3','天馬':'x_horse','判官':'j_banto','偷吃猴':'x_mk1','糖葫蘆伯':'v_farmer','麵人師傅':'v_mason','皮影戲團長':'v_trader','拿放大鏡的小猴':'x_mk1'});
+Object.assign(FACE,{'石猴':'wukong','孫悟空':'wukong','通背猿猴':'tongbei','菩提祖師':'x_puti','混世魔王':'hunshi','小猴子':'x_mk1','小妖':'mush','土地公':'x_tudi','東海龍王':'x_dragon','客棧老闆娘':'v_inn1','打鐵猴':'x_mk2','擺攤猴':'x_mk3','馬元帥':'x_mk2','流元帥':'x_mk3','天馬':'x_horse','判官':'j_banto','偷吃猴':'x_mk1','糖葫蘆伯':'v_farmer','麵人師傅':'v_mason','皮影戲團長':'v_trader','放桃子的小猴':'x_mk1'});
 NPCS.length=0;NPCS.push({id:'smith',name:'打鐵猴',x:X+12,y:22,col:'#8a5a3a'},{id:'shop',name:'擺攤猴',x:X+18,y:22,col:'#b98a4a'});
 PICS.smith=PICS.x_mk2;PICS.shop=PICS.x_mk3;setTimeout(()=>{PICS.smith=PICS.x_mk2;PICS.shop=PICS.x_mk3;['smith','shop'].forEach(k=>SPR.delete('pic:'+k));},1500);
 const day=(k,g)=>j9Reward(k,g);
@@ -121,9 +121,9 @@ const W1=[
  {name:'判官',art:'j_banto',x:23,y:13,act:()=>judge()},
  {name:'東海龍王',art:'x_dragon',x:20,y:25,act:()=>dragon()},
  {name:'土地公',art:'x_tudi',x:7,y:20,act:()=>tudi()},
- {name:'拿放大鏡的小猴',art:'x_mk1',x:10,y:13,act:()=>micro()},
- {name:'背書猴',art:'x_mk3',x:26,y:11,say:['細胞膜管進出，細胞核管大事，粒線體管力氣……葉綠體管……管……我是猴子，我沒有葉綠體！','師父說組成層次要背：細胞、組織、器官、器官系統、個體。我背到一半就睡著了。']},
- {name:'曬太陽的老猴',art:'tongbei',x:12,y:24,say:['泡海水泡太久，手指頭都皺了。不過那不是細胞縮水，是皮膚自己皺的，方便抓東西。','把紅墨水滴進海裡，不用攪也會慢慢散開，這叫擴散。我就是這樣把龍王的水晶宮染紅的，別說出去。']},
+ {name:'放桃子的小猴',art:'x_mk1',x:10,y:13,act:()=>micro()},
+ {name:'背書猴',art:'x_mk3',x:26,y:11,say:['位移除以時間是平均速度，路徑長除以時間是平均速率……師父追我用的是速度還是速率？','我從道觀走到廁所再走回來，位移是零。所以我跟師父說，我根本沒有離開過。']},
+ {name:'曬太陽的老猴',art:'tongbei',x:12,y:24,say:['我躺在這裡一整天，x–t 圖就是一條水平線，多漂亮。','年輕時我跑得可快了。現在嘛，我的加速度都是負的。']},
  {name:'糖葫蘆伯',art:'v_farmer',x:14,y:23,act:()=>sugar()},
  {name:'麵人師傅',art:'v_mason',x:18,y:24,act:()=>dough()},
  {name:'皮影戲團長',art:'v_trader',x:10,y:18,act:()=>shadow()},
@@ -137,11 +137,11 @@ for(const l of [typeof NOTES!=='undefined'?NOTES:[]])l.length=0;
 MAZES.push({id:'x1',name:'水臟洞',gate:5,wall:'R',gn:'看門石妖',gear:'xdao',who:'wukong',loot:[{gold:120},{item:'pie'},{gold:180}],easy:1,party:4,spot:at_(5,22),map:M0.map.slice().reverse(),
  intro:[['孫悟空','這就是混世魔王的老巢「水臟洞」？好臭！'],['通背猿猴','小猴子都被關在裡面。洞裡有幾道水門，要答對石碑上的題目才會開。'],['小紅帽','水臟洞……那怎麼不洗一洗？'],['孫悟空','洗乾淨就變成水簾洞了。那是我家。'],['通背猿猴','最深處放著魔王的備用大刀，搶過來，他就少一把兵器！']],
  end:[['小猴子','大王！我們得救了！'],['孫悟空','都回家去，今天桃子吃到飽！'],['小紅帽','外面那個腳步聲……魔王回來了！']]});}
-const XQ=[['細胞的「總指揮」是哪一個構造？','細胞核',['細胞壁','液胞','細胞膜'],'細胞核含有遺傳物質，控制細胞的活動。'],
- ['水分子通過細胞膜的擴散，叫做什麼作用？','滲透作用',['光合作用','感應作用','消化作用'],'水通過細胞膜的擴散稱為滲透作用。'],
- ['下列哪一個構造，猴子的細胞沒有？','細胞壁',['細胞膜','細胞核','細胞質'],'動物細胞沒有細胞壁。'],
- ['形狀和功能相似的細胞聚在一起，稱為什麼？','組織',['器官','個體','器官系統'],'細胞組成組織，組織再組成器官。'],
- ['目鏡 10 倍、物鏡 10 倍，總放大倍率是多少？','100 倍',['20 倍','10 倍','1000 倍'],'總倍率＝目鏡×物鏡＝100 倍。']];
+const XQ=[['從洞口走到洞底，再走回洞口，位移是多少？','0',['洞的長度','洞長的兩倍','洞長的一半'],'回到出發點，位移是 0。'],
+ ['10 秒走了 50 公尺，平均速率是多少？','5 公尺／秒',['500 公尺／秒','40 公尺／秒','0.2 公尺／秒'],'50÷10＝5。'],
+ ['每單位時間內速度的變化量，叫做什麼？','加速度',['位移','路徑長','平均速率'],'加速度＝速度變化÷時間。'],
+ ['石頭自由落下時，速度會怎麼變？','越來越大',['越來越小','固定不變','一直是 0'],'自由落體是等加速度運動，速度越來越大。'],
+ ['x–t 圖上的水平線，表示物體怎麼樣？','靜止',['等速前進','越來越快','自由落下'],'位置沒有改變，就是靜止。']];
 {const u0=j9MazeUse,d0=j9MazeDraw;
 j9MazeUse=function(o,S,done){if(!mz||mz.id!=='x1')return u0(o,S,done);
  if(o.kind==='ldoor')return say([['水門','水嘩啦嘩啦地擋在前面，過不去。附近應該有一塊石碑。']]);
@@ -172,16 +172,16 @@ objects=function(){if(mz)return mazeObjs();if(room)return roomObjs();
  CHESTS.forEach((c,i)=>o.push({...c,kind:'chest',i}));DEC.forEach(d=>o.push({...d}));
  if(q().xpeach===1)PE.forEach(p=>{if(!q()['xpe'+p.i])o.push({...p});});return o;};
 {const h0=homeDraw;homeDraw=h0;const m0=mazeDraw;mazeDraw=function(o,cx,cy,h,v,bob,bubble,label){if(o.kind==='xpeach'){O('#0002',cx,cy+v*.2,h*.3,v*.16);prop('x_fruit',cx,cy+v*.2+bob*.4,h*.7);bubble(cx,cy-h*1+bob,'？','#2f7de1');label('仙桃',cx,cy+v*.7);return;}return m0(o,cx,cy,h,v,bob,bubble,label);};}
-const X7M={偷吃猴:()=>q().xpeach===2?'':q().xpeach===1&&[0,1,2].every(i=>q()['xpe'+i])?'！':'？',馬元帥:()=>q().xhorse?'':'？',流元帥:()=>q().xcloud?'':'？',判官:()=>q().xjudge?'':'？',東海龍王:()=>cleared(5)&&!q().xstaff?'！':'',拿放大鏡的小猴:()=>q().xmicro?'':'？',糖葫蘆伯:()=>q().xsugar?'':'？',麵人師傅:()=>q().xdough?'':'？',皮影戲團長:()=>q().xshadow?'':'？'};
+const X7M={偷吃猴:()=>q().xpeach===2?'':q().xpeach===1&&[0,1,2].every(i=>q()['xpe'+i])?'！':'？',馬元帥:()=>q().xhorse?'':'？',流元帥:()=>q().xcloud?'':'？',判官:()=>q().xjudge?'':'？',東海龍王:()=>cleared(5)&&!q().xstaff?'！':'',放桃子的小猴:()=>q().xmicro?'':'？',糖葫蘆伯:()=>q().xsugar?'':'？',麵人師傅:()=>q().xdough?'':'？',皮影戲團長:()=>q().xshadow?'':'？'};
 j9SQMark=o=>o&&X7M[o.name]?X7M[o.name]():'';questMark=id=>'';
-J9DI.x_stone=()=>say([['小紅帽',cleared(0)?'石頭裂成兩半，裡面空空的。石頭不會長大，也不會生小石頭，所以它不是生物。悟空是。':'這顆石頭熱熱的，還有一點點光從縫裡透出來。']]);
+J9DI.x_stone=()=>say([['小紅帽',cleared(0)?'石頭裂成兩半，裡面空空的。裂開的那一刻，悟空的速度從零變到好快，那就是加速度。':'這顆石頭熱熱的，還有一點點光從縫裡透出來。']]);
 J9DI.x_fall=()=>say([['小紅帽',cleared(1)?'水簾後面就是水簾洞，猴子們的新家。':'好大的瀑布！後面好像有個洞。']]);
 J9DI.x_table=()=>say([['小紅帽','石桌、石凳、石碗，全都是石頭做的。桃子是真的，咬過一口了。']]);
 {const i0=interact;interact=function(o){if(o.kind==='xpeach'){q()['xpe'+o.i]=1;store();SFX.ok();const n=[0,1,2].filter(i=>q()['xpe'+i]).length;return say([['系統',`撿到仙桃（${n}／3）${n===3?'，拿去還給偷吃猴吧！':''}`]]);}return i0(o);};}
 /* ---------- 屋裡：石室 ---------- */
 j9Room=()=>!!room;j9RType=()=>room&&room.inn?'xinn':room&&room.who==='xputi'?'xdao':'xcave';
 Object.assign(J9LAY,{xcave:{xstove:[3,1],xshelf:[5,1],bonsai:[1,3],xtable:[4,3]},xinn:{xstove:[3,1],xscroll:[2,1],bonsai:[1,3],xtable:[4,3]},xdao:{xscroll:[3,1],xincense:[5,1],bonsai:[1,3],xtable:[4,3]}});
-Object.assign(J9DECO,{xstove:[0,0,'石灶','木柴燒的時候需要氧氣，所以灶口要留洞。'],xshelf:[0,0,'石架','一排石碗、石盆，全是水簾洞裡現成的。原著說「石座石床真可愛，石盆石碗更堪誇」。'],xtable:[0,0,'石桌','桌上的桃子放太久，皮有點皺。細胞裡的水跑掉了。'],xscroll:[0,0,'山水掛軸','畫的是花果山。角落有一個小小的猴掌印。'],xincense:[0,0,'香爐','香味會慢慢飄滿整間屋子，這就是擴散作用。']});
+Object.assign(J9DECO,{xstove:[0,0,'石灶','灶上掛著一個小鐘擺，用來算煮桃子湯的時間。'],xshelf:[0,0,'石架','一排石碗、石盆，全是水簾洞裡現成的。原著說「石座石床真可愛，石盆石碗更堪誇」。'],xtable:[0,0,'石桌','桌上的桃子滾到邊邊，再推一下就要自由落體了。'],xscroll:[0,0,'山水掛軸','畫的是花果山。角落有一個小小的猴掌印。'],xincense:[0,0,'香爐','一炷香燒完的時間差不多固定，以前的人拿它來計時。']});
 Object.assign(FURN,{xstove:{wall:'A',clear:1},xshelf:{wall:'any',clear:1},xtable:{wall:null,around:1},xscroll:{wall:'A',clear:0},xincense:{wall:'A',clear:0}});
 Object.assign(J9DRAW,{
  xstove(cx,cy,h,v){iso(cx,cy,.7,h*.7,'#c2bec9','#a29eaa','#85808f');P('#2a1c18',[[cx+h*.12,cy+v*.5],[cx+h*.52,cy+v*.14],[cx+h*.52,cy-h*.2],[cx+h*.12,cy]]);const f=Math.sin(performance.now()/120)*h*.03;O('#ff8a2a',cx+h*.32,cy+h*.06,h*.13,h*.15+f);O('#3f3a48',cx,cy-h*.72,h*.36,v*.36);O('#ffd9b0',cx,cy-h*.76,h*.28,v*.26);},
@@ -200,7 +200,7 @@ Object.assign(J9DRAW,{
 J9INN.xinn='歡迎光臨！本店招牌是仙桃大餐：仙桃飯、仙桃湯、清蒸仙桃，飯後附水果，是仙桃。';
 {const t0=talkFolk;talkFolk=function(id){if(id==='xinn')return innStay();
  if(id==='xputi')return q().xputi?say([['菩提祖師','悟空那孩子要是在外面闖了禍，千萬別說是我教的。'],['小紅帽','他到處說。'],['菩提祖師','……唉。']]):quiz3('菩提祖師','想學筋斗雲？先過我三關。答對三題，送你一點盤纏。','xputi',()=>{save.gold+=80;save.items.glass+=1;return '💰+80　⏳×1';},['不錯，比悟空專心多了。','這戒尺今天就不敲你了。']);
- if(id==='xold')return say([['通背猿猴',cleared(5)?'猴子們晚上睡覺都不用怕了。老猴我活了三百多歲，沒看過這麼熱鬧的花果山。':'老猴我什麼都知道，就是記不住放在哪裡。'],['通背猿猴','顯微鏡裡看到的東西，上下左右都是反的。所以我每次都往反方向找香蕉。'],['小紅帽','香蕉不用顯微鏡吧？']]);
+ if(id==='xold')return say([['通背猿猴',cleared(5)?'猴子們晚上睡覺都不用怕了。老猴我活了三百多歲，沒看過這麼熱鬧的花果山。':'老猴我什麼都知道，就是記不住放在哪裡。'],['通背猿猴','我年輕時做過實驗：大石頭和小石頭一起丟下去，同時落地。'],['小紅帽','那是伽利略研究的吧？'],['通背猿猴','我比他早三百年，只是忘了寫下來。']]);
  return t0(id);};}
 function quiz3(who,intro,key,prize,endL){const ask=n=>{if(n===3){q()[key]=1;const g=prize();store();SFX.win();hud();return say([...endL.map(t=>[who,t]),['系統','完成：'+g]]);}
  const it=pickQ();say([[who,`第 ${n+1}／3 題：\n${it.q}`]],shuffle([it.a,...it.x]).map(a=>[a,()=>{if(a===it.a){markQ(it);SFX.ok();ask(n+1);}else{SFX.no();wrongAdd(it);say([[who,`不對，是「${it.a}」。${it.e}　想好再來。`]]);}}]));};
@@ -212,15 +212,15 @@ function peach(){const n='偷吃猴',s=q().xpeach,c=[0,1,2].filter(i=>q()['xpe'+
  if(s===1)return say([[n,`還差 ${3-c} 顆。我記得一顆在仙石附近，一顆在道觀旁邊，一顆在溪的另一邊。`]]);
  q().xpeach=1;store();return say([[n,'糟了糟了！大王叫我看好三顆仙桃，我邊走邊吃，不小心……'],['小紅帽','你吃掉了？'],[n,'沒有！我不小心把它們「弄丟」了。真的。'],[n,'幫我找回來好不好？'],['系統','委託「弄丟的仙桃」：在島上找到 3 顆仙桃。']]);}
 function horse(){const n='馬元帥';const play=()=>j9TapGame({title:'弼馬溫放天馬',hint:'12 秒內，點天馬放牠去跑！別點到桃子和睡著的猴子。',bg:'linear-gradient(#bfe6ff,#fff3d0)',good:['🐎','🦄','🐴'],hit:'💨',badRate:.35,bad:[['🍑',-1,'😋'],['🐵',-2,'😡']]},sc=>{if(sc>=6)q().xhorse=1;store();say([[n,sc>=9?'天馬跑得又快又壯！你比大王還會當弼馬溫！':sc>=5?'不錯不錯，馬都活動過了。':'你怎麼把猴子也放出去跑了……']].concat(day('xhorse_d',sc*5)));});
- say([[n,'大王以前在天上當過大官，叫「弼馬溫」！'],['小紅帽','那是管馬的吧？'],[n,'噓！別提。他後來發現那是最小的官，氣得掀桌子回家了。'],[n,'可是天馬跟著他跑下來了。馬的肌肉細胞有很多粒線體，不跑一跑會悶壞。幫我放馬好嗎？']],[['放馬！',play],['改天']]);}
+ say([[n,'大王以前在天上當過大官，叫「弼馬溫」！'],['小紅帽','那是管馬的吧？'],[n,'噓！別提。他後來發現那是最小的官，氣得掀桌子回家了。'],[n,'可是天馬跟著他跑下來了。天馬不跑一跑會悶壞，牠們的 v–t 圖已經變成一條躺平的線了。幫我放馬好嗎？']],[['放馬！',play],['改天']]);}
 function judge(){if(q().xjudge)return say([['判官','猴子的名字都劃掉了，我的生死簿現在像漫畫一樣，全是黑條。']]);
- quiz3('判官','你家大王跑來地府，把生死簿上猴子的名字全部劃掉了！我要重新登記「誰是生物」。幫我答對三題。','xjudge',()=>{save.gold+=100;save.items.eraser+=2;return '💰+100　🧽×2';},['登記好了！石頭不算，香菇算，孫悟空……算。','這兩塊橡皮擦給你。拜託別給那隻猴子。']);}
+ quiz3('判官','你家大王跑來地府，把生死簿上猴子的名字全部劃掉了！我氣得從地府一路追上來，連自己跑多快都忘了算。幫我答對三題。','xjudge',()=>{save.gold+=100;save.items.eraser+=2;return '💰+100　🧽×2';},['算出來了！原來我追了一百里，位移只有兩步，因為我一直在繞圈。','這兩塊橡皮擦給你。拜託別給那隻猴子。']);}
 function dragon(){const n='東海龍王';if(!cleared(5))return say([[n,'唉，最近老是聽到有猴子在海邊喊「借個東西」。'],['小紅帽','他要借什麼？'],[n,'我怕他開口，所以都躲在水裡只露一顆頭。']]);
  if(q().xstaff)return say([[n,'他說「借」，借了就沒有還。你們人類是不是也這樣？'],['小紅帽','圖書館的書我都有還。']]);
  q().xstaff=1;save.gold+=200;store();SFX.win();hud();
  say([['孫悟空','老鄰居！俺老孫缺一件兵器，借一件來用用！'],[n,'這、這是三千六百斤的叉子……'],['孫悟空','太輕！'],[n,'七千二百斤的戟……'],['孫悟空','太輕太輕！'],[n,'那……那根壓在海底的鐵柱，一萬三千五百斤，你拿得動就拿走！'],['系統','悟空念了一聲「小」，鐵柱縮成繡花針，被他塞進耳朵裡。如意金箍棒到手！'],['小紅帽','塞進耳朵？那樣很不衛生。'],[n,'快走快走……這 200 金幣也給你們，拜託不要再來了。'],['系統','獲得 💰200　（悟空拿著金箍棒的樣子，下一座島就看得到）']]);}
-function tudi(){const n='土地公';if(!q().xtudi){q().xtudi=1;save.items.pie+=1;store();return say([['孫悟空','土地公！出來！（咚咚咚，用腳踩地板）'],[n,'來了來了！等我把另一隻袖子穿好！'],['小紅帽','你的鞋子只有一隻……'],[n,'你們每次都敲這麼急！前面就是水臟洞，混世魔王住裡面。'],[n,'他的護甲有五層，從大到小是：個體、器官系統、器官、組織、細胞。記住了嗎？'],['系統','土地公塞給你一個 🥧']]);}
- return say([[n,['我襪子還沒穿好！','我才剛睡著……','下次可以先按門鈴嗎？'][Math.floor(Math.random()*3)]],[n,'五層護甲，由小到大：細胞、組織、器官、器官系統、個體。']]);}
+function tudi(){const n='土地公';if(!q().xtudi){q().xtudi=1;save.items.pie+=1;store();return say([['孫悟空','土地公！出來！（咚咚咚，用腳踩地板）'],[n,'來了來了！等我把另一隻袖子穿好！'],['小紅帽','你的鞋子只有一隻……'],[n,'你們每次都敲這麼急！前面就是水臟洞，混世魔王住裡面。'],[n,'他會越衝越快。你們每答對一題，他就慢一點，慢到停下來就好打了。記住了嗎？'],['系統','土地公塞給你一個 🥧']]);}
+ return say([[n,['我襪子還沒穿好！','我才剛睡著……','下次可以先按門鈴嗎？'][Math.floor(Math.random()*3)]],[n,'他的加速度是正的，你們要讓它變負的。']]);}
 {const s0=j9Scene;j9Scene=function(...a){const S=s0(...a);S.T.style.padding='0 80px';S.T.style.boxSizing='border-box';if(innerWidth<600)S.T.style.fontSize='15px';return S;};}
 /* ---------- 廟會：糖葫蘆、捏麵人、皮影戲 ---------- */
 function sugar(){const n='糖葫蘆伯';
@@ -244,60 +244,64 @@ function sugar(){const n='糖葫蘆伯';
   const end=()=>{if(good>=2){const f=!q().xsugar;q().xsugar=1;if(f)save.items.pie+=2;store();hud();}say([[n,good===3?'三串都脆！你可以出師了！':good===2?'不錯不錯，剩下那串我自己吃。':'黏牙的糖葫蘆……拿去黏混世魔王的嘴巴好了。'],...(good>=2?[['小紅帽','為什麼不能攪拌？'],[n,'一攪，糖就會結晶，變成一鍋白砂。糖要熬到水幾乎跑光，冷了才會脆。']]:[])].concat(day('xsugar_d',good*20)));};};
  say([[n,'糖葫蘆——又酸又甜的糖葫蘆——'],[n,'紅紅的山楂串在竹籤上，沾一層熱熱的冰糖，冷了就變成脆脆的糖殼。'],['孫悟空','（已經拿了三串）'],[n,'那隻猴子不用付錢嗎？'],['小紅帽','我幫你做三串補回來！']],[['熬糖囉',play],['等一下']]);}
 function dough(){const n='麵人師傅';
- const P_={wall:['細胞壁','#4f9a4f'],mem:['細胞膜','#e8b45a'],nuc:['細胞核','#7a4ad0'],mito:['粒線體','#e2553d'],chl:['葉綠體','#2fae4a'],vac:['大液胞','#8fd0f5'],flag:['小旗子','#ffcf3a'],star:['金箍','#f0b000']};
- const JOB=[{t:'桃葉的細胞',kind:'葉肉細胞',need:['wall','mem','nuc','mito','chl','vac'],plant:1},{t:'猴子的口腔皮膜細胞',kind:'動物細胞',need:['mem','nuc','mito'],plant:0},{t:'地下的洋蔥鱗葉細胞',kind:'植物細胞',need:['wall','mem','nuc','mito','vac'],plant:1}];
- const play=()=>{let r=0,ok=0,have=[],done=false,t0=performance.now();
-  const S=j9Scene('x_dough','#f4dcb4','#c98f5a','捏麵人','',(g,W,H,now,S)=>{const J=JOB[r],u=Math.min(W*.3,H*.2),cx=W/2,cy=H*.4,has=k=>have.includes(k),bob=Math.sin(now/300)*3;
-   g.strokeStyle='#d9b06a';g.lineWidth=12;g.beginPath();g.moveTo(cx,cy+u*.7);g.lineTo(cx,cy+u*1.75);g.stroke();
-   const shp=(k)=>{g.beginPath();if(J.plant)g.roundRect(cx-u*1.15*k,cy-u*.85*k+bob,u*2.3*k,u*1.7*k,u*.2*k);else{for(let i=0;i<=24;i++){const a=i/24*6.283,q=u*k*(1.02+.1*Math.sin(a*3)+.06*Math.cos(a*5));g[i?'lineTo':'moveTo'](cx+Math.cos(a)*q*1.1,cy+Math.sin(a)*q*.86+bob);}g.closePath();}};
-   g.fillStyle='#0002';g.beginPath();g.ellipse(cx,cy+u*1.75,u*.7,u*.12,0,0,7);g.fill();
-   if(has('wall')){shp(1.14);g.fillStyle=P_.wall[1];g.fill();}if(has('mem')){shp(1);g.fillStyle=P_.mem[1];g.fill();}shp(.92);g.fillStyle='#fff1d6';g.fill();
-   if(has('vac')){g.fillStyle=P_.vac[1];g.beginPath();g.ellipse(cx+u*.28,cy+u*.05+bob,u*.55,u*.42,0,0,7);g.fill();g.fillStyle='#fff8';g.beginPath();g.ellipse(cx+u*.1,cy-u*.12+bob,u*.13,u*.07,-.5,0,7);g.fill();}
-   if(has('nuc')){g.fillStyle=P_.nuc[1];g.beginPath();g.arc(cx-u*.6,cy-u*.2+bob,u*.24,0,7);g.fill();g.fillStyle='#fff7';g.beginPath();g.arc(cx-u*.67,cy-u*.28+bob,u*.07,0,7);g.fill();}
-   if(has('chl'))for(const [a,b] of [[-.75,.35],[-.35,.5],[.75,-.52],[.2,-.58],[.85,.4]]){g.fillStyle=P_.chl[1];g.beginPath();g.ellipse(cx+u*a,cy+u*b+bob,u*.15,u*.1,a,0,7);g.fill();}
-   if(has('mito'))for(const [a,b] of [[-.25,-.5],[.1,.6],[-.78,.05]]){g.fillStyle=P_.mito[1];g.beginPath();g.ellipse(cx+u*a,cy+u*b+bob,u*.14,u*.075,.6,0,7);g.fill();g.strokeStyle='#fff9';g.lineWidth=2;g.beginPath();g.moveTo(cx+u*(a-.07),cy+u*b+bob);g.lineTo(cx+u*(a+.07),cy+u*b+bob);g.stroke();}
-   if(has('flag')){g.fillStyle=P_.flag[1];g.beginPath();g.moveTo(cx,cy-u*.9+bob);g.lineTo(cx+u*.5,cy-u*1.15+bob);g.lineTo(cx,cy-u*1.4+bob);g.fill();}if(has('star')){g.strokeStyle=P_.star[1];g.lineWidth=u*.1;g.beginPath();g.ellipse(cx,cy-u*.7+bob,u*.7,u*.15,0,0,7);g.stroke();}});
-  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 10px';S.root.appendChild(box);S.T.style.color='#5a2f12';S.T.style.textShadow='0 0 6px #fff';S.T.style.fontSize='18px';S.T.style.padding='0 74px';
-  const ui=()=>{const J=JOB[r];S.T.textContent=`第 ${r+1}／3 個：捏一個「${J.t}」，該有的都要有，不該有的別放！`;box.innerHTML='';Object.entries(P_).forEach(([k,[t,c]])=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`background:${have.includes(k)?c:'#fff8e8'};color:${have.includes(k)?'#fff':'#4a3428'};text-shadow:${have.includes(k)?'0 0 3px #0008':'none'};border:3px solid ${c};min-height:46px`;b.onclick=()=>{if(done)return;have=have.includes(k)?have.filter(z=>z!==k):[...have,k];try{SFX.step();}catch(e){}ui();};box.appendChild(b);});
-   const go=document.createElement('button');go.textContent='捏好了！';go.style.cssText='background:#e2553d;min-height:46px;padding:0 26px';go.onclick=chk;box.appendChild(go);};
-  const chk=()=>{if(done)return;done=true;const J=JOB[r],miss=J.need.filter(k=>!have.includes(k)),more=have.filter(k=>!J.need.includes(k)),good=!miss.length&&!more.length;if(good){ok++;SFX.ok();}else SFX.no();
-   S.T.textContent=good?'一模一樣！栩栩如生！':(miss.length?'少了：'+miss.map(k=>P_[k][0]).join('、')+'。':'')+(more.length?'不該有：'+more.map(k=>P_[k][0]).join('、')+'。':'')+(J.plant?(J.need.includes('chl')?'':'洋蔥長在地下照不到光，沒有葉綠體。'):'動物細胞沒有細胞壁、葉綠體和大液胞。');
-   box.innerHTML='';const b=document.createElement('button');b.textContent=r<2?'下一個':'收工';b.onclick=()=>{if(++r>2){S.close();return end();}have=[];done=false;ui();};box.appendChild(b);};
-  const end=()=>{if(ok>=2){const f=!q().xdough;q().xdough=1;if(f)save.items.eraser+=2;store();hud();}say([[n,ok===3?'好手藝！三個都活靈活現！':ok===2?'兩個很像，另一個……算是新品種。':'這個細胞，我阿公看了會哭。'],['小紅帽','用五種顏色就能捏出這麼多東西？'],[n,'藍、白、黃、黑、紅，揉一揉就變出其他顏色。細胞也是啊，構造就那幾樣，組合不同，功能就不同。']].concat(day('xdough_d',ok*20)));};
+ const JOB=[{t:'路徑長 4 格，位移向東 2 格',p:4,dx:2,dy:0},{t:'路徑長 6 格，位移是 0',p:6,dx:0,dy:0},{t:'路徑長 7 格，位移大小是 5 格',p:7,d2:25},{t:'路徑長 5 格，位移向北 1 格',p:5,dx:0,dy:-1}];
+ const play=()=>{let r=0,ok=0,L=[[0,0]],done=false;
+  const S=j9Scene('x_dough','#f4dcb4','#c98f5a','捏麵人','',(g,W,H,now,S)=>{const c=Math.min(W*.92,H*.56)/9,cx=W/2,cy=H*.12+c*4.5+H*.03,X_=x=>cx+x*c,Y_=y=>cy+y*c;
+   g.fillStyle='#fff6e0';g.beginPath();g.roundRect(cx-c*4.6,cy-c*4.6,c*9.2,c*9.2,14);g.fill();g.strokeStyle='#e2cfa6';g.lineWidth=2;for(let i=-4;i<=4;i++){g.beginPath();g.moveTo(X_(i),Y_(-4));g.lineTo(X_(i),Y_(4));g.moveTo(X_(-4),Y_(i));g.lineTo(X_(4),Y_(i));g.stroke();}
+   g.fillStyle='#8a5a34';g.font='900 '+Math.round(c*.5)+'px sans-serif';g.textAlign='center';g.fillText('北',cx+c*.35,Y_(-4)+c*.1);g.fillText('東',X_(4),cy-c*.18);
+   g.strokeStyle='#e2553d';g.lineWidth=c*.2;g.lineCap=g.lineJoin='round';g.beginPath();L.forEach(([x,y],i)=>{const o=(i%5-2)*c*.035;g[i?'lineTo':'moveTo'](X_(x)+o,Y_(y)+o);});g.stroke();
+   const [ex,ey]=L[L.length-1];if(ex||ey){const a=Math.atan2(ey,ex),q=Math.hypot(ex,ey)*c;g.save();g.translate(cx,cy);g.rotate(a);g.strokeStyle=g.fillStyle='#2f6fd0';g.lineWidth=c*.12;g.beginPath();g.moveTo(0,0);g.lineTo(q-c*.35,0);g.stroke();g.beginPath();g.moveTo(q-c*.05,0);g.lineTo(q-c*.42,-c*.2);g.lineTo(q-c*.42,c*.2);g.fill();g.restore();}
+   g.fillStyle='#4f9a4f';g.beginPath();g.arc(cx,cy,c*.18,0,7);g.fill();const k=picOK('wukong');if(k){const h=c*1.5,w=h*(k.naturalWidth||k.width)/(k.naturalHeight||k.height);g.drawImage(k,X_(ex)-w/2,Y_(ey)-h*.8+Math.sin(now/250)*2,w,h);}
+   g.fillStyle='#4a2f1a';g.font='900 '+Math.round(Math.min(19,W*.046))+'px sans-serif';g.fillText('紅線：走過的路　藍箭頭：位移　已走 '+(L.length-1)+' 格',cx,cy+c*5.1);});
+  S.T.style.color='#5a2f12';S.T.style.textShadow='0 0 6px #fff';
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 10px';S.root.appendChild(box);
+  const bt=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='min-height:48px;min-width:64px;font-size:18px'+(c?';background:'+c:'');b.onclick=f;box.appendChild(b);};
+  const mv=(a,b)=>()=>{if(done)return;const [x,y]=L[L.length-1];if(Math.abs(x+a)>4||Math.abs(y+b)>4||L.length>12)return SFX.no();L.push([x+a,y+b]);SFX.step();};
+  const ui=()=>{S.T.textContent=`第 ${r+1}／4 題：讓小猴走出「${JOB[r].t}」`;box.innerHTML='';bt('往西',mv(-1,0));bt('往北',mv(0,-1));bt('往南',mv(0,1));bt('往東',mv(1,0));bt('退一步',()=>{if(!done&&L.length>1){L.pop();SFX.step();}},'#8a7a5a');bt('捏好了！',chk,'#e2553d');};
+  const chk=()=>{if(done)return;done=true;const J=JOB[r],[x,y]=L[L.length-1],p=L.length-1,good=p===J.p&&(J.d2?x*x+y*y===J.d2:x===J.dx&&y===J.dy);if(good){ok++;SFX.ok();}else SFX.no();const d=Math.round(Math.hypot(x,y)*10)/10;S.T.textContent=(good?'答對了！':'不對喔。')+`路徑長是 ${p} 格，位移大小是 ${d} 格。`+(good?'':J.d2?'試試東西 3 格、南北 4 格。':'路徑長看全部走了幾格，位移只看起點和終點。');box.innerHTML='';bt(r<3?'下一題':'收工',()=>{if(++r>3){S.close();return end();}L=[[0,0]];done=false;ui();});};
+  const end=()=>{if(ok>=3){const f=!q().xdough;q().xdough=1;if(f)save.items.eraser+=2;store();hud();}say([[n,ok===4?'四條路線全對！你比麵團還靈活！':ok>=3?'不錯不錯，走得有模有樣。':'小猴走到頭都暈了……再來一次吧。'],['小紅帽','走很多路，位移不一定大。'],[n,'對啊，我捏了一輩子麵人，位移就是從家裡到這個攤子。']].concat(day('xdough_d',ok*15)));};
   ui();};
- say([[n,'捏麵人喔！糯米粉加麵粉，揉一揉、搓一搓，要什麼有什麼。'],['孫悟空','捏一個俺老孫！'],[n,'捏了五十個，全被你的猴子吃光了。'],[n,'今天有人訂做「細胞」麵人，我沒看過細胞，你來教我好不好？']],[['我來捏',play],['改天']]);}
+ say([[n,'捏麵人喔！糯米粉加麵粉，揉一揉、搓一搓，要什麼有什麼。'],['孫悟空','捏一個俺老孫！'],[n,'捏了五十個，全被你的猴子吃光了。'],[n,'剩下這一個會自己走路！你告訴牠往哪邊走，走對了我送你橡皮擦。']],[['我來指揮',play],['改天']]);}
 function shadow(){const n='皮影戲團長';
- const CAST=[['wukong','孫悟空',1],['x_peach','仙桃樹',1],['x_horse','天馬',1],['mush','香菇',1],['v_girl','小姑娘',1],['pheasant','雉雞',1],['turtle','烏龜',1],['x_stone','大石頭',0],['x_lamp','燈籠',0],['x_flag','旗子',0],['x_table','石桌',0],['x_inn','客棧',0],['bridge_a','木橋',0]];
- const play=()=>{let t=0,sc=0,hit=0,list=[],nx=.3,sil={},say_='',sayT=0;const T=26;
-  const mk=k=>{if(sil[k])return sil[k];const i=picOK(k);if(!i)return null;const c=document.createElement('canvas'),z=220/Math.max(i.naturalWidth||i.width,i.naturalHeight||i.height);c.width=(i.naturalWidth||i.width)*z;c.height=(i.naturalHeight||i.height)*z;const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(58,24,16,.86)';g.fillRect(0,0,c.width,c.height);return sil[k]=c;};
-  const S=j9Scene('x_shadow','#2a0f12','#5a1f1a','皮影戲','',(g,W,H,now,S)=>{const dt=S.dt||.016;t+=dt;nx-=dt;sayT-=dt;const x0=W*.04,y0=H*.14,w=W*.92,h=H*.6;
-   g.fillStyle='#8a2f28';g.fillRect(x0-14,y0-14,w+28,h+28);g.fillStyle='#ffd34a';g.fillRect(x0-6,y0-6,w+12,h+12);const f=1+.03*Math.sin(now/110),gr=g.createRadialGradient(W/2,y0+h*.55,20,W/2,y0+h*.55,Math.max(w,h)*.62*f);gr.addColorStop(0,'#fff6d6');gr.addColorStop(.6,'#ffdf98');gr.addColorStop(1,'#c98a3a');g.fillStyle=gr;g.fillRect(x0,y0,w,h);
-   if(nx<=0&&t<T-2.4){nx=Math.max(.62,1.25-t*.02);const c=CAST[Math.floor(Math.random()*CAST.length)],L=Math.random()<.5;list.push({c,x:L?-.08:1.08,v:(L?1:-1)*(.17+t*.004),y:.3+Math.random()*.45,st:0,a:0});}
-   g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();const s=Math.min(w*.26,h*.34);
-   for(const o of list){o.x+=o.v*dt;if(o.st)o.a+=dt;const im=mk(o.c[0]);if(!im)continue;const z=s/Math.max(im.width,im.height),X_=x0+o.x*w,Y=y0+o.y*h+Math.sin(now/260+o.y*9)*6;o.px=X_;o.py=Y;o.s=s;g.save();g.globalAlpha=o.st?Math.max(0,1-o.a*1.6):1;g.strokeStyle='#5a2a1a';g.lineWidth=3;g.beginPath();g.moveTo(X_,Y+s*.2);g.lineTo(X_+Math.sign(o.v)*-18,y0+h+20);g.stroke();g.translate(X_,Y);g.rotate(Math.sin(now/200+o.y*20)*.07);g.scale(o.v<0?-z:z,z);if(o.st===1)g.translate(0,-o.a*120);g.drawImage(im,-im.width/2,-im.height/2);g.restore();}
-   g.restore();list=list.filter(o=>o.x>-.2&&o.x<1.2&&!(o.st&&o.a>.7));
-   g.fillStyle='#fff';g.font='900 '+Math.round(Math.min(21,W*.05))+'px sans-serif';g.textAlign='center';g.fillText(sayT>0?say_:'點出「生物」的影子，別點到不是生物的！',W/2,H*.86);S.T.textContent=`皮影戲　${sc} 分　${Math.max(0,Math.ceil(T-t))} 秒`;
-   if(t>=T){S.close();end();}},(x,y)=>{let b=null,bd=1e9;for(const o of list){if(o.st||!o.px)continue;const d=Math.hypot(x-o.px,y-o.py);if(d<o.s*.62&&d<bd){bd=d;b=o;}}if(!b)return;if(b.c[2]){b.st=1;sc++;hit++;say_=`${b.c[1]}：會生長、會生殖，是生物！`;SFX.ok();}else{b.st=2;sc=Math.max(0,sc-1);say_=`${b.c[1]}：沒有生命現象，不是生物。`;SFX.no();}sayT=1.6;});
-  const end=()=>{if(sc>=7){const f=!q().xshadow;q().xshadow=1;if(f)save.items.glass+=2;store();hud();}say([[n,sc>=10?'滿堂彩！你的眼睛比燈還亮！':sc>=7?'演得好！下一場請你來當主演！':'影子戲就是這樣，看影子猜東西，多看幾次就會了。'],['孫悟空','什麼時候演俺老孫？'],[n,'下一齣就是「孫悟空大戰鐵扇公主」，很紅的。'],['孫悟空','鐵扇公主？誰啊？'],['小紅帽','……你以後就知道了。']].concat(day('xshadow_d',sc*7)));};};
- say([[n,'各位鄉親！皮影戲開演囉！一張牛皮，要描、要刻、要上色，好幾天才做得出一個影偶。'],[n,'後面點一盞燈，影子就在布幕上活起來了。'],['小紅帽','光被影偶擋住，所以變成影子！'],[n,'可是我的徒弟把影偶全弄混了。今天這齣叫「誰是生物」，快幫我把生物找出來！']],[['開演！',play],['等下一場']]);}
-J9DI.x_sugar=()=>sugar();J9DI.x_dough=()=>dough();J9DI.x_shadow=()=>shadow();J9DI.x_lamp=()=>say([['小紅帽','紅燈籠一亮，廣場就好熱鬧。燈籠會發光，可是它不是生物喔。']]);
-/* ---------- 小遊戲：顯微鏡找細胞 ---------- */
-const CELLS=[
- {n:'洋蔥表皮細胞',t:'植物',d(g,s){g.fillStyle='#f3e3b0';g.fillRect(0,0,s,s);const w=s/3.2,h=s/5.5;for(let r=-1;r<7;r++)for(let c=-1;c<5;c++){const x=c*w+(r%2)*w*.45,y=r*h;g.strokeStyle='#a9802f';g.lineWidth=5;g.strokeRect(x,y,w,h);g.fillStyle='#8a5a1e';g.beginPath();g.arc(x+w*(.3+((r*3+c*5)%5)*.1),y+h*.5,h*.17,0,7);g.fill();}},why:'排得整整齊齊、方方正正，有細胞壁，是植物細胞。'},
- {n:'口腔皮膜細胞',t:'動物',d(g,s){g.fillStyle='#eaf4fb';g.fillRect(0,0,s,s);[[.28,.3,.2],[.68,.26,.18],[.5,.62,.21],[.18,.72,.16],[.82,.7,.18]].forEach(([x,y,r],k)=>{g.fillStyle='#a9cdec';g.strokeStyle='#5f8fc0';g.lineWidth=3;g.beginPath();for(let i=0;i<=10;i++){const a=i/10*6.283,q=r*s*(1+.16*Math.sin(a*3+k)+.1*Math.cos(a*5+k*2));g[i?'lineTo':'moveTo'](x*s+Math.cos(a)*q,y*s+Math.sin(a)*q);}g.closePath();g.fill();g.stroke();g.fillStyle='#2f4f9a';g.beginPath();g.arc(x*s,y*s,r*s*.2,0,7);g.fill();});},why:'形狀不固定，沒有細胞壁，是動物細胞。'},
- {n:'桃葉的葉肉細胞',t:'植物',d(g,s){g.fillStyle='#e4f3cf';g.fillRect(0,0,s,s);const w=s/4,h=s/2.6;for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=c*w,y=r*h;g.strokeStyle='#5f8a3a';g.lineWidth=5;g.strokeRect(x+3,y+3,w-6,h-6);g.fillStyle='#2f9a3f';for(let i=0;i<9;i++){const a=i/9*6.283;g.beginPath();g.ellipse(x+w/2+Math.cos(a)*w*.3,y+h/2+Math.sin(a)*h*.34,w*.09,w*.06,a,0,7);g.fill();}}},why:'一顆顆綠色的是葉綠體，還有細胞壁，是植物細胞。'},
- {n:'猴子的血液',t:'動物',d(g,s){g.fillStyle='#fff1ec';g.fillRect(0,0,s,s);for(let i=0;i<34;i++){const x=hs(i,1)*s,y=hs(i,2)*s,r=s*.055;g.fillStyle='#e2574f';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#f09a90';g.beginPath();g.arc(x,y,r*.45,0,7);g.fill();}g.fillStyle='#cfc3f0';g.beginPath();g.arc(s*.6,s*.42,s*.1,0,7);g.fill();g.fillStyle='#5a3f9a';for(const [a,b] of [[-.03,0],[.03,-.02],[.01,.035]]){g.beginPath();g.arc(s*(.6+a),s*(.42+b),s*.03,0,7);g.fill();}},why:'紅紅圓圓、中間比較淡的是紅血球，大顆的是白血球，是動物細胞。'},
- {n:'池水裡的草履蟲',t:'單細胞生物',d(g,s){g.fillStyle='#e9f6ef';g.fillRect(0,0,s,s);[[.35,.35,.5],[.68,.66,-.4]].forEach(([x,y,a])=>{g.save();g.translate(x*s,y*s);g.rotate(a);g.fillStyle='#b9dcc4';g.strokeStyle='#4f8f6a';g.lineWidth=3;g.beginPath();g.ellipse(0,0,s*.21,s*.1,0,0,7);g.fill();g.stroke();for(let i=0;i<30;i++){const t=i/30*6.283;g.beginPath();g.moveTo(Math.cos(t)*s*.21,Math.sin(t)*s*.1);g.lineTo(Math.cos(t)*s*.235,Math.sin(t)*s*.125);g.stroke();}g.fillStyle='#4f7f9a';g.beginPath();g.arc(-s*.03,0,s*.035,0,7);g.fill();g.fillStyle='#fff9';g.beginPath();g.arc(s*.1,0,s*.025,0,7);g.fill();g.restore();});},why:'一個細胞就是一隻完整的生物，身上還有纖毛。'}];
-function micro(){const n='拿放大鏡的小猴';
- const play=()=>{let r=0,ok=0;const list=shuffle(CELLS.slice()).slice(0,4);
-  const root=document.createElement('div');root.id='x7mic';root.style.cssText='position:fixed;inset:0;z-index:150;background:#20263a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box;color:#fff;font-weight:700';
-  root.innerHTML='<div id="xmT" style="font-size:17px;text-align:center"></div><div style="width:min(62vw,46vh);aspect-ratio:1;border-radius:50%;overflow:hidden;border:10px solid #0b0e18;box-shadow:0 0 0 4px #8a93b0"><canvas id="xmC" width="420" height="420" style="width:100%;height:100%;display:block"></canvas></div><label style="font-size:15px;display:flex;gap:10px;align-items:center">調節輪<input id="xmR" type="range" min="0" max="100" value="0" style="width:min(60vw,300px);height:32px"></label><div id="xmB" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div><button id="xmX" style="position:absolute;right:10px;top:10px;background:#fff8e8;color:#5a2f12">離開</button>';
-  document.body.appendChild(root);const $i=s=>root.querySelector(s),cv=$i('#xmC'),g=cv.getContext('2d'),R_=$i('#xmR');let foc=60,done=false;
-  const close=()=>{root.remove();hud();};$i('#xmX').onclick=close;
-  const blur=()=>{const b=Math.max(0,Math.abs(R_.value-foc)-4)*.32;cv.style.filter=`blur(${b}px)`;const clear=b<.7;$i('#xmB').querySelectorAll('button').forEach(e=>{if(!done)e.disabled=!clear;});if(!done)$i('#xmT').textContent=`第 ${r+1}／${list.length} 片　${clear?'看清楚了！這是哪一種細胞？':'轉動調節輪，把影像調清楚'}`;};
-  const round=()=>{done=false;foc=25+Math.floor(Math.random()*65);R_.value=0;R_.disabled=false;list[r].d(g,420);$i('#xmB').innerHTML='';['植物','動物','單細胞生物'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{done=true;R_.disabled=true;const good=t===list[r].t;if(good){ok++;SFX.ok();}else SFX.no();$i('#xmT').textContent=(good?'答對了！':'不對喔。')+`這是${list[r].n}。${list[r].why}`;$i('#xmB').innerHTML='';const nx=document.createElement('button');nx.textContent=r<list.length-1?'下一片':'看結果';nx.onclick=()=>{if(++r<list.length)return round();close();if(ok>=3){q().xmicro=1;store();}say([[n,ok===4?'四片全對！你是花果山第一神眼！':ok>=2?'不錯嘛，眼睛比我好。':'沒關係，我第一次把灰塵當成新品種。']].concat(day('xmicro_d',ok*15)));};$i('#xmB').appendChild(nx);};$i('#xmB').appendChild(b);});blur();};
-  R_.oninput=blur;round();};
- say([[n,'我撿到一個會把東西變大的筒子！大家說這叫顯微鏡。'],[n,'我看了自己的口水、看了桃葉、還看了洋蔥。看到洋蔥的時候我哭了。'],['小紅帽','那是因為洋蔥辣眼睛。'],[n,'可是我分不出哪個是植物、哪個是動物。幫我看好嗎？']],[['看顯微鏡',play],['等一下']]);}
+ const PLAY=[{t:'第一齣：上山摘桃',s:[[3,1],[2,0],[3,2]],w:'先慢慢走，停下來，再快快走。'},{t:'第二齣：忘了帶籃子',s:[[3,2],[2,0],[3,-1]],w:'線往下，就是往回走。'},{t:'第三齣：看見師父',s:[[2,1],[2,2],[1,0],[3,-2]],w:'越陡，走得越快。'}];
+ const at=(P,t)=>{let x=0;for(const [d,v] of P.s){if(t<=d)return x+v*t;x+=v*d;t-=d;}return x;};
+ const play=()=>{let r=0,ok=0,t=-2.5,x=0,v=0,tr=[],err=0,cnt=0,res='',rt=0;
+  const S=j9Scene('x_shadow','#2a0f12','#5a1f1a','皮影戲','',(g,W,H,now,S)=>{const dt=(S.dt||.016)*.8,P=PLAY[r];
+   if(!res){t+=dt;if(t>0){x=Math.max(0,Math.min(10,x+v*dt));tr.push([t,x]);err+=Math.abs(x-at(P,t));cnt++;}
+    if(t>=8){const e=err/cnt,good=e<1.1;if(good){ok++;SFX.ok();}else SFX.no();res=(e<.5?'太像了！全場鼓掌！':good?'演得不錯！':'走的和圖上不一樣喔。')+P.w;rt=3.2;}}
+   else{rt-=S.dt||.016;if(rt<=0){if(++r>2){S.close();return end();}t=-2.5;x=0;v=0;tr=[];err=cnt=0;res='';hi();}}
+   const gx=W*.13,gy=H*.12,gw=W*.8,gh=H*.33,PX=a=>gx+a/8*gw,PY=a=>gy+gh-a/10*gh;g.fillStyle='#fff8e6';g.beginPath();g.roundRect(W*.03,gy-10,W*.94,gh+44,12);g.fill();
+   g.strokeStyle='#e0cfa8';g.lineWidth=1.5;g.fillStyle='#6a4a30';g.font='700 13px sans-serif';g.textAlign='center';for(let i=0;i<=8;i++){g.beginPath();g.moveTo(PX(i),gy);g.lineTo(PX(i),gy+gh);g.stroke();g.fillText(i,PX(i),gy+gh+16);}g.textAlign='right';for(let i=0;i<=10;i+=2){g.beginPath();g.moveTo(gx,PY(i));g.lineTo(gx+gw,PY(i));g.stroke();g.fillText(i,gx-6,PY(i)+5);}g.textAlign='center';g.fillText('時間（秒）',gx+gw/2,gy+gh+31);g.textAlign='left';g.fillText('位置（公尺）',gx+4,gy+12);
+   g.lineJoin='round';g.strokeStyle='#e8a08a';g.lineWidth=11;g.beginPath();g.moveTo(PX(0),PY(0));let a=0,b=0;for(const [d,w] of P.s){a+=d;b+=w*d;g.lineTo(PX(a),PY(b));}g.stroke();
+   if(tr.length){g.strokeStyle='#2f5fd0';g.lineWidth=4;g.beginPath();tr.forEach(([p,o],i)=>g[i?'lineTo':'moveTo'](PX(p),PY(o)));g.stroke();g.fillStyle='#2f5fd0';g.beginPath();g.arc(PX(t),PY(x),7,0,7);g.fill();}
+   const sy=H*.53,sh=H*.22;g.fillStyle='#8a2f28';g.fillRect(W*.03,sy-8,W*.94,sh+16);g.fillStyle='#ffd34a';g.fillRect(W*.045,sy-3,W*.91,sh+6);const gr=g.createRadialGradient(W/2,sy+sh/2,10,W/2,sy+sh/2,W*.55);gr.addColorStop(0,'#fff6d6');gr.addColorStop(.6,'#ffdf98');gr.addColorStop(1,'#d09a4a');g.fillStyle=gr;g.fillRect(W*.055,sy,W*.89,sh);
+   g.fillStyle='#5a2a1a';g.font='700 12px sans-serif';g.textAlign='center';const SX=a=>W*.12+a/10*W*.76;for(let i=0;i<=10;i+=2){g.fillRect(SX(i)-1,sy+sh-10,2,10);g.fillText(i,SX(i),sy+sh-13);}
+   const im=picOK('wukong');if(im){const h=sh*.68,w=h*(im.naturalWidth||im.width)/(im.naturalHeight||im.height);if(!S.sil){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const k=c.getContext('2d');k.drawImage(im,0,0,w*2,h*2);k.globalCompositeOperation='source-atop';k.fillStyle='rgba(58,24,16,.85)';k.fillRect(0,0,w*2,h*2);S.sil=c;}g.save();g.translate(SX(x),sy+sh*.44);g.rotate(v?Math.sin(now/110)*.1:0);if(v<0)g.scale(-1,1);g.drawImage(S.sil,-w/2,-h/2,w,h);g.restore();}
+   g.fillStyle='#fff';g.font='900 '+Math.round(Math.min(20,W*.048))+'px sans-serif';g.fillText(res||(t<0?`準備……${Math.ceil(-t)}`:v===0?'停住':`每秒${v>0?'往前':'往後'} ${Math.abs(v)} 公尺`),W/2,H*.815);});
+  const hi=()=>{S.T.textContent=PLAY[r].t+'（照紅線走）';};hi();
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;right:0;bottom:14px;display:flex;gap:6px;justify-content:center;padding:0 6px';S.root.appendChild(box);[['快退',-2],['後退',-1],['停',0],['前進',1],['快走',2]].forEach(([t_,w])=>{const b=document.createElement('button');b.textContent=t_;b.style.cssText='flex:1;max-width:110px;min-height:54px;padding:4px;font-size:17px;touch-action:manipulation'+(w?'':';background:#8a7a5a');b.onpointerdown=e=>{e.preventDefault();v=w;};box.appendChild(b);});
+  const end=()=>{if(ok>=2){const f=!q().xshadow;q().xshadow=1;if(f)save.items.glass+=2;store();hud();}say([[n,ok===3?'滿堂彩！影偶都聽你的！':ok===2?'演得好！下一場請你來當主演！':'影子戲要多練，先看圖，再動手。'],['孫悟空','什麼時候演俺老孫？'],[n,'下一齣就是「孫悟空大戰鐵扇公主」，很紅的。'],['孫悟空','鐵扇公主？誰啊？'],['小紅帽','……你以後就知道了。']].concat(day('xshadow_d',ok*25)));};};
+ say([[n,'各位鄉親！皮影戲開演囉！一張牛皮，要描、要刻、要上色，好幾天才做得出一個影偶。'],[n,'後面點一盞燈，影子就在布幕上活起來了。'],[n,'可是主演今天請假，只留下一張「位置和時間」的圖。你照著紅線，操縱影偶走路就對了！']],[['開演！',play],['等下一場']]);}
+J9DI.x_sugar=()=>sugar();J9DI.x_dough=()=>dough();J9DI.x_shadow=()=>shadow();J9DI.x_lamp=()=>say([['小紅帽','紅燈籠一亮，廣場就好熱鬧。風一吹就搖來搖去，好像單擺。']]);
+/* ---------- 小遊戲：放手接桃子（自由落體＋等速） ---------- */
+function micro(){const n='放桃子的小猴';
+ const RD=[{h:5,t:1,v:2},{h:20,t:2,v:3},{h:45,t:3,v:2}];
+ const play=()=>{let r=0,ok=0,c=-13,ph='go',ft=0,rt=0,msg='';
+  const S=j9Scene('x_drop','#8fd0f2','#dff3e2','放手接桃子','',(g,W,H,now,S)=>{const dt=S.dt||.016,Q=RD[r],mx=W/17,X0=W*.8,top=H*.2,wy=H*.78,X_=a=>X0+a*mx;
+   if(ph!=='end')c+=Q.v*dt;if(ph==='drop'){ft+=dt;if(ft>=Q.t){ph='end';rt=3;const d=c;if(Math.abs(d)<=.85){ok++;msg='接到了！';SFX.ok();}else{msg=d<0?'太早放手，竹筏還沒到。':'太晚放手，竹筏已經過去了。';SFX.no();}msg+=`落下 ${Q.t} 秒，竹筏走 ${Q.v*Q.t} 公尺。`;}}
+   if(ph==='go'&&c>2){ph='end';rt=3;msg='竹筏過去了！要記得放手。';SFX.no();}
+   if(ph==='end'){rt-=dt;if(rt<=0){if(++r>=RD.length){S.close();return end();}c=-13;ph='go';ft=0;hi();}}
+   g.fillStyle='#7f9a76';g.beginPath();g.moveTo(X0+mx*1.1,top-10);g.lineTo(W,top-20);g.lineTo(W,H);g.lineTo(X0+mx*1.5,H);g.fill();g.fillStyle='#e9f8ff';g.fillRect(X0+mx*1.6,top,W-X0-mx*1.6,wy-top);
+   g.fillStyle='#4aa3dc';g.fillRect(0,wy,W,H-wy);g.fillStyle='#fff';g.font='900 14px sans-serif';g.textAlign='center';for(let i=0;i<=12;i+=1){g.fillRect(X_(-i)-1,wy+30,2,i%2?6:12);if(i%2===0)g.fillText(i,X_(-i),wy+58);}g.fillText('離落點的距離（公尺）',W*.42,wy+80);
+   g.strokeStyle='#fff';g.setLineDash([6,8]);g.lineWidth=2;g.beginPath();g.moveTo(X0,top+20);g.lineTo(X0,wy);g.stroke();g.setLineDash([]);
+   const k=picOK('x_mk1'),mh=H*.1;if(k){const w=mh*(k.naturalWidth||k.width)/(k.naturalHeight||k.height);g.drawImage(k,X0+mx*.7,top-mh*.8,w,mh);}g.fillStyle='#7a5a3a';g.fillRect(X0-6,top-2,mx*2,8);
+   const cw=mx*1.9,b=Math.sin(now/300)*3;g.fillStyle='#c98f4a';g.fillRect(X_(c)-cw/2,wy-8+b,cw,14);g.fillStyle='#8a5a2a';for(let i=0;i<4;i++)g.fillRect(X_(c)-cw/2+i*cw/3.2,wy-8+b,3,14);g.fillStyle='#e2553d';g.fillRect(X_(c)-cw*.3,wy-26+b,cw*.6,18);
+   const fy=ph==='go'?0:Math.min(1,ft/Q.t)**2,hit=ph==='end'&&msg.startsWith('接到');g.fillStyle='#ff9aa8';g.beginPath();g.arc(hit?X_(c):X0,hit?wy-28+b:top+18+(wy-top-24)*fy,13,0,7);g.fill();
+   g.fillStyle='#1f4a6a';g.font='900 '+Math.round(Math.min(19,W*.046))+'px sans-serif';g.textAlign='left';if(ph==='end'){g.textAlign='center';g.fillText(msg,W/2,H*.5);}else{g.fillText(`高 ${Q.h} 公尺，落下要 ${Q.t} 秒`,W*.05,H*.3);g.fillText(`竹筏每秒前進 ${Q.v} 公尺`,W*.05,H*.3+30);if(ph==='drop')g.fillText('落下 '+ft.toFixed(1)+' 秒',W*.05,H*.3+60);}});
+  const hi=()=>{S.T.textContent=`第 ${r+1}／3 次：竹筏離落點幾公尺時要放手？`;};hi();S.T.style.color='#1f4a6a';S.T.style.textShadow='0 0 5px #fff';
+  const b=document.createElement('button');b.textContent='放手！';b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:14px;font-size:21px;padding:12px 40px;touch-action:manipulation';b.onpointerdown=e=>{e.preventDefault();if(ph==='go'){ph='drop';ft=0;}};S.root.appendChild(b);
+  const end=()=>{if(ok>=2){q().xmicro=1;store();}say([[n,ok===3?'三顆全接到！晚餐有桃子了！':ok===2?'接到兩顆，剩下那顆餵魚。':'魚今天吃得好飽……'],['小紅帽','先算落下要幾秒，再乘上竹筏的速度，就知道要提早多遠放手。']].concat(day('xmicro_d',ok*20)));};};
+ say([[n,'我在懸崖上放桃子，弟弟在下面划竹筏接。'],[n,'等竹筏到了正下方才放手，每次都掉進水裡！'],['小紅帽','因為桃子落下也需要時間，要提早放手。'],[n,'提早多少？你幫我算！（重力加速度用 10 來算）']],[['來放桃子',play],['等一下']]);}
 /* ---------- 名場面：筋斗雲與五根柱子 ---------- */
 function cloudRide(){const n='流元帥';if(!cleared(2))return say([[n,'大王去學法術了，聽說要學一種踩著雲飛的，一翻就是十萬八千里。'],['系統','（先通過 1-3 再回來。）']]);
  const fly=()=>{let y=.5,vy=0,hold=false,t=0,hp=3,inv=0,ph='fly',pt=0,items=[],nx=.6,got=0;const T=22,im=()=>picOK('wukong');
@@ -321,16 +325,16 @@ function cloudRide(){const n='流元帥';if(!cleared(2))return say([[n,'大王�
    if(ph!=='zoom'){const bx=px,by=y*H;cl(bx,by+26,24,'#ffd76a');const k=im();if(k&&(inv<=0||Math.floor(now/90)%2)){const h=74,w=h*k.naturalWidth/k.naturalHeight;g.drawImage(k,bx-w/2,by-h*.62,w,h);}}
   },(x,yy,S)=>{if(ph==='pil'&&S.ask){ph='write';pt=0;S.wrote=1;S.T.textContent='齊天大聖，到此一遊！';try{SFX.ok();}catch(e){}return;}hold=true;});
   const cv=S.root.querySelector('canvas');['pointerup','pointercancel','pointerleave'].forEach(e=>cv.addEventListener(e,()=>{hold=false;}));};
- const finish=got=>{q().xcloud=1;store();say([['孫悟空','那五根柱子……是手指？'],['小紅帽','你飛了一整天，都還在人家的手心裡。'],['孫悟空','俺老孫一個筋斗十萬八千里耶！'],['小紅帽','再大的東西，跟更大的比起來還是很小。要看尺度！'],['小紅帽','原子比細胞小，細胞比螞蟻小，螞蟻比手掌小……'],['孫悟空','那俺老孫算大還是算小？'],['小紅帽','看你跟誰比。']].concat(day('xcloud_d',30+got*4)));};
+ const finish=got=>{q().xcloud=1;store();say([['孫悟空','那五根柱子……是手指？'],['小紅帽','你飛了一整天，都還在人家的手心裡。'],['孫悟空','俺老孫一個筋斗十萬八千里耶！'],['小紅帽','路徑長是十萬八千里沒錯。可是你飛出去又飛回來，位移只有從手心到手指那麼一點點。'],['孫悟空','那俺老孫算飛很遠，還是沒飛？'],['小紅帽','路徑長很遠，位移幾乎是零。']].concat(day('xcloud_d',30+got*4)));};
  say([[n,'大王學會筋斗雲了！一個筋斗十萬八千里。'],[n,'他說要飛到天的盡頭，在那裡寫「到此一遊」。你要不要一起去？']],[['出發！',fly],['我怕高']]);}
 /* ---------- 開場、結尾 ---------- */
-STORY.splice(0,STORY.length,'第五冊　西遊記・花果山','無知獸又撕走了《知識之書》，\n這次是七上篇。\n\n書頁飄呀飄，飄進了另一本書。\n封面寫著三個字：《西遊記》。','小紅帽追著書頁跳了進去。\n故事裡的人，\n都忘了身體是怎麼運作的。\n\n八戒不知道飯吃到哪裡去，\n悟空不知道頭為什麼會痛。','東勝神洲，花果山。\n山頂有一顆石頭，\n曬了好久好久的太陽。\n\n今天，它好像動了一下。');
+STORY.splice(0,STORY.length,'第五冊　西遊記・花果山','小紅帽找回了一冊又一冊的書頁。\n\n這一次，書頁飄進了一本\n好厚好厚的書。\n封面寫著三個字：《西遊記》。','她追著書頁跳了進去。\n故事裡的人，\n都忘了世界是怎麼運作的。\n\n悟空不知道自己飛了多遠，\n唐僧不知道馬停了為什麼人會飛。','東勝神洲，花果山。\n山頂有一顆石頭，\n曬了好久好久的太陽。\n\n今天，它好像動了一下。');
 const EM=[{img:'x_em1',k:'石',c1:'#e8f0dc',c2:'#a9c08a',fg:'#3f5a3a',t:'東勝神洲有一座花果山，山頂有一顆仙石。石頭吸了好多年的日月精華，有一天忽然裂開，蹦出一隻石猴。'},{img:'x_em2',k:'瀑',c1:'#dff0fa',c2:'#8fc3e0',fg:'#2f5f8a',t:'群猴說：誰敢跳進瀑布再出來，就拜他為王。石猴閉上眼睛一跳，發現裡面是一個乾乾爽爽的山洞。大家叫他「美猴王」。'},{img:'x_em3',k:'師',c1:'#e4def0',c2:'#a99ac8',fg:'#4a3a7a',t:'美猴王想要長生不老，划著木筏去找神仙。菩提祖師替他取名「孫悟空」，教他七十二變和筋斗雲。'},{img:'x_em4',k:'山',c1:'#f4dcc0',c2:'#c9895a',fg:'#7a3b2e',t:'悟空本領越來越大，也越來越驕傲。他大鬧天宮，最後被如來佛祖的手掌變成五行山，壓在山下。'}];
 const epi=()=>{q().xend=1;save.gold+=150;store();
- say([['混世魔王','不可能……你們怎麼知道我的護甲要一層一層剝？'],['小紅帽','因為生物就是一層一層組成的。最小的那一層，才是最重要的。'],['孫悟空','（搶過大刀）這把刀不錯，歸俺了！'],['小猴子','大王萬歲！'],['通背猿猴','從今天起，花果山再也沒有妖怪了。'],['無知獸的黑影','哼……猴子越厲害，就越驕傲。驕傲的人，最不想學新東西……'],['系統','奪回《知識之書》七上第 1 章：「先觀察，再下結論」。　💰+150']],null,()=>{
+ say([['混世魔王','不可能……我衝得那麼快，怎麼會停下來？'],['小紅帽','速度再大，只要加速度的方向相反，一秒慢一點，最後就會停。'],['孫悟空','（搶過大刀）這把刀不錯，歸俺了！'],['小猴子','大王萬歲！'],['通背猿猴','從今天起，花果山再也沒有妖怪了。'],['無知獸的黑影','哼……猴子越厲害，就越驕傲。驕傲的人，最不想學新東西……'],['系統','奪回《知識之書》第五冊第 1 章：「走得遠不遠，要看位移」。　💰+150']],null,()=>{
   const g=window.__x7em=EM.slice(3);j9Emaki('大鬧天宮',g,()=>say([['孫悟空','（被壓在山下）喂——小紅孩兒！記得來看我！'],['小紅帽','我叫小紅帽！我明天就來！'],['系統','五百年後。'],['小紅帽','……故事書裡的「明天」也太久了吧？'],['系統','花果山完成！第二回「高老莊」準備中。去海邊找東海龍王聊聊，他好像很煩惱。']]));});return true;};
 j9Epi=()=>{if(cleared(5)&&!q().xend)return epi();if(!q().xin){q().xin=1;store();
- j9Emaki('花果山',EM.slice(0,1),()=>say([['系統','咚！小紅帽從書頁裡掉出來，跌在沙灘上。'],['小紅帽','好痛……這裡就是《西遊記》裡面？'],['土地公','（從沙子裡冒出一顆頭）小姑娘，你怎麼從天上掉下來？'],['小紅帽','我在找《知識之書》的七上篇。有一隻黑黑的怪獸把它撕走了。'],['土地公','書頁啊……有幾張飄到山頂那顆仙石旁邊了。'],['土地公','那顆石頭最近怪怪的，半夜會打嗝。'],['小紅帽','石頭會打嗝？那我一定要去看看！'],['系統','沿著路往北走，再往西，找到仙石旁邊的「！」。']]));return true;}return false;};
+ j9Emaki('花果山',EM.slice(0,1),()=>say([['系統','咚！小紅帽從書頁裡掉出來，跌在沙灘上。'],['小紅帽','好痛……這裡就是《西遊記》裡面？'],['土地公','（從沙子裡冒出一顆頭）小姑娘，你怎麼從天上掉下來？'],['小紅帽','我在找《知識之書》第五冊的書頁。有一隻黑黑的怪獸把它撕走了。'],['土地公','書頁啊……有幾張飄到山頂那顆仙石旁邊了。'],['土地公','那顆石頭最近怪怪的，半夜會打嗝。'],['小紅帽','石頭會打嗝？那我一定要去看看！'],['系統','沿著路往北走，再往西，找到仙石旁邊的「！」。']]));return true;}return false;};
 j9Next=()=>{for(let i=0;i<6;i++)if(!cleared(i))return i;return -1;};j9From=()=>0;
 Object.assign(save.quest,{epi:1,epi2:1,epi3:1,epi4:1,epi5:1,dark:1,stranger:2,seen:1,rt1:1});save.tutAdv=true;
 {const g0=gainToast;}
@@ -338,7 +342,7 @@ Object.assign(save.quest,{epi:1,epi2:1,epi3:1,epi4:1,epi5:1,dark:1,stranger:2,se
 {const iT=HBT.indexOf('任務'),kill=n=>{const i=HBT.indexOf(n);if(i>=0){HBT.splice(i,1);HB.splice(i,1);}};
 HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <span class="tag ${s==='進行中'||s==='可回報'?'go1':''}">${s}</span><br><small>${h}</small></div></div>`,Q=q(),sum=save.stars.slice(0,6).reduce((t,v)=>t+(v||0),0),M=MAZES[0],S=save.maze.x1||{got:{}},got=Object.keys(S.got||{}).filter(k=>k[0]==='c').length,all=M.map.join('').split('c').length-1,pc=[0,1,2].filter(i=>Q['xpe'+i]).length;
  return `<h4>主線</h4><div class="card"><div><b>${n<0?X7C.doneTxt:!mazeOK(n)&&save.stars[n-1]>0?'走出「水臟洞」':`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`}</b><br><small>花果山 ★${sum} / 18</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${mazeShown(M)||Q.x1?row(M.name,Q.x1&&save.gear.xdao?'完成':Q.x1?'已走出':'未走出',`寶箱 ${got} / ${all}　傳說寶物：${save.gear.xdao?'混世大刀':'還沒找到'}`):row('？？？','未發現','繼續冒險就會出現。')}<h4>委託</h4>`+
- [row('弄丟的仙桃',Q.xpeach===2?'完成':pc===3?'可回報':Q.xpeach?'進行中':'未接',Q.xpeach===2?'偷吃猴說他戒桃子了。':Q.xpeach?`找到 ${pc}／3 顆。`:'廣場上有隻猴子很慌張。'),row('顯微鏡找細胞',Q.xmicro?'完成':'未完成','4 片玻片答對 3 片。去西邊找拿放大鏡的小猴。'),row('弼馬溫放天馬',Q.xhorse?'完成':'未完成','拿到 6 分。找馬元帥。'),row('重寫生死簿',Q.xjudge?'完成':'未完成','答對判官三題。他在溪的東邊。'),row('飛到天邊',Q.xcloud?'完成':'未完成','通過 1-3 後，找流元帥搭筋斗雲。'),row('廟會・糖葫蘆',Q.xsugar?'完成':'未完成','146 到 160 度沾糖，成功 2 串。'),row('廟會・捏麵人',Q.xdough?'完成':'未完成','捏對 2 個細胞。'),row('廟會・皮影戲',Q.xshadow?'完成':'未完成','點出生物的影子，拿到 7 分。'),row('祖師三問',Q.xputi?'完成':'未完成','去三星洞道觀，答對三題。'),row('龍宮借兵器',Q.xstaff?'完成':cleared(5)?'可以去了':'未發現','打倒混世魔王後，去海邊找東海龍王。')].join('');};
+ [row('弄丟的仙桃',Q.xpeach===2?'完成':pc===3?'可回報':Q.xpeach?'進行中':'未接',Q.xpeach===2?'偷吃猴說他戒桃子了。':Q.xpeach?`找到 ${pc}／3 顆。`:'廣場上有隻猴子很慌張。'),row('放手接桃子',Q.xmicro?'完成':'未完成','3 次接到 2 次。去西邊找放桃子的小猴。'),row('弼馬溫放天馬',Q.xhorse?'完成':'未完成','拿到 6 分。找馬元帥。'),row('重寫生死簿',Q.xjudge?'完成':'未完成','答對判官三題。他在溪的東邊。'),row('飛到天邊',Q.xcloud?'完成':'未完成','通過 1-3 後，找流元帥搭筋斗雲。'),row('廟會・糖葫蘆',Q.xsugar?'完成':'未完成','146 到 160 度沾糖，成功 2 串。'),row('廟會・捏麵人',Q.xdough?'完成':'未完成','走對 3 條路線。'),row('廟會・皮影戲',Q.xshadow?'完成':'未完成','照著 x–t 圖走，3 齣過 2 齣。'),row('祖師三問',Q.xputi?'完成':'未完成','去三星洞道觀，答對三題。'),row('龍宮借兵器',Q.xstaff?'完成':cleared(5)?'可以去了':'未發現','打倒混世魔王後，去海邊找東海龍王。')].join('');};
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 開始 ---------- */
@@ -346,5 +350,5 @@ if(!save.pos||!(save.pos[0]>=X))save.pos=at_(15,25);[P0.x,P0.y]=save.pos;P0.dx=P
 if(typeof save.fog==='string'&&save.fog.length!==W*HH)save.fog=null;
 {const s0=showWorld;showWorld=function(){const f=!save.seen,r=s0();if(f&&!mz)setTimeout(j9Epi,350);return r;};}
 showPage();if(save.seen)showWorld();
-window.X7D={BT:bt,DEC,G,CELLS,EM,epi,micro,cloudRide,sugar,dough,shadow};
+window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 })();
