@@ -187,6 +187,92 @@ function applyHatch_(m, amt) {
   return false;
 }
 
+/* ---------- 同一位學生在兩台裝置（家裡、學校）都有登入時的合併 ----------
+ * base＝這台動作之前看到的資料、mine＝這台動作之後、cur＝雲端現在的資料。
+ * 只把這台「這次有變的部分」加到雲端現在的資料上：經驗用加的、其他欄位只換有改到的。
+ * 以前是整份寫回去，放著沒關的平板會用舊資料把別台練的等級蓋掉。 */
+function mgE_(v) { return v === undefined || v === null || (typeof v === 'object' && !Object.keys(v).some(function (k) { return !mgE_(v[k]); })); }
+function mgEq_(a, b) {
+  if (a === b) return true; if (mgE_(a) && mgE_(b)) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  var k = {}, x; for (x in a) k[x] = 1; for (x in b) k[x] = 1;
+  return Object.keys(k).every(function (q) { return mgEq_(a[q], b[q]); });
+}
+function mgArr_(v) { return Array.isArray(v) ? v.filter(function (x) { return x !== undefined && x !== null; }) : v && typeof v === 'object' ? Object.keys(v).map(function (k) { return v[k]; }) : []; }
+function mgTot_(m) { var s = Number(m.xp) || 0; for (var l = 1; l < (Number(m.level) || 1); l++) s += needXp(l); return s; }
+function mgSetTot_(m, t) { m.level = 1; m.xp = Math.max(0, t); while (m.level < GAME.LV_MAX && m.xp >= needXp(m.level)) { m.xp -= needXp(m.level); m.level++; } }
+function mgMon_(b, m, c) {
+  var o = {}, k; for (k in c) o[k] = c[k];
+  for (k in m) if (k !== 'level' && k !== 'xp' && k !== 'hatch' && !mgEq_(m[k], b[k])) o[k] = m[k];
+  mgSetTot_(o, mgTot_(c) + mgTot_(m) - mgTot_(b));
+  o.hatch = Math.max(0, Math.min(100, (Number(c.hatch) || 0) + (Number(m.hatch) || 0) - (Number(b.hatch) || 0)));
+  if (c.hatched || m.hatched) { o.hatched = true; o.hatch = 100; }
+  return o;
+}
+function mgMons_(b, m, c) {
+  b = mgArr_(b); m = mgArr_(m); c = mgArr_(c);
+  var o = c.map(function (x, i) { return b[i] && m[i] ? mgMon_(b[i], m[i], x) : x; });
+  m.slice(b.length).forEach(function (x) {   /* 這台剛拿到的新蛋：別台已經拿過同一顆就不重複給 */
+    var w = x.element === WIND, dup = w ? o.some(isWind_) : c.filter(function (y) { return !isWind_(y); }).length > b.filter(function (y) { return !isWind_(y); }).length;
+    if (!dup) o.push(x);
+  });
+  return o;
+}
+function mgList_(b, m, c) { b = mgArr_(b); m = mgArr_(m); c = mgArr_(c); var o = c.filter(function (x) { return !(b.indexOf(x) >= 0 && m.indexOf(x) < 0); }); m.forEach(function (x) { if (b.indexOf(x) < 0 && o.indexOf(x) < 0) o.push(x); }); return o; }
+/* 每天重算的次數：{ d: 日期, n: 次數 } */
+function mgDay_(b, m, c) {
+  b = b || {}; c = c || {}; if (!m) return c; if (mgE_(c) || String(m.d) > String(c.d)) return m; if (String(c.d) > String(m.d)) return c;
+  var o = {}, k, same = b.d === m.d; for (k in c) o[k] = c[k];
+  for (k in m) if (typeof m[k] === 'number') o[k] = (Number(c[k]) || 0) + m[k] - (same ? Number(b[k]) || 0 : 0); else if (!mgEq_(m[k], same ? b[k] : undefined)) o[k] = m[k];
+  return o;
+}
+function mgAny_(b, m, c) {
+  if (mgEq_(b, m)) return c; if (mgEq_(b, c)) return m;
+  if (m && c && typeof m === 'object' && typeof c === 'object' && !Array.isArray(m) && !Array.isArray(c)) {
+    var o = {}, k, B = b && typeof b === 'object' ? b : {}; for (k in c) o[k] = c[k];
+    for (k in m) o[k] = mgAny_(B[k], m[k], c[k]);
+    for (k in B) if (mgE_(m[k])) delete o[k];
+    return o;
+  }
+  return m;
+}
+function mergeStu_(b, m, c) {
+  if (mgE_(b) || mgEq_(b, c)) return m;
+  if (mgEq_(b, m)) return c;
+  /* 科學島換經驗：兩台都把同一批答對的題目換掉時，只算一次 */
+  var iE = function (r) { return Number(((r.ext || {}).isle || {}).e) || 0; }, dup = Math.min(iE(m), iE(c)) - iE(b);
+  if (dup > 0) {
+    b = JSON.parse(JSON.stringify(b)); b.ext = b.ext || {}; b.totalXp = (Number(b.totalXp) || 0) + dup;
+    var li = Number((m.ext || {}).lead) || 0, lm = li ? (b.ext.mons || [])[li - 1] : b; if (lm && lm.hatched) lm.xp = (Number(lm.xp) || 0) + dup;
+    if (b.ext.isle && m.ext.isle && b.ext.isle.d === m.ext.isle.d) b.ext.isle.x = (Number(b.ext.isle.x) || 0) + dup;
+  }
+  var o = {}, k, T = { ext: 1, element: 1, eggColor: 1, hatch: 1, hatched: 1, level: 1, xp: 1, seenHatch: 1, todayDate: 1, todayQs: 1, todayAns: 1, battleDate: 1, battleCount: 1, mastered: 1, wrong: 1, streak: 1, lastDay: 1 };
+  for (k in c) o[k] = c[k];
+  for (k in m) if (!T[k]) o[k] = mgAny_(b[k], m[k], c[k]);
+  ['totalXp', 'answered', 'correct', 'wins', 'losses'].forEach(function (f) { o[f] = Math.max(0, (Number(c[f]) || 0) + (Number(m[f]) || 0) - (Number(b[f]) || 0)); });
+  /* 第一隻理化獸存在最外層 */
+  var F = ['element', 'eggColor', 'hatch', 'hatched', 'level', 'xp', 'seenHatch'], pk = function (r) { var x = {}; F.forEach(function (f) { if (r[f] !== undefined) x[f] = r[f]; }); return x; }, m0 = mgMon_(pk(b), pk(m), pk(c));
+  F.forEach(function (f) { if (m0[f] !== undefined) o[f] = m0[f]; });
+  o.mastered = mgList_(b.mastered, m.mastered, c.mastered); o.wrong = mgList_(b.wrong, m.wrong, c.wrong);
+  /* 每日訓練：同一天兩台都出了題，就以雲端那份題目為準，答過的合在一起 */
+  if (String(m.todayDate || '') > String(c.todayDate || '')) { o.todayDate = m.todayDate; o.todayQs = m.todayQs; o.todayAns = m.todayAns; }
+  else if (m.todayDate === c.todayDate) { var a = {}, qs = mgArr_(c.todayQs); [m.todayAns, c.todayAns].forEach(function (x) { for (var q in x || {}) if (qs.indexOf(q) >= 0) a[q] = x[q]; }); o.todayAns = a; }
+  if (String(m.lastDay || '') > String(c.lastDay || '')) { o.lastDay = m.lastDay; o.streak = m.streak; }
+  var bd = mgDay_({ d: b.battleDate || '', n: b.battleCount || 0 }, { d: m.battleDate || '', n: m.battleCount || 0 }, { d: c.battleDate || '', n: c.battleCount || 0 }); o.battleDate = bd.d; o.battleCount = bd.n;
+  var be = b.ext || {}, me = m.ext || {}, ce = c.ext || {}, e = {}; for (k in ce) e[k] = ce[k];
+  for (k in me) {
+    if (k === 'mons') continue;
+    if (mgEq_(be[k], me[k])) continue;
+    if (k === 'isle') { var I = mgDay_(be.isle, me.isle, ce.isle); I.e = Math.max(Number(me.isle.e) || 0, Number((ce.isle || {}).e) || 0); e.isle = I; }
+    else if (me[k] && typeof me[k] === 'object' && me[k].d !== undefined && !me[k].id) e[k] = mgDay_(be[k], me[k], ce[k]);
+    else e[k] = mgAny_(be[k], me[k], ce[k]);
+  }
+  for (k in be) if (mgE_(me[k]) && !mgE_(be[k])) delete e[k];
+  e.mons = mgMons_(be.mons, me.mons, ce.mons);
+  o.ext = e;
+  return o;
+}
+
 function inScope_(q, scope) {
   if (!scope || !scope.length) return true;
   for (var i = 0; i < scope.length; i++) {
@@ -467,6 +553,8 @@ var API = {
     var unseen = ms.map(function (m, i) { return m.hatched && m.seenHatch === false ? i : -1; }).filter(function (i) { return i >= 0; });
     return { me: pub_(st, a.cls), clsName: a.cls.name, seenHatch: !unseen.length, unseen: unseen, newEgg: newEgg, battlesLeft: battlesLeft_(S, st), bossLeft: bossLeft_(S, st), ccLeft: gLeft_(S, st, 'cc'), mis: mr && mr.finished ? mr : null, duel: duelOn_(a.cls) ? Number(a.cls.duel.until) : 0, panel: a.cls.panel || {} };
   },
+  /* 只讀：拿自己最新的資料（別台裝置有新進度時更新畫面用） */
+  meNow: function (S, p) { var a = authStudent_(S, p); return { me: pub_(a.st, a.cls), battlesLeft: battlesLeft_(S, a.st), bossLeft: bossLeft_(S, a.st), ccLeft: gLeft_(S, a.st, 'cc') }; },
   setLead: function (S, p) {
     var a = authStudent_(S, p), st = a.st, ms = monsOf_(st), i = Number(p.i);
     if (!(i >= 0 && i < ms.length)) fail_('找不到這隻理化獸。');
@@ -876,7 +964,7 @@ var API = {
       var st = S.getStudent(cls.code, seat); if (!st) return;
       var fresh = newStudent_(cls.code, seat);
       fresh.name = st.name || ''; fresh.pin = st.pin;
-      S.saveStudent(fresh); done++;
+      fresh._reset = 1; S.saveStudent(fresh); done++;
     });
     if (!done) fail_('找不到這些學生。');
     return board_(S, cls);
@@ -1516,13 +1604,22 @@ var FBX = (function () {
     if (/network|unavailable|offline/i.test(c + m)) return '連線失敗，請檢查網路後再試。';
     return m;
   }
+  /* 學生紀錄用「交易」寫：雲端的資料如果已經被別台改過，就拿最新的來合併再寫，不會蓋掉別台的進度 */
+  var SAVES = {};
+  function flushSaves(db) {
+    var sv = SAVES; SAVES = {};
+    return Object.keys(sv).map(function (path) {
+      var b = sv[path].base, m = clone(sv[path].rec);
+      return db.ref(path).transaction(function (cur) { return cur === null ? null : clone(mergeStu_(b, m, cur)); });
+    });
+  }
   function put(path, val) {
     /* 只合併學生紀錄（加分、對戰結算會一次寫很多人）；其他寫入照舊逐筆送出 */
     if (MULTI && /^students\/[^/]+\/[^/]+$/.test(path)) { MULTI[path] = val === undefined ? null : clone(val); return; }
     PEND.push(CUR.db.ref(path).set(val === undefined ? null : clone(val)));
   }
   function norm(code, seat, r) {
-    var d = newStudent_(code, seat), o = {};
+    var d = newStudent_(code, seat), o = {}; r = clone(r);   /* 一定要複製：動作會直接改內容，合併時需要改之前的原樣 */
     for (var k in d) o[k] = d[k];
     for (var k2 in r) o[k2] = r[k2];
     if (!o.ext || typeof o.ext !== 'object') o.ext = {};
@@ -1545,9 +1642,14 @@ var FBX = (function () {
     });
     return LISTEN[key];
   }
+  var LASTME = '';
   function ensureClass(db, code, staff) {
     var j = [watch(db, 'classes/' + code, function (v) { if (v) { C.classes[code] = v; if (!staff && window.fbNudge) { try { window.fbNudge(code, v.nudge); } catch (e) {} } } else delete C.classes[code]; }),
-      watch(db, 'students/' + code, function (v) { C.students[code] = v || {}; })];
+      watch(db, 'students/' + code, function (v) {
+        C.students[code] = v || {};
+        /* 自己的紀錄有變（可能是別台裝置練的、老師加的）：通知頁面更新顯示 */
+        if (!staff && STU && STU.code === code) { var j = JSON.stringify(C.students[code][STU.seat] || null); if (j !== LASTME) { LASTME = j; try { window.dispatchEvent(new Event('fb-me')); } catch (e) {} } }
+      })];
     j.push(watch(db, 'gear/' + code, function (v) { C.gear[code] = v || {}; }));
     if (staff) {
       j.push(watch(db, 'classCo/' + code, function (v) { C.co[code] = v || {}; }).catch(function () { C.co[code] = C.co[code] || {}; }));
@@ -1605,8 +1707,10 @@ var FBX = (function () {
     },
     saveStudent: function (st) {
       var rec = clone(st), pin = rec.pin; delete rec.pin; delete rec.key;
-      (C.students[st.code] = C.students[st.code] || {})[st.seat] = rec;
-      put('students/' + st.code + '/' + st.seat, rec);
+      var map = C.students[st.code] = C.students[st.code] || {}, path = 'students/' + st.code + '/' + st.seat, was = map[st.seat], hard = rec._reset; delete rec._reset;
+      map[st.seat] = rec;
+      if (hard || !was || !MULTI) { delete SAVES[path]; put(path, rec); }        /* 老師重設：整份換掉 */
+      else { SAVES[path] = { base: SAVES[path] ? SAVES[path].base : clone(was), rec: rec }; }
       var old = C.pins[st.code] && C.pins[st.code][st.seat];
       if (ME && old && pin && old.pin !== pin) TASKS.push(function () { return changePw(st.code, st.seat, old.pin, pin); });
     },
@@ -1786,13 +1890,14 @@ var FBX = (function () {
       try { data = run(action, p); } finally { var mm = MULTI; MULTI = null; }
       var mine = PEND, tasks = TASKS; PEND = []; TASKS = [];
       if (Object.keys(mm).length) mine.push(CUR.db.ref().update(mm));
+      mine = mine.concat(flushSaves(CUR.db));
       /* 登入時順手寫的小更新（例如發新蛋）不用等它寫完：SDK 會自己在背景送出 */
       var wrote = Promise.all(mine);
       if (action === 'studentLogin') wrote = Promise.race([wrote, new Promise(function (ok) { setTimeout(ok, 2500); })]);
       return wrote.then(function () {
         return tasks.reduce(function (a, t) { return a.then(t); }, Promise.resolve());
       }).then(function () { return data; });
-    }).catch(function (e) { PEND = []; TASKS = []; MULTI = null; throw new Error(nice(e)); });
+    }).catch(function (e) { PEND = []; TASKS = []; MULTI = null; SAVES = {}; throw new Error(nice(e)); });
   }
 
   /* ---------- 白板作戰：老師白板 ⇄ 學生手機 ----------

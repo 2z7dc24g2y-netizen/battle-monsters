@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261224d2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=31"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261224d2"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=32"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122102"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -2574,6 +2574,18 @@ window.addEventListener('load', function () {
   if (!a || S.auth) return;
   show('v-slogin'); $('#s-code').value = a.code; $('#s-seat').value = a.seat; $('#s-pin').value = a.pin; $('#s-login').click();
 });
+/* 別台裝置練的、老師加的經驗：這一頁開著也會自動換成最新的等級 */
+(function () { var t = 0;
+  window.addEventListener('fb-me', function () {
+    clearTimeout(t); t = setTimeout(function () {
+      if (!S.auth || !S.me || $('#v-lab').hidden || !$('#ov').hidden) return;
+      call('meNow', S.auth).then(function (d) {
+        if ($('#v-lab').hidden || !$('#ov').hidden || JSON.stringify(d.me) === JSON.stringify(S.me)) return;
+        S.me = d.me; S.battlesLeft = d.battlesLeft; S.bossLeft = d.bossLeft; S.ccLeft = d.ccLeft; renderLab(true);
+      }).catch(function () {});
+    }, 1200);
+  });
+})();
 function openLab() {
   show('v-lab'); renderLab();
   call('daily', S.auth).then(function (d) { S.daily = d; S.me = d.me; renderLab(); }).catch(function (e) { toast(e.message); });
