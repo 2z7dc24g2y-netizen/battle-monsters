@@ -18,6 +18,7 @@
     /* ---- 練功 ---- */
     { id: 'train', study: 1, grp: '練功', ico: '📘', name: '每日訓練', desc: '每天 10 題歷屆會考題', def: 1 },
     { id: 'isle', study: 1, grp: '練功', ico: '🏝️', name: '自然科學島練功', desc: '15 座島散步、做實驗拿經驗', def: 1 },
+    { id: 'mock', study: 1, grp: '練功', ico: '📝', name: '模擬考自然檢討', desc: '考後檢討網頁：點錯題、看解析、回島上複習', def: 1 },
     { id: 'wbook', study: 1, grp: '練功', ico: '📕', name: '錯題本', desc: '答錯的題目自動收進來複習', def: 1 },
     /* ---- 對戰（即時）---- */
     { id: 'wb', grp: '對戰', ico: '📺', name: '白板作戰', kind: 'auto', desc: '老師按「白板對戰」才開放，結束自動關閉', go: 'b-battle', goTxt: '開始白板對戰' },
