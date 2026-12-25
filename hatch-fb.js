@@ -912,11 +912,11 @@ var API = {
     }
     if (cls.qnat === false && !(cls.qsubj || []).length) fail_('自然科學島和其他科目至少要勾選一個。');
     if (p.gear != null) cls.gear = p.gear ? '1' : '0';
-    /* 配電盤：{ 功能代號: 1|0 }，只收英數字代號，最多 40 個 */
+    /* 配電盤：{ 功能代號: 1|0 }，只收英數字代號，最多 300 個（考卷狀態 ex_ 也放這裡）*/
     if (p.panel && typeof p.panel === 'object') {
       var pn = {}; Object.keys(cls.panel || {}).forEach(function (k) { pn[k] = cls.panel[k]; });
       Object.keys(p.panel).forEach(function (k) { if (/^[a-z0-9_]{1,16}$/.test(k)) pn[k] = Number(p.panel[k]) ? 1 : 0; });
-      cls.panel = {}; Object.keys(pn).slice(0, 40).forEach(function (k) { cls.panel[k] = pn[k]; });
+      cls.panel = {}; Object.keys(pn).slice(0, 300).forEach(function (k) { cls.panel[k] = pn[k]; });
       /* 娛樂爆破是免登入也能玩的：另外寫一份公開旗標，沒登入過的裝置也讀得到（寫不進去就算了，不影響配電盤） */
       if (S.pubFlag && p.panel.ccfun != null) S.pubFlag('ccfun', cls.panel.ccfun ? 1 : 0);
     }

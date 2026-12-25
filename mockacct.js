@@ -28,10 +28,18 @@
     e.innerHTML = a ? '<b>' + esc(a.seat) + ' 號' + (a.name ? ' ' + esc(a.name) : '') + '</b>　' + (msg || '錯題會存到你的對戰吧帳號，換裝置也看得到。')
       : '還沒登入對戰吧，記錄只存在這台裝置。<a href="../index.html" style="color:inherit;font-weight:700">登入</a>後才會存到帳號。';
   }
+  /* 給老師看的精簡記錄：students/{班}/{座號}/ext/ex_<代號>m（格式見 exam/index.html） */
+  var EX = { mocksci: 'ex_sci2m', mockmath: 'ex_math2m' }[ID], told = '';
+  function tell() {
+    var s = J(ls(KEY)), d = s.d || [], w = (s.w || []).filter(function (n) { return d.indexOf(n) < 0; }), v = { w: w.join('.'), d: d.join('.'), t: Date.now() }, k = v.w + '/' + v.d;
+    if (k === told || (k === '/' && !told) || !window.firebase) return;
+    try { firebase.app('stu').database().ref('students/' + a.code + '/' + a.seat + '/ext/' + EX).set(v).then(function () { told = k; }, function () {}); } catch (e) {}
+  }
   function push() {
     if (!a || !window.SciSync) return;
     show('儲存中…');
     Promise.resolve(SciSync.push()).then(function () {
+      if (saved()) tell();
       if (saved()) return show('錯題已存到你的對戰吧帳號，換裝置也看得到。');
       show('先記在這台裝置，連上網路會自動存到帳號。'); clearTimeout(t); t = setTimeout(push, 15000);
     });
