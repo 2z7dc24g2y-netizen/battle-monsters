@@ -380,4 +380,6 @@ window.mvUltHits=(u,tg,C)=>{const k=KEY(u);if(!HX[k]||fxLite())return false;tg.f
 // ---- 設定按鈕 ----
 const fb=document.getElementById('hbFx');if(fb){const b=document.createElement('button');b.id='hbMv';b.style.cssText=fb.style.cssText;b.style.marginLeft='0';fb.style.whiteSpace=b.style.whiteSpace='nowrap';fb.style.fontSize=b.style.fontSize='13px';fb.style.padding=b.style.padding='8px 9px';fb.style.flex=b.style.flex='none';if(fb.parentNode){fb.parentNode.style.flexWrap='wrap';fb.parentNode.style.rowGap='6px';}const lab=()=>b.textContent='大招：'+MODES[save.mvMode|0];lab();b.onclick=()=>{save.mvMode=((save.mvMode|0)+1)%3;store();lab();};fb.after(b);}
 window.mvKeys=Object.keys(SC);window.mvState=()=>cine;
+// 給 moves2.js（第二到第五冊夥伴）用的工具
+window.MVX={SC,HX,SND,SHOT,VERT,ONO,G:()=>g,V:()=>[VX,VY],pic,t:{cl,lerp,P,out,out5,io,back,R1,sp,sil,poly,path,disc,ringS,starP,focus,rays,tx,sf,speed2,line2,rn,slash,E,SR,al,e3,T,N,seq,SANS,KAI,SERIF,TAU}};
 })();
