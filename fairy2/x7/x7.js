@@ -393,5 +393,5 @@ if(ISL===1&&!B2)start(15,25,W,HH);
 })();
 if(BOOK===4)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b4/b4.js?v=6"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=8"><\/script>');
 else if(BOOK===3)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b3/b3.js?v=6"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=7"><\/script>');
-else if(BOOK===2)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b2/b2.js?v=6"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
+else if(BOOK===2)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b2/b2.js?v=6"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=6"><\/script>');
 else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=8"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');

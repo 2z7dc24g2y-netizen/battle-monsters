@@ -1,6 +1,6 @@
 /* 第二冊第 5 島「夜鶯島」：課本第 5 章 人類與環境；安徒生〈皇帝與夜鶯〉，背景改成歐洲的玻璃溫室皇宮 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap}=K,TH=K.TH,DK=K.DK,RB=K.RB,PP=K.PP;
-K.bank('c5.json?v=1','第 5 章 人類與環境');
+K.bank('c5.json?v=2','第 5 章 人類與環境');
 /* ---- 圖（暫代） ---- */
 const eye=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#2a2a14" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c1a0c"/>`,sh=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.16}" fill="#0002"/>`;
 const gear=(x,y,r,c,n=8)=>`<g transform="translate(${x} ${y})" fill="${c}">${[...Array(n)].map((_,i)=>`<rect x="${-r*.17}" y="${-r*1.24}" width="${r*.34}" height="${r*.5}" transform="rotate(${i*360/n})"/>`).join('')}<circle r="${r}"/><circle r="${r*.36}" fill="#fff8"/></g>`;

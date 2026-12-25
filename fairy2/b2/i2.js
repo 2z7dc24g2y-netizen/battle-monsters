@@ -1,6 +1,6 @@
 /* 第二冊第 2 島「鴨塘島」：課本第 2 章 遺傳；安徒生〈醜小鴨〉 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap}=K,TH=K.TH,DK=K.DK;
-K.bank('c2.json?v=1','第 2 章 遺傳');
+K.bank('c2.json?v=2','第 2 章 遺傳');
 /* ---- 圖（暫代） ---- */
 const eye=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#2a2a14" stroke-width="2"/><circle cx="${a-1}" cy="${b+1}" r="${r*.55}" fill="#1c1a0c"/>`,sh=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.16}" fill="#0002"/>`;
 /* 鴨、雞、鵝共用的身體 */

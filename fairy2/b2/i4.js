@@ -1,6 +1,6 @@
 /* 第二冊第 4 島「鼠鎮島」：課本第 4 章 生物與環境的交互作用；格林〈哈梅恩的吹笛人〉 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap}=K,TH=K.TH,DK=K.DK,RB=K.RB,PP=K.PP;
-K.bank('c4.json?v=1','第 4 章 生物與環境的交互作用');
+K.bank('c4.json?v=2','第 4 章 生物與環境的交互作用');
 /* ---- 圖（暫代） ---- */
 const eye=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#2a2a14" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c1a0c"/>`,sh=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.16}" fill="#0002"/>`;
 const rat=(c,d,ex='')=>`${sh(100,218,54)}<path d="M144 196Q196 200 186 140" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M144 196Q196 200 186 140" stroke="#e8a8a0" stroke-width="8" fill="none" stroke-linecap="round"/><g ${O_}><path fill="${d}" d="M52 212L66 132H134L148 212Z"/><circle cx="50" cy="52" r="26" fill="${c}"/><circle cx="150" cy="52" r="26" fill="${c}"/><path fill="${c}" d="M44 88Q48 46 100 44Q152 46 156 88Q144 138 100 146Q56 138 44 88Z"/></g><circle cx="50" cy="52" r="14" fill="#f0b8b0"/><circle cx="150" cy="52" r="14" fill="#f0b8b0"/>${eye(78,84,11)}${eye(122,84,11)}<circle cx="100" cy="114" r="8" fill="#e0707a"/><path d="M96 130v10h8v-10" fill="#fff" stroke="#8a7a6a" stroke-width="2"/><path d="M70 112L42 106M70 120L44 126M130 112L158 106M130 120L156 126" stroke="#5a4a3a" stroke-width="3"/>${ex}`;

@@ -1,6 +1,6 @@
 /* 第二冊第 3 島「仙境島」：課本第 3 章 形形色色的生物；卡洛爾《愛麗絲夢遊仙境》 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap}=K,TH=K.TH,DK=K.DK,RB=K.RB;
-K.bank('c3.json?v=1','第 3 章 形形色色的生物');
+K.bank('c3.json?v=2','第 3 章 形形色色的生物');
 /* ---- 圖（暫代，造型都是自己設計的） ---- */
 const eye=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#2a2a14" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c1a0c"/>`,sh=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.16}" fill="#0002"/>`;
 const HT=(x,y,s)=>`<path d="M${x} ${y+s}C${x-s*1.6} ${y} ${x-s*.9} ${y-s*1.1} ${x} ${y-s*.35}C${x+s*.9} ${y-s*1.1} ${x+s*1.6} ${y} ${x} ${y+s}Z"/>`;

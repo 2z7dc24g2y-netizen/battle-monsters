@@ -1,6 +1,6 @@
 /* 第二冊第 1 島「花田島」：課本第 1 章 新生命的誕生；安徒生〈拇指姑娘〉 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap}=K,TH=K.TH,MN=['water',2,8,'minnow'];
-K.bank('c1.json?v=1','第 1 章 新生命的誕生');
+K.bank('c1.json?v=2','第 1 章 新生命的誕生');
 /* ---- 圖（暫代） ---- */
 const eye=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#2a2a14" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c1a0c"/>`,sh=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.16}" fill="#0002"/>`;
 const tulip=(c,d)=>svg(200,250,`${sh(100,238,44)}<path d="M100 238V120" stroke="#fff" stroke-width="22"/><path d="M100 238V116" stroke="#4f9a4a" stroke-width="13"/><g ${O_}><path fill="#5fae5a" d="M100 226Q40 210 36 130Q88 160 100 226ZM100 226Q160 206 166 142Q114 166 100 226Z"/><path fill="${d}" d="M56 60L78 16L100 48L122 16L144 60V96H56Z"/><path fill="${c}" d="M46 40Q30 128 100 130Q170 128 154 40Q128 54 118 92Q112 40 100 22Q88 40 82 92Q72 54 46 40Z"/></g>`);
