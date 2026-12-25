@@ -1,6 +1,6 @@
 /* 第三冊第 3 島「芝麻島」：課本第 3 章 波動與聲音的世界；《一千零一夜》阿里巴巴與四十大盜（熱油改成敲甕聽音調） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap,man,adobe,sh,eye,EMO,card}=K,SB=K.SB,AL=K.AL,MJ=['wood',5,8,'morg'];
-K.bank('c3.json?v=1','第 3 章 波動與聲音的世界');
+K.bank('c3.json?v=2','第 3 章 波動與聲音的世界');
 /* ---- 圖（暫代） ---- */
 const jar=(c,ex='')=>svg(150,190,`${sh(75,180,52)}${ex}<path ${O_} fill="${c}" d="M48 40H102V56Q142 82 130 140Q122 178 75 180Q28 178 20 140Q8 82 48 56Z"/><ellipse cx="75" cy="40" rx="30" ry="9" fill="#4a2a18" stroke="#fff" stroke-width="5"/><path d="M20 104H130M20 118H130" stroke="#fff6" stroke-width="5"/>`);
 K.pics({

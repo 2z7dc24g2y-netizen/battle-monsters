@@ -1,6 +1,6 @@
 /* 第三冊第 5 島「木馬島」：課本第 5 章 冷暖天地；《一千零一夜》飛天烏木馬 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,adobe,sh,eye,EMO,card}=K,SB=K.SB,AL=K.AL,AD=K.AD,HO=K.HO,PN=['water',2,9,'prince'];
-K.bank('c5.json?v=1','第 5 章 冷暖天地');
+K.bank('c5.json?v=2','第 5 章 冷暖天地');
 /* ---- 圖（暫代） ---- */
 K.pics({
  sandk:svg(290,290,`${sh(145,276,104)}<g ${O_}><path fill="#c8863a" d="M44 270Q20 200 62 168Q40 118 96 96Q100 44 148 40Q200 44 200 98Q254 118 232 168Q272 204 248 270Q196 250 146 274Q96 250 44 270Z"/><path fill="#d89a4a" d="M66 172Q14 160 14 214Q22 240 48 228Q42 200 80 200ZM224 172Q276 160 276 214Q268 240 242 228Q248 200 210 200Z"/><path fill="#ff7a2a" d="M104 60Q84 26 112 6Q112 28 130 32Q130 6 156 0Q150 24 172 30Q180 14 196 16Q184 40 194 66Q150 34 104 60Z"/></g><g stroke="#ffb84a" stroke-width="7" fill="none" stroke-linecap="round"><path d="M84 180l22 20l-10 24M206 184l-20 18l12 26M140 210l12 18l-8 22"/></g><path fill="#fff3a0" d="M104 104L138 116Q122 132 106 122ZM190 104L156 116Q172 132 188 122Z"/><path d="M112 156Q148 140 184 156Q178 176 148 176Q120 176 112 156Z" fill="#6a2a0a"/><path fill="#fff" d="M122 154H138V164H122ZM156 154H172V164H156Z"/><path fill="#5a8ac8" stroke="#fff" stroke-width="6" stroke-linejoin="round" d="M88 190Q146 214 206 190L212 214Q146 238 84 214Z"/><path d="M96 200l10 16M124 206l8 16M160 207l-2 17M190 200l-6 17" stroke="#fff" stroke-width="4"/>`),

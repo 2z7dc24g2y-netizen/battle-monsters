@@ -1,6 +1,6 @@
 /* 第三冊第 2 島「銅瓶島」：課本第 2 章 認識物質的世界；《一千零一夜》漁夫與瓶中精靈、四色魚的湖 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,wrap,man,adobe,sh,eye,EMO,card}=K,SB=K.SB,FM=['earth',2,8,'hasan'];
-K.bank('c2.json?v=1','第 2 章 認識物質的世界');
+K.bank('c2.json?v=2','第 2 章 認識物質的世界');
 /* 鹽田：把「雪地」換成白色的鹽 */
 K.setPic('tx_snow',svg(256,256,`<rect width="256" height="256" fill="#f4f6f4"/><path d="M0 64H256M0 192H256M64 0V256M192 0V256" stroke="#d4dee0" stroke-width="7"/><g fill="#fff"><path d="M30 24l14 8l-14 8l-14 -8zM120 100l16 9l-16 9l-16 -9zM220 40l14 8l-14 8l-14 -8zM96 220l14 8l-14 8l-14 -8zM214 150l16 9l-16 9l-16 -9z"/></g><g fill="#cfe4ec"><circle cx="150" cy="40" r="5"/><circle cx="40" cy="130" r="5"/><circle cx="160" cy="222" r="5"/></g>`));
 /* ---- 圖（暫代） ---- */

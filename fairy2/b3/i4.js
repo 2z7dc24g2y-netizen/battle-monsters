@@ -1,6 +1,6 @@
 /* 第三冊第 4 島「神燈島」：課本第 4 章 光、影像與顏色；《一千零一夜》阿拉丁神燈（造型自己設計，不要像迪士尼） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,adobe,sh,eye,EMO,card}=K,SB=K.SB,AL=K.AL,AD=K.AD,PR=['wood',2,9,'moon'];
-K.bank('c4.json?v=1','第 4 章 光與色的世界');
+K.bank('c4.json?v=2','第 4 章 光與色的世界');
 /* ---- 圖（暫代） ---- */
 K.pics({
  shade:svg(280,300,`${sh(140,286,92)}<path fill="#2a2050" stroke="#fff" stroke-width="9" stroke-linejoin="round" d="M30 284Q10 170 54 110Q40 60 88 34L70 4L122 24Q150 14 176 26L222 2L206 42Q246 72 230 116Q272 180 250 284Q214 256 190 282Q160 254 140 284Q112 254 92 282Q62 258 30 284Z"/><path fill="#3c2f70" d="M66 130Q36 190 48 262Q66 180 92 140ZM214 130Q244 190 234 262Q214 180 188 140Z"/><path d="M34 160Q2 150 8 112M10 116l-8 -16M10 114l4 -20M12 118l16 -12M246 160Q280 150 272 112M270 116l8 -16M270 114l-4 -20M268 118l-16 -12" stroke="#2a2050" stroke-width="10" fill="none" stroke-linecap="round"/><path fill="#ffe27a" d="M88 84L128 100Q108 116 90 104ZM192 84L152 100Q172 116 190 104Z"/><path d="M100 134Q140 160 180 134Q166 156 140 156Q114 156 100 134Z" fill="#ffe27a"/><g stroke="#fff" stroke-width="5" stroke-linejoin="round"><path fill="#7a5ab0" d="M116 284L126 226H156L166 284Z"/><circle cx="141" cy="214" r="20" fill="#e0b088"/><path fill="#7a5ab0" d="M116 208L144 164L166 208Q140 198 116 208Z"/></g><circle cx="134" cy="216" r="3.5" fill="#2a1a14"/><circle cx="148" cy="216" r="3.5" fill="#2a1a14"/><path d="M136 225Q141 222 146 225" stroke="#8a4a3a" stroke-width="3" fill="none"/>`),

@@ -1,6 +1,6 @@
 /* 第三冊第 6 島「黃銅城」：課本第 6 章 元素與化合物；《一千零一夜》黃銅之城，加上國王與莎赫札德的結局 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,adobe,sh,eye,EMO,card}=K,SB=K.SB,AL=K.AL,AD=K.AD,HO=K.HO,KG=['earth',2,9,'kingg'];
-K.bank('c6.json?v=1','第 6 章 元素與化合物');
+K.bank('c6.json?v=2','第 6 章 元素與化合物');
 /* ---- 圖（暫代） ---- */
 const gold=(a,b)=>`fill="${a}" stroke="${b||'#fff'}"`;
 K.pics({
