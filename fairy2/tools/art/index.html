@@ -37,12 +37,12 @@ details{grid-column:1/-1;font-size:15px;color:var(--sub)}summary{cursor:pointer;
 {
 const $=i=>document.getElementById(i),BN={0:'整套遊戲共用',2:'第二冊　花園與動物國',3:'第三冊　一千零一夜',4:'第四冊　格林魔法廚房',5:'第五冊　西遊記'},C=14,
  BT={1:['第一批　必畫','主角夥伴、島主、封面'],2:['第二批　主要畫面','人物、房子、劇情繪卷'],3:['第三批　擺設和寶物','場景物件、道具、傳說寶物'],4:['第四批　錦上添花','小遊戲背景、大招、戰鬥背景、小妖、迷宮的門']},KS=['封面','人物','房子','繪卷','場景物件','寶物','小遊戲背景','大招','戰鬥背景','小妖','迷宮的門','地面'];
-const D=a=>!!(a.got||done[a.id]);let A=[],R=1,done={},copied={},V={r:'1',b:'',k:''},hide=false,db=null,timer=0;
-try{V=Object.assign(V,JSON.parse(localStorage.getItem('art.v2')||'{}'));copied=JSON.parse(localStorage.getItem('art.cp')||'{}');done=JSON.parse(localStorage.getItem('art.done')||'{}');}catch(e){}
-const keep=()=>{try{localStorage.setItem('art.v2',JSON.stringify(V));localStorage.setItem('art.cp',JSON.stringify(copied));localStorage.setItem('art.done',JSON.stringify(done));}catch(e){}};
+const D=a=>!!(a.got||done[a.id]);let A=[],R=1,done={},copied={},V={r:'2',b:'',k:''},hide=false,db=null,timer=0;
+try{V=Object.assign(V,JSON.parse(localStorage.getItem('art.v3')||'{}'));copied=JSON.parse(localStorage.getItem('art.cp')||'{}');done=JSON.parse(localStorage.getItem('art.done')||'{}');}catch(e){}
+const keep=()=>{try{localStorage.setItem('art.v3',JSON.stringify(V));localStorage.setItem('art.cp',JSON.stringify(copied));localStorage.setItem('art.done',JSON.stringify(done));}catch(e){}};
 const say=t=>{$('msg').textContent=t;$('msg').style.visibility='visible';clearTimeout(timer);timer=setTimeout(()=>$('msg').style.visibility='hidden',2600);};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
-const pick=()=>A.filter(a=>(!V.r||a.r==V.r)&&(V.b===''||a.b==V.b)&&(!V.k||a.k===V.k)&&!(hide&&D(a)));
+const pick=()=>A.filter(a=>(!V.r||a.r==V.r)&&(V.b===''||a.b==V.b)&&(!V.k||a.k===V.k)&&!(hide&&D(a))).sort((x,y)=>(x.first&&!D(x)?x.first:99)-(y.first&&!D(y)?y.first:99));
 function count(){const n=A.filter(D).length;$('cnt').textContent=`共 ${A.length} 張，畫好 ${n} 張。按「複製」貼去生圖，畫好打勾，把圖傳到對話裡就會換進遊戲。`;$('bar').style.width=(A.length?n/A.length*100:0)+'%';
  const t=$('bt');t.textContent='';for(const k of [1,2,3,4]){const L=A.filter(a=>a.r==k),d=L.filter(D).length,b=el('button');b.append(el('b','',BT[k][0]),el('span','',`${BT[k][1]}　${d}／${L.length}`));b.setAttribute('aria-pressed',V.r==k);b.onclick=()=>{V.r=V.r==k?'':''+k;V.b=V.k='';go();};t.append(b);}}
 const go=()=>{keep();nav();draw();};
@@ -57,7 +57,8 @@ function card(a){const c=el('div','c');c.dataset.id=a.id;const t=el('div','t');i
  c._c.onclick=async()=>{const ok=await copy(a);if(ok){copied[a.id]=1;keep();paint(c,a);say('已複製：'+a.name);}else{d.open=true;say('這裡不能自動複製，請長按文字複製');}};
  c._d.onclick=async()=>{if(a.got)return say('這張已經在遊戲裡了');const v=!done[a.id];if(v)done[a.id]=1;else delete done[a.id];keep();paint(c,a);count();if(db)try{await (v?db.doc('done/'+a.id).set({v:1}):db.doc('done/'+a.id).delete());}catch(e){say('沒有存到雲端，只記在這台裝置');}};paint(c,a);return c;}
 function draw(){const L=$('list');L.textContent='';const P=pick();count();if(!P.length){L.append(el('div','em',hide?'這一區都畫好了！':'這一區還沒有圖。'));return;}
- let k='',g;for(const b of [0,2,3,4,5]){const I=[...new Set(A.filter(a=>a.b===b).map(a=>a.isl))];for(const i of I)for(const a of P.filter(a=>a.b===b&&a.isl===i)){const h=BN[b]+(b?'・'+i:'');if(h!==k){k=h;L.append(el('h2','',h));g=el('div','g');L.append(g);}g.append(card(a));}}}
+ let k='',g;const F=P.filter(a=>a.first&&!D(a));if(F.length){L.append(el('h2','','建議先畫'));g=el('div','g');L.append(g);F.forEach(a=>g.append(card(a)));}
+ for(const b of [0,2,3,4,5]){const I=[...new Set(A.filter(a=>a.b===b).map(a=>a.isl))];for(const i of I)for(const a of P.filter(a=>a.b===b&&a.isl===i&&!F.includes(a))){const h=BN[b]+(b?'・'+i:'');if(h!==k){k=h;L.append(el('h2','',h));g=el('div','g');L.append(g);}g.append(card(a));}}}
 fetch('art.json').then(r=>r.json()).then(async j=>{A=j.map((a,i)=>[a,i]).sort((x,y)=>x[0].b-y[0].b||x[1]-y[1]).map(x=>x[0]);R=Math.ceil((Math.max(...A.map(a=>a.t??-1))+1)/C);nav();draw();
  db=window.claude&&await window.claude.use('db');if(!db)return;db.collection('done').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=1);done=o;keep();count();document.querySelectorAll('.c').forEach(c=>{const a=A.find(a=>a.id===c.dataset.id);if(a)paint(c,a);});},()=>{});
 }).catch(()=>{$('cnt').textContent='表單讀取失敗，請重新整理。';});
