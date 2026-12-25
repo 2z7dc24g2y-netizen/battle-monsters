@@ -48,6 +48,7 @@ GUEST.aladin={hero:'阿拉丁',short:'阿拉丁',atk:25,hp:104,spd:14,move:4,rng
 K.gear('cmir','🪞','亮晶晶的銅鏡','攻擊 +55%、體力 +30%、速度 +1',up(1.55,1.3,1),80);
 GUEST.ebony={hero:'烏木馬',short:'木馬',atk:26,hp:120,spd:14,move:5,rng:1,atkName:'木蹄飛踢',ultName:'衝上雲霄'};HITFX.ebony='wood';K.HO=['wood',5,8,'ebony'];
 K.gear('cfur','🧣','趁熱蓋的毛毯','攻擊 +50%、體力 +45%',up(1.5,1.45),83);
+K.gear('cbell','🔔','真的黃銅鈴','攻擊 +55%、體力 +45%、速度 +1',up(1.55,1.45,1),86);
 ALL5.length=0;ALL5.push(RED,K.SB);if(K.ISL>2)ALL5.push(K.AL);if(K.ISL>3)ALL5.push(K.AD);if(K.ISL>4)ALL5.push(K.HO);
 Object.assign(FACE,{'阿里巴巴':'alibaba','阿拉丁':'aladin','辛巴達':'sinbad','飛毯':'c_carpet','莎赫札德':'c_shah','國王':'c_king'});
 /* 王宮的夜晚：每座島結尾演一段 */
