@@ -1,6 +1,6 @@
 // ===== 紙板感：整個遊戲像在書桌上玩的厚紙板桌遊（只有童話勇者2）=====
 // 做法：不改原本的規則和資料，只把「畫圖的函式」包一層。網址加 &paper=0 可以看原本的樣子。
-//  地面＝把 tx_ 地磚烤成有纖維的紙；側面＝瓦楞波浪；背景＝木桌；人物＝插在紙板底座上
+//  地面＝把 tx_ 地磚烤成有纖維的紙；側面＝瓦楞波浪；背景＝木桌
 //  動作＝開戰拼地板、換人翻面、傷害爆炸牌、碎紙片、倒下後被收走
 //  「特效：簡化」或裝置設定減少動態時，碎紙片、拼地板、翻面會關掉
 (()=>{'use strict';
@@ -72,10 +72,6 @@ function desk(W,H,ox,oy,dim){if(dim)return deskRaw(ctx,W,H,ox,oy,1);
   DC.l=k;deskRaw(ctx,W,H,ox,oy,0);vig(ctx,W,H);}
 drawSky=function(now,W,H){desk(W,H,-camX,-camY,0);};
 
-// ---- 底座 ----
-const BASE={P:['#5b94d6','#2c5f9e'],E:['#e0645c','#a5322e'],N:['#e0b880','#a87646']};
-function shadeBase(cx,b,w,h,t){P('rgba(50,28,10,.26)',[[cx-w+w*.2,b+t],[cx+w*.2,b-h+t],[cx+w*1.35,b+t],[cx+w*.25,b+h+t*2]]);}
-function foot(cx,b,w,h,t,c){P(c[1],[[cx-w,b],[cx,b+h],[cx+w,b],[cx+w,b+t],[cx,b+h+t],[cx-w,b+t]]);P(c[0],[[cx-w,b],[cx+w,b],[cx,b+h]]);line([[cx-w,b],[cx,b+h],[cx+w,b]],'rgba(255,255,255,.7)',1.4);}
 // 紙板背面（翻面時看到的）
 const BK_=new WeakMap();let PB=false;
 function backOf(s){let c=BK_.get(s);if(c)return c;c=mk(s.width,s.height);const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#cfa06c';g.fillRect(0,0,c.width,c.height);g.fillStyle=g.createPattern(GR,'repeat');g.fillRect(0,0,c.width,c.height);
@@ -87,20 +83,15 @@ let FL=null,lastA=null;
 const unit0=drawUnit;
 drawUnit=function(u,now){const st_=ASM.on?landT(Math.round(u.x),Math.round(u.y))+60:0;if(ASM.on&&now<st_)return;
   if(active!==lastA){lastA=active;if(active&&active.alive&&!lite()&&visible(active)){FL={u:active,t:now};flipS();}}
-  const g=geom(u),cx=g.cx,b=g.base,w=HW*.44,h=HH*.3,t=Math.max(4,HW*.12);
   ctx.save();if(ASM.on){const p=cl((now-st_)/260);ctx.translate(0,-HW*4*(1-p)*(1-p));if(p>=1&&!u._pd){u._pd=1;tap(0,.1);}}
-  shadeBase(cx,b,w,h,t);
   let f=null,ff=0;if(FL&&FL.u===u){const k=(now-FL.t)/520;if(k>=1||u.lunge||u.cast)FL=null;else{const e=k<.5?2*k*k:1-2*(1-k)*(1-k),c=Math.cos(e*6.2832);f=u.face||1;ff=Math.abs(c)<.07?.07*(c<0?-1:1):c;u.face=f*ff;PB=c<0;}}
   try{unit0(u,now);}finally{PB=false;if(f!==null&&u.face===f*ff)u.face=f;}
-  foot(cx,b,w,h,t,BASE[u.side==='P'?'P':'E']);
-  const bw=HW*.7,y=b+h+t+2;ctx.fillStyle='#fff6e2';ctx.fillRect(cx-bw/2-1.5,y-1.5,bw+3,8);ctx.fillStyle='#6b5040';ctx.fillRect(cx-bw/2,y,bw,5);ctx.fillStyle=u.side==='P'?'#38c24a':'#ee3e45';ctx.fillRect(cx-bw/2,y,bw*cl((u.flashUntil-900>now&&u.hpOld!=null?u.hpOld:u.hp)/st(u).hp),5);
   ctx.restore();};
-// 大地圖、迷宮、房子裡的人物也站在底座上；小紅帽走路會左右搖
+// 小紅帽走路會左右搖
 const pic0=pic;
 pic=function(art,color,sx,sy,h,f=1){if(!inWorld)return pic0(art,color,sx,sy,h,f);
-  const me=color===ELEM.fire.color,w=h*.33,hh=h*.12,t=Math.max(3,h*.07),c=me?BASE.P:color==='#4aa8ff'||color==='#c9a24a'?BASE.E:BASE.N;shadeBase(sx,sy,w,hh,t);
-  const mv=me&&Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05;ctx.save();if(mv&&!calm){ctx.translate(sx,sy);ctx.rotate(Math.sin(performance.now()/95)*.09);ctx.translate(-sx,-sy);}
-  pic0(art,color,sx,sy,h,f);foot(sx,sy,w,hh,t,c);ctx.restore();};
+  if(calm||color!==ELEM.fire.color||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)<=.05)return pic0(art,color,sx,sy,h,f);
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.sin(performance.now()/95)*.09);ctx.translate(-sx,-sy);pic0(art,color,sx,sy,h,f);ctx.restore();};
 
 // ---- 開戰：地板一塊一塊拼起來 ----
 const ASM={on:false,id:-1,t:0,m:new Map(),end:0,k:0};
