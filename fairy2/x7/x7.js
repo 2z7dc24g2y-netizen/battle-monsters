@@ -7,7 +7,7 @@ const X=200;                       // 世界座標的起點：離原本的地圖
 const X7HAVE=[];                   // 已經有正式圖的代號
 const at_=(x,y)=>[X+x,y],q=()=>save.quest;
 /* ---------- 圖 ---------- */
-const setPic=(k,src,h=1)=>{if(k.startsWith('tx_'))src=src.replace(/width%3D%22512%22%20height%3D%22512%22/,'width%3D%22384%22%20height%3D%22384%22');const i=new Image();i.src=src;PICS[k]={h,src,img:i};try{SPR.delete('pic:'+k);}catch(e){}};
+const setPic=(k,src,h=1)=>{if(k.startsWith('tx_'))src=src.replace(/width%3D%22512%22%20height%3D%22512%22/,'width%3D%22384%22%20height%3D%22384%22');const i=new Image();/* 地面的 svg 直接貼會畫出格子外，蓋住旁邊的路，所以先轉成點陣圖 */if(k.startsWith('tx_')&&src.startsWith('data:image/svg'))i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=384;c.getContext('2d').drawImage(i,0,0,384,384);const j=new Image();j.onload=()=>{if(PICS[k]&&PICS[k].img===i)PICS[k].img=j;};j.src=c.toDataURL('image/png');};i.src=src;PICS[k]={h,src,img:i};try{SPR.delete('pic:'+k);}catch(e){}};
 const svg=(w,h,b)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w*2}" height="${h*2}">${b}</svg>`);
 const O_='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
 const roof=(y,c)=>`<path ${O_} fill="${c}" d="M20 ${y+34}Q60 ${y+30} 100 ${y-22}Q140 ${y+30} 180 ${y+34}Q172 ${y+44} 160 ${y+42}H40Q28 ${y+44} 20 ${y+34}Z"/><path d="M52 ${y+38}L96 ${y-10}M148 ${y+38}L104 ${y-10}M76 ${y+40}L98 ${y}M124 ${y+40}L102 ${y}" stroke="#0002" stroke-width="3"/>`;
@@ -369,7 +369,7 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=B4?['','糖果屋島','青蛙島','蘋果島','睡美人島','鞋匠島','布萊梅島']:B3?['','大鵬島','銅瓶島','芝麻島','神燈島','木馬島','黃銅城']:B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B4?3:B3?6:B2?5:7;   // OPEN＝做好的島數
+const ISN=B4?['','糖果屋島','青蛙島','蘋果島','睡美人島','鞋匠島','布萊梅島']:B3?['','大鵬島','銅瓶島','芝麻島','神燈島','木馬島','黃銅城']:B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B4?4:B3?6:B2?5:7;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push([(B4?'坐船去':'飛去')+'第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
@@ -388,7 +388,7 @@ window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,H
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if(BOOK===4)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b4/b4.js?v=3"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=3"><\/script>');
+if(BOOK===4)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b4/b4.js?v=4"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=4"><\/script>');
 else if(BOOK===3)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b3/b3.js?v=6"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=6"><\/script>');
 else if(BOOK===2)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b2/b2.js?v=5"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
 else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=7"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');

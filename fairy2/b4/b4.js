@@ -41,6 +41,7 @@ GUEST.henry={hero:'鐵亨利',short:'亨利',atk:25,hp:126,spd:9,move:4,rng:1,de
 K.gear('dpan','🍳','抹了油的鐵鍋','攻擊 +45%、體力 +35%',up(1.45,1.35),75);
 GUEST.snow={hero:'白雪公主',short:'白雪',atk:25,hp:104,spd:13,move:4,rng:3,atkName:'滴管噴射',ultName:'七色大雨'};HITFX.snow='splash';K.SW=['water',5,8,'snow'];
 K.gear('dgogg','🥽','看得清楚的護目鏡','攻擊 +50%、體力 +30%',up(1.5,1.3),77);
+K.gear('dclock4','⏰','不急不停的鬧鐘','攻擊 +50%、體力 +30%、速度 +2',up(1.5,1.3,2),79);
 ALL5.length=0;ALL5.push(RED,K.GR);if(K.ISL>1)ALL5.push(K.IH);if(K.ISL>2)ALL5.push(K.SW);
 Object.assign(FACE,{'糖果屋女巫':'d_witch','葛麗特':'gretel','鐵亨利':'henry','白雪公主':'snow','安靜的兩兄弟':'d_bros','白鴨':'d_duck'});
 /* 深夜廚房：每座島結尾烤一次蛋糕 */
