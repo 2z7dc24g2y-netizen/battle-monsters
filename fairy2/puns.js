@@ -48,7 +48,12 @@ const R=[
 [5,'哪一種岩石最善變？','變質岩','火成岩','沉積岩','變質岩是岩石受到高溫高壓變成的。不是壞掉的意思。'],
 [5,'哪一種岩石最沉得住氣？','沉積岩','火成岩','變質岩','沉積岩是泥沙一層一層堆出來的，非常有耐心。'],
 [5,'為什麼公車緊急煞車，不能怪乘客往前倒？','因為他習慣了','因為他太餓','因為他想下車','慣性＝習慣的個性。動的東西會想繼續動。'],
-[5,'月亮哪一天最沒有存在感？','新月','滿月','上弦月','新月的亮面背對地球，我們就看不到它。它明明有來上班。']];
+[5,'月亮哪一天最沒有存在感？','新月','滿月','上弦月','新月的亮面背對地球，我們就看不到它。它明明有來上班。'],
+[3,'精靈被關在瓶子裡四百年，最常喊哪一句抗議？','你們瓶什麼！','我要喝水！','幾點下課！','瓶什麼＝憑什麼。'],
+[3,'哪一種東西最守信用？','鹽','糖','沙','鹽而有信＝言而有信。鹽溶進水裡看不見，可是曬乾一定會回來。'],
+[3,'冰塊為什麼聽不進別人的話？','因為它很固執','因為它沒有耳朵','因為它在睡覺','固態的「固」。加熱以後熔化成水，就好商量了。'],
+[3,'水燒開的時候，心情怎麼樣？','很沸騰','很無聊','很想睡','水在 100 度左右沸騰，會變成水蒸氣。'],
+[3,'混在一起的顏色要分手，用哪一種方法最和平？','層析','吵架','猜拳','層析就是好聚好散，一層一層慢慢分開。因為色素爬得有快有慢。']];
 /* 村民多講的話：名字 → 台詞。同名的人在哪一冊出現都會講 */
 const L={
  公雞伯伯:['我唱得好，是因為有「雞音」。啊，你們叫它基因喔？'],
@@ -69,6 +74,7 @@ const L={
  吹牛老漁夫:['我釣到一隻海豹，就貼在牆上那張。……喔，那是海報。','尊嘟！假嘟？尊嘟！那條魚有三公尺！'],
  布商:['你問布賣得好不好？「布」錯，「布」錯。'],
  辛巴達的水手:['船長的船沉過七次，還說要「從船再來」。'],
+ 放心的居民:['以前我一直憋氣，憋到「憋」扭。'],
  駱駝:['（牠看起來很「駱」寞）'],
  巨鳥媽媽:['寶寶叫了小紅帽一聲媽，硬控她三十秒。我都看到了。'],
  旅行商人:['我什麼都賣，就是不賣「關子」。……你想知道為什麼嗎？明天再說。'],
@@ -86,17 +92,26 @@ const L={
  玉兔:['搗藥搗到手痠，跟嫦娥「兔」槽也沒有用，還是要搗。'],
  小道童:['國師說靜電就是「安靜的電」，然後他被電到大叫。'],
  拉車和尚:['拉麵和拉車，差在哪裡？拉麵有「湯」，拉車只有「燙」。']};
+/* 網路金句（改成適合國中生的版本）：「偏偏」會講，打完一關也會隨機出現一句 */
+const G=['明明可以靠臉吃飯，偏偏要靠勞力賺錢。我是偏偏，不是明明。','我不是懶，我只是開了省電模式。','早起的鳥兒有蟲吃，早起的蟲兒……被鳥吃。所以我決定再睡一下。','我吃東西不是因為肚子餓，是因為嘴巴寂寞。','吃自己的飯，七分飽就好；吃別人的飯，吃飽才有禮貌。','我的優點是很帥，缺點是帥得不明顯。','努力不一定會成功，但是不努力，一定很輕鬆。……考試那天除外。','失敗是成功之母。可是成功好像很久沒有回家看她了。','我跟棉被是真愛，是鬧鐘硬要拆散我們。','書到用時方恨少，考卷發下來才恨早。','會的題目都沒考，考的題目都沒看。','今天的我沒有輸給昨天的我，因為昨天的我也沒寫功課。','機會是留給準備好的人。沒準備好的，留給補考。','你以為我在發呆嗎？其實我在……好吧，我在發呆。','跌倒了不要急著站起來，先看看地上有沒有錢。','別人越挫越勇，我越挫越想吃點心。','聽君一席話，如聽一席話。','有夢最美，鬧鐘別響。','計畫趕不上變化，變化趕不上老師一句「收考卷」。','我有選擇困難：要現在寫功課，還是等一下再說「等一下」？','走得慢沒關係，我只是在欣賞風景。……好啦，是包包太重。','不會的題目我都猜 C，後來才發現，C 也不想理我。','三分天注定，七分靠打拚，剩下九十分要靠讀書。','我昨天有念書喔。我念：「書——」'];
 const C=['答對了！','答對了！ㄅ級分！','答對了！鋁害鋁害！','答對了！尊嘟厲害！','答對了！穩得像天平！'];
-let ci=0;window.PUN={R,L,cheer:()=>(ci=(ci+1)%8,C[ci]||C[0]),lose:()=>['失敗先蛋雕（丟掉），再來一次！','休息一下，等等「從」新再「來」。','敵人只是比你早一點點「贏」業。'][Math.floor(Math.random()*3)]};
+let ci=0;window.PUN={R,L,G,quote:()=>G[Math.floor(Math.random()*G.length)],cheer:()=>(ci=(ci+1)%8,C[ci]||C[0]),lose:()=>['失敗先蛋雕（丟掉），再來一次！','休息一下，等等「從」新再「來」。','敵人只是比你早一點點「贏」業。'][Math.floor(Math.random()*3)]};
 /* 麋鹿沒有名字衝突時才放；只在第二、三、五冊 */
 WALKERS.forEach(w=>{if(w.say&&!w.act&&!w.quest&&L[w.name])w.say=[...w.say,...L[w.name]];});wander=null;
 if(!X7||!window.X7K)return;
 const K=X7K,{svg,O_,q}=K,NM='迷路的麋鹿';
 K.setPic('pun_elk',svg(210,260,`<ellipse cx="104" cy="248" rx="56" ry="9" fill="#0002"/><g ${O_}><path fill="#c89a5a" d="M66 92Q40 78 44 50L30 40L34 30L46 38L46 18L58 18L58 42L70 30L78 38L64 54Q66 72 84 80ZM144 92Q170 78 166 50L180 40L176 30L164 38L164 18L152 18L152 42L140 30L132 38L146 54Q144 72 126 80Z"/><path fill="#9a6238" d="M58 236L68 152Q104 138 140 152L150 236Q104 248 58 236Z"/><path fill="#9a6238" d="M58 104L28 96Q32 120 60 122ZM150 104L180 96Q176 120 148 122Z"/><path fill="#a86e42" d="M60 104Q60 70 104 70Q148 70 148 104Q152 154 104 158Q56 154 60 104Z"/><path fill="#e8c8a0" d="M72 128Q74 112 104 112Q134 112 136 128Q134 154 104 154Q74 154 72 128Z"/><path fill="#9a6238" d="M136 164L172 188L158 204L126 184Z"/></g><path fill="#e2453a" stroke="#fff" stroke-width="4" d="M104 168L80 156V182ZM104 168L128 156V182Z"/><circle cx="104" cy="169" r="6" fill="#ffd34a"/><ellipse cx="104" cy="122" rx="13" ry="9" fill="#3a2418"/><g fill="#241810"><circle cx="82" cy="100" r="8"/><circle cx="126" cy="100" r="8"/></g><g fill="#fff"><circle cx="85" cy="97" r="3"/><circle cx="129" cy="97" r="3"/></g><path d="M90 138Q104 150 118 138" stroke="#5a3018" stroke-width="4" fill="none" stroke-linecap="round"/><g ${O_}><path fill="#fff6d8" d="M34 176L64 168L94 178L92 218L62 208L34 216Z"/></g><path d="M64 170V208M42 186l12 6l-8 8M74 184q10 4 4 12t8 12" stroke="#c8502e" stroke-width="3" fill="none"/><text x="80" y="206" font-size="20" font-weight="900" fill="#c8502e">?</text>`));
 FACE[NM]='pun_elk';
-const shop=NPCS.find(n=>n.id==='shop'),busy=[...NPCS,...HOUSES,...CHESTS,...WALKERS,...MAZES.map(m=>({x:m.spot[0],y:m.spot[1]})),...BATTLE.map(([x,y])=>({x,y}))];
-let best=null;if(shop)for(let y=shop.y-9;y<=shop.y+9;y++)for(let x=shop.x-9;x<=shop.x+9;x++){const d=Math.abs(x-shop.x)+Math.abs(y-shop.y);if(d<3||best&&d>=best[0]||!'.gfsw'.includes(tile(x,y)))continue;let ok=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(!walkable(x+i,y+j)||X7C.solid&&X7C.solid.has((x+i)+','+(y+j)))ok=false;if(ok&&!busy.some(o=>Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<2)&&!(window.X7PICK||[]).some(p=>p[0]===x&&p[1]===y))best=[d,x,y];}
-if(!best)return;
+/* 找一格四周都空的地方站：離 a 最近 */
+const place=a=>{if(!a)return null;const busy=[...NPCS,...HOUSES,...CHESTS,...WALKERS,...MAZES.map(m=>({x:m.spot[0],y:m.spot[1]})),...BATTLE.map(([x,y])=>({x,y}))];let best=null;
+ for(let y=a.y-9;y<=a.y+9;y++)for(let x=a.x-9;x<=a.x+9;x++){const d=Math.abs(x-a.x)+Math.abs(y-a.y);if(d<3||best&&d>=best[0]||!'.gfsw'.includes(tile(x,y)))continue;let ok=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(!walkable(x+i,y+j)||X7C.solid&&X7C.solid.has((x+i)+','+(y+j)))ok=false;if(ok&&!busy.some(o=>Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<2)&&!(window.X7PICK||[]).some(p=>p[0]===x&&p[1]===y))best=[d,x,y];}return best;};
+/* 偏偏和明明 */
+const kid=(robe,hair,ex)=>svg(200,250,`<ellipse cx="100" cy="240" rx="52" ry="9" fill="#0002"/><g ${O_}>${ex}<path fill="${robe}" d="M56 234L70 148Q100 136 130 148L144 234Q100 246 56 234Z"/><path fill="${robe}" d="M74 152L46 184L60 198L88 172ZM126 152L154 184L140 198L112 172Z"/><path fill="#ffdcb8" d="M58 100Q58 60 100 60Q142 60 142 100Q140 144 100 146Q60 144 58 100Z"/><path fill="${hair}" d="M52 96Q42 40 100 34Q158 40 148 96Q138 72 118 74Q100 84 78 70Q62 74 52 96Z"/></g>`);
+K.setPic('pun_pian',kid('#5a8ab0','#4a3424','<path fill="#c8944a" d="M20 122Q14 36 100 40Q186 36 180 122L166 206H34Z"/><path fill="#a8743a" d="M44 24H156V56H44Z"/>').replace('%3C%2Fsvg%3E',encodeURIComponent('<g fill="#241810"><circle cx="82" cy="104" r="7"/><circle cx="118" cy="104" r="7"/></g><path d="M72 88L92 94M128 88L108 94" stroke="#4a3424" stroke-width="5" stroke-linecap="round"/><path d="M88 126h24" stroke="#8a2f2a" stroke-width="4" stroke-linecap="round"/><path d="M148 74q14 18 0 26q-14 -8 0 -26z" fill="#8fd0f4" stroke="#fff" stroke-width="3"/><path d="M70 160L130 214M130 160L70 214" stroke="#a8743a" stroke-width="7"/></svg>')));
+K.setPic('pun_ming',kid('#e8a83a','#2a2434','').replace('%3C%2Fsvg%3E',encodeURIComponent('<g fill="#241810"><ellipse cx="80" cy="104" rx="8" ry="11"/><ellipse cx="120" cy="104" rx="8" ry="11"/></g><g fill="#fff"><circle cx="83" cy="99" r="4"/><circle cx="123" cy="99" r="4"/></g><path d="M86 124Q100 138 114 124" stroke="#8a2f2a" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#ffd34a"><path d="M30 60l5 13l13 5l-13 5l-5 13l-5 -13l-13 -5l13 -5zM168 50l5 13l13 5l-13 5l-5 13l-5 -13l-13 -5l13 -5z"/></g><circle cx="112" cy="138" r="4" fill="#fff" stroke="#c8c0a8"/><circle cx="84" cy="136" r="4" fill="#fff" stroke="#c8c0a8"/></svg>')));
+FACE.偏偏='pun_pian';FACE.明明='pun_ming';const LAST={2:5,3:6,5:7}[BOOK],inn=HOUSES.find(h=>h.inn),sm=NPCS.find(n=>n.id==='smith');
+const add=(b,o)=>{if(b)WALKERS.push({...o,x:b[1],y:b[2]});return b;};
+const best=place(NPCS.find(n=>n.id==='shop'));
 const IN=[['我沒有迷路。我是「麋鹿」。……好吧，我也迷路了。'],['又是你！這座島也是出口嗎？不是？喔。'],['我的地圖拿反了三天。反正正著拿也看不懂。'],['大家都說我很會帶路。帶著帶著，就只剩我一個人。']];
 const pool=()=>R.map((r,i)=>[r,i]).filter(([r])=>r[0]===0||r[0]===BOOK),got=()=>pool().filter(([,i])=>q()['pun'+i]).length;
 const ask=()=>{const P=pool(),N=P.filter(([,i])=>!q()['pun'+i]),[r,i]=(N.length?N:P)[Math.floor(Math.random()*(N.length||P.length))];
@@ -104,5 +119,8 @@ const ask=()=>{const P=pool(),N=P.filter(([,i])=>!q()['pun'+i]),[r,i]=(N.length?
   if(first)E.push(['系統',`梗圖收集 ${n}／${all}　💰+20`]);if(first&&n===10){save.items.eraser+=1;E.push([NM,'你已經收集十個梗了！送你一塊橡皮擦，把不好笑的擦掉。'],['系統','🧽×1']);}
   if(first&&n===all){save.gold+=300;E.push([NM,'全部收集完了……我沒有梗了。這叫「梗」咽。'],['小紅帽','（冷到把斗篷拉緊）'],['系統','收集完這一冊的諧音梗！💰+300']);}
   store();hud();say(E,[['再來一題',ask],['我先走了',()=>say([[NM,'等一下！你知道出口在哪裡嗎？……喂？']])]]);}]));};
-WALKERS.push({name:NM,art:'pun_elk',x:best[1],y:best[2],act:()=>say([[NM,IN[Math.floor(Math.random()*IN.length)][0]],[NM,`要不要猜諧音謎語？你收集了 ${got()}／${pool().length} 個。`]],[['來猜',ask],['太冷了，不要']])});wander=null;PUN.at=best;PUN.ask=ask;
+WALKERS.push({name:NM,art:'pun_elk',x:best[1],y:best[2],act:()=>say([[NM,IN[Math.floor(Math.random()*IN.length)][0]],[NM,`要不要猜諧音謎語？你收集了 ${got()}／${pool().length} 個。`]],[['來猜',ask],['太冷了，不要']])});
+PUN.pian=add(place(inn),{name:'偏偏',art:'pun_pian',act:()=>{const f=!q().punpian;q().punpian=1;store();say(f?[['小紅帽','你背這麼多東西，不重嗎？'],['偏偏',G[0]],['小紅帽','那……明明是誰？'],['偏偏','我也沒見過。聽說他就在下一座島。']]:[['偏偏',G[Math.floor(Math.random()*G.length)]]]);}});
+if(K.ISL===LAST)PUN.ming=add(place(sm),{name:'明明',art:'pun_ming',act:()=>say(q().punming?[['明明',['靠臉吃飯真的很難，飯粒都黏在臉上。','偏偏教我搬貨。搬完的飯，比較香。'][Math.floor(Math.random()*2)]]]:[['小紅帽','你該不會是……明明？'],['明明','對，我就是那個可以靠臉吃飯的明明。'],['小紅帽','你真的存在！'],['明明','可是靠臉吃飯好累。每次吃完，臉上都是飯粒。'],['偏偏','……你可以用手拿碗啊。'],['明明','（愣住）原來還可以這樣！'],['系統','明明決定跟偏偏學搬貨。　💰+100']],null,()=>{if(!q().punming){q().punming=1;save.gold+=100;store();hud();}})});
+wander=null;PUN.at=best;PUN.ask=ask;
 })();
