@@ -107,7 +107,7 @@ header{margin-bottom:4px}.dash.hub{margin-top:20px}.dash.hub .kp{grid-template-c
 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}.grid button{height:50px}.fix{grid-template-columns:1fr}#redo .row:not(.top)>.btn{flex:1 1 100%}.op img{padding:4px}
 .yr{grid-template-columns:1fr 1fr;gap:10px}.yr a{padding:12px;min-height:92px}.yr b{font-size:26px}.yr .num{font-size:19px}.yr .bar{height:8px}.ur{grid-template-columns:6.5em minmax(0,1fr) 2.8em;min-height:52px}.kp b{font-size:32px}.hist small{font-size:16px;writing-mode:vertical-rl;height:5.2em;text-align:center}.hist{height:240px}#home input{height:56px;font-size:20px}.tb td,.tb th{padding:7px 9px}}</style>
 <script src="zoom.js?v=2" defer></script>
-<script src="../fbconfig.js"></script><script src="books.js?v=4"></script>
+<script src="../fbconfig.js"></script><script src="books.js?v=5"></script>
 <script>
 (async()=>{
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,7 +238,7 @@ async function hub(){show('pick');const k='exam.isle.'+ME.code+'-'+ME.seat;hubDr
 
 /* ---------- 老師儀表板 ---------- */
 let TC=[],TK='',TL=null,TE='',KA=null;const selOn=()=>{const a=document.activeElement;return a&&a.tagName==='SELECT'};let late=null;document.addEventListener('focusout',()=>{if(late){const f=late;late=null;setTimeout(f,0)}});
-async function keys(){if(KA)return KA;await ld('b/keys.js?v=4');KA={};for(const k in window.EXA)KA[k]=atob(window.EXA[k]);return KA}
+async function keys(){if(KA)return KA;await ld('b/keys.js?v=5');KA={};for(const k in window.EXA)KA[k]=atob(window.EXA[k]);return KA}
 function thub(cs){TC=cs;show('pick');tpick((cs.find(c=>c.code===QP.get('c'))||cs[0]).code)}
 function tpick(c){TK=c;TL=null;TE='';tdraw();DB.watch(c,l=>{if(TK!==c)return;TL=l;tdraw()},e=>{TE=e.message;tdraw()})}
 /* 一位學生的一份考卷：老師不管有沒有公布都看得到對錯 */
