@@ -209,6 +209,7 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 .tbtn{position:fixed;right:10px;bottom:10px;z-index:4}
 #gCard{display:none;width:100%;box-sizing:border-box;background:#fff8e8;border:2px solid #e8a04a;border-radius:12px;padding:6px 10px 7px;cursor:pointer;box-shadow:0 3px 0 #d9b27a;text-align:left}
 #eStory.title #gCard{display:block}
+#eStory.title #eStText{color:#fff;font-weight:900;text-shadow:0 0 4px #3a1a0a,0 2px 3px #3a1a0a,0 0 9px #3a1a0a}
 #gCard .gl{display:flex;justify-content:space-between;align-items:center;font-size:3cqw;color:#9a7348}
 #gCard .gl b{background:#7a6bb8;color:#fff;border-radius:10px;padding:1px 9px;font-size:3.2cqw}
 #gCard .gn{font-size:4.4cqw;font-weight:bold;color:#5a3414;margin-top:1px}
@@ -365,12 +366,12 @@ let dpr=1,HW=20,HH=10,ORX=0,PAD=20,camX=0,camY=0,camTX=0,camTY=0,baseHW=14,zoom=
 // ===== 童話勇者2：六冊共用一個程式，每一冊有自己的存檔 =====
 // 1 舊島（七上）　2～4 還沒做　5 西遊記（九上，程式在 x7/）　6 日本童話（九下，程式裡叫 j9）
 const BOOKS=[null,
- {n:'第一冊',t:'小紅帽與五座童話島',g:'七年級上學期',art:'cg_title',c:'#c4433a',ok:1,s:'五座島都可以玩'},
- {n:'第二冊',t:'花園與動物國',g:'七年級下學期',c:'#5a9a4f',ok:1,s:'五座島都可以玩'},
- {n:'第三冊',t:'一千零一夜',g:'八年級上學期',c:'#3a6fb0',ok:1,s:'全部 6 座島可以玩'},
+ {n:'第一冊',t:'小紅帽與五座童話島',cv:'a/97def33910.webp',g:'七年級上學期',art:'cg_title',c:'#c4433a',ok:1,s:'五座島都可以玩'},
+ {n:'第二冊',t:'花園與動物國',cv:'art/cv_b2.webp',g:'七年級下學期',c:'#5a9a4f',ok:1,s:'五座島都可以玩'},
+ {n:'第三冊',t:'一千零一夜',cv:'art/cv_b3.webp',g:'八年級上學期',c:'#3a6fb0',ok:1,s:'全部 6 座島可以玩'},
  {n:'第四冊',t:'格林魔法廚房',g:'八年級下學期',c:'#7a4fa8',ok:1,s:'全部 6 座島可以玩'},
- {n:'第五冊',t:'西遊記',g:'九年級上學期',c:'#d08a2a',ok:1,s:'七座島全部可以玩'},
- {n:'第六冊',t:'日本童話',g:'九年級下學期',c:'#c65f86',ok:1,s:'五座島都可以玩'}];
+ {n:'第五冊',t:'西遊記',cv:'art/cv_b5.webp',g:'九年級上學期',c:'#d08a2a',ok:1,s:'七座島全部可以玩'},
+ {n:'第六冊',t:'日本童話',cv:'art/cv_b6.webp',g:'九年級下學期',c:'#c65f86',ok:1,s:'五座島都可以玩'}];
 let BOOK0=0;try{const m=location.search.match(/[?&]b=([1-6])/);if(m)localStorage.setItem('fairy2.book',m[1]);BOOK0=+localStorage.getItem('fairy2.book')||0;}catch(e){}
 const BOOK=BOOKS[BOOK0]&&BOOKS[BOOK0].ok?BOOK0:1,X7=BOOK>1&&BOOK<6;
 var X7C={};   // x7.js 填入這一集的文字和設定
@@ -1545,7 +1546,7 @@ const STORY=[
  '奶奶生病了。\n媽媽烤了蛋糕，\n請小紅帽送到森林另一頭。\n\n第一章：小紅帽的冒險'];
 let page=0;
 function showPage(){
-  queueMicrotask(()=>{$('eStImg').src=$('eStBg').src=PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src;});$('eStory').classList.toggle('title',!page);
+  queueMicrotask(()=>{$('eStImg').src=$('eStBg').src=!page&&BOOKS[BOOK].cv||PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src;});$('eStory').classList.toggle('title',!page);
   $('eStText').textContent=STORY[page].replace(/\n\n/g,'\n');$('bNext').textContent=!page?'開始冒險':page===STORY.length-1?'出戰！':'下一頁';
 }
 function store(){if(window.__freeze)return;try{save.t=Date.now();const j=JSON.stringify(save);localStorage.setItem(SAVE,j);if(STU.on)localStorage.setItem('fairy2.unused',j);}catch(e){}try{cloudQueue();}catch(e){}}
@@ -9279,9 +9280,9 @@ if(typeof wander!=='undefined')wander=null;
 <script src="moves.js?v=4"></script>
 <script src="trans.js?v=1"></script>
 <script src="cine.js?v=3"></script>
-<script src="books/shelf.js?v=1"></script>
+<script src="books/shelf.js?v=2"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=29"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=30"><\/script>');</script>
 <script src="puns.js?v=14"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>

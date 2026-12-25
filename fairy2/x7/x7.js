@@ -1,10 +1,11 @@
 /* 第五冊（九上）《西遊記》第 1 島「花果山」，課本第 1 章 直線運動。由 index.html 在 X7 打開時載入，蓋掉原本的地圖、關卡和人物；存檔分開（fairy2.b5）。
-   正式圖放 x7/img/代號.webp，並把代號加進 X7HAVE；沒有圖的先用下面的暫代圖。 */
+   正式圖放 fairy2/art/代號.webp，並把代號加進 X7HAVE；沒有圖的先用下面的暫代圖。 */
 (function(){
 const B4=BOOK===4,B3=BOOK===3,B2=BOOK===2||B3||B4,DIR=B4?'b4':B3?'b3':B2?'b2':'x7';   // B2＝第二、三冊共用的設定，B3＝只有第三冊
 //   // 第二冊也用這一套共用程式，島放在 b2/
 const X=200;                       // 世界座標的起點：離原本的地圖很遠，不會碰到寫死座標的舊東西
-const X7HAVE=[];                   // 已經有正式圖的代號
+// 已經有正式圖的代號：圖放 fairy2/art/代號.webp，再把代號加進來。X7SAME＝還沒畫的先借用同一個人的圖
+const X7HAVE='thumb b_toad b_perch b_ugly b_turkey b_swan rabbit b_queen piper b_ratking b_mech sinbad c_shah c_king c_carpet'.split(' '),X7H={sinbad:1.25,c_king:1.25,c_shah:1.15,piper:1.15,b_toad:1.25,b_turkey:1.25,b_queen:1.25,b_ratking:1.25,b_mech:1.25},X7SAME={b_toad5:'b_toad',b_turk5:'b_turkey'},X7PIC=k=>X7HAVE.includes(k)?`art/${k}.webp`:X7HAVE.includes(X7SAME[k])?`art/${X7SAME[k]}.webp`:null;
 const at_=(x,y)=>[X+x,y],q=()=>save.quest;
 /* ---------- 圖 ---------- */
 const setPic=(k,src,h=1)=>{if(k.startsWith('tx_'))src=src.replace(/width%3D%22512%22%20height%3D%22512%22/,'width%3D%22384%22%20height%3D%22384%22');const i=new Image();/* 地面的 svg 直接貼會畫出格子外，蓋住旁邊的路，所以先轉成點陣圖 */if(k.startsWith('tx_')&&src.startsWith('data:image/svg'))i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=384;c.getContext('2d').drawImage(i,0,0,384,384);const j=new Image();j.onload=()=>{if(PICS[k]&&PICS[k].img===i)PICS[k].img=j;};j.src=c.toDataURL('image/png');};i.src=src;PICS[k]={h,src,img:i};try{SPR.delete('pic:'+k);}catch(e){}};
@@ -35,9 +36,9 @@ const TMP={
  x_horse:svg(200,180,`<g ${O_}><path fill="#fff" d="M46 150V108Q40 78 74 74H124L142 34L160 28L172 52L160 62L152 104V150H138V118H72V150Z"/><path fill="#a8d8f5" d="M142 34Q122 40 124 74L140 70ZM46 90Q18 90 22 128Q36 112 48 116Z"/></g><circle cx="156" cy="46" r="4" fill="#2a2030"/><g fill="#dff1fb"><ellipse cx="58" cy="160" rx="28" ry="11"/><ellipse cx="144" cy="160" rx="28" ry="11"/></g><circle cx="146" cy="86" r="8" fill="#e63f3f"/>`),
  x_hunshi:svg(240,240,`<g ${O_}><path fill="#3b4a6e" d="M52 226L64 116Q120 84 176 116L188 226Z"/><path fill="#7f98b8" d="M78 98Q72 34 120 30Q168 34 162 98Q120 122 78 98Z"/><path fill="#2b2e3a" d="M70 60Q76 16 120 14Q164 16 170 60Q120 40 70 60Z"/><path fill="#c9d4de" d="M186 40Q236 20 226 96L204 146L190 140Z"/><path fill="#7a3b2a" d="M188 138L206 146L190 184L176 176Z"/></g><g stroke="#8fa3c8" stroke-width="5" fill="none"><path d="M66 132Q120 112 174 132M64 150Q120 130 176 150M62 168Q120 148 180 168M60 186Q120 166 182 186M57 204Q120 184 184 204"/></g><g fill="#fff"><circle cx="102" cy="68" r="9"/><circle cx="138" cy="68" r="9"/><path d="M100 90L106 104L112 92ZM128 92L134 104L140 90Z"/></g><g fill="#1b1424"><circle cx="104" cy="70" r="4"/><circle cx="136" cy="70" r="4"/></g><path d="M88 54L112 62M152 54L128 62" stroke="#1b1424" stroke-width="7" stroke-linecap="round"/>`),
 };
-for(const k in TMP)setPic(k,X7HAVE.includes(k)?`${DIR}/img/${k}.webp`:TMP[k]);
+for(const k in TMP)setPic(k,X7PIC(k)||TMP[k]);
 /* 人物：先借猴子和老和尚的圖調色 */
-const tintFrom=(k,src,filter,h=1)=>{if(X7HAVE.includes(k))return setPic(k,`${DIR}/img/${k}.webp`,h);
+const tintFrom=(k,src,filter,h=1)=>{if(X7HAVE.includes(k))return setPic(k,X7PIC(k),h);
   PICS[k]=Object.assign({},PICS[src],{h});const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.filter=filter;g.drawImage(i,0,0);setPic(k,c.toDataURL('image/png'),h);};i.src=src.includes('/')?src:PICS[src].src;};
 const MK='j9/img/monkey.webp';
 tintFrom('wukong','monkey','hue-rotate(18deg) saturate(1.7) brightness(1.06)');tintFrom('x_wukid','monkey','hue-rotate(18deg) saturate(1.7) brightness(1.06)',.8);
@@ -384,11 +385,11 @@ const start=(x,y,w,h)=>{if(!save.pos||!(save.pos[0]>=X))save.pos=at_(x,y);[P0.x,
 fogMigrate=()=>{fogReveal(P0.x,P0.y,6);fogSave();};X7C.no=ISL;
 {const s0=showWorld;showWorld=function(){const f=!save.seen,r=s0();if(f&&!mz)setTimeout(j9Epi,350);return r;};}
 if(B2)J9DI.b_perch=J9DI.c_carpet=J9DI.d_duck=J9DI.x_nimbus;
-window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:X7HAVE,LAY5};
+window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,HAVE:X7HAVE,PIC:X7PIC,PH:X7H,LAY5};
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if(BOOK===4)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b4/b4.js?v=6"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=6"><\/script>');
-else if(BOOK===3)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b3/b3.js?v=6"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=6"><\/script>');
-else if(BOOK===2)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b2/b2.js?v=5"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
-else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=7"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
+if(BOOK===4)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b4/b4.js?v=6"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=6"><\/script>');
+else if(BOOK===3)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b3/b3.js?v=6"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=6"><\/script>');
+else if(BOOK===2)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b2/b2.js?v=6"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
+else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=8"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');

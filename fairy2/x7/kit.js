@@ -1,8 +1,8 @@
 /* 第五冊第 2 座島以後共用的「蓋島工具」：把 def 裡的資料換進遊戲。每座島一個檔案 i2.js、i3.js… */
 (function(){const {X,at_,q,hs}=X7K;
 const put=(a,l)=>{a.length=0;a.push(...l);};
-/* 暫代圖：有正式圖的（X7HAVE）自動改用 x7/img/ */
-X7K.pics=o=>{for(const k in o)X7K.setPic(k,X7K.HAVE.includes(k)?`${X7K.DIR}/img/${k}.webp`:o[k]);};
+/* 暫代圖：有正式圖的（X7HAVE）自動改用 fairy2/art/ */
+X7K.pics=o=>{for(const k in o)X7K.setPic(k,X7K.PIC(k)||o[k],X7K.PIC(k)&&X7K.PH[k]||1);};
 /* 沙悟淨：第 4 島入隊以後每座島都會用到 */
 {const {svg,O_}=X7K;X7K.pics({shaseng:svg(220,250,`<ellipse cx="110" cy="236" rx="66" ry="11" fill="#0002"/><path d="M186 232V40" stroke="#fff" stroke-width="16"/><path d="M186 232V40" stroke="#6a4a30" stroke-width="9"/><path d="M160 30Q186 66 212 30Q206 6 186 14Q166 6 160 30Z" fill="#c9d4de" stroke="#fff" stroke-width="5"/><g ${O_}><path fill="#4a6a8a" d="M56 232L70 128Q110 108 150 128L164 232Z"/><path fill="#4a6a8a" d="M146 132Q180 144 190 170L172 188L140 166ZM74 132Q42 154 44 188L66 192L84 160Z"/><path fill="#7fa8b0" d="M72 82Q68 40 110 38Q152 40 148 82Q146 124 110 126Q74 124 72 82Z"/><path fill="#b0402c" d="M64 70Q56 28 86 34Q92 12 114 24Q140 10 144 34Q168 36 156 72Q148 50 110 48Q72 50 64 70Z"/><path fill="#b0402c" d="M80 100Q82 144 110 148Q138 144 140 100Q124 112 110 108Q96 112 80 100Z"/></g><path d="M98 116Q110 124 122 116" stroke="#3a1a12" stroke-width="4" fill="none"/><g fill="#fff"><circle cx="94" cy="80" r="9"/><circle cx="126" cy="80" r="9"/></g><g fill="#1c120c"><circle cx="95" cy="81" r="5"/><circle cx="125" cy="81" r="5"/></g><g fill="#fff6e0" stroke="#5a4a3a" stroke-width="2">${[[72,146],[82,162],[96,172],[110,176],[124,172],[138,162],[148,146]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="9"/><circle cx="${a-3}" cy="${b-1}" r="2" fill="#5a4a3a"/><circle cx="${a+3}" cy="${b-1}" r="2" fill="#5a4a3a"/>`).join('')}</g>`)});}
 /* 題庫 */
