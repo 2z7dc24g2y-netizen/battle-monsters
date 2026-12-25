@@ -21,6 +21,7 @@ K.pics({
  c_shah:K.man({robe:'#7a3a9a',sash:'#ffd34a',vest:'#9a5aba',hat:'scarf',hc:'#3a6ab0',ex:`<path fill="#ffd34a" d="M74 58Q102 42 130 58L126 66Q102 54 78 66Z"/><circle cx="102" cy="58" r="6" fill="#e2453a"/><g ${O_}><path fill="#a8432e" d="M66 172Q84 164 102 176Q120 164 138 172V212Q120 204 102 216Q84 204 66 212Z"/></g><path fill="#fffbe8" d="M72 176Q86 170 100 180V208Q86 200 72 205ZM132 176Q118 170 104 180V208Q118 200 132 205Z"/>`}),
  c_king:K.man({robe:'#a8323a',vest:'#d8a84a',sash:'#3a2a5a',hat:'turban',hc:'#fff',hc2:'#e8d8b0',gem:'#3a8ad0',beard:'#2f2a34',mad:1,ex:`<path d="M102 38Q96 8 116 4Q112 22 108 38" fill="#5ab0a0" stroke="#fff" stroke-width="4"/>`}),
  sinbad:K.man({robe:'#2f7ab8',vest:'#fff3dc',sash:'#e2453a',hat:'turban',hc:'#ffb13d',hc2:'#e8912a',skin:'#d89a64',beard:'#3a2418',ex:`<path d="M176 226V126" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M176 226V126M156 146H196" stroke="#6a7a8a" stroke-width="8" stroke-linecap="round"/><path d="M144 196Q150 232 176 232Q202 232 208 196" stroke="#6a7a8a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="176" cy="116" r="10" fill="none" stroke="#6a7a8a" stroke-width="6"/>`}),
+ alibaba:K.man({robe:'#5a8a4a',vest:'#e8d8b0',sash:'#c8603a',hc:'#c8a06a',gem:'#5a8a4a',beard:'#4a3424',skin:'#d8a070',ex:`<path d="M170 226V118" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M170 226V118" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/><path fill="#b8c4d0" stroke="#fff" stroke-width="5" d="M166 116Q196 96 202 126Q200 152 166 146Z"/>`}),
  /* 室內家具：換成地毯、矮桌、陶甕 */
  f_stove:svg(170,170,`${sh(84,156,60)}<g ${O_}><path fill="#b8702a" d="M34 92H134L120 146H48Z"/><ellipse cx="84" cy="92" rx="54" ry="16" fill="#e8a84a"/></g><ellipse cx="84" cy="90" rx="42" ry="10" fill="#3a2418"/><g fill="#ff7a2a"><circle cx="66" cy="88" r="8"/><circle cx="86" cy="92" r="9"/><circle cx="104" cy="88" r="8"/></g><g ${O_}><path fill="#d8a04a" d="M66 82Q56 46 76 42L74 26H96L94 42Q114 48 102 82Z"/><path fill="#d8a04a" d="M104 54Q130 46 134 34L140 40Q132 62 106 68Z"/></g><path d="M84 18q-8 -8 0 -16M96 18q8 -8 0 -16" stroke="#fff" stroke-width="4" fill="none"/>`),
  f_shelf:svg(180,190,`${sh(90,180,64)}<path ${O_} fill="#a8683a" d="M22 178V16H158V178Z"/><path fill="#6a3f24" d="M32 28H148V70H32ZM32 80H148V122H32ZM32 132H148V170H32Z"/><g stroke="#fff" stroke-width="2"><path fill="#c8402e" d="M40 40H70V68H40Z"/><path fill="#3a7ab0" d="M74 34H104V68H74Z"/><path fill="#e8b83a" d="M108 44H140V68H108Z"/><path fill="#5a9a5a" d="M40 90H86V120H40Z"/><path fill="#d8a04a" d="M100 120Q90 96 108 92V84H122V92Q140 96 130 120Z"/><path fill="#fff3dc" d="M42 144H72V168H42ZM76 138H92V168H76Z"/><path fill="#8a4a9a" d="M100 142H140V168H100Z"/></g>`),
@@ -38,9 +39,11 @@ GUEST.carpet={hero:'飛毯',short:'飛毯',atk:19,hp:92,spd:15,move:5,rng:1,atkN
 K.gear=(id,ic,n,s,f,sc)=>{GEAR[id]=[ic,n,0,s];const g0=j9GearSt;j9GearSt=function(g,b){if(g===id){f(b);return;}return g0(g,b);};const s0=gearScore;gearScore=(g,e)=>g===id?sc:s0(g,e);};
 const up=(a,h,s=0)=>b=>{b.atk=Math.round(b.atk*a);b.hp=Math.round(b.hp*h);if(s)b.spd=(b.spd||0)+s;};K.up=up;
 K.gear('croc','🪶','巨鳥的羽毛','攻擊 +45%、體力 +25%、速度 +1',up(1.45,1.25,1),72);
+GUEST.alibaba={hero:'阿里巴巴',short:'阿里',atk:25,hp:124,spd:9,move:4,rng:1,def:.9,atkName:'劈柴斧',ultName:'芝麻開門'};HITFX.alibaba='earth';K.AL=['earth',2,8,'alibaba'];
+K.gear('caxe','🪓','芝麻金斧','攻擊 +50%、體力 +30%',up(1.5,1.3),77);
 K.gear('cjar','🏺','精靈的銅瓶','攻擊 +45%、體力 +35%',up(1.45,1.35),75);
-ALL5.length=0;ALL5.push(RED,K.SB);
-Object.assign(FACE,{'辛巴達':'sinbad','飛毯':'c_carpet','莎赫札德':'c_shah','國王':'c_king'});
+ALL5.length=0;ALL5.push(RED,K.SB);if(K.ISL>2)ALL5.push(K.AL);
+Object.assign(FACE,{'阿里巴巴':'alibaba','辛巴達':'sinbad','飛毯':'c_carpet','莎赫札德':'c_shah','國王':'c_king'});
 /* 王宮的夜晚：每座島結尾演一段 */
 K.palace=(who,L,f)=>j9Emaki('王宮的夜晚',[{img:'c0_night'+K.ISL,k:'燈',c1:'#2a2a5a',c2:'#c8864a',fg:'#ffe9a0',t:who}],()=>say(L,null,f));
 K.wrap=(g,t,x,y,w,lh)=>{let l='';const L=[];for(const c of t){if(g.measureText(l+c).width>w&&!'。，、！？」）'.includes(c)){L.push(l);l='';}l+=c;}L.push(l);L.forEach((s,i)=>g.fillText(s,x,y+i*lh));return L.length;};
