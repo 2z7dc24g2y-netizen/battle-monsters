@@ -31,10 +31,12 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:disa
 #home label{display:block;font-weight:700;margin-top:12px}#home input{display:block;width:100%;height:50px;margin-top:4px;padding:0 14px;border:1px solid #3a465a;border-radius:12px;background:var(--pan2);font-size:18px}
 #home form .btn{width:100%;margin-top:18px;font-size:18px}.or{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 @media(max-width:820px){#home{grid-template-columns:1fr;min-height:0}}
+#nv{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;min-height:56px;margin:0 calc(50% - 50vw) 18px;padding:6px calc(50vw - 50%);background:#0c1017;border-bottom:1px solid var(--line)}#nv[hidden]{display:none}#nv a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 14px 4px 8px;border:1px solid #3a465a;border-radius:12px;background:var(--pan2);color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}#nv a:hover{border-color:var(--ac)}#nv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#nv span{color:var(--soft);font-size:15px;line-height:1.35}#exam,#redo{scroll-margin-top:74px}
 </style>
+<nav id="nv" hidden><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b>回系統首頁</b></a><span id="nvt"></span></nav>
 <section id="pick" hidden></section>
 <section id="home" hidden>
-<div class="hero"><h1 id="bt"></h1><p id="bi"></p><p class="soft">把題目做完，沒把握的就標起來。公布答案後，會找出你的弱點，一題一題講給你聽。</p><div class="fc" id="fc"></div><p style="margin-top:20px"><a class="btn g" href="index.html">回考卷列表</a></p></div>
+<div class="hero"><h1 id="bt"></h1><p id="bi"></p><p class="soft">把題目做完，沒把握的就標起來。公布答案後，會找出你的弱點，一題一題講給你聽。</p><div class="fc" id="fc"></div></div>
 <div class="pan"><div id="quick" hidden></div><h2>學生登入</h2><p class="soft"><small>和對戰吧！理化獸用同一組帳號。</small></p>
 <form id="lf"><label>班級代碼<input id="l-code" autocomplete="off" required></label><label>座號<input id="l-seat" inputmode="numeric" autocomplete="off" required></label><label>PIN 碼<input id="l-pin" type="password" inputmode="numeric" autocomplete="off" required></label><button class="btn" id="l-go">開始</button><p class="err" id="l-err" role="alert"></p></form>
 <div class="or row sp"><b>老師看全班結果</b><button class="btn g" id="t-go">老師登入</button></div><p class="err" id="t-err" role="alert"></p></div>
@@ -117,7 +119,7 @@ let KEY='',X={};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 async function needKey(){if(KEY)return;await ld('b/'+ID+'.k.js?v='+META.v);const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(window.EXK),c=>c.charCodeAt(0))));X=o.x;const k=[];QS.forEach((q,i)=>k[q.n-1]=o.a[i]);KEY=k}
 const limit=(p,ms,m)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(m)),ms))]);
-function show(id){for(const s of ['pick','home','exam','wait','diag','redo','teach'])$('#'+s).hidden=s!==id;scrollTo(0,0)}
+function show(id){for(const s of ['pick','home','exam','wait','diag','redo','teach'])$('#'+s).hidden=s!==id;{const top=id==='pick'||(id==='home'&&!META),a=$('#nv a');$('#nv').hidden=top&&location.hash==='#t';a.href=top?'../index.html':'index.html';a.lastElementChild.textContent=top?'回對戰吧':'回系統首頁'}$('#nvt').textContent=id==='exam'?'作答會自動存，可以先離開再回來寫。':'';scrollTo(0,0)}
 
 /* ---------- 資料層 ----------
  * 沿用對戰吧的 Firebase 帳號。每位學生的記錄放在 students/{班}/{座號}/ext/：
@@ -151,7 +153,7 @@ const DB=(()=>{let S,P,me,off,be=null;const C=window.FB_CONFIG,W='伺服器沒�
   async save(r){try{await lim(be.set(my(),r));be.set(my(NODE+'_d'),null).catch(()=>{})}catch(e){throw why(e)}},
   draft(d,keep){return be.set(my(NODE+'_d'),d,keep).catch(()=>{})},
   /* 只在雲端還是同一筆作答時才寫（老師刪掉讓學生重做時，不能又寫回半筆） */
-  async fix(o){try{const t=await lim(be.get(my(NODE+'/at')));if(t!==REC.at)throw new Error('老師已經讓你重做這份考卷，請回考卷列表重新進來。');await lim(Promise.all(Object.keys(o).map(k=>be.set(my(NODE+'/'+k),o[k]))))}catch(e){throw why(e)}},
+  async fix(o){try{const t=await lim(be.get(my(NODE+'/at')));if(t!==REC.at)throw new Error('老師已經讓你重做這份考卷，請回系統首頁重新進來。');await lim(Promise.all(Object.keys(o).map(k=>be.set(my(NODE+'/'+k),o[k]))))}catch(e){throw why(e)}},
   async state(code,id,v){try{await limit(S.database().ref('classes/'+code+'/panel/ex_'+id).set(v),12000,W)}catch(e){throw why(e)}},
   async staff(pop){try{await sdk();S=S||firebase.initializeApp(C,'staff');const au=S.auth(),db=S.database();let u=au.currentUser||await new Promise(ok=>{const o=au.onAuthStateChanged(x=>{o();ok(x)})});
    if(!u&&!pop)return null;if(!u)u=(await au.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
@@ -194,7 +196,7 @@ async function enter(c,s,p){const m=await(PRE||DB.login(c,s,p));PRE=null;ME=m;$(
  const v=stOf(META,m.panel,m.made);if(v===3&&META.review){location.href=META.review;return}if(!v)throw new Error('老師還沒開放這份考卷，請等老師開放後再進來。');
  REC=okRec(m.ext[NODE]);ME.dr=okDr(m.ext[NODE+'_d']);if(REC&&ME.dr&&META.kind==='cap'&&v===2){PREV=REC;REC=null}if(!REC)return exam();if(v===2){await needKey();return diag()}wait()}
 /* 交卷了，等老師公布答案；老師一按就自動打開診斷結果 */
-function wait(){$('#wait').innerHTML=`<div class="pan" style="max-width:640px;margin:8vh auto 0;text-align:center"><h1>交卷完成</h1><p style="margin-top:12px">${esc(NAME)}，寫了 ${[...REC.a].filter(c=>c!=='-').length} 題。</p><p class="soft" id="wt" role="status">等老師公布答案，這一頁會自動打開你的診斷結果。</p><p style="margin-top:20px"><a class="btn g" href="index.html">回考卷列表</a></p></div>`;show('wait');
+function wait(){$('#wait').innerHTML=`<div class="pan" style="max-width:640px;margin:8vh auto 0;text-align:center"><h1>交卷完成</h1><p style="margin-top:12px">${esc(NAME)}，寫了 ${[...REC.a].filter(c=>c!=='-').length} 題。</p><p class="soft" id="wt" role="status">等老師公布答案，這一頁會自動打開你的診斷結果。</p></div>`;show('wait');
  if(offS)offS();offS=DB.onState(async v=>{if(Number(v)!==2)return;offS();offS=null;try{await needKey();diag()}catch(e){$('#wt').textContent=e.message}})}
 $('#lf').onsubmit=e=>{e.preventDefault();busy($('#l-go'),$('#l-err'),async()=>{const c=$('#l-code').value.trim(),s=Number($('#l-seat').value),p=$('#l-pin').value.trim();if(!c||!/^[^.#$\[\]\/]+$/.test(c)||!(s>0))throw new Error('請輸入班級代碼和座號。');await enter(c,s,p)})};
 /* ---------- 學生儀表板 ---------- */
@@ -220,7 +222,7 @@ function hubDraw(cloud){const M=marks(cloud),all=window.BOOKS.map(b=>state(b,stO
  const wr=sc.reduce((a,o)=>a+o.wrong,0),lf=sc.reduce((a,o)=>a+o.left,0),av=sc.length?Math.round(sc.reduce((a,o)=>a+rate(o),0)/sc.length):null,us=unitSum(sc);
  const pri=o=>({draft:0,open:2,reg:3,fix:4}[o.st]??(o.st==='new'?(o.b.kind==='cap'?5:1):9)),nx=all.slice().sort((a,b)=>pri(a)-pri(b))[0],card=o=>`<a class="pan cd" href="${hrefOf(o)}"><div class="row sp"><h3>${ttl(o.b)}</h3>${tag(SX[o.st][0],SX[o.st][1])}</div><p class="soft">${say(o)}</p>${o.x?`<div class="bar" aria-hidden="true"><i class="hi" style="width:${pc(o.wrong-o.left,o.wrong||1)||(o.wrong?0:100)}%"></i></div>`:''}<span class="btn g">${SX[o.st][2]}</span></a>`;
  const sec=(h,p,l)=>l.length?`<section class="hs"><h2>${h}</h2><p class="soft">${p}</p><div class="bks">${l.map(card).join('')}</div></section>`:'';
- $('#pick').innerHTML=`<header class="row sp"><div><h1>AI 學習診斷系統</h1><p class="soft">${esc(ME.cls)}　${ME.seat} 號 ${esc(ME.name)}　<a href="../index.html" style="color:inherit">不是你？回對戰吧換人登入</a></p></div></header>
+ $('#pick').innerHTML=`<header class="row sp"><div><h1>AI 學習診斷系統</h1><p class="soft">${esc(ME.cls)}　${ME.seat} 號 ${esc(ME.name)}　<small>不是你的話，回對戰吧換人登入。</small></p></div></header>
  ${all.length?`<div class="dash hub"><section class="pan top1"><h2>現在先做這個</h2>${nx&&pri(nx)<9?`<h3>${ttl(nx.b)}</h3><p class="soft">${say(nx)}</p><a class="btn" href="${hrefOf(nx)}">${SX[nx.st][2]}</a>`:'<p>考卷都做完、也都弄懂了。</p>'}</section>
  <section class="pan top2"><h2>我的進度</h2>${kpi([[lf,'題還沒弄懂'],[wr?pc(wr-lf,wr)+'%':'－','錯題已弄懂'],[av==null?'－':av+'%','平均答對率'],[`${all.filter(o=>o.x||o.rec).length}<small> / ${all.length}</small>`,'份考卷做過']])}</section>
  ${cap.length?`<section class="pan"><h2>歷屆會考題</h2><p class="soft"><small>選一個年度，交卷馬上看答案，可以重做。</small></p><div class="yr">${cap.map(o=>{const p=rate(o);return`<a href="${hrefOf(o)}" class="y-${o.st}" aria-label="${ttl(o.b)}，${SX[o.st][0]}${p==null?'':'，答對率 '+p+'%'}"><b>${o.b.id.slice(3)}</b><span class="num">${p==null?'':p+'%'}</span><span class="bar"><i class="${p==null?'':cl(p)}" style="width:${p||0}%"></i></span><small>${o.st==='new'?'還沒做':o.st==='fix'?`${o.left} 題沒弄懂`:SX[o.st][0]}</small></a>`}).join('')}</div></section>`:''}
@@ -281,13 +283,13 @@ const ansG=r=>`<div class="ag">${QS.map(q=>{const m=r.a[q.n-1],k=KEY[q.n-1],ok=m
 const LG='<p class="lg"><span><i style="background:var(--ok)"></i>答對</span><span><i style="background:var(--hit)"></i>答錯</span><span><i style="background:#a88a33"></i>已弄懂</span><span><i style="background:var(--mk)"></i>小圓點是沒把握</span></p>';
 function sum(){const x=QS.map(q=>REC.a[q.n-1]===KEY[q.n-1]?'1':'0').join('');if(REC.x!==x){REC.x=x;DB.fix({x}).catch(()=>{})}}
 function diag(){sum();const r=REC,x=calc(r),left=x.wrong.filter(n=>!fx(r,n)),wk=weak(x).slice(0,3);
- $('#diag').innerHTML=`<div class="row sp top"><div><h1>你的診斷結果</h1><p class="soft">${esc(NAME)}${r.k?`，第 ${Number(r.k)||1} 次作答`:''}<br>${esc(ME.code)} 班 ${ME.seat} 號 ${esc(ME.name)}</p></div><div class="row"><button class="btn g" id="bye">回考卷列表</button>${META.kind==='cap'?`<button class="btn g" id="again">重做一次</button>`:''}</div></div><p id="ag2"></p><div class="dash">
+ $('#diag').innerHTML=`<div class="row sp top"><div><h1>你的診斷結果</h1><p class="soft">${esc(NAME)}${r.k?`，第 ${Number(r.k)||1} 次作答`:''}<br>${esc(ME.code)} 班 ${ME.seat} 號 ${esc(ME.name)}</p></div><div class="row">${META.kind==='cap'?`<button class="btn g" id="again">重做一次</button>`:''}</div></div><p id="ag2"></p><div class="dash">
 <div class="pan"><p class="big">${x.r}<small> / ${x.t} 題答對</small></p><div class="ub">${Object.keys(SU).filter(s=>x.su[s]).map(s=>{const[a,b]=x.su[s];return`<div><p><b>${SU[s]}</b><span class="num">${a} / ${b}</span></p><div class="bar"><i style="width:${pc(a,b)}%;background:${SC[s]}"></i></div></div>`}).join('')}</div></div>
 <div class="pan"><h2>你對答案有多少把握</h2>${fourHTML(x.four)}</div>
 <div class="pan full"><div class="row sp"><h2>全部答案</h2>${left.length?`<button class="btn" id="rgo">看錯題解析，還有 ${left.length} 題</button>`:`<b>${x.wrong.length?'錯題都弄懂了。':'全部答對。'}</b>`}</div><p class="soft"><small>大字是正確答案。點題號看解析。</small></p>${ansG(r)}<p class="lg"><span><i style="background:var(--ok)"></i>答對</span><span><i style="background:var(--hit)"></i>答錯</span><span><i style="background:var(--mk)"></i>已弄懂</span></p></div>
 ${wk.length?`<div class="pan full"><h2>先補這 ${wk.length} 個單元</h2><div class="fix">${wk.map(g=>{const w=x.un[g][2],i=UN[g][2];return`<div><h3>${UN[g][0]}</h3><p class="soft">答對 ${x.un[g][0]} / ${x.un[g][1]}。要看的概念：${[...new Set(w.map(n=>X[n].c))].join('、')}</p><div class="row">${w.map(n=>`<button class="chip ${fx(r,n)?'x':''}" data-n="${n}">${n}</button>`).join('')}</div>${i?`<a class="btn g" href="../${i}.html" target="_blank" rel="noopener">去${UN[g][0]}複習</a>`:''}</div>`}).join('')}</div></div>`:''}
 <div class="pan full"><h2>單元掌握度</h2><div class="ub two">${uRows(x)}</div></div></div>`;show('diag')}
-$('#diag').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='bye')location.href='index.html';else if(b.id==='again')$('#ag2').innerHTML='<span class="pan row sp" style="margin-bottom:14px"><b>從頭再做一次？交卷後，新成績會換掉這次的。</b><span class="row"><button class="btn" id="again2">重新作答</button></span></span>';else if(b.id==='again2'){PREV=REC;REC=null;ME.dr=null;store.del(dk());exam()}else if(b.id==='rgo')redo(calc(REC).wrong.find(n=>!fx(REC,n)));else if(b.dataset.n)redo(+b.dataset.n)};
+$('#diag').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again')$('#ag2').innerHTML='<span class="pan row sp" style="margin-bottom:14px"><b>從頭再做一次？交卷後，新成績會換掉這次的。</b><span class="row"><button class="btn" id="again2">重新作答</button></span></span>';else if(b.id==='again2'){PREV=REC;REC=null;ME.dr=null;store.del(dk());exam()}else if(b.id==='rgo')redo(calc(REC).wrong.find(n=>!fx(REC,n)));else if(b.dataset.n)redo(+b.dataset.n)};
 let RN=0,PK={};
 const steps=n=>{const e=X[n];return`<div class="pan"><h2>核心概念：${e.c}</h2><p style="margin-top:6px">${e.k}</p>${e.h.length?'<h3 style="margin-top:16px">這樣想</h3>':''}${e.d?e.d.replace('<svg ','<svg class="dg" role="img" aria-label="解題圖" '):''}${e.h.length?`<ol class="stp">${e.h.map(h=>`<li>${h}</li>`).join('')}</ol>`:''}</div>`};
 const whyO=(q,k,mine)=>`<div class="ops${q.of?' im':''}">${q.o.map((o,i)=>{const l=L[i],w=X[q.n].w[l];return`<div class="op ${l===k?'good':l===mine?'bad':''}"><i>${l}</i><span>${q.of?`<img src="${q.of[i]}" alt="選項 ${l} 的圖">`:o}${w&&l!==k?`<small class="wy">${w}</small>`:''}</span></div>`}).join('')}</div>`;
@@ -309,7 +311,7 @@ function pick(c){CODE=c;LS=RAW=null;MK=cst()===3;SUBV=QP.get('s')&&!pick.d?{s:+Q
 function items(){const d=LS.filter(s=>s.rec);return QS.map(q=>{const o={A:[],B:[],C:[],D:[],'-':[],X:[]};let t=0;d.forEach(s=>{const c=s.rec.a[q.n-1];if(o[c]){o[c].push(s);t++}});const r=o[KEY[q.n-1]].length;return{q,o,t,r,p:pc(r,t)}})}
 const dp=s=>s.dr?`（作答中，寫了 ${[...s.dr.a].filter(c=>c!=='-').length} 題）`:'';
 const nm=s=>s.seat===99?'你':s.seat+' 號'+(s.name?' '+s.name:'');
-function drawT(){if(selOn()){late=drawT;return}const y=scrollY,H=[];H.push(`<div class="row sp"><div><p><a class="soft" href="index.html?c=${encodeURIComponent(CODE)}#t">回考卷列表</a></p><h1>${MK?'全班訂正情形':'全班作答結果'}</h1><p class="soft">${esc(NAME)}</p></div><div class="row"><select id="cls" aria-label="選班級">${CS.map(c=>`<option value="${esc(c.code)}"${c.code===CODE?' selected':''}>${esc(c.name)}${c.name!==c.code?'（'+esc(c.code)+'）':''}</option>`).join('')}</select><button class="btn g" data-a="out">登出</button></div></div>`);
+function drawT(){if(selOn()){late=drawT;return}$('#nv a').href='index.html?c='+encodeURIComponent(CODE)+'#t';const y=scrollY,H=[];H.push(`<div class="row sp"><div><h1>${MK?'全班訂正情形':'全班作答結果'}</h1><p class="soft">${esc(NAME)}</p></div><div class="row"><select id="cls" aria-label="選班級">${CS.map(c=>`<option value="${esc(c.code)}"${c.code===CODE?' selected':''}>${esc(c.name)}${c.name!==c.code?'（'+esc(c.code)+'）':''}</option>`).join('')}</select><button class="btn g" data-a="out">登出</button></div></div>`);
  {const v=cst();H.push(`<div class="pan row sp" style="margin-top:16px"><label>給這個班的方式　<select id="stt" class="sel" style="width:auto">${stOpts(META,v)}</select></label>${v===1?'<button class="btn" data-a="pub">公布答案</button>':''}<p class="err" id="o-err" role="alert"></p></div>`)}
  if(ERR)H.push(`<p class="err" style="margin-top:20px">${esc(ERR)}</p>`);else if(!LS)H.push('<p class="soft" style="margin-top:20px">讀取全班資料中…</p>');
  else{H.push(`<div class="tabs" role="tablist">${[['all','總覽'],['item','各題答對率'],['stu','每位學生']].map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${TAB===t[0]}">${t[1]}</button>`).join('')}</div>`);
@@ -351,7 +353,7 @@ $('#teach').onclick=async e=>{const b=e.target.closest('button'),tr=e.target.clo
  if(b&&b.dataset.t){TAB=b.dataset.t;SUBV=null;return top()}if(b&&b.dataset.n){SUBV={n:+b.dataset.n};return top()}if(tr){SUBV={s:+tr.dataset.s};return top()}};
 
 /* ---------- 開始（要放最後，前面的按鈕都接好了才進場）---------- */
-if(!META){$('#bt').textContent='AI 學習診斷系統';$('#bi').textContent='模擬考訂正、題本練習';document.querySelector('#home .hero .btn').parentNode.hidden=true}
+if(!META){$('#bt').textContent='AI 學習診斷系統';$('#bi').textContent='模擬考訂正、題本練習'}
 {const a=store.get('sciHatch.auth'),ok=a&&a.code&&a.seat&&a.pin,T=location.hash==='#t';
  if(T){$('#pick').hidden=false;$('#pick').innerHTML='<p class="soft">連線中…</p>';let cs=null;try{cs=await DB.staff(false)}catch(e){$('#t-err').textContent=e.message}if(cs&&cs.length)return openT(cs);show('home');$('#t-go').focus();return}
  if(ok){const run=()=>enter(String(a.code),Number(a.seat),String(a.pin));
