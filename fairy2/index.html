@@ -373,8 +373,13 @@ const BOOKS=[null,
  {n:'第四冊',t:'格林魔法廚房',g:'八年級下學期',c:'#7a4fa8',ok:1,s:'全部 6 座島可以玩'},
  {n:'第五冊',t:'西遊記',cv:'art/cv_b5.webp',g:'九年級上學期',c:'#d08a2a',ok:1,s:'七座島全部可以玩'},
  {n:'第六冊',t:'日本童話',cv:'art/cv_b6.webp',g:'九年級下學期',c:'#c65f86',ok:1,s:'五座島都可以玩'}];
-let BOOK0=0;try{const m=location.search.match(/[?&]b=([1-6])/);if(m)localStorage.setItem('fairy2.book',m[1]);BOOK0=+localStorage.getItem('fairy2.book')||0;}catch(e){}
-const BOOK=BOOKS[BOOK0]&&BOOKS[BOOK0].ok?BOOK0:1,X7=BOOK>1&&BOOK<6;
+// 依序解鎖：前一冊看完結局，才能翻開下一冊。老師測試：網址加 ?b=幾 可以直接翻那一冊；?all=1 這台裝置全部打開，?all=0 恢復
+const bookDone=n=>{try{const s=n===BOOK?save:JSON.parse(localStorage.getItem('fairy2.b'+n)||'{}'),q=s.quest||{};return n===1?((s.stars||[])[24]|0)>0:!!q[['','','end5b','end6c','end6d','end7','j9credits'][n]];}catch(e){return false;}};
+const bookAll=()=>{try{return localStorage.getItem('fairy2.all')==='1';}catch(e){return false;}};
+const bookOpen=n=>{if(bookAll())return true;for(let i=1;i<n;i++)if(!bookDone(i))return false;return true;};
+let BOOK0=0,BOOK=0;try{const m=location.search.match(/[?&]b=([1-6])/),a=location.search.match(/[?&]all=([01])/);if(a)localStorage.setItem('fairy2.all',a[1]);if(m)localStorage.setItem('fairy2.book',m[1]);BOOK0=+localStorage.getItem('fairy2.book')||0;
+ if(!m)while(BOOK0>1&&!bookOpen(BOOK0))BOOK0--;}catch(e){}
+BOOK=BOOKS[BOOK0]&&BOOKS[BOOK0].ok?BOOK0:1;const X7=BOOK>1&&BOOK<6;
 var X7C={};   // x7.js 填入這一集的文字和設定
 const SAVE='fairy2.b'+BOOK;
 // ===== 學生帳號（對戰吧）：在 GitHub Pages 上載入同步與課堂監控；進度存在學生資料裡 =====
@@ -9274,9 +9279,9 @@ if(typeof wander!=='undefined')wander=null;
 <script src="moves2.js?v=3"></script>
 <script src="trans.js?v=1"></script>
 <script src="cine.js?v=3"></script>
-<script src="books/shelf.js?v=2"></script>
+<script src="books/shelf.js?v=3"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=38"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=39"><\/script>');</script>
 <script src="puns.js?v=15"></script>
 <script src="paper.js?v=4"></script>
 <script src="moves3.js?v=2"></script>
