@@ -175,6 +175,23 @@ RW={1:{30:('碳酸氫銨（NH₄HCO₃）受熱會分解成三種氣體，讓油
 33:('關於化合物含不含碳，哪一個說法正確？','有機物一定含碳，無機物也可能含碳',['有機物一定含碳，無機物一定不含碳','有機物一定含碳和氧，無機物都沒有','只要含有碳，就一定是有機物'],'二氧化碳、碳酸鈣都含有碳，卻是無機化合物。'),
 34:('甲＋3O₂ → 2CO₂＋3H₂O；乙＋3O₂ → 2CO₂＋2H₂O。甲、乙最可能是什麼？','甲是乙醇，乙是乙烯（C₂H₄）',['甲是乙烯（C₂H₄），乙是乙醇','甲是甲烷，乙是乙醇','甲和乙都是甲烷'],'依原子不滅：甲有 2 個 C、6 個 H、1 個 O，是乙醇；乙有 2 個 C、4 個 H，是乙烯。'),
 35:('想知道木糖醇是不是和乙醇一樣屬於醇類，應該查它的什麼資料？','原子的種類和排列方式',['分子量的大小','原子的總數','氫和氧的數目比'],'有機化合物的類別，是由原子怎麼連接來決定的，醇類都有 OH 原子團。')}}
+
+# 2026-12-25 老師校對後的修改：DEL 刪掉（題目開頭），ED 改寫
+DEL=['電解水一段時間後，兩管','電解水的產物中，氫氣與氧氣','電解水時，與電池負極相連','鐵釘泡在煮沸過的水裡','鐵在哪一個環境','鍍鋅的鐵板表面刮傷','下列哪一種氧化物，「最難」','「真金不怕火煉」','古人用銀針試毒']
+ED={'下列哪一組「全部」都是放熱反應':dict(x=['燃燒、光合作用、酸鹼中和','硫酸銅晶體加熱變白、燃燒、暖暖包發熱','碳酸鈣加熱分解、燃燒、酸鹼中和'],e='光合作用、硫酸銅晶體加熱變白、碳酸鈣加熱分解，都是吸收能量的反應。'),
+'下列哪一個是吸熱反應？':dict(a='碳酸鈣加熱分解',e='碳酸鈣要一直加熱才會分解，是吸熱反應。'),
+'電解水時，在正極產生 8 公克':dict(q='電解水的反應式是 2H₂O → 2H₂＋O₂，正極產生氧氣。如果正極產生 8 公克的氧氣，消耗的水是多少莫耳？（原子量：H＝1、O＝16）',a='0.5 莫耳',x=['0.25 莫耳','1 莫耳','4 莫耳'],e='氧氣 8÷32＝0.25 莫耳。反應式中水和氧氣是 2：1，所以水是 0.5 莫耳。'),
+'甲金屬 24.3 g 和乙金屬':dict(q='鎂 24.3 g 和鋅 65.4 g，分別和足量的鹽酸完全反應，產生的氫氣都是 2.0 g。比較這兩個反應，何者正確？',e='氫氣的氫都來自氯化氫，氫氣一樣多，消耗的氯化氫就一樣多。但鎂和鋅的質量不同，所以產物總質量不同。')}
+USED=set()
+def fix(out):
+  r=[]
+  for x in out:
+    d=[t for t in DEL if x['q'].startswith(t)];USED.update(d)
+    if d:continue
+    for t in ED:
+      if x['q'].startswith(t):x.update(ED[t]);USED.add(t)
+    r.append(x)
+  return r
 bank=json.load(open(R+'bank.json'));bank=bank if isinstance(bank,list) else next(v for v in bank.values() if isinstance(v,list));B={x['id']:x for x in bank}
 KEEPOLD='/tmp/t/b4q/old/';os.makedirs(KEEPOLD,exist_ok=True);os.makedirs(F+'q',exist_ok=True)
 norm=lambda s:re.sub(r'\s','',s)
@@ -201,6 +218,7 @@ for k in KEEP:
         if c:m=m.crop((0,c,m.width,m.height))
         m.save(F+f'q/{s}.webp',quality=82);o['i']=f'q/{s}.webp';pics+=1
     o['n']=1;out.append(o)
+  out=fix(out)
   qs=[x['q'] for x in out];assert len(qs)==len(set(qs)),[q for q in qs if qs.count(q)>1]
   for x in out:
     assert len(x['x'])==3 and len({x['a'],*x['x']})==4,x['q']
@@ -211,3 +229,6 @@ for k in KEEP:
   long=sum(len(x['a'])>max(map(len,x['x'])) for x in out)
   print(k,'原',len(old),'刪',len(old)-len(KEEP[k]),'加',len(N[k]),'→',len(out),'會考',sum(1 for x in out if x.get('s')),collections.Counter(x['u'][3:] for x in out),'難度',sorted(collections.Counter(x['l'] for x in out).items()),'正解最長',round(100*long/len(out)))
 print(tot,'圖',pics);json.dump(rep,open('/tmp/t/b4q/rep.json','w'),ensure_ascii=False)
+
+assert USED==set(DEL)|set(ED),(set(DEL)|set(ED))-USED
+print('總題數',sum(map(len,rep.values())))

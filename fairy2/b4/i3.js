@@ -1,6 +1,6 @@
 /* 第四冊第 3 島「蘋果島」：課本第 3 章 酸、鹼、鹽；格林童話《白雪公主》（造型自己設計，不要像迪士尼） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,timber,sh,eye,EMO,card}=K,GR=K.GR,IH=K.IH,SW=K.SW,MN=['wood',2,9,'miner'];
-K.bank('c3.json?v=2','第 3 章 酸、鹼、鹽');
+K.bank('c3.json?v=3','第 3 章 酸、鹼、鹽');
 /* ---- 圖（暫代） ---- */
 const PHC=['#e02a3a','#e83a5a','#f05a7a','#f07aa0','#d87ac0','#b87ad0','#9a7ad8','#7a5ac8','#5a6ad0','#3a8ac8','#2a9aa0','#3aa870','#7ab84a','#c8c83a','#e8d83a'],MIN=(c,o={})=>man({robe:c,hat:'point',hc:c,hc2:'#ffe27a',hair:'#c8c0b8',beard:'#f4f0ea',sash:'#5a4030',ex:'<circle cx="104" cy="52" r="9" fill="#ffe9a0" stroke="#fff" stroke-width="4"/><path d="M166 230V146" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/><path d="M140 156Q166 132 194 154" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M140 156Q166 132 194 154" stroke="#8a94a4" stroke-width="8" fill="none" stroke-linecap="round"/>',...o}),
  NM=['小一','小三','小五','小七','小九','十一','十三'],PV=[1,3,5,7,9,11,13];

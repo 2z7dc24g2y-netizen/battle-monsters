@@ -1,6 +1,6 @@
 /* 第四冊第 6 島「布萊梅島」（第四冊結局）：課本第 6 章 力與壓力；格林童話《布萊梅樂隊》＋《勇敢的小裁縫》（造型自己設計） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,timber,sh,eye,EMO,card}=K,GR=K.GR,IH=K.IH,SW=K.SW,EL=K.EL,DK=['earth',2,9,'donkey'];
-K.bank('c6.json?v=2','第 6 章 力與壓力');
+K.bank('c6.json?v=3','第 6 章 力與壓力');
 /* ---- 圖（暫代） ---- */
 const ANI=(o)=>svg(204,234,`${sh(102,222,56)}<g ${O_}><path fill="${o.c}" d="M52 216Q44 146 102 138Q160 146 152 216Q102 230 52 216Z"/>${o.back||''}<path fill="${o.c}" d="M46 92Q46 44 102 44Q158 44 158 92Q156 146 102 148Q48 146 46 92Z"/>${o.ear}</g>${o.face}${eye(82,90,7)}${eye(122,90,7)}${o.ex||''}`),
  DONK=(x='')=>ANI({c:'#8a8a9a',ear:'<path fill="#8a8a9a" d="M64 58Q40 24 52 2Q78 12 84 50ZM140 58Q164 24 152 2Q126 12 120 50Z"/>',face:'<path fill="#e4e0da" d="M66 112Q102 92 138 112Q140 144 102 148Q64 144 66 112Z"/><circle cx="90" cy="118" r="4" fill="#4a4448"/><circle cx="114" cy="118" r="4" fill="#4a4448"/><path d="M88 132Q102 140 116 132" stroke="#4a4448" stroke-width="4" fill="none"/><path fill="#5a5060" d="M92 46Q102 20 112 46Q108 62 102 64Q96 62 92 46Z"/>',ex:`<path fill="#e2453a" stroke="#fff" stroke-width="4" d="M66 146Q102 166 138 146L134 164Q102 180 70 164Z"/>${x}`}),

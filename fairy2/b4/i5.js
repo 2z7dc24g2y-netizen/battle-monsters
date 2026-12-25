@@ -1,6 +1,6 @@
 /* 第四冊第 5 島「鞋匠島」：課本第 5 章 有機化合物；格林童話《小精靈與鞋匠》＋《名字怪》（造型自己設計） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,timber,sh,eye,EMO,card}=K,IH=K.IH,SW=K.SW,EL=K.EL,SM=['earth',2,9,'cobbler'];
-K.bank('c5.json?v=2','第 5 章 有機化合物');
+K.bank('c5.json?v=3','第 5 章 有機化合物');
 /* ---- 圖（暫代） ---- */
 const TAG=(x,y,t,c='#fff8e0',r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path fill="${c}" stroke="#fff" stroke-width="4" d="M-24 -14H18L30 0L18 14H-24Z"/><circle cx="18" cy="0" r="4" fill="#8a5a34"/><text x="-4" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#6a3a2a">${t}</text></g>`,
  BOT=(x,c,t)=>`<path fill="#eef8ff" stroke="#fff" stroke-width="4" d="M${x+10} 34H${x+30}V52Q${x+42} 60 ${x+42} 76V126H${x-2}V76Q${x-2} 60 ${x+10} 52Z"/><path fill="${c}" d="M${x+2} 82H${x+38}V122H${x+2}Z"/><path fill="#8a5a34" d="M${x+9} 24H${x+31}V38H${x+9}Z"/><rect x="${x+4}" y="86" width="32" height="24" fill="#fff"/><text x="${x+20}" y="105" text-anchor="middle" font-size="19" font-weight="900" fill="#6a3a2a">${t}</text>`,
