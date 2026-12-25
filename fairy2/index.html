@@ -2770,7 +2770,7 @@ function loop(now){
       ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(HW*.55)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';{const X=cX(x,y),Y=cY(x,y),w=HW*.3;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,HW*.07);ctx.lineCap='round';for(const [dy,l] of [[-.2,1],[.05,1.3],[.3,.8]]){ctx.beginPath();ctx.moveTo(X-w*l,Y+HW*dy);ctx.lineTo(X+w*l,Y+HW*dy);ctx.stroke();}}
     }
     moveHints(x,y);
-    if(deploying&&y>=ZONE&&!obs.has(key(x,y))&&!traps.has(key(x,y))){tilePath(x,y);ctx.fillStyle='rgba(50,120,255,.28)';ctx.fill();
+    if(deploying&&y>=ZONE&&!obs.has(key(x,y))&&!traps.has(key(x,y))&&(!window.PAPER||PAPER.landed(x,y))){tilePath(x,y);ctx.fillStyle='rgba(50,120,255,.28)';ctx.fill();
       ctx.strokeStyle=dsel.x===x&&dsel.y===y?'#ffb300':'#2f7de188';ctx.lineWidth=dsel.x===x&&dsel.y===y?4:1.5;ctx.stroke();}
   };
   const order=cellOrder(),items=order.map(([d,x,y])=>[d,()=>cell(x,y)]);
@@ -5503,7 +5503,7 @@ function wdraw(now){
   camw=[camw[0]+wpan[0],camw[1]+wpan[1]];
   if(!room){const C=wcenter(),u=(C[0]-camw[0])/h,t=(C[1]-camw[1])/v-1,x=(t+u)/2,y=(t-u)/2,cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a)),bb=ISO&&curIsl>=0?ISLbb[curIsl]:[-WOX,-WOY,WW-1-WOX,WH-1-WOY],nx=cl(x,bb[0]-1,bb[2]+1),ny=cl(y,bb[1]-1,bb[3]+1);
     if(Math.abs(nx-x)>.01||Math.abs(ny-y)>.01){const ax=C[0]-(nx-ny)*h,ay=C[1]-(nx+ny+1)*v;wpan=[wpan[0]+ax-camw[0],wpan[1]+ay-camw[1]];camw=[ax,ay];}}
-  ctx.setTransform(d,0,0,d,0,0);const fg=fogOn();if(fg)fogInit();let fogOv=[];ctx.fillStyle=room?'#3a2a22':mz&&mz.pal?'#0a2f55':mz?'#1d2b3a':'#07090f';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(d,0,0,d,0,0);const fg=fogOn();if(fg)fogInit();let fogOv=[];ctx.fillStyle=room?'#3a2a22':mz&&mz.pal?'#0a2f55':mz?'#1d2b3a':'#07090f';ctx.fillRect(0,0,W,H);if(window.PAPER)PAPER.back(W,H);
   const seen=mz&&mst().seen,near=(x,y)=>mz&&x+y>P0.x+P0.y&&Math.abs(x-P0.x)<=2&&Math.abs(y-P0.y)<=2;
   let tall=[];WOCC=[];   // WOCC：人物、戰鬥點、寶箱的位置；擋到他們的樹、房子、擺設會變半透明
   const mg=fogOn()?16:0,wPar=Math.floor(now/500);
@@ -5611,7 +5611,7 @@ function wdraw(now){
   tall.push([P0.dx+P0.dy+(ISO?1:0),()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic(rhArt(),ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);},2]);
   tall.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0)).forEach(t=>{ctx.globalAlpha=1;t[1]();});ctx.globalAlpha=1;curOff=false;if(J9IM&&!mz&&!room)j9Steam(now,h,v);   // 每個物件先把透明度歸 1，免得前一個沒還原（圖還沒下載好時會發生）
   if(room)roomLight(now);
-  for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(7,9,15,${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
+  for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(${window.PAPER?'48,26,10':'7,9,15'},${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
   over.forEach(f=>{ctx.globalAlpha=1;f();});ctx.globalAlpha=1;
   beachTint(W,H,now);nmTint(W,H,now);
   palaceFx(W,H,now);
@@ -9284,6 +9284,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/b1book.js?v=1"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=32"><\/script>');</script>
 <script src="puns.js?v=15"></script>
+<script src="paper.js?v=1"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
