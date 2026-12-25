@@ -39,8 +39,8 @@ const I={
  trap(q){q.beginPath();for(let k=0;k<=10;k++){const a=Math.PI+k*Math.PI/10,r=k%2?1:.72;q.lineTo(Math.cos(a)*r,Math.sin(a)*r);}q.closePath();q.fillStyle='#8a94a4';q.fill();q.strokeStyle='#4a2a14';q.lineWidth=.1;q.stroke();}};
 const ic=(q,k,x,y,r,a=0,i=0,sx=1)=>{if(!(r>0))return;q.save();q.translate(x,y);q.rotate(a);q.scale(r*(Math.abs(sx)<.08?.08:sx),r);I[k](q,i);q.restore();};
 // 帶影子的圖案：紙片感
-const LONG='spoon,hammer,staff,fork,rake,mirror,anchor,ray,note';
-const ics=(k,x,y,r,a=0,i=0,sx=1)=>{if(!LONG.includes(k)){g.save();g.globalAlpha*=.32;g.translate(r*.14,r*.2);g.fillStyle='#2d1605';g.beginPath();g.ellipse(x,y,r*.85*Math.max(.1,Math.abs(sx)),r*.85,a,0,TAU);g.fill();g.restore();}ic(g,k,x,y,r,a,i,sx);};
+let LONGX='spoon,hammer,staff,fork,rake,mirror,anchor,ray,note';
+const ics=(k,x,y,r,a=0,i=0,sx=1)=>{if(!LONGX.includes(k)){g.save();g.globalAlpha*=.32;g.translate(r*.14,r*.2);g.fillStyle='#2d1605';g.beginPath();g.ellipse(x,y,r*.85*Math.max(.1,Math.abs(sx)),r*.85,a,0,TAU);g.fill();g.restore();}ic(g,k,x,y,r,a,i,sx);};
 // ---- 紙片元件 ----
 const mv=(p,x,y)=>p.map(([a,b])=>[a+x,b+y]);
 function card(c,p,b=14){poly(SH,mv(p,12,17));poly(KR,mv(p,6,8),KR,b);poly(c,p,PW,b);if(typeof c!=='string')return;}
@@ -171,9 +171,9 @@ const K={
  baima:['龍宮',['#38a8ff','#0f2a5a','#ffffff'],'別忘了，我本來是龍。','踏',"pounce",390,'wave',0,'star',[440,587,659,880],'sine'],
  bajie:['中秋',['#ff8aa0','#4a1f3a','#fff3dc'],'吃飽了，換我上場！','耙',"swing",440,'bun',0,'slash',[131,165,196,262],'sawtooth'],
  shaseng:['流沙',['#c8883a','#4a2c10','#fff0c0'],'大師兄別急，讓我來。','沉',0,0,'sand','staff','ring',[110,147,165,220],'triangle']};
-for(const k in K){const [look,c,q,on,act,hit,ico,shot,mark,sc,wv]=K[k],b5=['wukong','tongbei','boqin','baima','bajie','shaseng'].includes(k);
+const make=(k,row,b5)=>{const [look,c,q,on,act,hit,ico,shot,mark,sc,wv]=row;
  MV[k]={look,c,q,ono:on,f:b5?KAI:SANS};if(act){MV[k].act=act;MV[k].hit=hit;}if(b5)VERT[k]=1;ONO[k]={z:1.4,st:c[1],c:c[0]===c[2]?'#fff':c[0]};
- SC[k]=(p,s,i)=>{g=G();[VX,VY]=V();S[k](p,s,i);};
+ if(S[k])SC[k]=(p,s,i)=>{use();S[k](p,s,i);};
  // 棋盤上的命中：底圖＋一圈彈開的圖案，像從地上彈出來的立體卡片
  HX[k]=(f,t,x,y)=>{const u=e3(Math.min(1,t*3.2)),a=1-cl((t-.62)/.38);ctx.save();al(a);
   if(mark==='star'){SR(x,y+HW*.1,HW*2*u,HW*1.15*u,12,'#8f6237',f.seed);SR(x,y,HW*1.95*u,HW*1.1*u,12,PW,f.seed);SR(x,y,HW*1.74*u,HW*.95*u,12,c[0],f.seed);SR(x,y,HW*1.1*u,HW*.6*u,9,c[2],f.seed+.3);}
@@ -182,8 +182,11 @@ for(const k in K){const [look,c,q,on,act,hit,ico,shot,mark,sc,wv]=K[k],b5=['wuko
   const n=f.big?16:10;for(let i=0;i<n;i++){const b=i*TAU/n+f.seed,d=HW*(1+rn(f,i)*1.7)*u,h=Math.sin(Math.min(1,t*1.5)*3.1416)*HW*.9;ic(ctx,ico,x+Math.cos(b)*d,y+Math.sin(b)*d*.62-h+t*t*HW*1.6,HW*(.3+rn(f,i+7)*.18),b+t*6,i,ico==='shoe'||ico==='note'||ico==='bun'?1:Math.cos(t*9+i));}ctx.restore();};
  if(shot){RANGED[k]={wind:shot==='ray'?170:220,per:shot==='ray'?0:shot==='anchor'?105:80,min:shot==='ray'?170:290};
   SHOT[k]=shot==='ray'?(f,t)=>{const [x0,y0]=line2(f,0,0),[x1,y1]=line2(f,Math.min(1,t*1.8),0);for(const [w,cc] of [[.62,'#ffb52e'],[.4,'#ffe46b'],[.16,'#fff']]){ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.strokeStyle=cc;ctx.lineWidth=HW*w*(1-t*.5);ctx.lineCap='round';ctx.stroke();}ic(ctx,'mirror',x0,y0,HW*.6,.1);}
-  :'spoon,anchor,hammer,staff'.includes(shot)?(f,t)=>{for(let j=3;j>=0;j--){const [x,y]=line2(f,Math.max(0,t-j*.06),HW*1.1);ctx.globalAlpha=j?.16:1;ic(ctx,shot,x,y,HW*.72,(t-j*.06)*20,0);}ctx.globalAlpha=1;}
+  :'spoon,anchor,hammer,staff,blade,pestle,fan,heel,charm,rake,fork,tag,lotus'.includes(shot)?(f,t)=>{for(let j=3;j>=0;j--){const [x,y]=line2(f,Math.max(0,t-j*.06),HW*1.1);ctx.globalAlpha=j?.16:1;ic(ctx,shot,x,y,HW*.72,(t-j*.06)*20,0);}ctx.globalAlpha=1;}
   :(f,t)=>{for(let b=0;b<4;b++){const v=cl((t-b*.09)/.73);if(v<=0||v>=1)continue;const [x,y]=line2(f,v,HW*(.4+b*.45));ic(ctx,shot,x,y,HW*(shot==='bubble'?.34+v*.2:.42),shot==='note'||shot==='drop'?Math.sin(v*9+b)*.4:v*12+b,b);}};}
- SND[k]=(a,F)=>{if(F){N(.16,.2,1500,'bandpass',a);N(.12,.24,900,'bandpass',a+.16);T(150,.12,'triangle',.18,a+.17,70);seq(sc,.12,.22,wv,wv==='sine'||wv==='triangle'?.17:.085,a+.45);seq(sc.map(x=>x*1.5),.07,.16,wv,wv==='sine'||wv==='triangle'?.13:.06,a+1.05);N(.5,.34,700,'lowpass',a+1.5);T(70,.5,'sine',.4,a+1.5,34);}else{seq(sc.slice(0,2),.06,.14,wv,wv==='sine'||wv==='triangle'?.13:.06,a);N(.06,.16,1500,'bandpass',a);}};}
+ SND[k]=(a,F)=>{if(F){N(.16,.2,1500,'bandpass',a);N(.12,.24,900,'bandpass',a+.16);T(150,.12,'triangle',.18,a+.17,70);seq(sc,.12,.22,wv,wv==='sine'||wv==='triangle'?.17:.085,a+.45);seq(sc.map(x=>x*1.5),.07,.16,wv,wv==='sine'||wv==='triangle'?.13:.06,a+1.05);N(.5,.34,700,'lowpass',a+1.5);T(70,.5,'sine',.4,a+1.5,34);}else{seq(sc.slice(0,2),.06,.14,wv,wv==='sine'||wv==='triangle'?.13:.06,a);N(.06,.16,1500,'bandpass',a);}};};
+const use=()=>{g=G();[VX,VY]=V();return g;};
+for(const k in K)make(k,K[k],['wukong','tongbei','boqin','baima','bajie','shaseng'].includes(k));
+window.MVY={make,use,pg,ci,ln,RB,I,ic,ics,mv,card,cardC,pop,lg,book,ridge,waves,hero,rise,boom,hang,rain,PW,KR,SH,HY,LONG:x=>{LONGX+=','+x;}};
 window.mvKeys=Object.keys(SC);
 })();

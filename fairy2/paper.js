@@ -152,6 +152,6 @@ function back(W,H){if(mz&&mz.pal)return;desk(W,H,camw[0],camw[1],1);if(!room)ret
   let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let y=0;y<WH;y++)for(let x=0;x<WW;x++)if(tile(x-WOX,y-WOY)!=='W'){const X=x-WOX,Y=y-WOY;a=Math.min(a,X);b=Math.min(b,Y);c=Math.max(c,X);d=Math.max(d,Y);}
   if(c<a)return;const h=W_h,v=h*.56,q=(x,y,i,j)=>{const p=wpos(x,y);return [p[0]+i*h,p[1]+j*v];},L=q(a,d,-1,0),B=q(c,d,0,1),Q=q(c,b,1,0),T=q(a,b,0,-1),E=h*.36;
   P('rgba(30,14,4,.4)',[[L[0]+6,L[1]+E],[T[0],T[1]],[Q[0]+h*.5,Q[1]+E],[B[0]+h*.3,B[1]+E*1.7]]);corr(L,B,E,false);corr(B,Q,E,true);}
-window.PAPER={desk,ASM,landed,back};
+window.PAPER={shift:(d,n)=>{for(const q of SC)if(q.t>n)q.t+=d;},desk,ASM,landed,back};
 SKYC.k='';BC.k='';WCH.m.clear();WCH.pk='';
 })();

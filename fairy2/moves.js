@@ -256,15 +256,18 @@ function layer(){if(cvU)return cvU;cvU=document.createElement('canvas');cvU.id='
 function paint(k,p,s,name,img){const c=layer(),W=innerWidth,H=innerHeight,d=Math.min(1.75,window.devicePixelRatio||1)*Q,w=Math.round(W*d),h=Math.round(H*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g=c.getContext('2d');const U=Math.min(W,H*.78),z=U*d/1000;VX=W/U*500;VY=H/U*500;g.setTransform(z,0,0,z,w/2,h/2);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingQuality='high';g.clearRect(-VX-9,-VY-9,2*VX+18,2*VY+18);
  const M=MV[k];g.save();const sk=p>.66&&p<.76?(1-P(p,.66,.1))*16:0;if(sk)g.translate((Math.random()-.5)*sk,(Math.random()-.5)*sk);SC[k](p,s,img);title(k,M,name,p,s);g.restore();
  if(p<.05){g.globalAlpha=1-p/.05;bg(M.c[0]);g.globalAlpha=1;}if(p>.93){g.globalAlpha=P(p,.93,.06);bg('#fff');g.globalAlpha=1;}}
-function tick(){if(!cine)return;const now=performance.now();if(lastF&&now-lastF>40&&now-lastF<400){if(++slow>5&&Q>.5){Q*=.75;slow=0;}}else if(slow>0)slow-=.5;lastF=now;const q=(now-cine.t)/cine.d;if(q>=1){close();return;}try{paint(cine.k,cine.short?.4+.6*q:q,(cine.short?.4*2.2:0)+(now-cine.t)/1000,cine.name,cine.img);}catch(e){close();return;}cine.raf=requestAnimationFrame(tick);}
+function tick(){if(!cine)return;const now=performance.now();if(lastF&&now-lastF>40&&now-lastF<400){if(++slow>5&&Q>.5){Q*=.75;slow=0;}}else if(slow>0)slow-=.5;lastF=now;const q=(now-cine.t)/cine.d;if(q>=1){close();return;}try{{const f0=cine.short?.4:cine.from||0;paint(cine.k,f0+(1-f0)*q,f0*2.2+(now-cine.t)/1000,cine.name,cine.img);}}catch(e){close();return;}cine.raf=requestAnimationFrame(tick);}
 function close(){if(!cine)return;cancelAnimationFrame(cine.raf);clearTimeout(cine.snd);const f=cine.after;cine=null;lastF=0;if(cvU)cvU.style.display='none';if(f)f();}
 // 點一下跳過：把之後的特效時間整批往前挪
-function skip(){if(!cine)return;const now=performance.now(),r=cine.t+cine.d-now;if(r<60)return;if(!LV||!LV.net){fx.forEach(f=>f.t-=r);pops.forEach(f=>f.t-=r);busy-=r;units.forEach(u=>{if(u.flashUntil>now)u.flashUntil-=r;if(u.dieAt>now)u.dieAt-=r;if(u.kb)u.kb.t-=r;});FX2.p.forEach(f=>{if(f.t>now)f.t-=r;});if(FX2.hs0>now){FX2.hs0-=r;FX2.hs1-=r;}if(camP&&camP.t>now)camP.t-=r;}close();}
+function skip(){if(!cine)return;const now=performance.now(),r=cine.t+cine.d-now;if(r<60)return;if(!LV||!LV.net){fx.forEach(f=>f.t-=r);pops.forEach(f=>f.t-=r);busy-=r;units.forEach(u=>{if(u.flashUntil>now)u.flashUntil-=r;if(u.dieAt>now)u.dieAt-=r;if(u.kb)u.kb.t-=r;if(u.act&&u.act.t>now-60)u.act.t-=r;if(u.cast&&u.cast.t>now-60)u.cast.t-=r;});if(window.PAPER&&PAPER.shift)PAPER.shift(-r,now);FX2.p.forEach(f=>{if(f.t>now)f.t-=r;});if(FX2.hs0>now){FX2.hs0-=r;FX2.hs1-=r;}if(camP&&camP.t>now)camP.t-=r;}close();}
 window.mvHide=now=>!!cine&&now-cine.t>60&&now<cine.t+cine.d*.93;
 // 給 ultimate() 用：開始播動畫，回傳幾毫秒後打中
 window.mvUlt=(u,sfx)=>{const k=KEY(u),M=MV[k],img=pic(artOf(u));if(calm||fxLite()||!SC[k]||!img||document.hidden)return 0;if(LV.brawl&&!visible(u)&&!alive('P').some(e=>!e.neu&&md(u,e)<=3))return u.side==='E'?-1:0;
  if(seenG!==game){seenG=game;seen={};}const id=u.id+k,m=save.mvMode|0,full=!LV.net&&(m===1||(m===0&&!seen[id]));seen[id]=1;close();const d=full?2300:1150;layer().style.display='block';
  cine={k,t:performance.now(),d,short:!full,name:ultName(u),img,after:null};const S=SND[k];if(S)try{S(0,full?1:0);}catch(e){}const c0=cine;cine.snd=setTimeout(()=>{try{SFX.don?SFX.don():SFX.hit(0);}catch(e){}},d*(full?.67:.45));cine.after=sfx;tick();return d;};
+// 島主用：直接播一段。from＝從哪個進度開始（短版跳過開頭）
+window.mvPlay=(k,name,img,d,from,snd)=>{if(calm||fxLite()||!SC[k]||!img||document.hidden||cine&&performance.now()-cine.t<cine.d*.5)return 0;close();layer().style.display='block';cine={k,t:performance.now(),d,short:false,from:from||0,name,img,after:null};try{snd&&snd();}catch(e){}tick();return d;};
+window.__p=(k,p,n,im)=>{layer().style.display="block";paint(k,p,p*3,n,im);};
 window.mvDemo=(k,p,s)=>{layer().style.display='block';const u={type:MV[k]&&ELEM[k]?k:'fire',guest:ELEM[k]?null:k};paint(k,p,s==null?p*2.3:s,(GUEST[k]&&GUEST[k].ultName)||(ULTS[k]&&ULTS[k].name)||'',pic(k==='fire'?'fire':k));};
 
 // ---- 音效簽名 ----
@@ -364,7 +367,7 @@ RANGED.vinegod=RANGED.vinegod||{wind:240,per:80,min:300};
 // ---- 接管普通攻擊 ----
 const atk0=attackFx;
 attackFx=function(a,d){const k=KEY(a),M=MV[k];if(fxLite()||!M||!HX[k])return atk0(a,d);
- const now=performance.now(),c=M.c[0]==='#222222'?'#444444':M.c[0],counter=BEATS[a.type]===d.type,Rg=RANGED[k],nm=(a.guest&&GUEST[a.guest]?GUEST[a.guest].atkName:a.kind?(GUEST[a.kind]&&GUEST[a.kind].atkName):ATK[a.type].name)||'',img=sprite(artOf(a),st(a).color),fh=geom(a).figH;
+ const now=performance.now(),c=M.c[0]==='#222222'?'#444444':M.c[0],counter=BEATS[a.type]===d.type,Rg=RANGED[k],nm=(a.guest&&GUEST[a.guest]?GUEST[a.guest].atkName:a.kind?((M.n&&M.n[0])||(GUEST[a.kind]&&GUEST[a.kind].atkName)):ATK[a.type].name)||'',img=sprite(artOf(a),st(a).color),fh=geom(a).figH;
  if(M.act){fxD=M.hit;a.lunge=null;a.cast=null;a.act={t:now,k:M.act,x:d.x,y:d.y,hit:M.hit};if(M.act==='flash')addFx('mvghost',a.x,a.y,M.hit*.6,300,{tx:d.x,ty:d.y,img,figH:fh,c});if(M.act==='zig'||M.act==='thrust'||M.act==='claw')addFx('mvghost',a.x,a.y,M.hit*.55,260,{tx:d.x,ty:d.y,img,figH:fh,c});if(M.act==='stomp')addFx('shot',a.x,a.y,M.hit-60,260,{k:'wave',tx:d.x,ty:d.y});}
  else{const R0=Rg||{wind:220,per:85,min:260},dist=Math.hypot(d.x-a.x,d.y-a.y),fly=Math.max(R0.min,dist*R0.per);fxD=R0.wind+fly;a.cast={t:now,w:R0.wind,x:d.x,y:d.y};addFx('charge',a.x,a.y,0,R0.wind+120,{c});addFx('muzzle',a.x,a.y,R0.wind,260,{c,tx:d.x,ty:d.y});addFx('shot',a.x,a.y,R0.wind,fly,{k,c,tx:d.x,ty:d.y});if(k==='sticks')addFx('shot',d.x,d.y,fxD+60,320,{k,c,tx:a.x,ty:a.y,back:1});}
  if(nm)addFx('mvname',a.x,a.y,0,fxD+420,{k,s:nm});
@@ -381,5 +384,5 @@ window.mvUltHits=(u,tg,C)=>{const k=KEY(u);if(!HX[k]||fxLite())return false;tg.f
 const fb=document.getElementById('hbFx');if(fb){const b=document.createElement('button');b.id='hbMv';b.style.cssText=fb.style.cssText;b.style.marginLeft='0';fb.style.whiteSpace=b.style.whiteSpace='nowrap';fb.style.fontSize=b.style.fontSize='13px';fb.style.padding=b.style.padding='8px 9px';fb.style.flex=b.style.flex='none';if(fb.parentNode){fb.parentNode.style.flexWrap='wrap';fb.parentNode.style.rowGap='6px';}const lab=()=>b.textContent='大招：'+MODES[save.mvMode|0];lab();b.onclick=()=>{save.mvMode=((save.mvMode|0)+1)%3;store();lab();};fb.after(b);}
 window.mvKeys=Object.keys(SC);window.mvState=()=>cine;
 // 給 moves2.js（第二到第五冊夥伴）用的工具
-window.MVX={SC,HX,SND,SHOT,VERT,ONO,G:()=>g,V:()=>[VX,VY],pic,t:{cl,lerp,P,out,out5,io,back,R1,sp,sil,poly,path,disc,ringS,starP,focus,rays,tx,sf,speed2,line2,rn,slash,E,SR,al,e3,T,N,seq,SANS,KAI,SERIF,TAU}};
+window.MVX={shiftCam:d=>{if(camP)camP.t+=d;},MV,DARKT,SC,HX,SND,SHOT,VERT,ONO,G:()=>g,V:()=>[VX,VY],pic,t:{cl,lerp,P,out,out5,io,back,R1,sp,sil,poly,path,disc,ringS,starP,focus,rays,tx,sf,speed2,line2,rn,slash,E,SR,al,e3,T,N,seq,SANS,KAI,SERIF,TAU}};
 })();
