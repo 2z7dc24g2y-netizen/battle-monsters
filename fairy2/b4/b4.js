@@ -45,6 +45,7 @@ K.gear('dgogg','🥽','看得清楚的護目鏡','攻擊 +50%、體力 +30%',up(
 K.gear('dclock4','⏰','不急不停的鬧鐘','攻擊 +50%、體力 +30%、速度 +2',up(1.5,1.3,2),79);
 GUEST.elf={hero:'小精靈叮叮',short:'叮叮',atk:24,hp:98,spd:15,move:5,rng:2,atkName:'小鐵鎚敲敲',ultName:'一夜做完一百雙'};HITFX.elf='wood';K.EL=['wood',4,9,'elf'];
 K.gear('dshoe5','👢','小精靈縫的紅鞋子','攻擊 +50%、體力 +35%、速度 +2',up(1.5,1.35,2),81);
+K.gear('dhorn6','🎺','走音也沒關係的小喇叭','攻擊 +55%、體力 +35%、速度 +2',up(1.55,1.35,2),84);
 ALL5.length=0;ALL5.push(RED,K.GR);if(K.ISL>1)ALL5.push(K.IH);if(K.ISL>2)ALL5.push(K.SW);if(K.ISL>4)ALL5.push(K.EL);
 Object.assign(FACE,{'糖果屋女巫':'d_witch','葛麗特':'gretel','鐵亨利':'henry','白雪公主':'snow','叮叮':'elf','安靜的兩兄弟':'d_bros','白鴨':'d_duck'});
 /* 深夜廚房：每座島結尾烤一次蛋糕 */

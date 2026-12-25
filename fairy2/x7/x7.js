@@ -369,11 +369,11 @@ HB[iT]=()=>{const n=j9Next(),row=(a,s,h)=>`<div class="card"><div><b>${a}</b> <s
 kill('島嶼');kill('大亂鬥');}
 {const b=document.getElementById('bWBr');if(b)b.style.display='none';const s=document.getElementById('bWSave');if(s)s.style.display='none';}
 /* ---------- 換島：每座島的星數、寶箱、霧和位置分開存 ---------- */
-const ISN=B4?['','糖果屋島','青蛙島','蘋果島','睡美人島','鞋匠島','布萊梅島']:B3?['','大鵬島','銅瓶島','芝麻島','神燈島','木馬島','黃銅城']:B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B4?5:B3?6:B2?5:7;   // OPEN＝做好的島數
+const ISN=B4?['','糖果屋島','青蛙島','蘋果島','睡美人島','鞋匠島','布萊梅島']:B3?['','大鵬島','銅瓶島','芝麻島','神燈島','木馬島','黃銅城']:B2?['','花田島','鴨塘島','仙境島','鼠鎮島','夜鶯島']:['','花果山','鷹愁澗','高老莊','車遲國','通天河','火焰山','月宮'],OPEN=B4?6:B3?6:B2?5:7;   // OPEN＝做好的島數
 const go=k=>{const b=save.x7b=save.x7b||{};b[ISL]={stars:save.stars,chest:save.chest,fog:save.fog,pos:save.pos,end:!!q()['end'+ISL]||!!b[ISL]&&b[ISL].end};const t=b[k]||{};save.hp={};save.stars=t.stars||[];save.chest=t.chest||{};save.fog=t.fog||null;save.pos=t.pos||null;save.x7i=k;store();window.__freeze=1;location.reload();};
 window.x7Go=go;
 J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k].stars||[])[5]>0),L=[];for(let k=1;k<=OPEN;k++)if(k!==ISL&&(k===1||done(k-1)))L.push([(B4?'坐船去':'飛去')+'第 '+k+' 島「'+ISN[k]+'」',()=>go(k)]);
- if(B4)return L.length?say([['白鴨','呱！（坐船。一次一班，不等人。）']],[...L,['先不要']]):cleared(5)&&ISL<OPEN+1?say([['白鴨','呱呱。（牠在水面上畫了幾個字：「下一座島『'+(ISN[ISL+1]||'')+'』，準備中。」）']]):say([['小紅帽','一隻白鴨，拖著一艘小木船。船上寫著：「限重：一個故事的份量。」'],['系統','打倒這座島的島主以後，白鴨就會載你們去下一座島。']]);
+ if(B4)return L.length?say([['白鴨','呱！（坐船。一次一班，不等人。）'+(ISL===6&&cleared(5)?'（牠指指東邊，又指指自己短短的腿：那裡太遠，我就送到這裡。）':'')]],[...L,['先不要']]):cleared(5)&&ISL<OPEN?say([['白鴨','呱呱。（牠在水面上畫了幾個字：「下一座島『'+(ISN[ISL+1]||'')+'』，準備中。」）']]):say([['小紅帽','一隻白鴨，拖著一艘小木船。船上寫著：「限重：一個故事的份量。」'],['系統','打倒這座島的島主以後，白鴨就會載你們去下一座島。']]);
  if(B3)return L.length?say([['飛毯','（捲起一個角，拍拍自己的背：上來！）']],[...L,['先不要']]):cleared(5)&&ISL<OPEN?say([['系統','飛毯用流蘇在沙地上寫字：「下一座島『'+(ISN[ISL+1]||'')+'』，準備中。」']]):cleared(5)&&ISL===6?say([['飛毯','（指指北方的黑森林，又指指自己的眼睛：我會等你。）'],['系統','第三冊全部完成！第四冊還在準備中。']]):say([['小紅帽','飛毯鋪在地上，假裝自己是普通的地毯。'],['系統','打倒這座島的島主以後，飛毯就會載你們去下一座島。']]);
  if(B2)return L.length?say([['燕子','坐穩囉！要去哪裡？']],[...L,['先不要']]):cleared(5)&&ISL<OPEN?say([['燕子','下一座島「'+(ISN[ISL+1]||'')+'」還在整理。等弄好了，我就載你們去。']]):say([['小紅帽','這隻燕子好大！背上可以坐三個人。'],['系統','打倒這座島的島主以後，燕子就會載你們去下一座島。']]);
  if(!L.length)return say([['小紅帽','一朵金色的雲停在這裡，軟綿綿的。'],['系統','打倒這座島的魔王以後，就能搭筋斗雲去下一座島。']]);
@@ -388,7 +388,7 @@ window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,H
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if(BOOK===4)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b4/b4.js?v=5"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=5"><\/script>');
+if(BOOK===4)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b4/b4.js?v=6"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=6"><\/script>');
 else if(BOOK===3)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b3/b3.js?v=6"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=6"><\/script>');
 else if(BOOK===2)document.write('<script src="x7/kit.js?v=7"><\/script><script src="b2/b2.js?v=5"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=5"><\/script>');
 else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=7"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
