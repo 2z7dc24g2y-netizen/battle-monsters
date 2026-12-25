@@ -6,7 +6,7 @@
 <title>童話勇者2</title>
 <link rel="icon" href="a/9607c1ef3f.png">
 <link rel="apple-touch-icon" href="a/9607c1ef3f.png">
-<meta name="claude:search" content="回合制戰棋網頁遊戲：五位童話角色勇者對抗無知獸與無知小兵。行動條滿格時答對題目才能攻擊，具五行屬性相剋與必殺技。第一章為自然科題目，12 秒限時作答，含魔王護盾與錯題複習。">
+<meta name="claude:search" content="回合制戰棋網頁遊戲：五位童話角色勇者對抗無知獸與無知小兵。行動條滿格時答對題目才能攻擊，具五行屬性相剋與必殺技。第一章為自然科題目，不限時作答，含魔王護盾與錯題複習。">
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#0d1117;color:#e6edf3;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -310,7 +310,7 @@ button,b,h3,h4,th{font-weight:800}
 <div id="eQuiz"><div class="box">
   <div id="eQh" style="font-size:15px;opacity:.7"></div>
   <div id="eTime"><i></i></div>
-  <div id="eQw" style="font-size:22px;font-weight:700;margin:14px 0;line-height:1.6"></div>
+  <div id="eQw" style="font-size:22px;font-weight:700;margin:14px 0;line-height:1.6"></div><div id="eQi"></div>
   <div class="opts" id="eQo"></div>
   <div id="eItems"><button id="bEraser"></button><button id="bGlass"></button></div><div id="eFb"></div><button id="bGo">繼續</button>
 </div></div>
@@ -922,7 +922,7 @@ function bgmTick(){
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){bgmNow=null;AC.suspend().catch(()=>{});}else audioWake();});
 
 // ---- 戰績與教學 ----
-const QTIME=30000;   // 答題限時 30 秒（各關統一，不再用 LV.qtime）
+// 童話勇者2：對戰答題不限時間（2026-12-25 老師決定）
 let streak=0,fever=0,stats=null,deck=[],quiz=null,canAtk=true,tipped=new Set(),tipTimer=0;
 const ADV_FX={water:'冰凍（敵人傷害大減）',fire:'灼燒（持續扣血）',wood:'防護減弱',earth:'減速',lightning:'打斷（取消敵人行動）'};
 function advCard(fromBook){
@@ -1217,20 +1217,19 @@ const progCh=()=>{const n=j9Next();return n<0?4:chOfB(n);};
 const chPool=(c,cum)=>{if(BOOK===1){const f=QUESTIONS.filter(x=>cum?x.c<=c:x.c===c);return f.length?f:QUESTIONS;}if(c>=5&&!cum)return j9Pool(c);if(c>=4||gradeKey()!=='g9')return QUESTIONS;const us=cum?CHU.slice(0,c+1).flat():CHU[c];const f=QUESTIONS.filter(x=>us.includes(x.u));return f.length?f:QUESTIONS;};
 const fieldPool=()=>chPool(progCh(),true);
 const battlePool=()=>{if(LV&&LV.maze&&mz)return chPool(chOfB(mz.gate));if(lv<NCH)return chPool(chOfB(lv));return fieldPool();};
-const pickQ=(pool=fieldPool())=>{const d=save.qdone||{},f=pool.filter(x=>!d[x.q]);if(!f.length){save.qdone={};return pool[Math.floor(Math.random()*pool.length)];}return f[Math.floor(Math.random()*f.length)];};
+const pickQ=(pool=fieldPool())=>{pool=pool.filter(x=>!x.i);const d=save.qdone||{},f=pool.filter(x=>!d[x.q]);if(!f.length){save.qdone={};return pool[Math.floor(Math.random()*pool.length)];}return f[Math.floor(Math.random()*f.length)];};
+// 附圖題：圖放在該冊的 q/ 資料夾，題目欄位 i
+const qPic=it=>it.i&&window.X7K?`<img src="${X7K.DIR}/${it.i}" alt="題目附圖" style="display:block;max-width:100%;max-height:40vh;margin:0 auto 10px;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box">`:'';
 function openQuiz(u){
   quizUnit=u;
   const d=save.qdone||{};deck=deck.filter(x=>!d[x.q]);
   if(!deck.length){const bp=battlePool(),f=bp.filter(x=>!d[x.q]);if(!f.length)save.qdone={};deck=shuffle(f.length?f:[...bp]);}
   const item=wrongPick()||deck.pop();
-  $('eQh').textContent=`${item.j?item.u:gradeShort()+(item.u?' · '+item.u:'')} · ${QTIME/1000} 秒內答對才能攻擊`;$('eTime').style.display='';
-  quiz={item,end:performance.now()+QTIME,done:false,last:99};
-  eQw.textContent=item.q;eQo.innerHTML='';$('eFb').textContent='';$('bGo').style.display='none';
-  for(const o of shuffle([item.a,...item.x])){
-    const b=document.createElement('button');
-    b.textContent=o;b.onclick=()=>pick(o);
-    eQo.appendChild(b);
-  }
+  $('eTime').style.display='none';quiz={item,done:false};$('bGo').style.display='none';
+  const show=item=>{quiz.item=item;$('eQh').textContent=`${item.j?item.u:gradeShort()+(item.u?' · '+item.u:'')}${item.s?' · '+item.s+' 改編':''} · 答對才能攻擊`;
+    eQw.textContent=item.q;$('eQi').innerHTML=qPic(item);eQo.innerHTML='';$('eFb').textContent='';
+    for(const o of shuffle([item.a,...item.x])){const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(o);eQo.appendChild(b);}};
+  show(item);
   if(u.rumor){u.rumor=false;
     const w=[...eQo.children].filter(b=>b.textContent!==item.a);
     w[Math.floor(Math.random()*w.length)].dataset.rumor='1';
@@ -1238,11 +1237,11 @@ function openQuiz(u){
   const item2=(id,k,fn)=>{const b=$(id);b.textContent=`${ITEM[k][0]} ${ITEM[k][1]} ×${save.items[k]}`;b.disabled=!save.items[k];
     b.onclick=()=>{if(!quiz||quiz.done||!save.items[k])return;save.items[k]--;store();b.disabled=true;b.textContent=ITEM[k][0]+' 已使用';fn();};};
   item2('bEraser','eraser',()=>shuffle([...eQo.children].filter(o=>o.textContent!==quiz.item.a)).slice(0,2).forEach(o=>{o.disabled=true;o.style.visibility='hidden';}));
-  item2('bGlass','glass',()=>{quiz.end+=30000;quiz.last=99;});
+  item2('bGlass','glass',()=>{const o=quiz.item,bp=battlePool().filter(x=>x!==o),n=deck.pop()||bp[Math.floor(Math.random()*bp.length)];if(n){deck.unshift(o);show(n);$('eFb').textContent='⏳ 沙漏倒過來，換一題！';}});
   eQuiz.style.display='flex';
   setMsg(`換${st(u).hero}上場`);
 }
-// 選了答案（null 代表時間到）
+// 選了答案
 function pick(o){
   if(!quiz||quiz.done)return;quiz.done=true;
   const {item}=quiz,ok=o===item.a,g=game;
@@ -1250,15 +1249,8 @@ function pick(o){
   stats.total++;
   if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent=window.PUN?PUN.cheer():'答對了！';setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
   else{SFX.no();wrongAdd(item);stats.wrong.set(item.q,item);
-    $('eFb').textContent=(o===null?'時間到！':'答錯了！')+'正解：'+item.a+'。'+item.e+'（這次只能移動或防禦）';
-    $('bGo').style.display='inline-block';$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
-}
-function tickQuiz(now){
-  if(!quiz||quiz.done||!quizUnit)return;
-  const left=Math.max(0,quiz.end-now),bar=$('eTime').firstChild,sec=Math.ceil(left/1000);
-  bar.style.width=Math.min(100,left/QTIME*100)+'%';bar.style.background=left>10000?'#38c24a':'#e23b45';
-  if(sec<=3&&sec<quiz.last&&sec>0){quiz.last=sec;SFX.tick();}
-  if(!left)pick(null);
+    $('eFb').textContent='答錯了！'+'正解：'+item.a+'。'+item.e+'（這次只能移動或防禦）';
+    $('bGo').style.display='inline-block';try{$('bGo').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
 }
 function answer(ok){
   const u=quizUnit;
@@ -1628,7 +1620,7 @@ $('eItems').onclick=e=>{
   if(k==='pie'){if(!menu)return tip('eItems','輪到這位勇者行動時才能吃。');if(sel.hp>=st(sel).hp)return tip('eItems','體力已經滿了。');return $('bPie').onclick();}
   if(k==='flower'){if(!menu)return tip('eItems','輪到這位勇者行動時才能使用。');return $('bFlower').onclick();}
   if(k==='food'){if(!menu)return tip('eItems','輪到這位勇者行動時才能吃。');return foodMenu();}
-  tip('eItems',k==='eraser'?'答題時才能用：出題後按「橡皮擦」刪掉兩個錯誤選項。':'答題時才能用：出題後按「沙漏」增加 30 秒。');
+  tip('eItems',k==='eraser'?'答題時才能用：出題後按「橡皮擦」刪掉兩個錯誤選項。':'答題時才能用：出題後按「沙漏」換成另一題。');
 };
 function showInfo(u){
   if(!u){eInfo.innerHTML='';eInfo.textContent=`🎯 ${goalText()}　（點角色看能力）`;return;}
@@ -2745,7 +2737,7 @@ function loop(now){
   if(Math.abs(camX-camTX)<.5)camX=camTX;
   if(Math.abs(camY-camTY)<.5)camY=camTY;
   if(!pinch&&ang!==angT)setAngle(Math.abs(angT-ang)<.01?angT:ang+(angT-ang)*(1-Math.pow(.78,fk)));
-  tickATB(dt);tickQuiz(performance.now());
+  tickATB(dt);
   for(const u of units){
     const uk=1-Math.pow(.8,fk);u.dx+=(u.x-u.dx)*uk;u.dy+=(u.y-u.dy)*uk;
     if(Math.abs(u.x-u.dx)<.01)u.dx=u.x;
@@ -2974,7 +2966,7 @@ const NPCS=[
 // q 有 q 的寶箱要答對一題才打得開
 const CHESTS=[
  {x:2,y:37,gold:30},{x:12,y:38,item:'pie',q:1},{x:2,y:29,item:'eraser'},{x:15,y:32,gold:60,q:1},{x:6,y:27,item:'glass',q:1},{x:2,y:23,gold:80,q:1},{x:14,y:22,item:'pie'},{x:5,y:19,gold:120,q:1},{x:5,y:30,basket:1},{x:2,y:4,gold:100,q:1},{x:14,y:3,item:'pie'},{x:2,y:10,item:'glass',q:1},{x:14,y:11,gold:90},{x:25,y:3,gold:150,q:1},{x:33,y:10,item:'pie',q:1},{x:23,y:7,item:'glass'},{x:47,y:3,gold:180,q:1},{x:56,y:10,item:'pie',q:1},{x:44,y:7,item:'glass'},{x:39,y:36,gold:200},{x:64,y:37,item:'pie'},{x:52,y:39,item:'glass'},{x:38,y:32,gold:250},{x:18,y:18,gold:150,sur:1},{x:18,y:30,gold:120,sur:1},{x:18,y:5,ham:1,sur:1},{x:39,y:10,crop:{rose:2,chamo:2,mint:2},sur:1},{x:42,y:5,gold:300,sur:1},{x:61,y:18,gold:350,sur:1},{x:56,y:22,item:'pie',n:3,sur:1},{x:61,y:40,gold:400,sur:1},{x:40,y:30,item:'glass',n:3,sur:1}];
-const ITEM={pie:['🥧','蘋果派',30,'戰鬥中回復一位勇者一半體力'],eraser:['🧽','橡皮擦',25,'答題時刪掉兩個錯誤選項'],glass:['⏳','沙漏',20,'答題時間加 30 秒']};
+const ITEM={pie:['🥧','蘋果派',30,'戰鬥中回復一位勇者一半體力'],eraser:['🧽','橡皮擦',25,'答題時刪掉兩個錯誤選項'],glass:['⏳','沙漏',20,'答題時換成另一題']};
 const TALK=[
  [['媽媽','走大路，別在路上耽擱，也別隨便相信陌生人。'],['小紅帽','我記住了！咦，小兵擋在村口……']],
  [['？？？','可愛的小姑娘，提著籃子要去哪裡呀？'],['小紅帽','（這個陌生人身上掛滿符咒，笑得好奇怪……）']],
@@ -4022,7 +4014,7 @@ const modalX=()=>{const b=$('eMod');if(b)b.style.display='none';};
 const mbtn='display:block;width:100%;margin:6px 0;min-height:44px';
 function wbPractice(qs,i){
   const it=QUESTIONS.find(x=>x.q===qs[i]);if(!it){modalX();drawHb();return;}
-  modal(`<div style="opacity:.7;font-size:15px">錯題練習 ${i+1} / ${qs.length}${it.u?'　'+it.u:''}</div><div style="font-weight:800;font-size:20px;margin:10px 0">${it.q}</div><div id="wbO"></div><div id="wbR" style="margin-top:8px"></div>`,b=>{
+  modal(`<div style="opacity:.7;font-size:15px">錯題練習 ${i+1} / ${qs.length}${it.u?'　'+it.u:''}</div><div style="font-weight:800;font-size:20px;margin:10px 0">${it.q}</div>${qPic(it)}<div id="wbO"></div><div id="wbR" style="margin-top:8px"></div>`,b=>{
     const box=b.querySelector('#wbO'),res=b.querySelector('#wbR');
     shuffle([it.a,...it.x]).forEach(a=>{const bt=document.createElement('button');bt.textContent=a;bt.style.cssText=mbtn;bt.onclick=()=>{
       [...box.children].forEach(c=>{c.disabled=true;if(c.textContent===it.a){c.style.background='#38c24a';c.style.color='#fff';}});
@@ -9283,7 +9275,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=3"></script>
 <script src="books/shelf.js?v=2"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=33"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=34"><\/script>');</script>
 <script src="puns.js?v=15"></script>
 <script src="paper.js?v=4"></script>
 <script src="moves3.js?v=2"></script>

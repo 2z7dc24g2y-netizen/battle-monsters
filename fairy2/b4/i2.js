@@ -1,6 +1,6 @@
 /* 第四冊第 2 島「青蛙島」：課本第 2 章 氧化還原；格林童話《青蛙王子》（又名《鐵亨利》） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,timber,sh,eye,EMO,card}=K,GR=K.GR,IH=K.IH,FP=['water',5,9,'frogp'];
-K.bank('c2.json?v=1','第 2 章 氧化還原');
+K.bank('c2.json?v=2','第 2 章 氧化還原');
 /* ---- 圖（暫代） ---- */
 const FROG=(ex='')=>svg(220,220,`${sh(110,206,74)}<g ${O_}><path fill="#4a9a4a" d="M30 196Q8 170 34 144L70 170ZM190 196Q212 170 186 144L150 170Z"/><path fill="#5fb85a" d="M38 150Q36 92 110 88Q184 92 182 150Q180 200 110 202Q40 200 38 150Z"/><path fill="#5fb85a" d="M44 92Q36 48 66 44Q92 42 94 74H126Q128 42 154 44Q184 48 176 92Q174 130 110 132Q46 130 44 92Z"/><path fill="#ffd34a" d="M78 52L70 14L92 30L110 6L128 30L150 14L142 52Q110 42 78 52Z"/></g><path fill="#c8f0b0" d="M66 156Q110 134 154 156Q152 192 110 194Q68 192 66 156Z"/><circle cx="68" cy="70" r="17" fill="#fff"/><circle cx="152" cy="70" r="17" fill="#fff"/>${eye(71,72,9)}${eye(149,72,9)}<path d="M66 104Q110 128 154 104" stroke="#2a5a2a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="110" cy="30" r="6" fill="#e2453a"/>${ex}`);
 K.pics({
