@@ -160,8 +160,30 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eHb .hbody{flex:1;overflow-y:auto;padding:4px 10px 14px;line-height:1.6}
 #eHb .card{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:8px;box-shadow:0 2px 0 #e2c9a0}
 #eHb .card>div{flex:1;min-width:0}
-#eHb .face{width:56px;height:64px;object-fit:contain;flex:none}
-#eHb .big{width:110px;height:130px}
+#eHb .face{width:88px;height:98px;object-fit:contain;flex:none}
+/* 冒險手冊：圖放大（能力頁大圖、背包圖鑑） */
+#eHb .hero{position:relative;border-radius:16px;margin-bottom:10px;padding:10px 10px 12px;text-align:center;border:3px solid #fff;box-shadow:0 2px 0 #e2c9a0;overflow:hidden}
+#eHb .hero .face{display:block;width:100%;height:clamp(210px,36vh,340px);margin:0 auto;filter:drop-shadow(0 7px 3px rgba(60,30,10,.28))}
+#eHb .hero b{display:block;font-size:27px;line-height:1.25}
+#eHb .hero .el{display:inline-block;margin-top:4px;padding:1px 14px;border-radius:14px;color:#fff;font-weight:900;font-size:17px;text-shadow:0 1px 3px #0009}
+#eHb .hero .nv{position:absolute;top:42%;width:48px;height:56px;padding:0;font-size:24px;background:#ffffffd9;color:#8a5a34;box-shadow:0 3px 0 #d8bd92;z-index:1}
+#eHb .stat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#eHb .stat div{background:#fff;border-radius:12px;padding:6px 2px;text-align:center;box-shadow:0 2px 0 #e2c9a0;font-size:14px;line-height:1.3}
+#eHb .stat b{display:block;font-size:23px}
+#eHb .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:10px}
+#eHb .hgrid .card{display:block;text-align:center;margin:0;padding:10px 5px 8px;line-height:1.35}
+#eHb .hgrid .card::after{content:none}
+#eHb .hgrid .card>span{display:flex;align-items:center;justify-content:center;height:76px;font-size:58px;line-height:1}
+#eHb .hgrid .card>span .ico{height:72px;margin:0;vertical-align:0}
+#eHb .hgrid b{font-size:15px}
+#eHb .hgrid .n{position:absolute;right:5px;top:5px;min-width:26px;padding:1px 6px;border-radius:13px;background:#ff9a56;color:#fff;font-weight:900;font-size:16px;line-height:1.5}
+#eHb .hgrid .card{position:relative}#eHb .hgrid .n.z{background:#cfc4b0}
+#eHb .gchips button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:86px;padding:7px 3px;font-size:13px;line-height:1.25}
+#eHb .gchips button .gi2{font-size:36px;line-height:1.1;height:42px;display:flex;align-items:center}#eHb .gchips button .gi2 .ico{height:42px;margin:0;vertical-align:0}
+#eHb .card[data-keep]{display:block}#eHb .card[data-keep] .face{float:left;margin-right:10px}#eHb .card[data-keep] .gchips{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));padding-top:8px}#eHb .gchips button{width:auto}
+#eHb .hgrid .card>span svg{width:66px;height:66px}
+#eHb .htop #hbX{margin-left:auto}
+#eHb #hbOpt{display:none;gap:8px;padding:0 10px 8px}#eHb #hbOpt.on{display:flex}#eHb #hbOpt button{margin:0!important;flex:1 1 0!important;font-size:15px!important;padding:10px 6px!important}
 #eHb .bar{height:9px;background:#e9dcc3;border-radius:6px;overflow:hidden}
 #eHb .bar i{display:block;height:100%;background:#5bbf5a}
 #eHb .tag{display:inline-block;border-radius:8px;padding:0 7px;font-size:14px;background:#e9dcc3}
@@ -294,7 +316,7 @@ button,b,h3,h4,th{font-weight:800}
 <div id="eTip"></div>
 <div id="eEnd"><div class="box"><img id="eCg" alt=""><h2 id="eEndT"></h2><div id="eStars"></div><div id="eStat"></div><div id="eGot"></div><div id="eReview"></div><button id="bNextLv">下一關 ▶</button><button id="bAgain">再玩一次</button><button id="bToMap">回村莊</button><button id="bClose" style="background:#b8a58a">看戰場</button></div></div>
 <div id="eMini"><div class="mbox"><div class="mtop"><b id="mT"></b><span id="mS"></span></div><div id="mH" style="font-size:16px;margin-top:2px"></div><div id="mA"></div><div class="mres" id="mR"></div><div id="mB"></div><button id="mX" class="off" style="margin-top:6px;background:#fff;color:#8a5a34;box-shadow:0 3px 0 #d8bd92">放棄</button></div></div>
-<div id="eHb"><div class="hbox"><div class="htop"><b>📖 冒險手冊</b><button id="hbFx" style="margin-left:auto;margin-right:6px;background:#fff;color:#8a5a34;box-shadow:0 3px 0 #d8bd92">特效：華麗</button><button id="hbX">關閉</button></div><div class="htabs" id="hbTabs"></div><div class="hbody" id="hbBody"></div></div></div>
+<div id="eHb"><div class="hbox"><div class="htop"><b>📖 冒險手冊</b><button id="hbX">關閉</button></div><div class="htabs" id="hbTabs"></div><div id="hbOpt"><button id="hbFx" style="background:#fff;color:#8a5a34;box-shadow:0 3px 0 #d8bd92">特效：華麗</button></div><div class="hbody" id="hbBody"></div></div></div>
 <div id="eMap"><div class="box">
   <h2>冒險關卡</h2>
   <div id="eLvList"></div>
@@ -5766,7 +5788,7 @@ HB_GEAR=()=>{
   <h4>配置（存下目前的穿法，下次一鍵換回）</h4><div class="loads">${[1,2,3].map(n=>`<b>配置 ${n} <small>${ld(n)}</small></b><button data-sv="${n}">存</button><button data-ld="${n}" class="off">讀</button>`).join('')}</div>`+
   team.map(p=>{const e=hStat(p),cur=save.equip[p.k];
     return`<div class="card" data-keep="1">${face(p.k)}<div><b>${e.hero}</b>　<span class="tag ${p.go?'go1':''}">${p.go?'出戰':'待命'}</span><br><small>${cur?GEAR[cur][0]+' '+GEAR[cur][1]+'：'+GEAR[cur][3]:'沒有裝備'}</small>
-    <div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}">${GEAR[g][0]} ${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div></div></div>`;}).join('')+
+    <div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}"><span class="gi2">${GEAR[g][0]}</span>${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div></div></div>`;}).join('')+
   '<small>灰色＝別人正穿著，點了會換過來。紅點＝新裝備。</small>';
 };
 HB_SPLICE=1;
@@ -5814,8 +5836,8 @@ const HB=[
    <div class="bar"><i style="width:${r*100}%"></i></div>體力 ${Math.round(e.hp*r)} / ${e.hp}　<small>${gTag(u.k)}</small></div></div>`;}).join('')+'<small>點夥伴看詳細能力。</small>',
  ()=>{const team=party(),u=team.find(p=>p.k===hbWho)||team[0],e=hStat(u),own=Object.keys(save.gear),prey=BEATS[u.type],fear=Object.keys(BEATS).find(k=>BEATS[k]===u.type);hbWho=u.k;
   return`<div class="chips">${team.map(p=>`<button data-who="${p.k}" class="${p.k===u.k?'':'off'}">${hStat(p).short}</button>`).join('')}</div>
-  <div class="card">${face(u.k,'big')}<div><b style="font-size:20px">${e.hero}</b><br>屬性：${ELEM[u.type].name}<table>
-  <tr><td>體力</td><td>${e.hp}</td></tr><tr><td>攻擊</td><td>${e.atk}</td></tr><tr><td>速度</td><td>${e.spd}</td></tr><tr><td>移動</td><td>${e.move}</td></tr><tr><td>射程</td><td>${e.rng}</td></tr></table></div></div>
+  <div class="hero" style="background:radial-gradient(circle at 50% 42%,#fff 0,${ELEM[u.type].color}55 46%,${ELEM[u.type].color}aa 100%)">${team.length>1?`<button class="nv" style="left:8px" aria-label="上一位" data-who="${team[(team.indexOf(u)+team.length-1)%team.length].k}">◀</button><button class="nv" style="right:8px" aria-label="下一位" data-who="${team[(team.indexOf(u)+1)%team.length].k}">▶</button>`:''}${face(u.k)}<b>${e.hero}</b><span class="el" style="background:${ELEM[u.type].color}">${ELEM[u.type].name}屬性</span> <span class="tag ${u.go?'go1':''}">${u.go?'出戰':'待命'}</span></div>
+  <div class="stat">${[['體力',e.hp],['攻擊',e.atk],['速度',e.spd],['移動',e.move],['射程',e.rng]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>
   <div class="card"><div><b>招式</b><br>普通攻擊：${atkName(u)}<br>必殺技：${ultName(u)}（能量 3 格）<br>剋 <b>${ELEM[prey].name}</b>　怕 <b>${ELEM[fear].name}</b>　地利：${TNAME[OWN[u.type]]}</div><button id="hbAdv">戰鬥優勢</button></div>
   <div class="card"><div><b>裝備</b>：${gTag(u.k)}${save.equip[u.k]?`<br><small>${GEAR[save.equip[u.k]][3]}</small>`:''}</div>${own.length?'<button id="hbGear">換裝備</button>':''}</div>`;},
  ()=>{const q=save.quest,own=Object.keys(save.gear),names={};for(const p of party())names[p.k]=hStat(p).short;
@@ -5828,9 +5850,9 @@ const HB=[
   farmStuff(stuff);
   if(q.granny===2)stuff.push('🧣 紅布巾（交給媽媽）');
   if(mz&&mst().key&&!mst().open)stuff.push('🔑 迷宮鑰匙');
-  return`<div class="card"><div>💰 金幣 <b>${save.gold}</b></div><button id="hbCrop">種子與作物</button></div><h4>道具</h4>`+
-  Object.entries(ITEM).map(([k,v])=>`<div class="card" data-it="i:${k}"><span>${v[0]}</span><div><b>${v[1]}</b> ×${save.items[k]}<br><small>${v[3]}</small></div></div>`).join('')+
-  (()=>{const f=save.fruits||{},r=[];if(f.apple)r.push(['f:apple','svg:apple','蘋果',f.apple]);if(f.berry)r.push(['f:berry','svg:berry','莓果',f.berry]);if(save.fish)r.push(['fish','🐟','魚',save.fish]);return r.length?'<h4>收穫物</h4>'+r.map(([key,ic,nm,n])=>`<div class="card" data-it="${key}"><span>${gnIco(ic)}</span><div><b>${nm}</b> ×${n}<br><small>點一下看說明</small></div></div>`).join(''):'';})()+'<h4>裝備</h4>'+(own.length?own.map(g=>`<div class="card" data-it="g:${g}"><span>${GEAR[g][0]}</span><div><b>${GEAR[g][1]}${gLvTag(g)}</b>${gTier(g)}<br><small>${GEAR[g][3]}　·　${wear(g)}</small></div></div>`).join(''):'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
+  return`<div class="card"><div>💰 金幣 <b>${save.gold}</b></div><button id="hbCrop">種子與作物</button></div><h4>道具 <small>（點圖看說明）</small></h4><div class="hgrid">`+
+  Object.entries(ITEM).map(([k,v])=>`<div class="card" data-it="i:${k}"><span>${v[0]}</span><i class="n ${save.items[k]?'':'z'}" style="font-style:normal">${save.items[k]||0}</i><b>${v[1]}</b></div>`).join('')+'</div>'+
+  (()=>{const f=save.fruits||{},r=[];if(f.apple)r.push(['f:apple','svg:apple','蘋果',f.apple]);if(f.berry)r.push(['f:berry','svg:berry','莓果',f.berry]);if(save.fish)r.push(['fish','🐟','魚',save.fish]);return r.length?'<h4>收穫物</h4><div class="hgrid">'+r.map(([key,ic,nm,n])=>`<div class="card" data-it="${key}"><span>${gnIco(ic)}</span><i class="n" style="font-style:normal">${n}</i><b>${nm}</b></div>`).join('')+'</div>':'';})()+'<h4>裝備</h4>'+(own.length?'<div class="hgrid">'+own.map(g=>`<div class="card" data-it="g:${g}"><span>${GEAR[g][0]}</span><b>${GEAR[g][1]}${gLvTag(g)}</b><br><small>${gTier(g)?gTier(g)+'<br>':''}${wear(g)}</small></div>`).join('')+'</div>':'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
   `<div class="card"><div>⚒️ 鐵匠強化：攻擊 +${save.forge*2}</div></div><h4>任務物品</h4><div class="card"><div>${stuff.join('<br>')||'沒有'}</div></div>`;},
  ()=>{const q=save.quest,n=j9Next(),sum=(a,b)=>save.stars.slice(a,b).reduce((t,v)=>t+(v||0),0);
   const main=n<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(n)&&save.stars[n-1]>0?`走出「${MAZES.find(m=>m.gate===n).name}」`:`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`;
@@ -5861,7 +5883,7 @@ Object.assign(FACE,{'賣豆商人':'v_trader','雲上農夫':'v_farmer','傑克�
 function drawHb(){
   const tabs=$('hbTabs');tabs.innerHTML='';
   HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
-  const body=$('hbBody');body.innerHTML=HB[hbTab]();
+  if($('hbOpt'))$('hbOpt').classList.toggle('on',HBT[hbTab]==='設定');const body=$('hbBody');body.innerHTML=HB[hbTab]();
   body.querySelectorAll('[data-who]').forEach(el=>el.onclick=()=>{hbWho=el.dataset.who;hbTab=1;drawHb();});
   if($('hbAdv'))$('hbAdv').onclick=()=>advCard(true);
   if($('hbGear'))$('hbGear').onclick=()=>{
