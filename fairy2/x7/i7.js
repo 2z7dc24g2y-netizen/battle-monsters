@@ -1,6 +1,6 @@
 /* 第五冊第 7 島「月宮」（最後一島）：課本第 7 章 太空和地球；西遊記第 93～95、98～100 回 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,tintFrom,svg,O_}=K;
-K.bank('c7.json?v=3','第 7 章 太空和地球');
+K.bank('c7.json?v=4','第 7 章 太空和地球');
 /* ---- 圖（暫代） ---- */
 const ey=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#3a2214" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c120c"/>`;
 const eye=ey;

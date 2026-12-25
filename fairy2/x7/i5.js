@@ -1,6 +1,6 @@
 /* 第五冊第 5 島「通天河」：課本第 5 章 我們身邊的大地；西遊記第 47～49 回 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,tintFrom,svg,O_}=K;
-K.bank('c5.json?v=1','第 5 章 我們身邊的大地');
+K.bank('c5.json?v=2','第 5 章 我們身邊的大地');
 /* ---- 圖（暫代） ---- */
 const eye=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#3a2214" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c120c"/>`;
 K.pics({

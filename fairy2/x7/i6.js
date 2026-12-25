@@ -1,6 +1,6 @@
 /* 第五冊第 6 島「火焰山」：課本第 6 章 地球內部的變動與地史；西遊記第 59～61 回（白骨精取自第 27 回） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,tintFrom,svg,O_}=K,OUT=cleared(5);
-K.bank('c6.json?v=1','第 6 章 地球內部的變動與地史');
+K.bank('c6.json?v=2','第 6 章 地球內部的變動與地史');
 /* ---- 圖（暫代） ---- */
 const ey=(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#3a2214" stroke-width="2"/><circle cx="${a+1}" cy="${b+1}" r="${r*.55}" fill="#1c120c"/>`;
 const flame=(x,y,s)=>`<path fill="#ff7a1a" stroke="#fff" stroke-width="${3/s}" transform="translate(${x} ${y}) scale(${s})" d="M0 0Q-26 -10 -18 -40Q-10 -28 -6 -36Q-10 -60 8 -74Q6 -52 18 -42Q30 -14 0 0Z"/><path fill="#ffd34a" transform="translate(${x} ${y}) scale(${s})" d="M0 -3Q-12 -10 -8 -26Q0 -22 4 -40Q16 -14 0 -3Z"/>`;

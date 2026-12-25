@@ -1,6 +1,6 @@
 /* 第五冊第 2 島「鷹愁澗」：課本第 2 章 力與運動；西遊記第 7、13～15 回 */
 (function(){const K=X7K,{X,at_,q,quiz3,day,tintFrom,setPic,TMP}=K;
-K.bank('c2.json?v=1','第 2 章 力與運動');
+K.bank('c2.json?v=2','第 2 章 力與運動');
 /* ---- 圖（暫代） ---- */
 tintFrom('x_tang','v_monk','sepia(.5) saturate(1.8) hue-rotate(-18deg) brightness(1.1)');tintFrom('boqin','hunter','hue-rotate(40deg) saturate(1.2)');tintFrom('bailong','sea_king','grayscale(.85) brightness(1.5)');tintFrom('x_guanyin','v_flowergirl','grayscale(.75) brightness(1.35)');
 PICS.maze_gate=PICS.x_cave;

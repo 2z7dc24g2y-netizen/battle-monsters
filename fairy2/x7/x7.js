@@ -51,7 +51,7 @@ PICS.hunshi=PICS.x_hunshi;PICS.maze_gate=PICS.x_cave;
 GRADES.g7a=B4?{n:'第四冊・八年級下學期',s:'八年級下',sub:'理化',range:'第 1 章 化學反應'}:B3?{n:'第三冊・八年級上學期',s:'八年級上',sub:'理化',range:'第 1 章 基本測量'}:B2?{n:'第二冊・七年級下學期',s:'七年級下',sub:'生物',range:'第 1 章 新生命的誕生'}:{n:'第五冊・九年級上學期',s:'九年級上',sub:'理化＋地科',range:'第 1 章 直線運動'};
 GCACHE.g7a=[];save.grade='g7a';
 const ISL=save.x7i||1;   // 現在在第幾座島；第 2 座以後由 x7/i幾.js 蓋掉這裡的地圖和人物
-if(ISL===1&&!B2)fetch('x7/c1.json?v=1').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
+if(ISL===1&&!B2)fetch('x7/c1.json?v=2').then(r=>r.json()).then(L=>{L.forEach(o=>{o.j=1;GCACHE.g7a.push(o);});setGrade('g7a',true);deck=[];}).catch(()=>{});
 gradePick=()=>bookShelf();
 Object.assign(X7C,{doneTxt:'花果山完成！搭海邊的筋斗雲去「鷹愁澗」',endTxt:'花果山完成！小猴子都回家了',slowTxt:'太慢了，瀑布的水把大家沖回岸邊…',bart:{5:'hunshi',0:'mush',1:'ink',2:'cloud',3:'mush',4:'ink'}});
 /* ---------- 夥伴、魔王 ---------- */
@@ -394,4 +394,4 @@ if(ISL===1&&!B2)start(15,25,W,HH);
 if(BOOK===4)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b4/b4.js?v=6"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=8"><\/script>');
 else if(BOOK===3)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b3/b3.js?v=6"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=7"><\/script>');
 else if(BOOK===2)document.write('<script src="x7/kit.js?v=8"><\/script><script src="b2/b2.js?v=6"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=6"><\/script>');
-else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=8"><\/script><script src="x7/i'+save.x7i+'.js?v=10"><\/script>');
+else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=8"><\/script><script src="x7/i'+save.x7i+'.js?v=11"><\/script>');
