@@ -1225,7 +1225,7 @@ function pick(o){
   const {item}=quiz,ok=o===item.a,g=game;
   for(const b of eQo.children){b.disabled=true;if(b.textContent===item.a)b.className='ok';else if(b.textContent===o)b.className='no';}
   stats.total++;
-  if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent='答對了！';setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
+  if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent=window.PUN?PUN.cheer():'答對了！';setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
   else{SFX.no();wrongAdd(item);stats.wrong.set(item.q,item);
     $('eFb').textContent=(o===null?'時間到！':'答錯了！')+'正解：'+item.a+'。'+item.e+'（這次只能移動或防禦）';
     $('bGo').style.display='inline-block';$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
@@ -1284,7 +1284,7 @@ function finish(win){
     const cgk=win&&!LV.maze&&!X7&&(lv===5?'cg_end1':lv===10?'cg_end2':lv===24?'cg_end5':'');$('eCg').style.display=cgk?'block':'none';if(cgk)$('eCg').src=PICS[cgk].src;
     $('eGot').textContent=got+(drop?'　'+drop:'');
     $('eStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
-    $('eStat').textContent=`答對 ${stats.right}/${stats.total}（${rate}%）　最高連對 ${stats.best}　用時 ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`+
+    $('eStat').textContent=`答對 ${stats.right}/${stats.total}（${rate}%）　最高連對 ${stats.best}　用時 ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`+(win||!window.PUN?'':'\n'+PUN.lose())+
       (win?`
 ★過關 ${rate>=80?'★':'☆'}答對八成 ${safe?'★':'☆'}全員生還`:'');
     const r=$('eReview');r.innerHTML='';
@@ -9259,7 +9259,8 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=3"></script>
 <script src="books/shelf.js?v=1"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=17"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=18"><\/script>');</script>
+<script src="puns.js?v=1"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

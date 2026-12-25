@@ -22,6 +22,7 @@ X7K.world=function(d){const {W,HH}=d,G=[];
   if(ing&&!near(x,y,1)&&k<.62&&!(rd&&k>.25))set(x,y,k<.36?'T':k<.5?'S':'A');else if(k>.82)set(x,y,'f');else if(k>.74&&!rd)set(x,y,'g');else if(k<.03&&!rd)set(x,y,'R');}
  X7C.solid=new Set(DEC.flatMap(o=>cells(o).map(([x,y])=>(x+X)+','+y)));
  WMAP=G.map(r=>r.join(''));WOX=-X;WOY=0;WW=W;WH=HH;VMAP=WMAP.slice();VOX=WOX;VOY=WOY;ISLID=null;ISLm=null;
+ window.X7PICK=(d.picks||[]).flatMap(p=>p.at.map(([x,y])=>[X+x,y]));
  const PK=(d.picks||[]).flatMap(p=>p.at.map(([x,y],i)=>({kind:'xpick',p,i,x:X+x,y,name:p.names?p.names[i]:p.name,key:p.id+i})));
  objects=function(){if(mz)return mazeObjs();if(room)return roomObjs();const o=NPCS.map(n=>({...n,kind:'npc'}));BATTLE.forEach(([x,y],i)=>{if(!cleared(i))o.push({x,y,kind:'battle',i});});
   HOUSES.forEach(h=>o.push({...h,kind:'house'}));o.push(...walkers().filter(w=>!w.when||w.when()));MAZES.forEach((m,i)=>o.push({x:m.spot[0],y:m.spot[1],kind:'maze',i}));CHESTS.forEach((c,i)=>o.push({...c,kind:'chest',i}));DEC.forEach(e=>o.push({...e}));PK.forEach(p=>{if(p.p.when()&&!q()[p.key])o.push({...p});});return o;};
