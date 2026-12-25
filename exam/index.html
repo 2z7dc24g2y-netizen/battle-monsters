@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 學習診斷系統</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oxanium:wght@700;800&display=swap">
+<link rel="preconnect" href="https://battle-monsters-65ce0-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Oxanium:wght@700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* AI 學習診斷系統：入口（模擬考訂正、題本練習）和題本共用引擎。題本放 b/<代號>.js（題目）和 b/<代號>.k.js（答案、解析），清單在 books.js。作者：辛巴王 */
 :root{color-scheme:dark;--bg:#090c12;--pan:#11161f;--pan2:#19202c;--line:#27303f;--ink:#eef3fa;--soft:#a3b0c2;--ac:#3fb8e8;--on:#04141c;--hit:#ff7d7f;--hitbg:#3a1a20;--ok:#7be0aa;--okbg:#12352a;--mk:#ffd166;--num:"Oxanium","Noto Sans TC",sans-serif}
@@ -55,7 +56,7 @@ button.op:hover:not(:disabled){border-color:var(--ac)}.op.on{border-color:var(--
 @media(max-width:600px){.ops.im .op{grid-template-columns:1fr;justify-items:center;padding:10px}.op img{max-height:none}}
 @media(max-width:860px){.qbox{grid-template-columns:minmax(0,1fr)}.fig img{max-height:320px}}
 </style>
-<section id="exam" hidden><div class="row sp top"><b id="who"></b><span class="soft" id="prog"></span></div><div class="qbox"><div class="pan"><div id="q"></div><button class="btn g mk" id="unsure" aria-pressed="false">這題我沒把握</button><div class="row nav"><button class="btn g" id="prev">上一題</button><button class="btn" id="next">下一題</button></div></div>
+<section id="exam" hidden><div class="row sp top"><b id="who"></b><span class="soft" id="prog"></span></div><div class="bar" style="margin:-4px 0 14px"><i id="pbar" style="width:0;transition:width .2s"></i></div><div class="qbox"><div class="pan"><div id="q"></div><button class="btn g mk" id="unsure" aria-pressed="false">這題我沒把握</button><div class="row nav"><button class="btn g" id="prev">上一題</button><button class="btn" id="next">下一題</button></div></div>
 <aside class="pan"><h2>題號</h2><div class="grid" id="qg"></div><p class="lg"><span><i style="background:var(--ac)"></i>已作答</span><span><i style="background:var(--mk)"></i>沒把握</span></p><div id="sub"></div></aside></div></section>
 
 <style>
@@ -74,6 +75,13 @@ button.op:hover:not(:disabled){border-color:var(--ac)}.op.on{border-color:var(--
 .hs{margin-top:32px}.hs>h2{font-size:24px}.hs>p{margin-bottom:12px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two2 div{padding:10px 14px;border-radius:12px;background:var(--pan2)}.two2 b{display:block;font:800 28px/1.2 var(--num)}
 .sel{width:100%;height:48px;padding:0 12px;border:1px solid #3a465a;border-radius:12px;background:var(--pan2)}.cd label{font-size:15px;color:var(--soft)}
 .bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+header{margin-bottom:4px}.dash.hub{margin-top:20px}.dash.hub .kp{grid-template-columns:1fr 1fr;margin-top:12px}.top1{display:flex;flex-direction:column;gap:10px;border-color:#2b6f8d}.top1 h3{font-size:clamp(22px,2.6vw,28px);line-height:1.35}.top1 .btn{margin-top:auto;font-size:18px;min-height:54px}
+.tr .bar,.ur .bar,.pr .bar,.yr .bar{display:block}.yr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.yr a{display:grid;grid-template-columns:auto 1fr;gap:4px 6px;align-items:baseline;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--pan2);color:inherit;text-decoration:none;min-height:86px}.yr a:hover{border-color:var(--ac)}.yr b{font:800 22px/1.1 var(--num)}.yr .num{text-align:right;font-size:15px}.yr .bar,.yr small{grid-column:1/-1}.yr .bar{height:6px}.yr small{font-size:13px;line-height:1.35;color:var(--soft)}.yr .y-draft,.yr .y-open{border-color:var(--mk)}.yr .y-done{border-color:#2f6b51}
+.urs{margin-top:8px}.ur,.pr{display:grid;grid-template-columns:8em minmax(0,1fr) 3.2em;gap:12px;align-items:center;min-height:44px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}.ur:first-child,.pr:first-child{border-top:0}.ur b,.pr b{text-align:right}a.ur:hover span:first-child{text-decoration:underline}.pr{grid-template-columns:8em minmax(0,1fr) 3.2em 7em}.pr small{text-align:right}
+.gh{margin-top:22px;padding-bottom:6px;border-bottom:1px solid #3a465a}.gh small{margin-left:12px;font-weight:400}.tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 92px minmax(0,2.3fr);gap:6px 18px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.tr small{display:block}.tr .t3 b{display:block;font-size:22px;line-height:1.2}.t4{display:flex;gap:8px}.t4 .sel{flex:1;width:0}.t4 .btn{flex:none;padding:6px 14px;font-size:16px}.tr .err{grid-column:1/-1}
+.hm{border-collapse:separate;border-spacing:3px;margin-top:10px}.hm th{font-size:14px;font-weight:700;color:var(--soft);padding:4px 8px;white-space:nowrap}.hm tbody th{position:sticky;left:0;background:var(--pan);text-align:left;color:var(--ink)}.hm td{padding:0;min-width:54px;text-align:center}.hm td>*{display:grid;place-items:center;min-height:40px;border-radius:7px;font:700 15px var(--num);text-decoration:none}.hm .no{color:#5d6a7d}.hm a:hover{outline:2px solid var(--ink)}
+.hist{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:170px;margin-top:10px}.hist>div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center}.hist i{align-self:end;width:100%;max-width:90px;min-height:3px;border-radius:5px 5px 0 0;background:var(--ac)}.hist small{color:var(--soft)}
+@media(max-width:860px){.tr{grid-template-columns:minmax(0,1fr) 92px;gap:8px 14px}.t2{grid-row:2}.t3{grid-row:1/3;grid-column:2;text-align:right}.t4{grid-column:1/-1}}@media(max-width:600px){.yr{grid-template-columns:repeat(3,minmax(0,1fr))}.pr{grid-template-columns:6em minmax(0,1fr) 3em}.pr small{display:none}.ur{grid-template-columns:7em minmax(0,1fr) 3em}.t4:has([data-pub]){flex-wrap:wrap}.t4:has([data-pub]) .sel{flex:1 0 100%}.t4:has([data-pub]) .btn{flex:1}.gh small{display:block;margin:0}.hist small{font-size:12px}}
 @media(max-width:860px){.rv,.ub.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.ag{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
 </style>
 <section id="wait" hidden></section>
@@ -92,7 +100,7 @@ button.op:hover:not(:disabled){border-color:var(--ac)}.op.on{border-color:var(--
 <section id="teach" hidden></section>
 </div>
 
-<script src="books.js?v=1"></script>
+<script src="../fbconfig.js"></script><script src="books.js?v=3"></script>
 <script>
 (async()=>{
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -104,11 +112,6 @@ const stOf=(b,panel,made)=>{const v=(panel||{})['ex_'+b.id];return v==null?b.kin
 const stTx=(b,i)=>b.kind==='cap'&&i===2?'開放，交卷就公布答案':b.kind==='cap'&&i===1?'開放，先不公布答案':ST[i];
 const stOpts=(b,v)=>(b.kind==='mock'?[3,1,2,0]:b.kind==='cap'?[2,1,0]:[0,1,2]).map(i=>`<option value="${i}"${i===v?' selected':''}>${stTx(b,i)}</option>`).join('');
 let BOOK=null,QS=[],UN={},PASS={},N=0,NAME='';const L='ABCD',NODE='ex_'+ID;
-if(META){await ld('b/'+ID+'.js?v='+META.v);BOOK=window.BOOK;QS=BOOK.q;UN=BOOK.un;PASS=BOOK.pas;N=QS[QS.length-1].n;NAME=BOOK.title+'・'+BOOK.sub;
-document.title=NAME+'｜AI 學習診斷系統';$('#bt').textContent=NAME;$('#bi').textContent=BOOK.info}
-const byN={};QS.forEach(q=>byN[q.n]=q);
-
-const SU={},SC={};if(BOOK)for(const k in BOOK.g){SU[k]=BOOK.g[k][0];SC[k]=BOOK.g[k][1]}const suOf=q=>q.s;
 const pc=(a,b)=>b?Math.round(a/b*100):0,cl=p=>p<50?'lo':p>=80?'hi':'';
 let KEY='',X={};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -118,30 +121,39 @@ function show(id){for(const s of ['pick','home','exam','wait','diag','redo','tea
 
 /* ---------- 資料層 ----------
  * 沿用對戰吧的 Firebase 帳號。每位學生的記錄放在 students/{班}/{座號}/ext/：
- *   ex_<代號>   題本作答 {a:每題作答（-＝空白）, u:沒把握, at:交卷時間, du:秒數, fx:已弄懂, s:'錯題數/還沒弄懂'}
+ *   ex_<代號>   題本作答 {a:每題作答（-＝空白）, u:沒把握, at:交卷時間, du:秒數, fx:已弄懂, x:每題對錯（1/0），公布答案後才有}
  *   ex_<代號>_d 作答中的進度 {a,u,sp,t}，交卷就刪掉
  *   ex_<代號>m  模擬考點的錯題 {w:'1.4.14' 還沒弄懂, d:'3.8' 已弄懂, t:時間}（mockacct.js 也會寫） */
 const nums=s=>String(s||'').split('.').filter(Boolean).map(Number);
-const DB=(()=>{let T,S,P,me,off;
- const boot=()=>P=P||(async()=>{const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await ld(B+'app-compat.js');await Promise.all([ld(B+'auth-compat.js'),ld(B+'database-compat.js')]);await ld('../fbconfig.js');
-  T=firebase.initializeApp(window.FB_CONFIG,'stu');S=firebase.initializeApp(window.FB_CONFIG,'staff');
-  try{const v=T.container.getProvider('auth');if(!v.isInitialized())v.initialize({options:{}})}catch(e){}})().catch(e=>{P=null;throw e});
- const why=e=>{const c=(e.code||'')+' '+(e.message||'');if(/permission.?denied/i.test(c))return new Error('沒有權限讀寫這筆資料，請老師確認資料庫規則。');if(/too-many/.test(c))return new Error('登入太多次，請等幾分鐘再試。');if(/network/i.test(c))return new Error('連線失敗，請檢查網路後再試。');if(/credential|password|user-not-found|invalid-email|EMAIL_NOT/i.test(c))return new Error('登入失敗，請確認班級代碼、座號和 PIN 碼。');if(/popup-blocked/.test(c))return new Error('瀏覽器擋掉了登入視窗，請允許彈出視窗後再按一次。');if(/popup-closed|cancelled/.test(c))return new Error('登入視窗關掉了，請再按一次。');return e};
- const W='伺服器沒有回應，請檢查網路後再試一次。';
+/* 學生端用 REST 直接讀寫（不下載 Firebase 程式，快很多）；連不上時自動改用 Firebase 程式 */
+const okRec=r=>r&&typeof r.a==='string'&&r.a.length?r:null,okDr=okRec;
+const DB=(()=>{let S,P,me,off,be=null;const C=window.FB_CONFIG,W='伺服器沒有回應，請檢查網路後再試一次。',mail=(c,s)=>String(c).toLowerCase()+'-'+s+'@hatch.invalid';
+ const sdk=()=>P=P||(async()=>{const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await ld(B+'app-compat.js');await Promise.all([ld(B+'auth-compat.js'),ld(B+'database-compat.js')])})().catch(e=>{P=null;throw e});
+ const rest=(()=>{let tk='',at=0,cr=null;const url=p=>C.databaseURL+'/'+p.split('/').map(encodeURIComponent).join('/')+'.json?auth='+tk;
+  async function sign(){const q=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+C.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(cr.c,cr.s),password:cr.p+'@hatch',returnSecureToken:true})}),j=await q.json();
+   if(!j.idToken){const e=new Error((j.error&&j.error.message)||'sign-in');e.code=/TOO_MANY/.test(e.message)?'auth/too-many-requests':/INVALID|EMAIL|PASSWORD|USER/.test(e.message)?'auth/wrong-password':'rest';throw e}tk=j.idToken;at=Date.now();try{sessionStorage.setItem('exam.tk',JSON.stringify([cr.c,cr.s,cr.p,tk,at]))}catch(e){}}
+  async function call(p,o,again){if(Date.now()-at>45*60000)await sign();const q=await fetch(url(p),o);if(q.ok)return q.json();if(q.status===401&&!again){await sign();return call(p,o,true)}const e=new Error('http '+q.status);e.code=q.status===401||q.status===403?'permission_denied':'rest';throw e}
+  return{async login(c,s,p){cr={c,s,p};tk='';try{const o=JSON.parse(sessionStorage.getItem('exam.tk'));if(o&&o[0]===c&&o[1]===s&&o[2]===p){tk=o[3];at=o[4]}}catch(e){}if(!tk)await sign()},
+   get:p=>call(p),set:(p,v,keep)=>call(p,{method:'PUT',body:JSON.stringify(v),keepalive:!!keep}),
+   on(p,f){let es,t,dead=false;const poll=()=>{if(dead)return;call(p).then(f,()=>{}).then(()=>{t=setTimeout(poll,5000)})};
+    try{es=new EventSource(url(p));es.addEventListener('put',e=>{const d=JSON.parse(e.data);if(d.path==='/')f(d.data)});es.onerror=()=>{es.close();if(!t)poll()};es.addEventListener('auth_revoked',()=>{es.close();poll()})}catch(e){poll()}return()=>{dead=true;clearTimeout(t);if(es)es.close()}}}})();
+ const full=(()=>{let T;return{async login(c,s,p){await sdk();T=T||firebase.initializeApp(C,'stu');try{const v=T.container.getProvider('auth');if(!v.isInitialized())v.initialize({options:{}})}catch(e){}await T.auth().signInWithEmailAndPassword(mail(c,s),p+'@hatch')},
+  get:p=>T.database().ref(p).once('value').then(s=>s.val()),set:(p,v)=>T.database().ref(p).set(v),on(p,f){const q=T.database().ref(p),g=q.on('value',s=>f(s.val()));return()=>q.off('value',g)}}})();
+ const why=e=>{const c=(e.code||'')+' '+(e.message||'');if(/permission.?denied/i.test(c))return new Error('沒有權限讀寫這筆資料，請老師確認資料庫規則。');if(/too-many/.test(c))return new Error('登入太多次，請等幾分鐘再試。');if(/network|fetch|Load failed|^rest/i.test(c))return new Error('連線失敗，請檢查網路後再試。');if(/credential|password|user-not-found|invalid-email|EMAIL_NOT/i.test(c))return new Error('登入失敗，請確認班級代碼、座號和 PIN 碼。');if(/popup-blocked/.test(c))return new Error('瀏覽器擋掉了登入視窗，請允許彈出視窗後再按一次。');if(/popup-closed|cancelled/.test(c))return new Error('登入視窗關掉了，請再按一次。');return e};
+ const my=k=>'students/'+me.code+'/'+me.seat+'/ext/'+(k||NODE),lim=p=>limit(p,12000,W);
+ async function pull(b,code,seat,pin){await limit(b.login(code,seat,pin),20000,W);const[s,c]=await limit(Promise.all([b.get('students/'+code+'/'+seat),b.get('classes/'+code)]),20000,W);be=b;me={code,seat};if(!s)throw Object.assign(new Error('找不到這個座號，請向老師確認。'),{code:'stop'});const k=c||{};return{code,seat,name:s.name||'',cls:k.name||code,ext:s.ext||{},panel:k.panel||{},made:k.createdAt||''}}
  return{
-  async login(code,seat,pin){try{await boot();await limit(T.auth().signInWithEmailAndPassword(code.toLowerCase()+'-'+seat+'@hatch.invalid',pin+'@hatch'),20000,W);
-   const s=(await limit(T.database().ref('students/'+code+'/'+seat).once('value'),20000,W)).val();if(!s)throw new Error('找不到這個座號，請向老師確認。');
-   const c=(await limit(T.database().ref('classes/'+code).once('value'),20000,W)).val()||{};
-   me={code,seat};return{code,seat,name:s.name||'',cls:c.name||code,ext:s.ext||{},panel:c.panel||{},made:c.createdAt||''}}catch(e){throw why(e)}},
-  put(k,v){return limit(T.database().ref('students/'+me.code+'/'+me.seat+'/ext/'+k).set(v),12000,W)},
-  async isle(){const v=await limit(T.database().ref('isle/'+me.code+'/'+me.seat+'/data').once('value'),12000,W).then(s=>s.val(),()=>null);try{return typeof v==='string'?JSON.parse(v):v||{}}catch(e){return{}}},
-  now(){return limit(T.database().ref('classes/'+me.code+'/panel/'+NODE).once('value'),12000,W).then(s=>stOf(META,{[NODE]:s.val()},ME.made),()=>stOf(META,ME.panel,ME.made))},
-  onState(f){const q=T.database().ref('classes/'+me.code+'/panel/'+NODE),g=q.on('value',s=>f(s.val()));return()=>q.off('value',g)},
-  async save(r){try{await limit(T.database().ref('students/'+me.code+'/'+me.seat+'/ext/'+NODE).set(r),12000,W);T.database().ref('students/'+me.code+'/'+me.seat+'/ext/'+NODE+'_d').set(null).catch(()=>{})}catch(e){throw why(e)}},
-  draft(d){return T.database().ref('students/'+me.code+'/'+me.seat+'/ext/'+NODE+'_d').set(d).catch(()=>{})},
+  async login(code,seat,pin){try{return await pull(rest,code,seat,pin)}catch(e){if(/^auth\/|^stop/.test(e.code||''))throw why(e);try{return await pull(full,code,seat,pin)}catch(e2){throw why(e2)}}},
+  put(k,v){return lim(be.set(my(k),v))},
+  async isle(){const p='isle/'+me.code+'/'+me.seat,k='exam.isle.'+me.code+'-'+me.seat;try{const t=await lim(be.get(p+'/at')),o=store.get(k);if(o&&t&&o.t===t)return o.v;let v=await lim(be.get(p+'/data'));v=typeof v==='string'?JSON.parse(v):v||{};const x={};for(const q in v)if(q.startsWith('sciIsles.x.mock'))x[q]=v[q];store.set(k,{t,v:x});return x}catch(e){return{}}},
+  now(){return lim(be.get('classes/'+me.code+'/panel/'+NODE)).then(v=>stOf(META,{[NODE]:v},ME.made),()=>stOf(META,ME.panel,ME.made))},
+  onState(f){return be.on('classes/'+me.code+'/panel/'+NODE,f)},
+  async save(r){try{await lim(be.set(my(),r));be.set(my(NODE+'_d'),null).catch(()=>{})}catch(e){throw why(e)}},
+  draft(d,keep){return be.set(my(NODE+'_d'),d,keep).catch(()=>{})},
+  /* 只在雲端還是同一筆作答時才寫（老師刪掉讓學生重做時，不能又寫回半筆） */
+  async fix(o){try{const t=await lim(be.get(my(NODE+'/at')));if(t!==REC.at)throw new Error('老師已經讓你重做這份考卷，請回考卷列表重新進來。');await lim(Promise.all(Object.keys(o).map(k=>be.set(my(NODE+'/'+k),o[k]))))}catch(e){throw why(e)}},
   async state(code,id,v){try{await limit(S.database().ref('classes/'+code+'/panel/ex_'+id).set(v),12000,W)}catch(e){throw why(e)}},
-  async fix(f){try{await limit(T.database().ref('students/'+me.code+'/'+me.seat+'/ext/'+NODE+'/fx').set(f),12000,W)}catch(e){throw why(e)}},
-  async staff(pop){try{await boot();const au=S.auth(),db=S.database();let u=au.currentUser||await new Promise(ok=>{const o=au.onAuthStateChanged(x=>{o();ok(x)})});
+  async staff(pop){try{await sdk();S=S||firebase.initializeApp(C,'staff');const au=S.auth(),db=S.database();let u=au.currentUser||await new Promise(ok=>{const o=au.onAuthStateChanged(x=>{o();ok(x)})});
    if(!u&&!pop)return null;if(!u)u=(await au.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
    const k=String(u.email||'').trim().toLowerCase().replace(/\./g,','),out={};
    const adm=await limit(db.ref('admin/ping').once('value').then(()=>true,()=>false),20000,W);
@@ -150,76 +162,112 @@ const DB=(()=>{let T,S,P,me,off;
     Object.assign(out,(await db.ref('classes').orderByChild('owner').equalTo(k).once('value')).val()||{});
     const co=await db.ref('coIdx/'+k).once('value').then(s=>s.val()||{},()=>({}));for(const c in co)if(!out[c]){const v=await db.ref('classes/'+c).once('value').then(s=>s.val(),()=>null);if(v)out[c]=v}}
    return Object.keys(out).map(c=>({code:c,name:out[c].name||c,panel:out[c].panel||{},made:out[c].createdAt||''})).sort((a,b)=>a.made<b.made?1:-1)}catch(e){throw why(e)}},
-  watch(code,cb,bad){if(off)off();const r=S.database().ref('students/'+code),f=r.on('value',s=>{const v=s.val()||{};cb(Object.keys(v).filter(k=>v[k]).map(k=>({seat:+k,name:v[k].name||'',ext:v[k].ext||{}})).sort((a,b)=>a.seat-b.seat))},e=>bad(why(e)));off=()=>r.off('value',f)},
+  /* 全班一起交卷時，把連續的更新合併，畫面不會一直重畫 */
+  watch(code,cb,bad){if(off)off();let t=0,last=0,v;const run=()=>{t=0;last=Date.now();cb(Object.keys(v).filter(k=>v[k]).map(k=>({seat:+k,name:v[k].name||'',ext:v[k].ext||{}})).sort((a,b)=>a.seat-b.seat))};
+   const q=S.database().ref('students/'+code),f=q.on('value',s=>{v=s.val()||{};if(!t)t=setTimeout(run,last?Math.max(0,700-Date.now()+last):0)},e=>bad(why(e)));off=()=>{clearTimeout(t);q.off('value',f)}},
   async reset(code,seat){try{await limit(S.database().ref('students/'+code+'/'+seat+'/ext/'+NODE).set(null),12000,W);await S.database().ref('students/'+code+'/'+seat+'/ext/'+NODE+'_d').set(null).catch(()=>{})}catch(e){throw why(e)}},
   async out(){if(off)off();off=null;try{await S.auth().signOut()}catch(e){}}}})();
 
 /* ---------- 題目畫面 ---------- */
 const tbl=t=>{const[c,h,...r]=t;return`<div class="scroll"><table class="tb">${c?`<caption>${c}</caption>`:''}<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
-const fig=(f,c)=>`<figure class="fig"><img src="${f}" alt="${c||'附圖'}"><figcaption>${c||''}</figcaption></figure>`;
+const fig=(f,c)=>`<figure class="fig"><img decoding="async" src="${f}" alt="${c||'附圖'}"><figcaption>${c||''}</figcaption></figure>`;
 function qHTML(q,opt){const p=PASS[q.p];return(p?`<div class="pas"><p class="soft"><small>閱讀下文，回答 ${p.r} 題</small></p><div class="qt">${p.t}</div>${p.f?fig(p.f,p.cap):''}${p.tb?tbl(p.tb):''}</div>`:'')+
  `<div class="qt"><b class="num">${q.n}.</b> ${q.t}</div>${q.f?fig(q.f,q.cap):''}${q.tb?tbl(q.tb):''}${q.say?q.say.map(s=>`<div class="say"><b>${s[0]}</b>${s[1]}</div>`).join('')+`<p class="soft" style="text-align:center"><small>${q.cap}</small></p>`:''}`+opt}
 const ops=(q,f,dis)=>`<div class="ops${q.of?' im':''}">${q.o.map((o,i)=>`<button class="op ${f(L[i])||''}" data-o="${L[i]}"${dis&&dis(L[i])?' disabled':''}><i>${L[i]}</i><span>${q.of?`<img src="${q.of[i]}" alt="選項 ${L[i]} 的圖">`:o}</span></button>`).join('')}</div>`;
 
 /* ---------- 首頁 ---------- */
+let PRE=null;{const a=store.get('sciHatch.auth');if(a&&a.code&&a.seat&&a.pin&&location.hash!=='#t'&&(!META||QP.get('go'))){PRE=DB.login(String(a.code),Number(a.seat),String(a.pin));PRE.catch(()=>{})}}
+if(META){await ld('b/'+ID+'.js?v='+META.v);BOOK=window.BOOK;QS=BOOK.q;UN=BOOK.un;PASS=BOOK.pas;N=QS[QS.length-1].n;NAME=BOOK.title+'・'+BOOK.sub;document.title=NAME+'｜AI 學習診斷系統';$('#bt').textContent=NAME;$('#bi').textContent=BOOK.info}
+const byN={};QS.forEach(q=>byN[q.n]=q);
+
+const SU={},SC={};if(BOOK)for(const k in BOOK.g){SU[k]=BOOK.g[k][0];SC[k]=BOOK.g[k][1]}const suOf=q=>q.s;
 $('#fc').innerHTML=Object.keys(SU).map(s=>`<div style="--c:${SC[s]}"><b>${QS.filter(q=>suOf(q)===s).length}</b>${SU[s]}</div>`).join('');
 let ME=null,A={},U={},cur=0,t0=0,REC=null;
 let dT=0;const pack=()=>{let a='',u='';for(let n=1;n<=N;n++){a+=A[n]||'-';u+=U[n]?'1':'0'}return{a,u}};
-const dk=()=>'exam.'+ID+'.'+ME.code+'-'+ME.seat,saveD=()=>{store.set(dk(),{A,U,cur,sp:spent(),t:Date.now()});clearTimeout(dT);dT=setTimeout(()=>{if(ME&&!REC)DB.draft({...pack(),sp:spent(),t:Date.now()})},4000)};let base=0;const spent=()=>base+Math.round((Date.now()-t0)/1000);
+const dk=()=>'exam.'+ID+'.'+ME.code+'-'+ME.seat,saveD=()=>{store.set(dk(),{A,U,cur,sp:spent(),t:Date.now()});clearTimeout(dT);dT=setTimeout(()=>{dT=0;if(ME&&!REC)DB.draft({...pack(),sp:spent(),t:Date.now()})},3000)};
+/* 切走、關掉頁面時立刻存，不等 3 秒 */
+const flush=()=>{if(dT&&ME&&!REC){clearTimeout(dT);dT=0;DB.draft({...pack(),sp:spent(),t:Date.now()},true)}};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+let base=0;const spent=()=>base+Math.round((Date.now()-t0)/1000);
 async function busy(b,er,f){const t=b.textContent;b.disabled=true;b.textContent='連線中…';er.textContent='';try{await f()}catch(e){er.textContent=e.message}b.disabled=false;b.textContent=t}
 let offS=null,PREV=null;
-async function enter(c,s,p){const m=await DB.login(c,s,p);ME=m;$('#l-pin').value='';store.set('sciHatch.auth',Object.assign({},store.get('sciHatch.auth'),{code:c,seat:s,pin:p,name:m.name}));if(!META)return hub();
+async function enter(c,s,p){const m=await(PRE||DB.login(c,s,p));PRE=null;ME=m;$('#l-pin').value='';store.set('sciHatch.auth',Object.assign({},store.get('sciHatch.auth'),{code:c,seat:s,pin:p,name:m.name}));if(!META)return hub();
  const v=stOf(META,m.panel,m.made);if(v===3&&META.review){location.href=META.review;return}if(!v)throw new Error('老師還沒開放這份考卷，請等老師開放後再進來。');
- REC=m.ext[NODE]||null;ME.dr=m.ext[NODE+'_d']||null;if(REC&&ME.dr&&META.kind==='cap'&&v===2){PREV=REC;REC=null}if(!REC)return exam();if(v===2){await needKey();return diag()}wait()}
+ REC=okRec(m.ext[NODE]);ME.dr=okDr(m.ext[NODE+'_d']);if(REC&&ME.dr&&META.kind==='cap'&&v===2){PREV=REC;REC=null}if(!REC)return exam();if(v===2){await needKey();return diag()}wait()}
 /* 交卷了，等老師公布答案；老師一按就自動打開診斷結果 */
 function wait(){$('#wait').innerHTML=`<div class="pan" style="max-width:640px;margin:8vh auto 0;text-align:center"><h1>交卷完成</h1><p style="margin-top:12px">${esc(NAME)}，寫了 ${[...REC.a].filter(c=>c!=='-').length} 題。</p><p class="soft" id="wt" role="status">等老師公布答案，這一頁會自動打開你的診斷結果。</p><p style="margin-top:20px"><a class="btn g" href="index.html">回考卷列表</a></p></div>`;show('wait');
  if(offS)offS();offS=DB.onState(async v=>{if(Number(v)!==2)return;offS();offS=null;try{await needKey();diag()}catch(e){$('#wt').textContent=e.message}})}
 $('#lf').onsubmit=e=>{e.preventDefault();busy($('#l-go'),$('#l-err'),async()=>{const c=$('#l-code').value.trim(),s=Number($('#l-seat').value),p=$('#l-pin').value.trim();if(!c||!/^[^.#$\[\]\/]+$/.test(c)||!(s>0))throw new Error('請輸入班級代碼和座號。');await enter(c,s,p)})};
-/* 考卷列表（學生） */
-const tag=(t,c)=>`<span class="tag ${c}">${t}</span>`,ttl=b=>esc(b.title)+'・'+esc(b.sub);
-async function marks(){const cloud=await DB.isle(),own=(()=>{try{return localStorage.getItem('simba.mock.owner')}catch(e){return''}})()===ME.code+'-'+ME.seat,o={};
- for(const b of window.BOOKS.filter(b=>b.sid)){const k='sciIsles.x.'+b.sid,P=x=>{try{return typeof x==='string'?JSON.parse(x):x||{}}catch(e){return{}}},c=P(cloud[k]),l=P(own?store.get(k):null),y=(l.t||0)>(c.t||0)?l:c,v=P(y.v&&y.v[b.skey]),d=v.d||[],w=(v.w||[]).filter(n=>!d.includes(n));
-  o[b.id]={w,d};const e=ME.ext['ex_'+b.id+'m']||{},W=w.join('.'),D=d.join('.');if((w.length||d.length||e.w||e.d)&&y.t&&(W!==(e.w||'')||D!==(e.d||''))&&(y.t>=(e.t||0)))DB.put('ex_'+b.id+'m',{w:W,d:D,t:y.t}).catch(()=>{})}return o}
-async function hub(){show('pick');$('#pick').innerHTML='<h1>AI 學習診斷系統</h1><p class="soft">讀取考卷中…</p>';const M=await marks(),A=[],B=[],C=[];
- window.BOOKS.forEach(b=>{const v=stOf(b,ME.panel,ME.made),e=ME.ext,rec=e['ex_'+b.id],dr=e['ex_'+b.id+'_d'];if(!v)return;let t,c,go,href=`index.html?b=${b.id}&go=1`;
-  if(v===3){const m=M[b.id]||{w:[],d:[]},all=m.w.length+m.d.length;href=b.review;if(!all){t=tag('先登記錯題','t');c='拿出考卷，點出寫錯的題號。';go='登記錯題'}else if(m.w.length){t=tag('訂正中','a');c=`錯 ${all} 題，弄懂 ${m.d.length} 題。`;go='繼續訂正'}else{t=tag('訂正完成','o');c=`${all} 題錯題都弄懂了。`;go='再看一次'}}
-  else if(!rec){t=tag(dr?'寫到一半':'可以作答','t');c=dr?`寫了 ${[...dr.a].filter(x=>x!=='-').length} 題。`:b.info+'。';go=dr?'繼續作答':'開始作答'}
-  else if(v===1){t=tag('等公布','');c='已交卷，等老師公布答案。';go='查看'}
-  else{const[w,l]=String(rec.s||'').split('/').map(Number);if(!rec.s){t=tag('可以訂正','t');c='答案公布了。';go='看結果'}else if(l){t=tag('訂正中','a');c=`錯 ${w} 題，弄懂 ${w-l} 題。`;go='繼續訂正'}else{t=tag('訂正完成','o');c=w?`${w} 題錯題都弄懂了。`:'全部答對。';go='再看一次'}}
-  (v===3?A:b.kind==='cap'?C:B).push(`<a class="pan cd" href="${href}"><div class="row sp"><h3>${ttl(b)}</h3>${t}</div><p class="soft">${c}</p><span class="btn ${/完成|等公布/.test(t)?'g':''}">${go}</span></a>`)});
- const sec=(h,p,l)=>l.length?`<section class="hs"><h2>${h}</h2><p class="soft">${p}</p><div class="bks">${l.join('')}</div></section>`:'';
- $('#pick').innerHTML=`<div class="row sp"><div><h1>AI 學習診斷系統</h1><p class="soft">${esc(ME.cls)}　${ME.seat} 號 ${esc(ME.name)}　<a href="../index.html" style="color:inherit">不是你？回對戰吧換人登入</a></p></div></div>`+(sec('模擬考訂正','紙本考完，點出錯題，一題一題弄懂。',A)+sec('題本練習','用平板作答，老師公布答案後訂正。',B)+sec('歷屆會考題','選一個年度做做看，交卷馬上看答案。可以重做。',C)||'<p class="hs">老師目前沒有開放考卷。</p>')}
+/* ---------- 學生儀表板 ---------- */
+const ttl=b=>esc(b.title)+'・'+esc(b.sub),tag=(t,c)=>`<span class="tag ${c}">${t}</span>`,own=()=>{try{return localStorage.getItem('simba.mock.owner')===ME.code+'-'+ME.seat}catch(e){return false}};
+const PJ=x=>{try{return typeof x==='string'?JSON.parse(x):x||{}}catch(e){return{}}};
+/* 模擬考點的錯題：雲端存檔、這台裝置、給老師的記錄，取最新的 */
+function marks(cloud){const o={};for(const b of window.BOOKS.filter(b=>b.sid)){const k='sciIsles.x.'+b.sid,c=PJ(cloud[k]),l=PJ(own()?store.get(k):null),y=(l.t||0)>(c.t||0)?l:c,v=PJ(y.v&&y.v[b.skey]),d=v.d||[],w=(v.w||[]).filter(n=>!d.includes(n)),e=ME.ext['ex_'+b.id+'m']||{};
+ if((y.t||0)>=(e.t||0)&&y.t){o[b.id]={w,d};const W=w.join('.'),D=d.join('.');if(W!==(e.w||'')||D!==(e.d||'')){e.w=W;e.d=D;e.t=y.t;DB.put('ex_'+b.id+'m',{w:W,d:D,t:y.t}).catch(()=>{})}}else o[b.id]={w:nums(e.w),d:nums(e.d)}}return o}
+/* 每份考卷整理成同一種格式：st 狀態、x 每題對錯、wrong 錯題數、left 還沒弄懂 */
+function state(b,v,ext,m){const rec=okRec(ext['ex_'+b.id]),dr=okDr(ext['ex_'+b.id+'_d']),o={b,v,st:'new',x:null,wrong:0,left:0,dr,rec};
+ if(v===3){m=m||{w:[],d:[]};o.wrong=m.w.length+m.d.length;o.left=m.w.length;if(o.wrong){const z=m.w.concat(m.d);o.x=Array.from({length:b.n},(_,i)=>z.includes(i+1)?'0':'1').join('');o.st=o.left?'fix':'done'}else o.st='reg';return o}
+ if(dr&&(!rec||b.kind==='cap')){o.st='draft';if(!rec)return o}else if(!rec)return o;else if(v===1){o.st='wait';return o}
+ if(typeof rec.x!=='string'){if(o.st!=='draft')o.st='open';return o}
+ o.x=rec.x;[...rec.x].forEach((c,i)=>{if(c==='0'){o.wrong++;if((rec.fx||'')[i]!=='1')o.left++}});if(o.st!=='draft')o.st=o.left?'fix':'done';return o}
+const SX={reg:['先登記錯題','t','登記錯題'],draft:['寫到一半','t','繼續作答'],new:['可以作答','t','開始作答'],wait:['等公布','','查看'],open:['可以看答案','t','看結果'],fix:['訂正中','a','繼續訂正'],done:['訂正完成','o','再看一次']};
+const rate=o=>o.x?pc([...o.x].filter(c=>c==='1').length,o.x.length):null,hrefOf=o=>o.v===3?o.b.review:`index.html?b=${o.b.id}&go=1`;
+const say=o=>o.st==='reg'?'拿出考卷，點出寫錯的題號。':o.st==='draft'?`寫了 ${[...o.dr.a].filter(c=>c!=='-').length} 題，還沒交卷。`:o.st==='new'?esc(o.b.info)+'。':o.st==='wait'?'已交卷，等老師公布答案。':o.st==='open'?'答案公布了，看看自己錯哪裡。':!o.wrong?'全部答對。':o.left?`錯 ${o.wrong} 題，還有 ${o.left} 題沒弄懂。`:`${o.wrong} 題錯題都弄懂了。`;
+/* 各單元答對率：把所有自然科考卷加起來 */
+function unitSum(list){const u={};list.forEach(o=>{if(o.x&&o.b.us)[...o.x].forEach((c,i)=>{const k=o.b.us[i];if(!k)return;u[k]=u[k]||[0,0];u[k][1]++;if(c==='1')u[k][0]++})});return Object.keys(u).filter(k=>u[k][1]>=2).map(k=>({k,r:u[k][0],t:u[k][1],p:pc(u[k][0],u[k][1])})).sort((a,b)=>a.p-b.p)}
+const kpi=l=>`<div class="kp">${l.map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('')}</div>`;
+const uBars=(l,n)=>l.slice(0,n||99).map(u=>`<a class="ur" href="../${u.k}.html"><span>${window.ISLES[u.k]||u.k}</span><span class="bar"><i class="${cl(u.p)}" style="width:${u.p}%"></i></span><b class="num">${u.p}%</b></a>`).join('');
+function hubDraw(cloud){const M=marks(cloud),all=window.BOOKS.map(b=>state(b,stOf(b,ME.panel,ME.made),ME.ext,M[b.id])).filter(o=>o.v),sc=all.filter(o=>o.x),cap=all.filter(o=>o.b.kind==='cap'),oth=all.filter(o=>o.b.kind!=='cap');
+ const wr=sc.reduce((a,o)=>a+o.wrong,0),lf=sc.reduce((a,o)=>a+o.left,0),av=sc.length?Math.round(sc.reduce((a,o)=>a+rate(o),0)/sc.length):null,us=unitSum(sc);
+ const pri=o=>({draft:0,open:2,reg:3,fix:4}[o.st]??(o.st==='new'?(o.b.kind==='cap'?5:1):9)),nx=all.slice().sort((a,b)=>pri(a)-pri(b))[0],card=o=>`<a class="pan cd" href="${hrefOf(o)}"><div class="row sp"><h3>${ttl(o.b)}</h3>${tag(SX[o.st][0],SX[o.st][1])}</div><p class="soft">${say(o)}</p>${o.x?`<div class="bar" aria-hidden="true"><i class="hi" style="width:${pc(o.wrong-o.left,o.wrong||1)||(o.wrong?0:100)}%"></i></div>`:''}<span class="btn g">${SX[o.st][2]}</span></a>`;
+ const sec=(h,p,l)=>l.length?`<section class="hs"><h2>${h}</h2><p class="soft">${p}</p><div class="bks">${l.map(card).join('')}</div></section>`:'';
+ $('#pick').innerHTML=`<header class="row sp"><div><h1>AI 學習診斷系統</h1><p class="soft">${esc(ME.cls)}　${ME.seat} 號 ${esc(ME.name)}　<a href="../index.html" style="color:inherit">不是你？回對戰吧換人登入</a></p></div></header>
+ ${all.length?`<div class="dash hub"><section class="pan top1"><h2>現在先做這個</h2>${nx&&pri(nx)<9?`<h3>${ttl(nx.b)}</h3><p class="soft">${say(nx)}</p><a class="btn" href="${hrefOf(nx)}">${SX[nx.st][2]}</a>`:'<p>考卷都做完、也都弄懂了。</p>'}</section>
+ <section class="pan top2"><h2>我的進度</h2>${kpi([[lf,'題還沒弄懂'],[wr?pc(wr-lf,wr)+'%':'－','錯題已弄懂'],[av==null?'－':av+'%','平均答對率'],[`${all.filter(o=>o.x||o.rec).length}<small> / ${all.length}</small>`,'份考卷做過']])}</section>
+ ${cap.length?`<section class="pan"><h2>歷屆會考題</h2><p class="soft"><small>選一個年度，交卷馬上看答案，可以重做。</small></p><div class="yr">${cap.map(o=>{const p=rate(o);return`<a href="${hrefOf(o)}" class="y-${o.st}" aria-label="${ttl(o.b)}，${SX[o.st][0]}${p==null?'':'，答對率 '+p+'%'}"><b>${o.b.id.slice(3)}</b><span class="num">${p==null?'':p+'%'}</span><span class="bar"><i class="${p==null?'':cl(p)}" style="width:${p||0}%"></i></span><small>${o.st==='new'?'還沒做':o.st==='fix'?`${o.left} 題沒弄懂`:SX[o.st][0]}</small></a>`}).join('')}</div></section>`:''}
+ <section class="pan"><h2>自然科弱點排行</h2>${us.length?`<p class="soft"><small>做過的自然科考卷加起來算，最弱的在最上面。點一下去科學島複習。</small></p><div class="urs">${uBars(us,8)}</div>`:'<p class="soft" style="margin-top:8px">做完一份考卷、看過結果，這裡就會畫出你的弱點。</p>'}</section></div>`:'<p class="hs">老師目前沒有開放考卷。</p>'}`
+ +sec('模擬考訂正','紙本考完，點出錯題，一題一題弄懂。',oth.filter(o=>o.v===3))+sec('題本練習','用平板作答，老師公布答案後訂正。',oth.filter(o=>o.v!==3))}
+async function hub(){show('pick');const k='exam.isle.'+ME.code+'-'+ME.seat;hubDraw((store.get(k)||{}).v||{});store.set('exam.hub.'+ME.code+'-'+ME.seat,{code:ME.code,seat:ME.seat,name:ME.name,cls:ME.cls,ext:Object.fromEntries(Object.entries(ME.ext).filter(e=>e[0].startsWith('ex_'))),panel:ME.panel,made:ME.made});
+ if(window.BOOKS.some(b=>b.sid&&stOf(b,ME.panel,ME.made)===3))hubDraw(await DB.isle())}
 
-/* 考卷列表（老師） */
-const cache={};async function keyOf(b){if(cache[b.id])return cache[b.id];await ld('b/'+b.id+'.js?v='+b.v);const q=window.BOOK.q.map(q=>q.n);await ld('b/'+b.id+'.k.js?v='+b.v);const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(window.EXK),c=>c.charCodeAt(0))));return cache[b.id]=q.map((n,i)=>[n,o.a[i]])}
-let TC=[],TK='',TL=null,TE='';
+/* ---------- 老師儀表板 ---------- */
+let TC=[],TK='',TL=null,TE='',KA=null;const selOn=()=>{const a=document.activeElement;return a&&a.tagName==='SELECT'};let late=null;document.addEventListener('focusout',()=>{if(late){const f=late;late=null;setTimeout(f,0)}});
+async function keys(){if(KA)return KA;await ld('b/keys.js?v=3');KA={};for(const k in window.EXA)KA[k]=atob(window.EXA[k]);return KA}
 function thub(cs){TC=cs;show('pick');tpick((cs.find(c=>c.code===QP.get('c'))||cs[0]).code)}
 function tpick(c){TK=c;TL=null;TE='';tdraw();DB.watch(c,l=>{if(TK!==c)return;TL=l;tdraw()},e=>{TE=e.message;tdraw()})}
-async function tdraw(){const C=TC.find(c=>c.code===TK),G={3:[],1:[],0:[],c:[]},L0=TL||[];
- for(const b of window.BOOKS){const v=stOf(b,C.panel,C.made);let k='';if(TL&&v===3){const m=L0.map(s=>s.ext['ex_'+b.id+'m']).filter(Boolean),d=m.reduce((x,y)=>x+nums(y.d).length,0),w=m.reduce((x,y)=>x+nums(y.w).length,0);k=`<div><b>${m.length} / ${L0.length}</b>已登記錯題</div><div><b>${d+w?pc(d,d+w)+'%':'－'}</b>錯題已弄懂</div>`}
-  else if(TL&&v){const R=L0.map(s=>s.ext['ex_'+b.id]).filter(Boolean);let a='－';if(R.length){const K=await keyOf(b);a=Math.round(R.reduce((x,y)=>x+K.filter(z=>y.a[z[0]-1]===z[1]).length/K.length,0)/R.length*100)+'%'}k=`<div><b>${R.length} / ${L0.length}</b>已交卷</div><div><b>${a}</b>平均答對率</div>`}
-  G[b.kind==='cap'?'c':v===2?1:v].push(`<div class="pan cd"><h3>${ttl(b)}</h3>${k?`<div class="two2">${k}</div>`:''}<label>給這個班的方式<select class="sel" data-b="${b.id}">${stOpts(b,v)}</select></label>${v===1?`<button class="btn" data-pub="${b.id}">公布答案</button>`:''}${v?`<a class="btn g" href="index.html?b=${b.id}&c=${encodeURIComponent(TK)}#t">看各題答對率和每位學生</a>`:''}<p class="err" role="alert" data-e="${b.id}"></p></div>`)}
- const sec=(h,p,l)=>`<section class="hs"><h2>${h}</h2><p class="soft">${p}</p>${l.length?`<div class="bks">${l.join('')}</div>`:'<p class="soft">目前沒有考卷。</p>'}</section>`;const y=scrollY;
- $('#pick').innerHTML=`<div class="row sp"><div><h1>AI 學習診斷系統</h1><p class="soft">老師端</p></div><div class="row"><select id="cls" aria-label="選班級">${TC.map(c=>`<option value="${esc(c.code)}"${c.code===TK?' selected':''}>${esc(c.name)}${c.name!==c.code?'（'+esc(c.code)+'）':''}</option>`).join('')}</select><button class="btn g" id="tout">登出</button></div></div>${TE?`<p class="err hs">${esc(TE)}</p>`:!TL?'<p class="soft hs">讀取全班資料中…</p>':''}`+sec('模擬考訂正','紙本考完，學生上來點錯題、訂正。',G[3])+sec('題本練習','學生用平板作答，你公布答案後才能訂正。',G[1])+(G[0].length?sec('還沒開放','學生看不到這些考卷。',G[0]):'')+sec('歷屆會考題','106～115 年，學生自己練習，交卷就看答案。不想先讓學生看到的年度可以關掉。',G.c);scrollTo(0,y)}
-async function setSt(id,v,el){const C=TC.find(c=>c.code===TK);el.disabled=true;try{await DB.state(TK,id,v);C.panel['ex_'+id]=v;await tdraw()}catch(e){await tdraw();const x=document.querySelector(`[data-e="${id}"]`);if(x)x.textContent=e.message}}
-$('#pick').onchange=e=>{if(e.target.id==='cls')tpick(e.target.value);else if(e.target.dataset.b)setSt(e.target.dataset.b,Number(e.target.value),e.target)};
+/* 一位學生的一份考卷：老師不管有沒有公布都看得到對錯 */
+function tst(b,v,ext){const m=ext['ex_'+b.id+'m'],o=state(b,v===1?2:v,ext,m?{w:nums(m.w),d:nums(m.d)}:null);if(v!==3&&o.rec){const K=KA[b.id];o.x=[...K].map((k,i)=>o.rec.a[i]===k?'1':'0').join('');o.wrong=o.left=0;[...o.x].forEach((c,i)=>{if(c==='0'){o.wrong++;if((o.rec.fx||'')[i]!=='1')o.left++}})}return o}
+async function tdraw(){if(selOn()){late=tdraw;return}await keys();const C=TC.find(c=>c.code===TK),y=scrollY,L0=TL||[],B=window.BOOKS.map(b=>({b,v:stOf(b,C.panel,C.made)}));
+ const G=L0.map(s=>({s,o:B.map(z=>z.v?tst(z.b,z.v,s.ext):null)})),col=B.map((z,i)=>{const d=G.map(g=>g.o[i]).filter(o=>o&&o.x);return{...z,i,n:d.length,av:d.length?Math.round(d.reduce((a,o)=>a+rate(o),0)/d.length):null,wr:d.reduce((a,o)=>a+o.wrong,0),lf:d.reduce((a,o)=>a+o.left,0),dr:G.filter(g=>g.o[i]&&g.o[i].st==='draft').length}});
+ const done=G.flatMap(g=>g.o.filter(o=>o&&o.x)),wr=done.reduce((a,o)=>a+o.wrong,0),lf=done.reduce((a,o)=>a+o.left,0),us=unitSum(done),td=new Date().setHours(0,0,0,0),day=G.reduce((a,g)=>a+g.o.filter(o=>o&&o.rec&&o.rec.at>=td).length,0);
+ const P=G.map(g=>{const d=g.o.filter(o=>o&&o.x);return{s:g.s,n:d.length,av:d.length?Math.round(d.reduce((a,o)=>a+rate(o),0)/d.length):null,lf:d.reduce((a,o)=>a+o.left,0)}}),low=P.filter(p=>p.n).sort((a,b)=>a.av-b.av).slice(0,6),none=P.filter(p=>!p.n),nm2=s=>s.seat+' 號'+(s.name?' '+esc(s.name):'');
+ const row=z=>`<div class="tr"><div class="t1"><b>${ttl(z.b)}</b>${z.dr?`<small class="soft">${z.dr} 人作答中</small>`:''}</div><div class="t2"><span class="bar"><i style="width:${pc(z.n,L0.length)}%"></i></span><small>${z.n} / ${L0.length} 人${z.v===3?'登記':'交卷'}</small></div><div class="t3"><b class="num">${z.av==null?'－':z.av+'%'}</b><small>${z.wr?`弄懂 ${pc(z.wr-z.lf,z.wr)}%`:'答對率'}</small></div><div class="t4"><select class="sel" data-b="${z.b.id}" aria-label="${ttl(z.b)}給這個班的方式">${stOpts(z.b,z.v)}</select>${z.v===1?`<button class="btn" data-pub="${z.b.id}">公布答案</button>`:''}${z.v?`<a class="btn g" href="index.html?b=${z.b.id}&c=${encodeURIComponent(TK)}#t">看細節</a>`:''}</div><p class="err" role="alert" data-e="${z.b.id}"></p></div>`;
+ const grp=(h,p,f)=>{const l=col.filter(f);return l.length?`<h3 class="gh">${h}<small class="soft">${p}</small></h3>${l.map(row).join('')}`:''},hc=col.filter(z=>z.n);
+ $('#pick').innerHTML=`<header class="row sp"><div><h1>班級學習儀表板</h1><p class="soft">AI 學習診斷系統</p></div><div class="row"><select id="cls" aria-label="選班級">${TC.map(c=>`<option value="${esc(c.code)}"${c.code===TK?' selected':''}>${esc(c.name)}${c.name!==c.code?'（'+esc(c.code)+'）':''}</option>`).join('')}</select><button class="btn g" id="tout">登出</button></div></header>${TE?`<p class="err hs">${esc(TE)}</p>`:!TL?'<p class="soft hs">讀取全班資料中…</p>':`
+ <div style="margin-top:20px">${kpi([[`${P.length-none.length}<small> / ${P.length}</small>`,'位學生開始做了'],[done.length?Math.round(done.reduce((a,o)=>a+rate(o),0)/done.length)+'%':'－','平均答對率'],[wr?pc(wr-lf,wr)+'%':'－','錯題已弄懂'],[day,'份今天交卷']])}</div>
+ <div class="dash hub"><section class="pan"><h2>自然科單元答對率</h2>${us.length?`<div class="urs">${uBars(us,10)}</div>`:'<p class="soft" style="margin-top:8px">有學生交卷後，這裡會列出全班最弱的單元。</p>'}</section>
+ <section class="pan"><h2>先關心這幾位</h2>${low.length?`<div style="margin-top:8px">${low.map(p=>`<div class="pr"><span>${nm2(p.s)}</span><span class="bar"><i class="${cl(p.av)}" style="width:${p.av}%"></i></span><b class="num">${p.av}%</b><small class="soft">${p.lf} 題沒弄懂</small></div>`).join('')}</div>`:''}${none.length?`<h3 style="margin-top:14px">還沒開始</h3><p>${none.map(p=>nm2(p.s)).join('、')}</p>`:''}</section></div>`}
+ <section class="pan hs"><h2>考卷</h2>${grp('模擬考訂正','紙本考完，學生點錯題',z=>z.v===3)}${grp('題本練習','平板作答，你公布答案後訂正',z=>z.b.kind!=='cap'&&(z.v===1||z.v===2))}${grp('還沒開放','學生看不到',z=>z.b.kind!=='cap'&&!z.v)}${grp('歷屆會考題','學生自己練習，交卷就看答案',z=>z.b.kind==='cap')}</section>
+ ${hc.length?`<section class="pan hs"><h2>全班答對率總表</h2><p class="soft"><small>顏色愈亮，答對率愈高。點格子看那位學生的作答。</small></p><div class="scroll"><table class="hm"><thead><tr><th>學生</th>${hc.map(z=>`<th>${z.b.kind==='cap'?z.b.id.slice(3):esc(z.b.title.replace('第','').replace('次模擬考','模'))+esc(z.b.sub[0])}</th>`).join('')}</tr></thead><tbody>${G.map(g=>`<tr><th>${nm2(g.s)}</th>${hc.map(z=>{const o=g.o[z.i],p=o&&rate(o);return p==null?'<td class="no">－</td>':`<td><a href="index.html?b=${z.b.id}&c=${encodeURIComponent(TK)}&s=${g.s.seat}#t" style="background:rgba(63,184,232,${(.08+p/100*.85).toFixed(2)});color:${p>74?'#04141c':'#eef3fa'}">${p}</a></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`:''}`;scrollTo(0,y)}
+async function setSt(id,v,el){const C=TC.find(c=>c.code===TK);el.blur();el.disabled=true;let m='';try{await DB.state(TK,id,v);C.panel['ex_'+id]=v}catch(e){m=e.message}await tdraw();if(m){const x=document.querySelector(`[data-e="${id}"]`);if(x)x.textContent=m}}
+$('#pick').onchange=e=>{const t=e.target;if(t.id==='cls'){t.blur();tpick(t.value)}else if(t.dataset.b)setSt(t.dataset.b,Number(t.value),t)};
 $('#pick').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tout'){await DB.out();location.href='index.html'}else if(b.dataset.pub)setSt(b.dataset.pub,2,b)};
 
 const openT=cs=>{if(!cs.length)throw new Error('你的帳號還沒有班級，請先到對戰吧建立班級。');return META?needKey().then(()=>teach(cs)):thub(cs)};
 $('#t-go').onclick=()=>busy($('#t-go'),$('#t-err'),async()=>openT(await DB.staff(true)));
 /* ---------- 作答 ---------- */
 function exam(){let d=store.get(dk())||{};const c=ME.dr;if(c&&(c.t||0)>(d.t||0)){d={A:{},U:{},cur:0,sp:c.sp,t:c.t};QS.forEach(q=>{if(L.includes(c.a[q.n-1]))d.A[q.n]=c.a[q.n-1];if(c.u&&c.u[q.n-1]==='1')d.U[q.n]=1})}A=d.A||{};U=d.U||{};cur=Math.min(d.cur||0,QS.length-1);base=d.sp||0;t0=Date.now();$('#who').textContent=NAME+'　'+ME.code+' 班 '+ME.seat+' 號 '+ME.name;show('exam');draw()}
-function draw(){const q=QS[cur],n=Object.keys(A).length;$('#q').innerHTML=qHTML(q,ops(q,o=>A[q.n]===o?'on':''));$('#unsure').setAttribute('aria-pressed',!!U[q.n]);$('#prev').disabled=!cur;$('#next').disabled=cur===QS.length-1;
- $('#prog').textContent=`已作答 ${n} / ${QS.length}`;$('#qg').innerHTML=QS.map((x,i)=>`<button data-i="${i}" class="${A[x.n]?'d ':''}${U[x.n]?'u ':''}${i===cur?'cur':''}" aria-label="第 ${x.n} 題">${x.n}</button>`).join('');
- $('#sub').innerHTML=`<button class="btn" id="hand" style="width:100%;margin-top:14px">交卷</button>`}
+const pre={};function warm(i){const q=QS[i];if(!q||pre[i])return;pre[i]=1;const p=PASS[q.p];[q.f,p&&p.f,...(q.of||[])].filter(Boolean).forEach(f=>{new Image().src=f})}
+function mark(){const q=QS[cur];$('#q').querySelectorAll('.op').forEach(b=>b.classList.toggle('on',b.dataset.o===A[q.n]));$('#unsure').setAttribute('aria-pressed',!!U[q.n]);const g=$('#qg').children;for(let i=0;i<g.length;i++){const n=QS[i].n;g[i].className=(A[n]?'d ':'')+(U[n]?'u ':'')+(i===cur?'cur':'')}
+ const n=Object.keys(A).length;$('#prog').textContent=`已作答 ${n} / ${QS.length}`;$('#pbar').style.width=n/QS.length*100+'%';if(!$('#hand'))$('#sub').innerHTML='<button class="btn" id="hand" style="width:100%;margin-top:14px">交卷</button>'}
+function draw(){const q=QS[cur];if($('#qg').children.length!==QS.length)$('#qg').innerHTML=QS.map((x,i)=>`<button data-i="${i}" aria-label="第 ${x.n} 題">${x.n}</button>`).join('');$('#q').innerHTML=qHTML(q,ops(q,()=>''));$('#prev').disabled=!cur;$('#next').disabled=cur===QS.length-1;mark();warm(cur+1);warm(cur+2)}
 function go(i){cur=i;saveD();draw();$('#exam').scrollIntoView()}
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
-$('#q').onclick=e=>{const b=e.target.closest('.op');if(!b)return;A[QS[cur].n]=b.dataset.o;saveD();draw()};
-$('#unsure').onclick=()=>{const n=QS[cur].n;U[n]?delete U[n]:U[n]=1;saveD();draw()};
+$('#q').onclick=e=>{const b=e.target.closest('.op');if(!b)return;A[QS[cur].n]=b.dataset.o;saveD();mark()};
+$('#unsure').onclick=()=>{const n=QS[cur].n;U[n]?delete U[n]:U[n]=1;saveD();mark()};
 $('#qg').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 $('#sub').onclick=async e=>{if(e.target.id==='hand'){const m=QS.filter(q=>!A[q.n]).map(q=>q.n);$('#sub').innerHTML=`<p style="margin-top:14px"><b>${m.length?`還有 ${m.length} 題沒寫：${m.slice(0,12).join('、')}${m.length>12?'…':''}`:'全部寫完了。'}</b> 交卷後不能再修改。</p><button class="btn" id="yes" style="width:100%;margin-top:10px">確定交卷</button><button class="btn g" id="no" style="width:100%;margin-top:8px">再檢查一下</button><p class="err" id="s-err" role="alert"></p>`}
- else if(e.target.id==='no')draw();
- else if(e.target.id==='yes')busy(e.target,$('#s-err'),async()=>{clearTimeout(dT);const r={...pack(),at:Date.now(),du:spent(),fx:'0'.repeat(N)};if(PREV)r.k=(PREV.k||1)+1;await DB.save(r);REC=r;PREV=null;store.del(dk());const v=await DB.now();if(v===2){await needKey();diag()}else wait()})};
+ else if(e.target.id==='no'){$('#sub').innerHTML='';mark()}
+ else if(e.target.id==='yes')busy(e.target,$('#s-err'),async()=>{clearTimeout(dT);dT=0;const r={...pack(),at:Date.now(),du:spent(),fx:'0'.repeat(N)};if(PREV)r.k=(PREV.k||1)+1;const nv=DB.now(),kk=stOf(META,ME.panel,ME.made)===2?needKey():0;await DB.save(r);REC=r;PREV=null;store.del(dk());store.del('exam.hub.'+ME.code+'-'+ME.seat);const v=await nv;await kk;if(v===2){await needKey();diag()}else wait()})};
 
 /* ---------- 診斷 ---------- */
 function calc(r){const x={r:0,t:0,un:{},su:{},wrong:[],four:[0,0,0,0]};QS.forEach(q=>{const c=r.a[q.n-1];if(!c||c==='.'||!KEY[q.n-1])return;const ok=c===KEY[q.n-1],u=r.u[q.n-1]==='1'||c==='-',s=suOf(q);x.t++;x.un[q.g]=x.un[q.g]||[0,0,[]];x.su[s]=x.su[s]||[0,0];x.un[q.g][1]++;x.su[s][1]++;
@@ -231,9 +279,9 @@ function fourHTML(f){return`<div class="four">${[['--ok','穩穩答對','會，�
 const gridR=r=>`<div class="grid">${QS.filter(q=>(r.a[q.n-1]||'.')!=='.').map(q=>{const ok=r.a[q.n-1]===KEY[q.n-1];return`<button data-n="${q.n}" class="${ok?'r':fx(r,q.n)?'x':'w'}${r.u[q.n-1]==='1'?' u':''}" aria-label="第 ${q.n} 題${ok?'答對':'答錯'}">${q.n}</button>`}).join('')}</div>`;
 const ansG=r=>`<div class="ag">${QS.map(q=>{const m=r.a[q.n-1],k=KEY[q.n-1],ok=m===k;return`<button data-n="${q.n}" class="${ok?'r':fx(r,q.n)?'x':'w'}" aria-label="第 ${q.n} 題，你選${m==='-'?'空白':m}，答案 ${k}"><small>${q.n}</small><b>${k}</b>${ok?'':`<i>${m==='-'?'空白':'你選 '+m}</i>`}</button>`}).join('')}</div>`;
 const LG='<p class="lg"><span><i style="background:var(--ok)"></i>答對</span><span><i style="background:var(--hit)"></i>答錯</span><span><i style="background:#a88a33"></i>已弄懂</span><span><i style="background:var(--mk)"></i>小圓點是沒把握</span></p>';
-function sum(){const x=calc(REC),v=x.wrong.length+'/'+x.wrong.filter(n=>!fx(REC,n)).length;if(REC.s!==v){REC.s=v;DB.put(NODE+'/s',v).catch(()=>{})}}
+function sum(){const x=QS.map(q=>REC.a[q.n-1]===KEY[q.n-1]?'1':'0').join('');if(REC.x!==x){REC.x=x;DB.fix({x}).catch(()=>{})}}
 function diag(){sum();const r=REC,x=calc(r),left=x.wrong.filter(n=>!fx(r,n)),wk=weak(x).slice(0,3);
- $('#diag').innerHTML=`<div class="row sp top"><div><h1>你的診斷結果</h1><p class="soft">${esc(NAME)}${r.k?`，第 ${r.k} 次作答`:''}<br>${esc(ME.code)} 班 ${ME.seat} 號 ${esc(ME.name)}</p></div><div class="row"><button class="btn g" id="bye">回考卷列表</button>${META.kind==='cap'?`<button class="btn g" id="again">重做一次</button>`:''}</div></div><p id="ag2"></p><div class="dash">
+ $('#diag').innerHTML=`<div class="row sp top"><div><h1>你的診斷結果</h1><p class="soft">${esc(NAME)}${r.k?`，第 ${Number(r.k)||1} 次作答`:''}<br>${esc(ME.code)} 班 ${ME.seat} 號 ${esc(ME.name)}</p></div><div class="row"><button class="btn g" id="bye">回考卷列表</button>${META.kind==='cap'?`<button class="btn g" id="again">重做一次</button>`:''}</div></div><p id="ag2"></p><div class="dash">
 <div class="pan"><p class="big">${x.r}<small> / ${x.t} 題答對</small></p><div class="ub">${Object.keys(SU).filter(s=>x.su[s]).map(s=>{const[a,b]=x.su[s];return`<div><p><b>${SU[s]}</b><span class="num">${a} / ${b}</span></p><div class="bar"><i style="width:${pc(a,b)}%;background:${SC[s]}"></i></div></div>`}).join('')}</div></div>
 <div class="pan"><h2>你對答案有多少把握</h2>${fourHTML(x.four)}</div>
 <div class="pan full"><div class="row sp"><h2>全部答案</h2>${left.length?`<button class="btn" id="rgo">看錯題解析，還有 ${left.length} 題</button>`:`<b>${x.wrong.length?'錯題都弄懂了。':'全部答對。'}</b>`}</div><p class="soft"><small>大字是正確答案。點題號看解析。</small></p>${ansG(r)}<p class="lg"><span><i style="background:var(--ok)"></i>答對</span><span><i style="background:var(--hit)"></i>答錯</span><span><i style="background:var(--mk)"></i>已弄懂</span></p></div>
@@ -247,21 +295,21 @@ function redo(n){RN=n;PK={};drawR();show('redo')}
 function drawR(){const q=byN[RN],r=REC,m=r.a[RN-1],k=KEY[RN-1],ok=m===k,W=calc(r).wrong,rest=W.filter(n=>!fx(r,n)&&n!==RN),nx=rest.find(n=>n>RN)||rest[0],b=X[RN].b;
  $('#redo').innerHTML=`<div class="row sp top"><button class="btn g" data-a="back">回診斷結果</button><span class="soft">${UN[q.g][0]}，難度${q.lv}</span></div><div class="rv"><div class="pan">${qHTML(q,`<p style="margin-top:18px" role="status"><b class="${ok?'yes':'err'}">${ok?'你答對了。':m==='-'?'你沒有作答。':`你選 ${m}。`} 正確答案是 ${k}。</b></p>`+whyO(q,k,m))}</div><div class="col">${steps(RN)}${ok?'':`<div class="row"><button class="btn ${fx(r,RN)?'g':''}" data-a="fx">${fx(r,RN)?'已弄懂，再按一次取消':'這題我弄懂了'}</button>${nx?`<button class="btn g" data-n="${nx}">下一個錯題：第 ${nx} 題</button>`:''}</div><p class="err" role="alert" id="r-err"></p>`}${b.length?`<div class="pan"><h2>同概念再練 ${b.length} 題</h2>${b.map((y,i)=>{const p=PK[i];return`<div class="pq"><p>${y.s}</p><div class="ops">${y.o.map((o,j)=>`<button class="op ${p!=null&&j===y.a?'good':p===j?'bad':''}" data-p="${i}" data-j="${j}"${p!=null?' disabled':''}><i>${L[j]}</i><span>${o}</span></button>`).join('')}</div>${p!=null?`<p class="soft" style="margin-top:8px"><b class="${p===y.a?'yes':'err'}">${p===y.a?'答對了。':'答案是 '+L[y.a]+'。'}</b> ${y.e}</p>`:''}</div>`}).join('')}</div>`:''}</div></div>`}
 $('#redo').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='back')return diag();if(b.dataset.n)return redo(+b.dataset.n);if(b.dataset.p){PK[b.dataset.p]=+b.dataset.j;return drawR()}
- if(b.dataset.a==='fx'){const f=[...(REC.fx||'0'.repeat(N))];f[RN-1]=f[RN-1]==='1'?'0':'1';REC=Object.assign({},REC,{fx:f.join('')});drawR();sum();try{await DB.fix(REC.fx)}catch(x){$('#r-err').textContent='沒有存到：'+x.message}}};
+ if(b.dataset.a==='fx'){const f=[...(REC.fx||'0'.repeat(N))];f[RN-1]=f[RN-1]==='1'?'0':'1';REC=Object.assign({},REC,{fx:f.join('')});drawR();try{await DB.fix({fx:REC.fx})}catch(x){$('#r-err').textContent='沒有存到：'+x.message}}};
 
 /* ---------- 老師 ---------- */
 let CS=[],CODE='',LS=null,TAB='all',SUBV=null,SORT='low',ANS=false,ERR='',ASK=false;
 let MK=false;const cst=()=>{const c=CS.find(c=>c.code===CODE);return stOf(META,c.panel,c.made)};
 /* 模擬考點的錯題換成同一種記錄：答錯記成 X（不知道選了什麼） */
 const fromMark=m=>{if(!m)return null;const w=nums(m.w),d=nums(m.d),all=w.concat(d);let a='',f='';for(let n=1;n<=N;n++){a+=!byN[n]?'.':all.includes(n)?'X':KEY[n-1];f+=d.includes(n)?'1':'0'}return{a,u:'0'.repeat(N),at:m.t,du:0,fx:f,xt:all.filter(n=>!byN[n])}};
-function shape(){MK=cst()===3;LS=(RAW||[]).map(s=>({seat:s.seat,name:s.name,rec:MK?fromMark(s.ext[NODE+'m']):s.ext[NODE]||null,dr:MK?null:s.ext[NODE+'_d']||null}))}
+function shape(){MK=cst()===3;LS=(RAW||[]).map(s=>({seat:s.seat,name:s.name,rec:MK?fromMark(s.ext[NODE+'m']):okRec(s.ext[NODE]),dr:MK?null:okDr(s.ext[NODE+'_d'])}))}
 let RAW=null;
 function teach(cs){CS=cs;show('teach');pick((cs.find(c=>c.code===QP.get('c'))||cs[0]).code)}
-function pick(c){CODE=c;LS=RAW=null;MK=cst()===3;SUBV=null;ERR='';drawT();DB.watch(c,l=>{if(CODE!==c)return;RAW=l;shape();drawT()},e=>{ERR=e.message;drawT()})}
+function pick(c){CODE=c;LS=RAW=null;MK=cst()===3;SUBV=QP.get('s')&&!pick.d?{s:+QP.get('s')}:null;pick.d=1;if(SUBV)TAB='stu';ERR='';drawT();DB.watch(c,l=>{if(CODE!==c)return;RAW=l;shape();drawT()},e=>{ERR=e.message;drawT()})}
 function items(){const d=LS.filter(s=>s.rec);return QS.map(q=>{const o={A:[],B:[],C:[],D:[],'-':[],X:[]};let t=0;d.forEach(s=>{const c=s.rec.a[q.n-1];if(o[c]){o[c].push(s);t++}});const r=o[KEY[q.n-1]].length;return{q,o,t,r,p:pc(r,t)}})}
 const dp=s=>s.dr?`（作答中，寫了 ${[...s.dr.a].filter(c=>c!=='-').length} 題）`:'';
 const nm=s=>s.seat===99?'你':s.seat+' 號'+(s.name?' '+s.name:'');
-function drawT(){const y=scrollY,H=[];H.push(`<div class="row sp"><div><p><a class="soft" href="index.html?c=${encodeURIComponent(CODE)}#t">回考卷列表</a></p><h1>${MK?'全班訂正情形':'全班作答結果'}</h1><p class="soft">${esc(NAME)}</p></div><div class="row"><select id="cls" aria-label="選班級">${CS.map(c=>`<option value="${esc(c.code)}"${c.code===CODE?' selected':''}>${esc(c.name)}${c.name!==c.code?'（'+esc(c.code)+'）':''}</option>`).join('')}</select><button class="btn g" data-a="out">登出</button></div></div>`);
+function drawT(){if(selOn()){late=drawT;return}const y=scrollY,H=[];H.push(`<div class="row sp"><div><p><a class="soft" href="index.html?c=${encodeURIComponent(CODE)}#t">回考卷列表</a></p><h1>${MK?'全班訂正情形':'全班作答結果'}</h1><p class="soft">${esc(NAME)}</p></div><div class="row"><select id="cls" aria-label="選班級">${CS.map(c=>`<option value="${esc(c.code)}"${c.code===CODE?' selected':''}>${esc(c.name)}${c.name!==c.code?'（'+esc(c.code)+'）':''}</option>`).join('')}</select><button class="btn g" data-a="out">登出</button></div></div>`);
  {const v=cst();H.push(`<div class="pan row sp" style="margin-top:16px"><label>給這個班的方式　<select id="stt" class="sel" style="width:auto">${stOpts(META,v)}</select></label>${v===1?'<button class="btn" data-a="pub">公布答案</button>':''}<p class="err" id="o-err" role="alert"></p></div>`)}
  if(ERR)H.push(`<p class="err" style="margin-top:20px">${esc(ERR)}</p>`);else if(!LS)H.push('<p class="soft" style="margin-top:20px">讀取全班資料中…</p>');
  else{H.push(`<div class="tabs" role="tablist">${[['all','總覽'],['item','各題答對率'],['stu','每位學生']].map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${TAB===t[0]}">${t[1]}</button>`).join('')}</div>`);
@@ -276,21 +324,24 @@ const itRow=i=>`<button class="it" data-n="${i.q.n}"><span class="num">${i.q.n}<
 function allTab(R){const m={un:{}},pp=R.map(z=>pc(z.x.r,z.x.t));R.forEach(z=>{for(const g in z.x.un){const u=m.un[g]=m.un[g]||[0,0];u[0]+=z.x.un[g][0];u[1]+=z.x.un[g][1]}});
  const no=LS.filter(s=>!s.rec),low=items().sort((a,b)=>a.p-b.p).slice(0,8),conf=QS.map(q=>[q,R.filter(z=>z.s.rec.a[q.n-1]!==KEY[q.n-1]&&z.s.rec.a[q.n-1]!=='-'&&z.s.rec.u[q.n-1]!=='1').length]).sort((a,b)=>b[1]-a[1]).slice(0,5).filter(c=>c[1]);
  return`<div class="kp">${[[`${R.length}<small> / ${LS.length}</small>`,MK?'已登記錯題':'已交卷'],[Math.round(avg(pp))+'%','平均答對率'],[Math.max(...pp)+'%','最高'],[Math.min(...pp)+'%','最低']].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('')}</div>
-<div class="dash" style="margin-top:22px"><div class="pan"><h2>最需要檢討的題目</h2><div style="margin-top:10px">${low.map(itRow).join('')}</div></div><div class="pan"><h2>單元答對率</h2><div class="ub">${Object.keys(m.un).sort((a,b)=>m.un[a][0]/m.un[a][1]-m.un[b][0]/m.un[b][1]).map(g=>{const p=pc(...m.un[g]);return`<div><p><b>${UN[g][0]}</b><span class="num">${p}%</span></p><div class="bar"><i class="${cl(p)}" style="width:${p}%"></i></div></div>`}).join('')}</div></div>
+<div class="dash" style="margin-top:22px"><div class="pan full"><h2>成績分布</h2><div class="hist">${[0,20,40,60,80].map(a=>{const n=pp.filter(p=>p>=a&&(p<a+20||a===80)).length;return`<div><b class="num">${n}</b><i style="height:${pc(n,R.length)}%"></i><small>${a}～${a===80?100:a+19}%</small></div>`}).join('')}</div></div><div class="pan"><h2>最需要檢討的題目</h2><div style="margin-top:10px">${low.map(itRow).join('')}</div></div><div class="pan"><h2>單元答對率</h2><div class="ub">${Object.keys(m.un).sort((a,b)=>m.un[a][0]/m.un[a][1]-m.un[b][0]/m.un[b][1]).map(g=>{const p=pc(...m.un[g]);return`<div><p><b>${UN[g][0]}</b><span class="num">${p}%</span></p><div class="bar"><i class="${cl(p)}" style="width:${p}%"></i></div></div>`}).join('')}</div></div>
 ${MK?extra(R):`<div class="pan"><h2>有把握卻答錯最多的題目</h2><p class="soft"><small>學生以為自己會，觀念可能記錯了。</small></p>${conf.map(c=>`<button class="it" style="grid-template-columns:44px minmax(0,1fr) auto" data-n="${c[0].n}"><span class="num">${c[0].n}</span><span>${X[c[0].n].c}</span><b>${c[1]} 人</b></button>`).join('')}</div>`}
 <div class="pan"><h2>${MK?'還沒登記錯題':'還沒交卷'}</h2><p style="margin-top:8px">${no.length?no.map(s=>esc(nm(s))+dp(s)).join('、'):MK?'全部登記了。':'全部交卷了。'}</p></div></div>`}
 function extra(R){const b=R.map(z=>[z.s,z.x.wrong.length,z.x.wrong.filter(n=>!fx(z.s.rec,n)).length]).filter(z=>z[2]).sort((a,b)=>b[2]-a[2]).slice(0,8),o={};R.forEach(z=>(z.s.rec.xt||[]).forEach(n=>(o[n]=o[n]||[]).push(z.s)));
  return`<div class="pan"><h2>還沒弄懂最多的學生</h2>${b.length?b.map(z=>`<button class="it" style="grid-template-columns:minmax(0,1fr) auto" data-stu="${z[0].seat}"><span>${esc(nm(z[0]))}</span><b>錯 ${z[1]} 題，還有 ${z[2]} 題</b></button>`).join(''):'<p style="margin-top:8px">錯題都弄懂了。</p>'}${Object.keys(o).length?`<h3 style="margin-top:16px">非選擇題點錯的人</h3>${Object.keys(o).map(n=>`<p>第 ${n-N} 題：${o[n].map(s=>esc(nm(s))).join('、')}</p>`).join('')}`:''}</div>`}
 function itemTab(){const a=items();if(SORT==='low')a.sort((x,y)=>x.p-y.p);return`<div class="pan"><div class="row sp"><h2>各題答對率</h2><select id="sort" aria-label="排序"><option value="low"${SORT==='low'?' selected':''}>答對率低的在前</option><option value="n"${SORT==='n'?' selected':''}>照題號</option></select></div><p class="soft"><small>${MK?'點一題，看題目和誰答錯。':'點一題，看題目、各選項人數和誰選了什麼。'}</small></p><div style="margin-top:8px">${a.map(itRow).join('')}</div></div>`}
-function stuTab(R){return`<div class="pan"><div class="row sp"><h2>每位學生</h2><button class="btn g" data-a="copy">複製成表格</button></div><p class="soft"><small id="cp">點姓名看個人診斷。複製後可以貼到試算表。</small></p><table class="st" style="margin-top:8px"><thead><tr><th>學生</th><th>答對</th><th>最弱單元</th>${MK?'':'<th>作答時間</th>'}<th>已弄懂</th></tr></thead><tbody>${LS.map(s=>{const z=R.find(r=>r.s===s);if(!z)return`<tr><td>${esc(nm(s))}</td><td colspan="4" class="soft">${MK?'還沒登記':'還沒交卷'}${dp(s)}</td></tr>`;const x=z.x,g=weak(x)[0];return`<tr data-s="${s.seat}"><td><button>${esc(nm(s))}</button></td><td style="white-space:nowrap"><b class="num">${x.r}</b> / ${x.t}${s.rec.k?`<br><small class="soft">第 ${s.rec.k} 次</small>`:''}</td><td>${x.wrong.length?UN[g][0]:'無'}</td>${MK?'':`<td>${Math.max(1,Math.round((s.rec.du||0)/60))} 分</td>`}<td>${x.wrong.filter(n=>fx(s.rec,n)).length} / ${x.wrong.length}</td></tr>`}).join('')}</tbody></table></div>`}
+function stuTab(R){return`<div class="pan"><div class="row sp"><h2>每位學生</h2><button class="btn g" data-a="copy">複製成表格</button></div><p class="soft"><small id="cp">點姓名看個人診斷。複製後可以貼到試算表。</small></p><table class="st" style="margin-top:8px"><thead><tr><th>學生</th><th>答對</th><th>最弱單元</th>${MK?'':'<th>作答時間</th>'}<th>已弄懂</th></tr></thead><tbody>${LS.map(s=>{const z=R.find(r=>r.s===s);if(!z)return`<tr><td>${esc(nm(s))}</td><td colspan="4" class="soft">${MK?'還沒登記':'還沒交卷'}${dp(s)}</td></tr>`;const x=z.x,g=weak(x)[0];return`<tr data-s="${s.seat}"><td><button>${esc(nm(s))}</button></td><td style="white-space:nowrap"><b class="num">${x.r}</b> / ${x.t}${s.rec.k?`<br><small class="soft">第 ${Number(s.rec.k)||1} 次</small>`:''}</td><td>${x.wrong.length?UN[g][0]:'無'}</td>${MK?'':`<td>${Math.max(1,Math.round((s.rec.du||0)/60))} 分</td>`}<td>${x.wrong.filter(n=>fx(s.rec,n)).length} / ${x.wrong.length}</td></tr>`}).join('')}</tbody></table></div>${unitMap(R)}`}
+/* 學生 × 單元：單元太多（數學）時改看冊別 */
+function unitMap(R){if(!R.length)return'';const by=Object.keys(UN).length>12?'su':'un',ks=[...new Set(R.flatMap(z=>Object.keys(z.x[by])))],nmU=k=>by==='un'?UN[k][0].replace(/島$/,''):SU[k];
+ return`<div class="pan" style="margin-top:16px"><h2>學生和單元對照</h2><p class="soft"><small>格子是答對率，顏色愈亮愈好。直的看全班弱點，橫的看一位學生。</small></p><div class="scroll"><table class="hm"><thead><tr><th>學生</th>${ks.map(k=>`<th>${nmU(k)}</th>`).join('')}</tr></thead><tbody>${R.map(z=>`<tr><th>${esc(nm(z.s))}</th>${ks.map(k=>{const u=z.x[by][k],p=u?pc(u[0],u[1]):null;return p==null?'<td class="no">－</td>':`<td><span style="background:rgba(63,184,232,${(.08+p/100*.85).toFixed(2)});color:${p>74?'#04141c':'#eef3fa'}">${p}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`}
 function oneItem(n){const i=items().find(z=>z.q.n===n),ix=QS.indexOf(i.q);return`<div class="row sp top"><button class="btn g" data-a="up">回列表</button><div class="row"><button class="btn g" data-n="${QS[ix-1]?.n||''}"${ix?'':' disabled'}>上一題</button><button class="btn g" data-n="${QS[ix+1]?.n||''}"${QS[ix+1]?'':' disabled'}>下一題</button></div></div><div class="pan">${qHTML(i.q,ops(i.q,o=>ANS&&o===KEY[n-1]?'good':'',()=>true))}</div>
 <div class="pan" style="margin-top:16px"><div class="row sp"><h2>答對率 ${i.p}%（${i.r} / ${i.t} 人）</h2><button class="btn g" data-a="ans">${ANS?'隱藏答案':'顯示答案'}</button></div><div class="ds">${(MK?[KEY[n-1],'X']:[...L,'-'].filter(o=>o!=='-'||i.o[o].length)).map(o=>{const c=i.o[o],p=pc(c.length,i.t);return`<div class="${ANS&&o===KEY[n-1]?'key':''}"><b class="num">${MK?(o==='X'?'錯':'對'):o==='-'?'空':o}</b><span class="bar"><i style="width:${p}%"></i></span><span>${c.length} 人 ${p}%</span>${c.length&&!(MK&&o!=='X')?`<small>${c.map(s=>esc(nm(s))).join('、')}</small>`:''}</div>`}).join('')}</div></div>${ANS?`<div style="margin-top:16px">${steps(n)}</div>`:''}`}
 function oneStu(seat){const s=LS.find(z=>z.seat===seat);if(!s||!s.rec)return'<div class="pan"><button class="btn g" data-a="up">回列表</button><p style="margin-top:12px">這位學生目前沒有作答記錄。</p></div>';const x=calc(s.rec);
  return`<div class="row sp top"><button class="btn g" data-a="up">回列表</button><span class="soft">${new Date(s.rec.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ${MK?'更新':'交卷'}</span></div><div class="dash"><div class="pan"><h2>${esc(nm(s))}</h2><p class="big" style="margin-top:10px">${x.r}<small> / ${x.t}</small></p>${MK?`<p style="margin-top:12px">錯 ${x.wrong.length} 題，已弄懂 ${x.wrong.filter(n=>fx(s.rec,n)).length} 題。</p>${(s.rec.xt||[]).length?`<p>非選擇題點錯：第 ${s.rec.xt.map(n=>n-N).join('、')} 題</p>`:''}`:fourHTML(x.four)}</div><div class="pan"><h2>單元掌握度</h2><div class="ub">${uRows(x)}</div></div>
 <div class="pan full"><h2>每題${MK?'對錯':'作答'}</h2>${gridR(s.rec)}${LG}<h3 style="margin-top:16px">錯題</h3><p>${x.wrong.length?x.wrong.map(n=>`${n}（${MK?'':(s.rec.a[n-1]==='-'?'空白':'選 '+s.rec.a[n-1])+'，'}${X[n].c}）`).join('、'):'沒有錯題。'}</p></div>
 ${MK?'':`<div class="pan full"><h2>讓這位學生重做</h2><p class="soft">會刪掉目前這筆作答，不能復原。學生下次登入可以從頭作答。</p>${ASK?`<div class="row" style="margin-top:12px"><button class="btn" data-a="rst" data-s="${seat}">確定刪除並重做</button><button class="btn g" data-a="keep">不要刪</button></div>`:'<button class="btn g" data-a="ask" style="margin-top:12px">刪除作答</button>'}<p class="err" id="x-err" role="alert"></p></div>`}</div>`}
-async function chg(v,el){const c=CS.find(c=>c.code===CODE);el.disabled=true;let m='';try{await DB.state(CODE,ID,v);c.panel[NODE]=v}catch(e){m=e.message}SUBV=null;if(RAW)shape();drawT();$('#o-err').textContent=m}
-$('#teach').onchange=e=>{if(e.target.id==='cls')pick(e.target.value);if(e.target.id==='stt')chg(Number(e.target.value),e.target);if(e.target.id==='sort'){SORT=e.target.value;drawT()}};
+async function chg(v,el){const c=CS.find(c=>c.code===CODE);el.blur();el.disabled=true;let m='';try{await DB.state(CODE,ID,v);c.panel[NODE]=v}catch(e){m=e.message}SUBV=null;if(RAW)shape();drawT();$('#o-err').textContent=m}
+$('#teach').onchange=e=>{if(e.target.id!=='stt')e.target.blur();if(e.target.id==='cls')pick(e.target.value);if(e.target.id==='stt')chg(Number(e.target.value),e.target);if(e.target.id==='sort'){SORT=e.target.value;drawT()}};
 $('#teach').onclick=async e=>{const b=e.target.closest('button'),tr=e.target.closest('tr[data-s]'),a=b&&b.dataset.a,top=()=>{ASK=false;drawT();scrollTo(0,0)};
  if(a==='out'){await DB.out();location.href='index.html';return}if(a==='up'){SUBV=null;return top()}if(a==='ans'){ANS=!ANS;return drawT()}if(a==='ask'||a==='keep'){ASK=a==='ask';return drawT()}
  if(a==='pub')return chg(2,b);if(b&&b.dataset.stu){SUBV={s:+b.dataset.stu};return top()}
@@ -305,7 +356,7 @@ if(!META){$('#bt').textContent='AI 學習診斷系統';$('#bi').textContent='模
  if(T){$('#pick').hidden=false;$('#pick').innerHTML='<p class="soft">連線中…</p>';let cs=null;try{cs=await DB.staff(false)}catch(e){$('#t-err').textContent=e.message}if(cs&&cs.length)return openT(cs);show('home');$('#t-go').focus();return}
  if(ok){const run=()=>enter(String(a.code),Number(a.seat),String(a.pin));
   $('#quick').hidden=false;$('#quick').innerHTML=`<h2>${esc(a.code)} 班 ${esc(a.seat)} 號 ${esc(a.name||'')}</h2><p class="soft"><small>這台裝置已經登入對戰吧。不是你的話，請用下面重新登入。</small></p><button class="btn" id="qk" style="width:100%;margin-top:12px;font-size:18px">用這個身分進入</button><p class="err" id="qk-err" role="alert"></p><div class="or"></div>`;$('#qk').onclick=()=>busy($('#qk'),$('#qk-err'),run);
-  if(!META||QP.get('go')){$('#pick').hidden=false;$('#pick').innerHTML='<p class="soft">連線中…</p>';try{await run();return}catch(e){show('home');$('#qk-err').textContent=e.message;return}}}
+  if(!META||QP.get('go')){$('#pick').hidden=false;const h=!META&&store.get('exam.hub.'+a.code+'-'+Number(a.seat));if(h){ME=h;show('pick');hubDraw((store.get('exam.isle.'+a.code+'-'+Number(a.seat))||{}).v||{})}else $('#pick').innerHTML='<p class="soft">連線中…</p>';try{await run();return}catch(e){show('home');$('#qk-err').textContent=e.message;return}}}
  show('home')}
 })().catch(e=>{document.querySelector('#pick').hidden=false;document.querySelector('#pick').textContent=e.message});
 </script></body></html>
