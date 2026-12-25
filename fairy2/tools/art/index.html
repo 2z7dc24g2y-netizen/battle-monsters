@@ -33,7 +33,7 @@ details{grid-column:1/-1;font-size:15px;color:var(--sub)}summary{cursor:pointer;
 <main><div class="in" id="list"></div></main><div id="msg" role="status"></div>
 <script>
 {
-const $=i=>document.getElementById(i),BN={2:'第二冊　花園與動物國',3:'第三冊　一千零一夜',5:'第五冊　西遊記'},C=14;
+const $=i=>document.getElementById(i),BN={2:'第二冊　花園與動物國',3:'第三冊　一千零一夜',4:'第四冊　格林魔法廚房',5:'第五冊　西遊記'},C=14;
 let A=[],R=1,done={},copied={},view='star',hide=false,db=null,timer=0;
 try{view=localStorage.getItem('art.view')||'star';copied=JSON.parse(localStorage.getItem('art.cp')||'{}');done=JSON.parse(localStorage.getItem('art.done')||'{}');}catch(e){}
 const keep=()=>{try{localStorage.setItem('art.view',view);localStorage.setItem('art.cp',JSON.stringify(copied));localStorage.setItem('art.done',JSON.stringify(done));}catch(e){}};
@@ -41,7 +41,7 @@ const say=t=>{$('msg').textContent=t;$('msg').style.visibility='visible';clearTi
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
 const pick=()=>A.filter(a=>(view==='star'?a.star:view==='all'||a.b==view)&&!(hide&&done[a.id]));
 function count(){const n=A.filter(a=>done[a.id]).length;$('cnt').textContent=`共 ${A.length} 張，畫好 ${n} 張。按「複製」貼去生圖，畫好打勾，把圖傳到對話裡就會換進遊戲。`;$('bar').style.width=(A.length?n/A.length*100:0)+'%';}
-function nav(){const n=$('nav');n.textContent='';const s=A.filter(a=>a.star).length;for(const [k,t] of [['star','先畫這 '+s+' 張'],['2','第二冊'],['3','第三冊'],['5','第五冊'],['all','全部']]){const b=el('button','',t);b.setAttribute('aria-pressed',view===k);b.onclick=()=>{view=k;keep();nav();draw();scrollTo(0,0);};n.append(b);}
+function nav(){const n=$('nav');n.textContent='';const s=A.filter(a=>a.star).length;for(const [k,t] of [['star','先畫這 '+s+' 張'],['2','第二冊'],['3','第三冊'],['4','第四冊'],['5','第五冊'],['all','全部']]){const b=el('button','',t);b.setAttribute('aria-pressed',view===k);b.onclick=()=>{view=k;keep();nav();draw();scrollTo(0,0);};n.append(b);}
  const h=el('button','','藏起畫好的');h.setAttribute('aria-pressed',hide);h.onclick=()=>{hide=!hide;nav();draw();};n.append(h);}
 function paint(c,a){c.classList.toggle('done',!!done[a.id]);c._d.textContent=done[a.id]?'✓ 畫好了':'畫好打勾';c._d.setAttribute('aria-pressed',!!done[a.id]);c._c.textContent=copied[a.id]?'再複製一次':'複製';}
 async function copy(a){try{await navigator.clipboard.writeText(a.p);return true;}catch(e){}const t=el('textarea');t.value=a.p;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();return ok;}
@@ -50,7 +50,7 @@ function card(a){const c=el('div','c');c.dataset.id=a.id;const t=el('div','t');i
  c._c.onclick=async()=>{const ok=await copy(a);if(ok){copied[a.id]=1;keep();paint(c,a);say('已複製：'+a.name);}else{d.open=true;say('這裡不能自動複製，請長按文字複製');}};
  c._d.onclick=async()=>{const v=!done[a.id];if(v)done[a.id]=1;else delete done[a.id];keep();paint(c,a);count();if(db)try{await (v?db.doc('done/'+a.id).set({v:1}):db.doc('done/'+a.id).delete());}catch(e){say('沒有存到雲端，只記在這台裝置');}};paint(c,a);return c;}
 function draw(){const L=$('list');L.textContent='';const P=pick();count();if(!P.length){L.append(el('div','em',hide?'這一區都畫好了！':'這一區還沒有圖。'));return;}
- let k='',g;const order=view==='star'?[3,2,5]:[2,3,5];for(const b of order)for(const a of P.filter(a=>a.b===b)){const h=view==='star'?BN[b]:BN[b]+'・'+a.isl;if(h!==k){k=h;L.append(el('h2','',h));g=el('div','g');L.append(g);}g.append(card(a));}}
+ let k='',g;const order=view==='star'?[4,3,2,5]:[2,3,4,5];for(const b of order)for(const a of P.filter(a=>a.b===b)){const h=view==='star'?BN[b]:BN[b]+'・'+a.isl;if(h!==k){k=h;L.append(el('h2','',h));g=el('div','g');L.append(g);}g.append(card(a));}}
 fetch('art.json').then(r=>r.json()).then(async j=>{A=j;R=Math.ceil((Math.max(...A.map(a=>a.t??-1))+1)/C);nav();draw();
  db=window.claude&&await window.claude.use('db');if(!db)return;db.collection('done').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=1);done=o;keep();count();document.querySelectorAll('.c').forEach(c=>{const a=A.find(a=>a.id===c.dataset.id);if(a)paint(c,a);});},()=>{});
 }).catch(()=>{$('cnt').textContent='表單讀取失敗，請重新整理。';});

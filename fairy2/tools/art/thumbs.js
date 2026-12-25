@@ -1,5 +1,5 @@
 // 把每一座島現在用的暫代圖抓成一張縮圖拼貼 thumbs.webp，並把格子編號寫回 art.json 的 t。用法：在 repo 根目錄開 8766 伺服器後執行
-const {chromium}=require('/opt/npm-tools/node_modules/playwright-core'),fs=require('fs');const N={2:5,3:+process.argv[2]||1,5:7};
+const {chromium}=require('/opt/npm-tools/node_modules/playwright-core'),fs=require('fs');const N={2:5,3:6,4:+process.argv[2]||1,5:7};
 (async()=>{const A=JSON.parse(fs.readFileSync(__dirname+'/art.json','utf8'));const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const got={};
 for(const k in N){const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const p=await c.newPage();for(let i=1;i<=N[k];i++){await p.goto('http://localhost:8766/fairy2/index.html?b='+k);await p.evaluate(([k,i])=>{const s=JSON.parse(localStorage.getItem('fairy2.b'+k)||'{}');s.x7i=i;s.__t=1;localStorage.setItem('fairy2.b'+k,JSON.stringify(s));},[k,i]);
  await p.reload();await p.waitForTimeout(3500);const isl=await p.evaluate('X7K.ISL');const want=A.filter(a=>a.b==k&&a.code).map(a=>a.code);
