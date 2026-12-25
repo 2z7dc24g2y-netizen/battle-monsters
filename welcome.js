@@ -1,5 +1,19 @@
 /* 歡迎卡：還沒有理化獸的玩家，第一次打開首頁或島嶼時，提醒他去理化獸競技島的培育中心領養。作者：辛巴王
  * 領養後不再出現；按「先逛逛」三天後才再提醒。學校版（理化獸來自對戰吧）不顯示。 */
+/* 從學習診斷系統來的連結 X.html#u5：島載入後直接打開第 5 單元 */
+(function () {
+  var m = /^#u(\d+)$/.exec(location.hash); if (!m) return;
+  window.__goUnit = 1;
+  /* 會自動打開單元，就不用再跳「推薦複習」提示 */
+  var c = document.createElement('style'); c.textContent = '.cap-toast{display:none!important}'; document.head.appendChild(c); setTimeout(function () { c.remove(); }, 45000);
+  var n = 0, t = setInterval(function () {
+    if (++n > 160) return clearInterval(t);
+    try {
+      if (typeof openUnit !== 'function' || !UNITS[m[1] - 1] || document.readyState !== 'complete') return;
+      clearInterval(t); setTimeout(function () { document.body.classList.remove('creating'); openUnit(m[1] - 1); }, 900);
+    } catch (e) {}
+  }, 250);
+})();
 (function () {
   'use strict';
   if (/P(-hub|-battle)?\.html$/.test(location.pathname)) return;
@@ -9,7 +23,7 @@
   function snoozed() { try { var t = +localStorage.getItem(SNOOZE) || 0; return Date.now() - t < 3 * DAY; } catch (e) { return true; } }
   function school() { return !!(window.HATCH_API || window.HATCH_FB || window.HATCH_DEMO); }
   function go() {
-    if (school() || hasMon() || snoozed() || document.getElementById('wlc')) return;
+    if (window.__goUnit || school() || hasMon() || snoozed() || document.getElementById('wlc')) return;
     var en = window.SCI_LANG === 'en', base = (function () { try { return document.querySelector('script[src*="welcome.js"]').src.replace(/[^\/]*$/, ''); } catch (e) { return ''; } })();
     var T = en ? {
       e: 'Welcome to Science Islands', h: 'Get your own Sci-Beast first',

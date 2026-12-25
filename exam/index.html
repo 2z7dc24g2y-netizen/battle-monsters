@@ -22,7 +22,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:disa
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.22;margin:0 .15em;font-size:.9em}.fr>span+span{border-top:1.5px solid}.fr>span{padding:0 .2em}.rt,.rn{white-space:nowrap}.rt>span{border-top:1.5px solid;padding:0 .1em}.sg{text-decoration:overline;white-space:nowrap}.sy{display:inline-grid;vertical-align:middle;border-left:2px solid;border-radius:9px;padding-left:.5em;margin:0 .3em;line-height:1.5}
 .dg{display:block;width:100%;max-width:380px;margin:14px auto 0;--b2:#3fb8e8}.dg text{font:700 15px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle}.dg path{fill:none;stroke-width:2.4;stroke-linejoin:round}.dg .l{stroke:var(--ink)}.dg .m{stroke:var(--hit);stroke-width:3.4}
-.err:empty{display:none}</style></head><body>
+.err:empty{display:none}.isl{display:flex;gap:14px;align-items:center;margin-top:12px}.isl img{border-radius:50%;object-fit:cover;flex:none}.pid{font-size:16px}</style></head><body>
 <div class="wrap">
 
 <style>
@@ -107,7 +107,7 @@ header{margin-bottom:4px}.dash.hub{margin-top:20px}.dash.hub .kp{grid-template-c
 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}.grid button{height:50px}.fix{grid-template-columns:1fr}#redo .row:not(.top)>.btn{flex:1 1 100%}.op img{padding:4px}
 .yr{grid-template-columns:1fr 1fr;gap:10px}.yr a{padding:12px;min-height:92px}.yr b{font-size:26px}.yr .num{font-size:19px}.yr .bar{height:8px}.ur{grid-template-columns:6.5em minmax(0,1fr) 2.8em;min-height:52px}.kp b{font-size:32px}.hist small{font-size:16px;writing-mode:vertical-rl;height:5.2em;text-align:center}.hist{height:240px}#home input{height:56px;font-size:20px}.tb td,.tb th{padding:7px 9px}}</style>
 <script src="zoom.js?v=2" defer></script>
-<script src="../fbconfig.js"></script><script src="books.js?v=3"></script>
+<script src="../fbconfig.js"></script><script src="books.js?v=4"></script>
 <script>
 (async()=>{
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,7 +238,7 @@ async function hub(){show('pick');const k='exam.isle.'+ME.code+'-'+ME.seat;hubDr
 
 /* ---------- 老師儀表板 ---------- */
 let TC=[],TK='',TL=null,TE='',KA=null;const selOn=()=>{const a=document.activeElement;return a&&a.tagName==='SELECT'};let late=null;document.addEventListener('focusout',()=>{if(late){const f=late;late=null;setTimeout(f,0)}});
-async function keys(){if(KA)return KA;await ld('b/keys.js?v=3');KA={};for(const k in window.EXA)KA[k]=atob(window.EXA[k]);return KA}
+async function keys(){if(KA)return KA;await ld('b/keys.js?v=4');KA={};for(const k in window.EXA)KA[k]=atob(window.EXA[k]);return KA}
 function thub(cs){TC=cs;show('pick');tpick((cs.find(c=>c.code===QP.get('c'))||cs[0]).code)}
 function tpick(c){TK=c;TL=null;TE='';tdraw();DB.watch(c,l=>{if(TK!==c)return;TL=l;tdraw()},e=>{TE=e.message;tdraw()})}
 /* 一位學生的一份考卷：老師不管有沒有公布都看得到對錯 */
@@ -299,8 +299,10 @@ let RN=0,PK={};
 const steps=n=>{const e=X[n];return`<div class="pan"><h2>核心概念：${e.c}</h2><p style="margin-top:6px">${e.k}</p>${e.h.length?'<h3 style="margin-top:16px">這樣想</h3>':''}${e.d?e.d.replace('<svg ','<svg class="dg" role="img" aria-label="解題圖" '):''}${e.h.length?`<ol class="stp">${e.h.map(h=>`<li>${h}</li>`).join('')}</ol>`:''}</div>`};
 const whyO=(q,k,mine)=>`<div class="ops${q.of?' im':''}">${q.o.map((o,i)=>{const l=L[i],w=X[q.n].w[l];return`<div class="op ${l===k?'good':l===mine?'bad':''}"><i>${l}</i><span>${q.of?`<img src="${q.of[i]}" alt="選項 ${l} 的圖">`:o}${w&&l!==k?`<small class="wy">${w}</small>`:''}</span></div>`}).join('')}</div>`;
 function redo(n){RN=n;PK={};drawR();show('redo')}
+/* 回自然科學島複習：i＝[島, 單元, 單元名稱, 重點]，開啟後直接到那個單元 */
+const isle=i=>i?`<div class="pan"><h2>回自然科學島複習</h2><div class="isl"><img src="isl/${i[0]}.webp" alt="" width="72" height="72" loading="lazy" onerror="this.remove()"><p><b>${window.ISLES[i[0]]||i[0]}</b>${i[1]?`<br>第 ${i[1]} 單元「${i[2]}」`:''}</p></div>${i[3]?`<p style="margin-top:12px">${i[3]}</p>`:''}<p style="margin-top:16px"><a class="btn" href="../${i[0]}.html${i[1]?'#u'+i[1]:''}" target="_blank" rel="noopener">${i[1]?'去島上看這個單元':'去這座島'}</a></p></div>`:META.sub==='自然科'?'<div class="pan"><h2>回自然科學島複習</h2><p class="soft" style="margin-top:6px">這題考科學探究的方法（變因、對照、判讀資料），沒有單獨的島。做各島的小實驗就是在練這個能力。</p></div>':'';
 function drawR(){const q=byN[RN],r=REC,m=r.a[RN-1],k=KEY[RN-1],ok=m===k,W=calc(r).wrong,rest=W.filter(n=>!fx(r,n)&&n!==RN),nx=rest.find(n=>n>RN)||rest[0],b=X[RN].b;
- $('#redo').innerHTML=`<div class="row sp top"><button class="btn g" data-a="back">回診斷結果</button><span class="soft">${UN[q.g][0]}，難度${q.lv}</span></div><div class="rv"><div class="pan">${qHTML(q,`<p style="margin-top:18px" role="status"><b class="${ok?'yes':'err'}">${ok?'你答對了。':m==='-'?'你沒有作答。':`你選 ${m}。`} 正確答案是 ${k}。</b></p>`+whyO(q,k,m))}</div><div class="col">${steps(RN)}${ok?'':`<div class="row"><button class="btn ${fx(r,RN)?'g':''}" data-a="fx">${fx(r,RN)?'已弄懂，再按一次取消':'這題我弄懂了'}</button>${nx?`<button class="btn g" data-n="${nx}">下一個錯題：第 ${nx} 題</button>`:''}</div><p class="err" role="alert" id="r-err"></p>`}${b.length?`<div class="pan"><h2>同概念再練 ${b.length} 題</h2>${b.map((y,i)=>{const p=PK[i];return`<div class="pq"><p>${y.s}</p><div class="ops">${y.o.map((o,j)=>`<button class="op ${p!=null&&j===y.a?'good':p===j?'bad':''}" data-p="${i}" data-j="${j}"${p!=null?' disabled':''}><i>${L[j]}</i><span>${o}</span></button>`).join('')}</div>${p!=null?`<p class="soft" style="margin-top:8px"><b class="${p===y.a?'yes':'err'}">${p===y.a?'答對了。':'答案是 '+L[y.a]+'。'}</b> ${y.e}</p>`:''}</div>`}).join('')}</div>`:''}</div></div>`}
+ $('#redo').innerHTML=`<div class="row sp top"><button class="btn g" data-a="back">回診斷結果</button><span class="soft">${UN[q.g][0]}，難度${q.lv}</span></div><div class="rv"><div class="pan">${qHTML(q,`<p style="margin-top:18px" role="status"><b class="${ok?'yes':'err'}">${ok?'你答對了。':m==='-'?'你沒有作答。':`你選 ${m}。`} 正確答案是 ${k}。</b></p>`+whyO(q,k,m))}</div><div class="col">${steps(RN)}${ok?'':`<div class="row"><button class="btn ${fx(r,RN)?'g':''}" data-a="fx">${fx(r,RN)?'已弄懂，再按一次取消':'這題我弄懂了'}</button>${nx?`<button class="btn g" data-n="${nx}">下一個錯題：第 ${nx} 題</button>`:''}</div><p class="err" role="alert" id="r-err"></p>`}${b.length||X[RN].i?`<div class="pan"><h2>對戰吧的相關題目</h2><p class="soft">${b.length?`共 ${b.length} 題，和這題考同一個或相近的概念。點選項就會顯示答案。`:'對戰吧目前沒有和這題相近的題目，先看科學島的單元。'}</p>${b.map((y,i)=>{const p=PK[i];return`<div class="pq"><p class="soft pid">${y.id?'題號 '+y.id:'類題'}</p><p>${y.s}</p><div class="ops">${y.o.map((o,j)=>`<button class="op ${p!=null&&j===y.a?'good':p===j?'bad':''}" data-p="${i}" data-j="${j}"${p!=null?' disabled':''}><i>${L[j]}</i><span>${o}</span></button>`).join('')}</div>${p!=null?`<p class="soft" style="margin-top:8px"><b class="${p===y.a?'yes':'err'}">${p===y.a?'答對了。':'答案是 '+L[y.a]+'。'}</b> ${y.e}</p>`:''}</div>`}).join('')}</div>`:''}${isle(X[RN].i)}</div></div>`}
 $('#redo').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='back')return diag();if(b.dataset.n)return redo(+b.dataset.n);if(b.dataset.p){PK[b.dataset.p]=+b.dataset.j;return drawR()}
  if(b.dataset.a==='fx'){const f=[...(REC.fx||'0'.repeat(N))];f[RN-1]=f[RN-1]==='1'?'0':'1';REC=Object.assign({},REC,{fx:f.join('')});drawR();try{await DB.fix({fx:REC.fx})}catch(x){$('#r-err').textContent='沒有存到：'+x.message}}};
 
