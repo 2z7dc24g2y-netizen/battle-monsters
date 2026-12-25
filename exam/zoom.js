@@ -1,0 +1,6 @@
+/* 圖片點一下放大，手機看圖題用 */
+(()=>{const S='.fig img,img.fig,.op img',c=document.createElement('style');c.textContent=S+'{cursor:zoom-in}#zm{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto}#zm img{display:block;margin:0 auto;background:#fff;touch-action:pan-x pan-y pinch-zoom}#zm button{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:54px;padding:8px 24px;border:0;border-radius:14px;background:#11161f;color:#fff;font:800 19px "Noto Sans TC",sans-serif;box-shadow:0 2px 12px #0006}@media(max-width:600px){.fig:has(>img)::after{content:"點圖可以放大";display:block;margin-top:4px;font-size:16px;color:#a3b0c2}}';document.head.append(c);
+let d;document.addEventListener('click',e=>{const t=e.target;if(!t.matches||!t.matches(S)||t.closest('button:not(:disabled)'))return;if(!d){d=document.createElement('dialog');d.id='zm';d.setAttribute('aria-label','放大的圖');d.innerHTML='<img alt=""><button>關閉</button>';document.body.append(d);d.onclick=()=>d.close()}
+const i=d.firstChild,p=t.naturalWidth/t.naturalHeight,w=innerWidth,h=innerHeight;i.src=t.src;i.alt=t.alt;
+/* 橫的圖放到看得清楚的大小，可以左右滑；直的圖塞滿寬度 */
+i.style.width=Math.round(p<1.3?Math.min(w,h*p):Math.max(w,Math.min(w*2.2,h*.8*p)))+'px';d.showModal();d.scrollTo(0,0);i.style.marginTop=Math.max(0,(h-i.offsetWidth/p)/2)+'px'})})();

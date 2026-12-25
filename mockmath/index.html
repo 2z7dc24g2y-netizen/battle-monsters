@@ -29,7 +29,7 @@ main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px
 @media(max-width:900px){#app{display:block}#nav{position:fixed;inset:auto 0 0;height:auto;flex-direction:row;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}#nav b{display:none}#nav a,#nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px;font-size:13px;margin:0;line-height:1.2;box-shadow:none!important}#nav button{color:var(--soft)}main{padding-bottom:104px}}
 </style>
 <div id="app"><nav id="nav" aria-label="功能"><b>AI 學習診斷系統<br>第二次模擬考・數學</b>
-<a href="../exam/index.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>回系統首頁</a>
+<a href="../exam/index.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>系統首頁</a>
 <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 12h7v8h-7zM4 16h7v4H4z"/></svg>總覽</a>
 <a href="#read"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>逐題檢討</a>
 <a href="#list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M9 4v16"/></svg>概念總表</a>
@@ -111,6 +111,8 @@ main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px
 <div id="sc"><div id="cb"><div id="cL"></div><div id="cR"></div><canvas id="pen"></canvas></div></div>
 <footer><button class="btn g" id="cp">上一題</button><button class="btn g" id="cn">下一題</button><span id="pos"></span><span class="sp"></span><button class="btn g" id="cv">做類題</button><button class="btn g" id="ca">公布答案</button><button class="btn" id="cs">下一步解法</button></footer></div>
 
+<style id="phone">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}@media(max-width:600px){body{font-size:19px}h2{font-size:21px}h3{font-size:21px}small{font-size:16px}select{font-size:18px}#nav b{font-size:19px}#nav a,#nav button{font-size:18px}#nav a,#nav button{font-size:16px}.tile>h2+p{font-size:17px}#ring span{font-size:17px}.kp div{font-size:16px}#nums button{font-size:22px}#nums .no{font-size:17px}.key2{font-size:17px}#map{font-size:17px}#map button{font-size:18px}#map button.no{font-size:16px}#fix button{font-size:17px}.bk div{font-size:18px}.bk b{font-size:22px}#cl p{font-size:19px}.pass{font-size:18px}.opts small{font-size:17px}.id{font-size:17px}.t{font-size:18px}.t{font-size:17px}#list table{font-size:17px}#cls{font-size:21px}#cls header,#cls footer{font-size:19px}#cls header b{font-size:23px}#nav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}#nums button{height:56px;font-size:21px}#nav a,#nav button{font-size:16px!important;letter-spacing:-.06em;padding:4px 0!important}#map button{width:46px;height:46px}main{padding-left:12px;padding-right:12px}}</style>
+<script src="../exam/zoom.js?v=2" defer></script>
 <script src="data.js"></script>
 <script>{
 const $=i=>document.getElementById(i),L='ABCD',Q=window.QS,K='simba.mockmath115.v1',BK=['七上','七下','八上','八下'];
