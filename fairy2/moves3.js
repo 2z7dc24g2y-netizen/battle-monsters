@@ -130,7 +130,7 @@ for(const k in Bt){Y.make(k,Bt[k],V5.includes(k));MV[k].n=Bt[k][11];MV[k].boss=1
  SC[k]=(p,s,i)=>{u0();S[k](p,s,i,1);fin(k,p,i);};}
 // 第一、六冊的舊島主：場景沿用 moves.js，這裡給 [普攻名, 大招名, 圖案]
 const OLD={boss:['符咒亂貼','不轉發會倒楣','charm'],bear:['起床氣','一覺睡到下學期','cloud'],braggart:['吹牛泡泡','牛皮吹破天','bubble'],witch:['謠言泡泡','三秒傳遍全校','bubble'],giant:['糊塗大湯匙','全部搞錯','rice'],kettle:['滾水噴射','沸騰一百度','fire'],octopus:['觸手甩打','羅盤大亂轉','wave'],yukioni:['冰雹','大陸冷氣團','ice'],neighbor:['亂燒垃圾','紫爆大濃煙','cloud'],oniking:['狼牙棒','四島大亂鬥','bolt']};
-for(const k in OLD)if(MV[k]&&!MV[k].n)MV[k].n=OLD[k];
+for(const k in OLD)if(MV[k]&&!MV[k].n){MV[k].n=OLD[k];MV[k].boss=1;}
 // 打中之後的島主：直排招式名要讓開
 function fin(k,p,i){if(p<=.655)return;const q=back(P(p,.655,.08));hero(i,VERT[k]?-VX*.17:0,500,lerp(1500,VERT[k]?900:1000,cl(q)));}
 
@@ -145,8 +145,8 @@ function ultScene(k,p,s,i){u0();const M=MV[k],c=M.c,c0=c[0]==='#222222'?'#b8322a
   // 邊框越來越熱血
   g.save();g.globalAlpha=.35+q*.4;focus(0,0,34,Math.max(VX,VY)*.98,c0,sf(s,14));g.restore();}
  if(p<.27){const a=P(p,.1,.02),q=P(p,.1,.15);
-  if(a>0){g.fillStyle=c[1]==='#f4efe2'?'#1a1016':c[1];g.fillRect(-VX-90,-VY-90,2*VX+180,2*VY+180);for(let r=0;r<3;r++){g.save();g.rotate(s*(r%2?1:-1)*.8);starP(0,0,2200-r*520,500-r*110,16,[c0,c[2],c[1]][r],r*.2);g.restore();}
-   const z=lerp(.5,1.16,out5(q)),h=VY*2.5*z;hero(i,0,h*.63+Math.sin(s*50)*8*(1-q),h,{r:-.05});focus(0,-40,60,470,'#fff',sf(s,20),.9);
+  if(a>0){if(window.KIR)KIR.close(P(p,.1,.14),s,i);else{g.fillStyle=c[1]==='#f4efe2'?'#1a1016':c[1];g.fillRect(-VX-90,-VY-90,2*VX+180,2*VY+180);for(let r=0;r<3;r++){g.save();g.rotate(s*(r%2?1:-1)*.8);starP(0,0,2200-r*520,500-r*110,16,[c0,c[2],c[1]][r],r*.2);g.restore();}
+   const z=lerp(.5,1.16,out5(q)),h=VY*2.5*z;hero(i,0,h*.63+Math.sin(s*50)*8*(1-q),h,{r:-.05});focus(0,-40,60,470,'#fff',sf(s,20),.9);}
    const n=HN[k]||'';if(n){const u=out5(P(p,.13,.05));g.save();g.translate((1-u)*2*VX,VY*.55);g.rotate(-.06);g.fillStyle=SH;g.fillRect(-VX*1.3,-96,VX*2.6,220);g.fillStyle='#1a1016';g.fillRect(-VX*1.3,-110,VX*2.6,220);g.fillStyle=c0;g.fillRect(-VX*1.3,-110,VX*2.6,16);g.fillRect(-VX*1.3,94,VX*2.6,16);tx(n,0,8,Math.min(190,1.7*VX/n.length),{f:M.f||SANS,c:['#fff',c[2]==='#ffffff'?c0:c[2]],st:'#000',lw:20});g.restore();}
    if(p>.215){g.fillStyle='#fff';g.globalAlpha=P(p,.215,.022)*(1-P(p,.24,.03));g.fillRect(-VX-90,-VY-90,2*VX+180,2*VY+180);g.globalAlpha=1;}}
   // 裂痕、碎片
@@ -174,7 +174,7 @@ function late(D,fn){const n0=performance.now(),F=new Set(fx),Q=new Set(pops),b0=
  for(const f of fx)if(!F.has(f))f.t+=D;for(const f of pops)if(!Q.has(f))f.t+=D;FX2.p.forEach((q,i)=>{if(q.t!==ps[i])q.t+=D;});if(FX2.hs0!==hs){FX2.hs0+=D;FX2.hs1+=D;}
  for(const u of units){for(const k of ['kb','act','cast','lunge'])if(u[k]&&u[k].t>=n0-1&&!u[k].z){u[k].t+=D;u[k].z=1;}if(u.flashUntil>n0&&u._fz!==u.flashUntil){u.flashUntil+=D;u._fz=u.flashUntil;}if(u.dieAt>=n0-1&&u._dz!==u.dieAt){u.dieAt+=D;u._dz=u.dieAt;}}
  if(window.PAPER)PAPER.shift(D,n0-1);busy=Math.max(busy,n0)+D;return r;}
-function play(u,ult,name){const k=kOf(u),M=MV[k],c=st0(u),img=X.pic(artOf(u));if(!SC[k])return 0;const brief=(save.mvMode|0)===2,every=(save.mvMode|0)===1;let d,from;
+function play(u,ult,name){const k=kOf(u),M=MV[k],c=st0(u),img=X.pic(artOf(u));if(!SC[k])return 0;const brief=(save.mvMode|0)===2,every=(save.mvMode|0)===1;let d,from;if(window.KIR)KIR.cur=u.type;
  if(ult){addU(k);HN[k]=st(u).hero;const f=!c.u||every;d=brief?2000:f?3900:2900;from=brief?.45:f?0:.24;snap();if(!mvPlay('U_'+k,name||(M.n&&M.n[1])||(GUEST[k]&&GUEST[k].ultName)||'大招',img,d,from,()=>from<.2?sndU(k):SND[k]&&SND[k](0,1)))return 0;c.u++;}
  else{const f=(!c.n||every)&&!brief;d=f?2000:1050;from=f?.08:.42;if(MINI[u.kind]&&c.n){c.n++;return 0;}if(!mvPlay(k,(M.n&&M.n[0])||(GUEST[k]&&GUEST[k].atkName)||'',img,d,from,()=>SND[k]&&SND[k](0,f?1:0)))return 0;c.n++;}
  return d;}
@@ -190,6 +190,6 @@ addEventListener('load',()=>setTimeout(()=>{const b=j9BossAct;j9BossAct=function
  const np=pops.filter(p=>!Q.has(p)&&p.x===e.x&&p.big),nm=np.length?String(np[0].text).replace(/[！!。…⚠\\s]/g,'').replace(/^—+|—+$/g,''):'';
  const ob=busy;D=play(e,1,nm&&nm.length<=9?nm:'');if(!D)return r;st0(e).h=pct(e)<.5?1:st0(e).h;
  for(const f of fx)if(!F.has(f))f.t+=D;for(const f of pops)if(!Q.has(f))f.t+=D;FX2.p.forEach((q,i)=>{if(q.t!==ps[i])q.t+=D;});for(const u of units){if(u.kb&&u.kb.t>=n0-1)u.kb.t+=D;if(u.flashUntil>n0){u.flashUntil+=D;}if(u.dieAt>=n0-1)u.dieAt+=D;}if(window.PAPER)PAPER.shift(D,n0-1);busy=Math.max(ob,n0)+D;return r;};},0));
-window.HNset=(k,v)=>HN[k]=v;if(0);window.MVB={snap,S,Bt,addU,play,ultScene,demo(k,p,img){addU(k);HN[k]=(FOE[k]||GUEST[k]||{}).hero||'';snap();const n=k;SC['_d']=SC['U_'+k];MV._d=MV[k];if(VERT[k])VERT._d=1;else delete VERT._d;mvDemo('U_'+k,p);},ult(u){force=1;}};
+window.HNset=(k,v)=>HN[k]=v;window.MVB={snap,S,Bt,addU,play,ultScene,demo(k,p,img){addU(k);HN[k]=(FOE[k]||GUEST[k]||{}).hero||'';snap();const n=k;SC['_d']=SC['U_'+k];MV._d=MV[k];if(VERT[k])VERT._d=1;else delete VERT._d;mvDemo('U_'+k,p);},ult(u){force=1;}};
 window.mvKeys=Object.keys(SC).filter(k=>!k.startsWith('U_'));
 })();

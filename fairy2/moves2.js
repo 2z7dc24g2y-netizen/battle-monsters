@@ -4,7 +4,7 @@
 (()=>{'use strict';
 if(!window.MVX)return;
 const {SC,HX,SND,SHOT,VERT,ONO,G,V,t:Z}=MVX,{cl,lerp,P,out,out5,io,back,R1,sp,sil,poly,path,disc,ringS,starP,focus,tx,sf,line2,rn,E,SR,al,e3,T,N,seq,SANS,KAI,SERIF,TAU}=Z;
-let g,VX=500,VY=1000;const PW='#fff8e6',KR='#b98852',SH='rgba(45,22,5,.34)';
+let g,VX=500,VY=1000;const PW='#fff8e6',KR='#b98852',ED=()=>window.KIR&&KIR.live?'#1a1014':PW,SH='rgba(45,22,5,.34)';
 // ---- 小圖案：全螢幕和棋盤共用，q 是畫布，中心 (0,0)，半徑 1 ----
 const pg=(q,c,p,w=.12)=>{q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fillStyle=c;q.fill();if(w){q.strokeStyle='#4a2a14';q.lineWidth=w;q.lineJoin='round';q.stroke();}},ci=(q,c,x,y,r,w=.12)=>{q.beginPath();q.arc(x,y,r,0,TAU);if(c){q.fillStyle=c;q.fill();}if(w){q.strokeStyle='#4a2a14';q.lineWidth=w;q.stroke();}},ln=(q,c,p,w)=>{q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.strokeStyle=c;q.lineWidth=w;q.lineCap=q.lineJoin='round';q.stroke();};
 const RB=['#e5484d','#ff8a3d','#ffd23f','#4fb34f','#38a8ff','#4a5ad8','#a05ad8'];
@@ -43,8 +43,8 @@ let LONGX='spoon,hammer,staff,fork,rake,mirror,anchor,ray,note';
 const ics=(k,x,y,r,a=0,i=0,sx=1)=>{if(!LONGX.includes(k)){g.save();g.globalAlpha*=.32;g.translate(r*.14,r*.2);g.fillStyle='#2d1605';g.beginPath();g.ellipse(x,y,r*.85*Math.max(.1,Math.abs(sx)),r*.85,a,0,TAU);g.fill();g.restore();}ic(g,k,x,y,r,a,i,sx);};
 // ---- 紙片元件 ----
 const mv=(p,x,y)=>p.map(([a,b])=>[a+x,b+y]);
-function card(c,p,b=14){poly(SH,mv(p,12,17));poly(KR,mv(p,6,8),KR,b);poly(c,p,PW,b);if(typeof c!=='string')return;}
-function cardC(c,x,y,r,b=14){if(r<=0)return;disc(x+12,y+17,r+b/2,SH);disc(x+6,y+8,r+b/2,KR);disc(x,y,r+b/2,PW);disc(x,y,r,c);}
+function card(c,p,b=14){poly(SH,mv(p,12,17));poly(KR,mv(p,6,8),KR,b);poly(c,p,ED(),b);if(typeof c!=='string')return;}
+function cardC(c,x,y,r,b=14){if(r<=0)return;disc(x+12,y+17,r+b/2,SH);disc(x+6,y+8,r+b/2,KR);disc(x,y,r+b/2,ED());disc(x,y,r,c);}
 const pop=(q,x,y,fn,sx=1)=>{const k=back(cl(q));if(k<=.01)return;g.save();g.translate(x,y);g.scale(sx,k);fn();g.restore();};
 const lg=(cs,y0,y1)=>{const q=g.createLinearGradient(0,y0,0,y1);cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));return q;};
 const HY=90;
@@ -53,10 +53,10 @@ function book(p,sky,page){g.fillStyle=lg(['#7a4c28','#a06a3c'],-VY,VY);g.fillRec
  const o=out(P(p,0,.13)),w=VX*.93,f=VX*1.06,yb=HY,yf=VY*.93;
  for(const d of [-1,1]){const a=[[0,yb],[d*w*o,yb],[d*f*o,yf],[0,yf+18]];poly('rgba(35,16,4,.4)',mv(a,0,34));poly('#8a3a2a',mv(a,0,22),'#8a3a2a',26);poly('#efe0bd',mv(a,0,10),'#efe0bd',10);poly(page,a,PW,12);}
  g.fillStyle='rgba(70,35,8,.16)';g.beginPath();g.moveTo(-34,yb);g.lineTo(34,yb);g.lineTo(60,yf+16);g.lineTo(-60,yf+16);g.fill();
- pop(P(p,.05,.15),0,yb,()=>{const h=VY+yb-34;card(lg(sky,-h,0),[[-w*.97,0],[-w*.97,-h],[w*.97,-h],[w*.97,0]],16);});}
+ pop(P(p,.05,.15),0,yb,()=>{const h=VY+yb-34;card(lg(sky,-h,0),[[-w*.97,0],[-w*.97,-h],[w*.97,-h],[w*.97,0]],16);if(window.KIR&&KIR.live)KIR.sky(g,w*.95,h-12);});}
 // 一排山、樹、浪
 function ridge(q,y,c,n,h,sd,st=0){pop(q,0,y,()=>{const p=[[-VX*1.02,40]];for(let i=0;i<=n;i++){const x=-VX*1.02+i/n*VX*2.04,k=R1(sd+i);p.push([x,-h*(st?(i%2?.25:.6+k*.4):.45+k*.55)]);}p.push([VX*1.02,40]);card(c,p,10);});}
-function waves(y,c,s,am,q=1,len=150){const p=[[-VX*1.1,VY]];for(let x=-VX*1.1;x<=VX*1.1;x+=len/6){const u=x/len+s;p.push([x,y+(1-q)*500-Math.abs(Math.sin(u))*am]);}p.push([VX*1.1,VY]);poly(SH,mv(p,8,-12));poly(c,p,PW,10);}
+function waves(y,c,s,am,q=1,len=150){const p=[[-VX*1.1,VY]];for(let x=-VX*1.1;x<=VX*1.1;x+=len/6){const u=x/len+s;p.push([x,y+(1-q)*500-Math.abs(Math.sin(u))*am]);}p.push([VX*1.1,VY]);poly(SH,mv(p,8,-12));poly(c,p,ED(),10);if(window.KIR&&KIR.live)for(let k=1;k<4;k++)path(p.slice(1,-1).map(([x,y])=>[x,y+k*30]),k%2?'rgba(255,248,230,.55)':'rgba(16,10,24,.4)',7-k);}
 const hero=(i,x,y,h,o={})=>sp(i,x,y,h,Object.assign({sh:'rgba(45,22,5,.45)',sd:.022},o));
 const rise=(p,a=.13,d=.14)=>back(P(p,a,d));
 // 打中：爆炸紙卡＋朝鏡頭飛的紙片
