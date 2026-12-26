@@ -3739,8 +3739,8 @@ function homeDraw(o,cx,cy,h,v,bob,bubble,label){
 }
 function homeDraw0(o,cx,cy,h,v,bob,bubble,label){
   const box=(c1,c2,c3,w,t)=>{P(c1,[[cx-h*w,cy-t],[cx,cy+v*w-t],[cx,cy+v*w],[cx-h*w,cy]]);P(c2,[[cx,cy+v*w-t],[cx+h*w,cy-t],[cx+h*w,cy],[cx,cy+v*w]]);P(c3,[[cx,cy-v*w-t],[cx+h*w,cy-t],[cx,cy+v*w-t],[cx-h*w,cy-t]]);};
-  if(o.kind==='house'){label(o.name,cx,cy+v*.95);if(o.bed)bubble(cx+h*.7,cy-h*1.5+bob,'睡','#4a3428');
-    if(o.inn)bubble(cx+h*.6,cy-h*1.3+bob,'宿','#8a2f1f');}
+  if(o.kind==='house'){label(o.name,cx,cy+v*.95);if(o.bed)bubble(cx+h*.7*X7SZ.h,cy-h*(X7SZ.h>1?2.05:1.5)+bob,'睡','#4a3428');
+    if(o.inn)bubble(cx+h*.6*X7SZ.h,cy-h*(X7SZ.h>1?1.95:1.3)+bob,'宿','#8a2f1f');}
   else if(o.kind==='deco')decoDraw(o,cx,cy);
   else if(o.kind==='brickyard'&&prop('brickyard',cx,cy+v*1.0,h*3.4)){label(o.name,cx,cy+v*1.3);}
   else if(o.kind==='brickyard'){
@@ -3899,8 +3899,8 @@ function mazeDraw(o,cx,cy,h,v,bob,bubble,label){
   const dia=(c,k)=>P(c,[[cx,cy-v*k],[cx+h*k,cy],[cx,cy+v*k],[cx-h*k,cy]]);
   if(o.kind==='maze'&&MAZES[o.i].pal){if(prop('palace_gate',cx,cy+v*.5,h*2.2)){bubble(cx,cy-h*1.9+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);return;}const t=now_()/900;for(let i=0;i<5;i++){ctx.strokeStyle=`rgba(${120+i*20},${200+i*10},255,${.8-i*.12})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy-h*.2,h*(.75-i*.13),h*(.4-i*.07),t*(1+i*.2)+i,0,4.7);ctx.stroke();}
     bubble(cx,cy-h*1.1+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);}
-  else if(o.kind==='maze'){if(!prop(MAZES[o.i]&&MAZES[o.i].id==='m4'&&picOK('mill_gate')?'mill_gate':'maze_gate',cx,cy+v*.7,h*1.7*(MAZES[o.i]&&MAZES[o.i].id==='m4'?1.75:PICS.maze_gate&&(PICS.maze_gate===PICS.b_manor||PICS.maze_gate===PICS.b_gate||PICS.maze_gate===PICS.b_oldmill)?1.55:1))){O('#7a5a3a',cx,cy-h*.35,h*.55,h*.7);O('#2b1b3a',cx,cy-h*.3,h*.38,h*.54);}
-    bubble(cx,cy-h*1.85+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.75);}
+  else if(o.kind==='maze'){if(!prop(MAZES[o.i]&&MAZES[o.i].id==='m4'&&picOK('mill_gate')?'mill_gate':'maze_gate',cx,cy+v*.7,h*1.7*X7SZ.g*(MAZES[o.i]&&MAZES[o.i].id==='m4'?1.75:PICS.maze_gate&&(PICS.maze_gate===PICS.b_manor||PICS.maze_gate===PICS.b_gate||PICS.maze_gate===PICS.b_oldmill)?1.55:1))){O('#7a5a3a',cx,cy-h*.35,h*.55,h*.7);O('#2b1b3a',cx,cy-h*.3,h*.38,h*.54);}
+    bubble(cx,cy-h*1.85*X7SZ.g+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.75);}
   else if(o.kind==='king'&&prop('sea_king',cx,cy+v*.8,h*1.6)){if(!o.used)bubble(cx,cy-h*1.95+bob,'！','#c4122f');label('海王',cx,cy+v*.75);}
   else if(o.kind==='king'){pic('v_trader','#e6c25a',cx,cy+v*.2,h*1.6);P('#ffd24a',[[cx-h*.26,cy-h*1.3],[cx-h*.2,cy-h*1.62],[cx-h*.08,cy-h*1.42],[cx,cy-h*1.68],[cx+h*.08,cy-h*1.42],[cx+h*.2,cy-h*1.62],[cx+h*.26,cy-h*1.3]]);
     ctx.strokeStyle='#e8c14a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+h*.5,cy+v*.3);ctx.lineTo(cx+h*.5,cy-h*1.2);ctx.moveTo(cx+h*.38,cy-h*1.0);ctx.lineTo(cx+h*.38,cy-h*1.3);ctx.moveTo(cx+h*.62,cy-h*1.0);ctx.lineTo(cx+h*.62,cy-h*1.3);ctx.moveTo(cx+h*.38,cy-h*1.0);ctx.lineTo(cx+h*.62,cy-h*1.0);ctx.stroke();
@@ -5561,9 +5561,9 @@ function wdraw(now){
     if(mz&&mz.pal&&'Cgqp'.includes(t))tall.push([x+y-.02,()=>palaceDeco(t,x,y,cx,cy,h,v,near(x,y))]);
     if(mz&&mz.pal&&'Cgqp'.includes(t)){}else if(t==='g'&&picOK('bush'))tall.push([x+y-.02,()=>prop('bush',cx,cy+v*.55,h*.9)]);
     else if(t==='g'){ctx.strokeStyle='#3f8f45';ctx.lineWidth=2;for(const [i,j] of [[-.4,0],[.1,-.3],[.35,.2],[-.1,.35]]){ctx.beginPath();ctx.moveTo(cx+i*h-4,cy+j*v);ctx.lineTo(cx+i*h,cy+j*v-9);ctx.lineTo(cx+i*h+4,cy+j*v);ctx.stroke();}}
-    if(t==='T'||t==='S'||t==='A')tall.push([x+y-((x===37&&y===4)?1.2:0),()=>{const tk=x+y-((x===37&&y===4)?1.2:0),tw=h*1.45;ctx.globalAlpha=near(x,y)||(!mz&&!room&&wOccA(tk,cx-tw*.5,cx+tw*.5,cy+v*.45-tw*1.2,cy+v*.2)<1)?.38:1;const ok=j9TreeProp(t,x,y,cx,cy+v*.45,h*(mz?1.25:1.45));ctx.globalAlpha=1;if(ok)return;R('#8a5a34',cx-h*.08,cy-h*.35,h*.16,h*.4);O('#3f9e55',cx,cy-h*.65,h*.48,h*.45);O('#52b568',cx-h*.12,cy-h*.78,h*.26,h*.24);}]);
+    if(t==='T'||t==='S'||t==='A')tall.push([x+y-((x===37&&y===4)?1.2:0),()=>{const tk=x+y-((x===37&&y===4)?1.2:0),tw=h*1.45*(mz||room?1:X7SZ.t);ctx.globalAlpha=near(x,y)||(!mz&&!room&&wOccA(tk,cx-tw*.5,cx+tw*.5,cy+v*.45-tw*1.2,cy+v*.2)<1)?.38:1;const ok=j9TreeProp(t,x,y,cx,cy+v*.45,mz?h*1.25:tw);ctx.globalAlpha=1;if(ok)return;R('#8a5a34',cx-h*.08,cy-h*.35,h*.16,h*.4);O('#3f9e55',cx,cy-h*.65,h*.48,h*.45);O('#52b568',cx-h*.12,cy-h*.78,h*.26,h*.24);}]);
     if(t==='R')tall.push([x+y,()=>{ctx.globalAlpha=near(x,y)?.38:1;const ok=prop('rock',cx,cy+v*.7,h*(mz?1.6:1.7));ctx.globalAlpha=1;if(ok)return;const k=((x*7+y*3)%4)*.1+.4;P('#8d8794',[[cx-h*.7,cy],[cx-h*.15,cy-h*k],[cx+h*.35,cy-h*k*.7],[cx+h*.7,cy],[cx,cy+v*.7]]);P('#bdb8c4',[[cx-h*.15,cy-h*k],[cx+h*.35,cy-h*k*.7],[cx,cy-h*k*.2]]);}]);
-    if(t==='H')tall.push([x+y,()=>{const hk=((!mz&&doorOf(x,y)||{}).art)||'house',hb=cy+v*1.05+((x===32&&y===7||x===36&&y===4)?v*.25:0),hw=h*1.75*1.3*((x===24&&y===6)?1.4:(x===32&&y===7)?1.5:(x===36&&y===4)?1.45:1),hi=!mz&&!room&&PICS[hk]&&PICS[hk].img,ha=hi&&hi.naturalWidth?wOccA(x+y,cx-hw*.4,cx+hw*.4,hb-hw*hi.height/hi.width*.85,hb-v*.6):1;if(ha<1){ctx.save();ctx.globalAlpha=.5;}const hok=prop(hk,cx,hb,hw);if(ha<1)ctx.restore();if(hok)return;const t2=cy-h*.9;P('#e7b690',[[cx-h*.8,cy-h*.1],[cx,cy+v*.6],[cx,t2+v],[cx-h*.8,t2+h*.1]]);P('#c98f6a',[[cx,cy+v*.6],[cx+h*.8,cy-h*.1],[cx+h*.8,t2+h*.1],[cx,t2+v]]);P('#c8432f',[[cx-h*.95,t2+h*.15],[cx,t2-h*.75],[cx+h*.95,t2+h*.15],[cx,t2+v*1.25]]);R('#6b4226',cx-h*.5,cy-h*.2,h*.22,h*.42);}]);
+    if(t==='H')tall.push([x+y,()=>{const hk=((!mz&&doorOf(x,y)||{}).art)||'house',hb=cy+v*1.05+((x===32&&y===7||x===36&&y===4)?v*.25:0),hw=h*1.75*1.3*(mz||room?1:X7SZ.h)*szArt(hk)*((x===24&&y===6)?1.4:(x===32&&y===7)?1.5:(x===36&&y===4)?1.45:1),hi=!mz&&!room&&PICS[hk]&&PICS[hk].img,ha=hi&&hi.naturalWidth?wOccA(x+y,cx-hw*.4,cx+hw*.4,hb-hw*hi.height/hi.width*.85,hb-v*.6):1;if(ha<1){ctx.save();ctx.globalAlpha=.5;}const hok=prop(hk,cx,hb,hw);if(ha<1)ctx.restore();if(hok)return;const t2=cy-h*.9;P('#e7b690',[[cx-h*.8,cy-h*.1],[cx,cy+v*.6],[cx,t2+v],[cx-h*.8,t2+h*.1]]);P('#c98f6a',[[cx,cy+v*.6],[cx+h*.8,cy-h*.1],[cx+h*.8,t2+h*.1],[cx,t2+v]]);P('#c8432f',[[cx-h*.95,t2+h*.15],[cx,t2-h*.75],[cx+h*.95,t2+h*.15],[cx,t2+v*1.25]]);R('#6b4226',cx-h*.5,cy-h*.2,h*.22,h*.42);}]);
   };
   if(!(ISO&&wchDraw(now,W,H,h,v,mg,tileAt,a=>{const [t0,f0]=[tall,fogOv];tall=[];fogOv=[];try{a();}finally{tall=t0;fogOv=f0;}})))for(let y=-WOY-mg;y<WH-WOY+mg;y++)for(let x=-WOX-mg;x<WW-WOX+mg;x++)tileAt(x,y);
   if(room&&!j9Room())rugDraw();
@@ -5667,7 +5667,7 @@ function wtap(px,py){
   if(talking)return;
   const h=W_h,v=h*.56;
   const dd=o=>{const [cx,cy]=wpos(o.x,o.y);return Math.abs(px-cx)/h+Math.abs(py-cy)/v;};
-  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot'||(o.kind==='j9d'&&!(typeof J9DI!=='undefined'&&J9DI[o.art])))return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
+  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot'||(o.kind==='j9d'&&!(typeof J9DI!=='undefined'&&J9DI[o.art])))return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9*X7SZ.h:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8*X7SZ.h:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
   if(!hit){const pl=objects().filter(o=>o.kind==='plot'&&dd(o)<=1.25).sort((a,b)=>dd(a)-dd(b))[0];if(pl)hit=pl;}
   let cell=null,best=-1;
   for(let j=-WOY;j<WH-WOY;j++)for(let i=-WOX;i<WW-WOX;i++){const [cx,cy]=wpos(i,j);if(Math.abs(px-cx)/h+Math.abs(py-cy)/v<=1&&i+j>best){best=i+j;cell=[i,j];}}
@@ -7830,9 +7830,14 @@ function j9Occ(){const t=performance.now();if(t-J9OCC.t<12)return J9OCC.pts;
   const pts=[];
   if(typeof P0!=='undefined')pts.push([Math.round(P0.dx),Math.round(P0.dy)]);
   J9OCC={t,pts};return pts;}
+/* 島上圖片的大小（第二～五冊）：以小紅帽的身高當尺。h＝房子、t＝樹、g＝迷宮入口、a＝攤位，數字是放大倍數；某一張圖要單獨調就寫在 X7ART */
+const X7SZ=BOOK>=2&&BOOK<=5?{h:1.32,t:1.3,g:1.3}:{h:1,t:1,g:1};
+const X7ART={b_daisyt:.88,b_board:.8,b_daisy:.78,b_daisy2:.78,b_tulip2:.85,b_tulip3:.85,b_ginger:1.25,b_rhole:1.15,b_iceberg:1.35,b_hay:1.15,b_cakes:.8,b_clock:.85,b_dew:.85,b_page:.9,b_reed:1.1};
+function szArt(k){return BOOK>=2&&BOOK<=5&&X7ART[k]||1;}
 function j9DecorDraw(o,cx,cy,h,v){
   const i=PICS[o.art]&&PICS[o.art].img;
   let w,bot;if(o.n>=2){w=h*2*o.n*1.07;bot=cy+v*1.05;}else{w=h*(o.w||2.5);bot=cy+v*.8;}
+  w*=szArt(o.art);
   let a=1;
   if(i&&i.complete&&i.naturalWidth){const hh=w*i.height/i.width,top=bot-hh,d=o.x+o.y;
     a=wOccA(o._k!=null?o._k:d,cx-w*.42,cx+w*.42,top+hh*.12,bot-v*.3)<1?.4:1;}
@@ -8430,7 +8435,7 @@ function j9Trees(){
   mk('j_snowume',(r,g,b,yy)=>yy<.3?[238,246,252]:[Math.min(255,g*.55+150),g*.4+70,g*.5+105]);
 }
 function j9TreeProp(t,x,y,cx,b,w){const k=j9TreeKey(x,y);if(!k)return treeProp(t,cx,b,w);j9Trees();
-  if(PICS[k]&&PICS[k].img&&PICS[k].img.complete)return prop(k,cx,b,t==='S'?w*.72:w);return treeProp(t,cx,b,w);}
+  if(PICS[k]&&PICS[k].img&&PICS[k].img.complete)return prop(k,cx,b,(t==='S'?w*.72:w)*szArt(k));return treeProp(t,cx,b,w);}
 
 const J9BART={30:'kettle',36:'octopus',42:'yukioni',48:'neighbor',54:'oniking'};
 if(j9Show())ISLES.push(
