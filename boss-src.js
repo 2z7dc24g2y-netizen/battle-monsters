@@ -73,7 +73,11 @@ function bossMain() {
   var WORLD = document.createElement('div'); WORLD.style.cssText = 'position:absolute;inset:0;z-index:1'; stage.appendChild(WORLD);
   var bgd = document.createElement('div'); bgd.className = 'cbg'; WORLD.appendChild(bgd);
   var tbl = document.createElement('div'); tbl.className = 'tbl'; WORLD.appendChild(tbl);
-  var fbc = document.createElement('div'); fbc.id = 'fbc'; fbc.innerHTML = '<div class="kc"><img src="boss/card/boss.webp" alt=""></div>'; WORLD.appendChild(fbc);
+  /* 魔王造型：boss＝經典、boss2＝便服。只換圖，規則與數值相同；和單機版共用同一個設定 */
+  var BS = 'boss'; try { if (localStorage.getItem('bossSkin') === 'boss2') BS = 'boss2'; } catch (e) {}
+  function bk(id) { return BS === 'boss2' ? id.replace('k-b', 'k2-b').replace('u-boss', 'u-boss2') : id; }
+  function bossPic() { return BS === 'boss2' ? 'stand/boss2.webp' : (typeof STAND !== 'undefined' && STAND.boss) || 'stand/boss.webp'; }
+  var fbc = document.createElement('div'); fbc.id = 'fbc'; fbc.innerHTML = '<div class="kc"><img src="boss/card/' + BS + '.webp" alt=""></div>'; WORLD.appendChild(fbc);
   var holo = document.createElement('div'); holo.className = 'holo'; WORLD.appendChild(holo);
   var box = document.createElement('div'); box.className = 'bossbox'; WORLD.appendChild(box);
   var grid = document.createElement('div'); grid.className = 'bgrid'; WORLD.appendChild(grid);
@@ -296,7 +300,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
     cv.width = W; cv.height = H; box.appendChild(cv);
     var g = cv.getContext('2d'), imgs = {}, cur = 'idle', fi = 0, tm = 0, done = null, hold = false;
     var FPS = { idle: 7, attack: 12, skill: 9, hurt: 12, victory: 8, defeat: 8 };
-    function meta(n) { return MON_ANIM && MON_ANIM.boss && MON_ANIM.boss[n]; }
+    var key = BS; function meta(n) { return MON_ANIM && MON_ANIM[key] && MON_ANIM[key][n]; }
     function img(n) { var m = meta(n); if (!m) return null; if (!imgs[n]) { var i = new Image(); i.src = m.src; imgs[n] = i; } return imgs[n]; }
     function draw() {
       var m = meta(cur), i = img(cur); if (!m || !i || !i.complete || !i.naturalWidth) return;
@@ -319,17 +323,24 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
     return { play: play, cur: function () { return cur; }, el: cv, stop: function () { clearInterval(tm); } };
   }
   function initSpr() {
-    if (MON_ANIM && MON_ANIM.boss) { B.spr = Spr(); return; }
-    var im = document.createElement('img'); im.src = (typeof STAND !== 'undefined' && STAND.boss) || ''; im.alt = NAME; box.appendChild(im);
+    if (B.spr) { B.spr.stop(); B.spr = null; }
+    box.innerHTML = '';
+    if (MON_ANIM && MON_ANIM[BS]) { B.spr = Spr(); return; }
+    var im = document.createElement('img'); im.src = bossPic(); im.alt = NAME; box.appendChild(im);
   }
-  loadMon(['boss'], initSpr);
+  loadMon([BS], initSpr);
+  function setSkin(s) {
+    BS = s; try { localStorage.setItem('bossSkin', s); } catch (e) {}
+    fbc.querySelector('img').src = 'boss/card/' + s + '.webp';
+    loadMon([s], function () { if (BS === s) initSpr(); });
+  }
   function sprPlay(n, o) { if (B.spr) B.spr.play(n, o); }
 
   /* ---------- 大招特效 ---------- */
   var CD = 'boss/card/', XM = false; try { XM = !!(parent.XMAS_ON && parent.XMAS_ON()); } catch (e) {}
   function cKey(u) { return (u.el === 'wood' && XM ? 'xwood' : u.el) + u.st; }
   var SKN = { fire: '烈焰風暴', water: '潮汐衝擊', wood: '森林怒放', earth: '大地崩裂', elec: '雷霆萬鈞', wind: '颯風之舞' };
-  function skC(id) { return '<div class="kc b"><img src="' + CD + id + '.webp" alt=""></div>'; }
+  function skC(id) { return '<div class="kc b"><img src="' + CD + bk(id) + '.webp" alt=""></div>'; }
   /* 魔王翻牌：蓋牌從魔王身上飛到中央，翻成招式卡（疊在原本的蓄力時間上，不會變慢） */
   function bossCard(id) {
     var sb = stage.getBoundingClientRect(), bo = bPos(), fs = Math.max(11, Math.min(17, FH * .027)), w = fs * 5, h = fs * 7, d = document.createElement('div'); d.className = 'flyw';
@@ -343,7 +354,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
   }
   function bossUltCard(sec) {
     var d = document.createElement('div'); d.className = 'ci'; d.style.cssText = '--c:#a3123a;--cd:' + sec + 's';
-    d.innerHTML = '<div class="ray"></div><div class="dk"></div><div class="cc">' + skC('u-boss').replace(' b"', '"') + '<img class="popi" src="' + ((STAND || {}).boss || '') + '" alt=""></div><div class="nmx"><small>' + esc(NAME) + '翻開蓋牌</small><b>期末審判！</b></div>';
+    d.innerHTML = '<div class="ray"></div><div class="dk"></div><div class="cc">' + skC('u-boss').replace(' b"', '"') + '<img class="popi" src="' + bossPic() + '" alt=""></div><div class="nmx"><small>' + esc(NAME) + '翻開蓋牌</small><b>期末審判！</b></div>';
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, sec * 1000 + 50);
   }
   function rectIn(el) { var a = el.getBoundingClientRect(), b = WORLD.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }; }
@@ -457,11 +468,13 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
     var hp = DIFF[B.diff].hp * Math.max(5, L.length);
     c.innerHTML = '<div class="chead"><h2 style="color:var(--gold-2)">' + esc(NAME) + '來襲！</h2><span class="pill small muted">' + L.length + ' 位同學已加入</span></div>' +
       '<div class="small muted">請同學在手機按「加入藍隊／紅隊」（兩隊都一樣，全班同一邊）。人到齊再按開打。</div>' +
+      '<div class="bsel"><b>魔王</b>' + [['boss', '經典魔王'], ['boss2', '便服魔王']].map(function (a) { return '<button class="chip" data-k="' + a[0] + '" aria-pressed="' + (a[0] === BS) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
       '<div class="bsel"><b>難度</b>' + Object.keys(DIFF).map(function (k) { return '<button class="chip" data-d="' + k + '" aria-pressed="' + (k === B.diff) + '">' + DIFF[k].n + '</button>'; }).join('') + '</div>' +
       '<div class="bsum"><span>魔王血量 <b class="num" style="color:var(--gold-2)">' + hp + '</b>（每人 ' + DIFF[B.diff].hp + '・至少算 5 人）</span><span>時間 ' + Math.round(P.LIMIT / 60) + ' 分鐘</span></div>' +
       '<label class="row small" style="gap:6px"><input type="checkbox" id="bt-teach"' + (B.teach ? ' checked' : '') + '> 我也答題：老師答對魔王就出招；不答題時魔王每 ' + (P.GAP_A / 1000) + ' 秒自己出招</label>' +
       '<div class="row"><button class="btn gold big" id="bt-go"' + (L.length ? '' : ' disabled') + '>開打！</button></div>';
     c.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { B.diff = b.dataset.d; lobby(); }; });
+    c.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { if (b.dataset.k !== BS) setSkin(b.dataset.k); lobby(); }; });
     $('#bt-teach').onchange = function () { B.teach = this.checked; lobby(); };
     $('#bt-go').onclick = begin;
   }
@@ -491,7 +504,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
     setTimeout(function () { fx('bigboom'); camShake(.6, true); ring(x, y, '#b04bff', 230, .6, 12); ring(x, y, '#ffffff', 150, .4, 8); pillar(x, 0, y + 8, 110, '#b04bff', 1.1); mcirc(x, y, 130, '#b04bff', 1.5); }, 500);
     armyList().forEach(function (u, i) { setTimeout(function () { lift(u); }, 700 + i * 25); });
     /* 會用到的大卡先在背景載好，放奧義時才不會空白 */
-    var need = ['k-b1', 'k-b2', 'u-boss', 'r-back']; armyList().forEach(function (u) { if (need.indexOf('u-' + u.el) < 0) need.push('u-' + u.el); });
+    var need = [bk('k-b1'), bk('k-b2'), bk('u-boss'), 'r-back']; armyList().forEach(function (u) { if (need.indexOf('u-' + u.el) < 0) need.push('u-' + u.el); });
     (function nx() { var k = need.shift(); if (!k) return; var im = new Image(); im.onload = im.onerror = nx; im.src = CD + k + '.webp'; })();
     var lv = new Image(); lv.src = 'boss/ui/lava.webp';
   }
@@ -639,7 +652,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
   function tRender() {
     var c = $('#console'), T = B.T; if (B.phase !== 'battle' || !T) return;
     var alive = aliveList().length, tot = armyList().length;
-    var head = '<div class="chead"><div class="who B"><span class="face"><img src="' + ((STAND || {}).boss || '') + '" alt=""></span><div><b>' + esc(NAME) + '</b><small>' + (B.teach ? '答對就出招，連對 ' + T.streak + '/5 放大招' : '老師沒有答題，魔王自己出招') + '</small></div></div>' +
+    var head = '<div class="chead"><div class="who B"><span class="face"><img src="' + (BS === 'boss2' ? 'boss/ui/face2.webp' : bossPic()) + '" alt=""></span><div><b>' + esc(NAME) + '</b><small>' + (B.teach ? '答對就出招，連對 ' + T.streak + '/5 放大招' : '老師沒有答題，魔王自己出招') + '</small></div></div>' +
       '<span class="pillx">倒下 ' + (tot - alive) + '/' + tot + '</span></div>';
     GAME.classList.toggle('noq', !B.teach);
     if (!B.teach) { c.innerHTML = head + '<div class="small muted">想自己下場答題的話，按下面按鈕。</div><div class="row"><button class="btn gold" id="bt-join">我也答題</button></div>'; $('#bt-join').onclick = function () { B.teach = true; tRender(); }; return; }

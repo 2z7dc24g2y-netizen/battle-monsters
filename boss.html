@@ -36,6 +36,7 @@ svg.i{width:1em;height:1em;display:block}
 #shade{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(rgba(16,8,30,.85),rgba(16,8,30,0));z-index:36;pointer-events:none}
 .bp{position:absolute;z-index:37;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;display:grid;grid-template-columns:56px 1fr;column-gap:9px;align-items:center}
 .face{width:56px;height:56px;background:#4a2f7c url(boss/ui/face.webp) 50% 0/cover;box-shadow:0 0 0 2px var(--ink)}
+.sk2 .face{background-image:url(boss/ui/face2.webp)}
 #stage.p3 .face{background-color:#8c1a30;border-color:#ff9c8a}
 .br{display:flex;align-items:center;gap:8px;height:26px}
 .br b{font-size:17px;font-weight:900;white-space:nowrap}
@@ -513,7 +514,12 @@ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 window.MON_ANIM=window.MON_ANIM||{};
 var BQ=window.BQ||[],BQC=window.BQC||[];
 var MONBASE='mon/';
-function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]}),n=need.length;if(!n){cb&&cb();return}
+/* 魔王造型：boss＝經典、boss2＝便服。只換圖，規則與數值相同；和班級版共用同一個設定 */
+var BS='boss';try{if(localStorage.getItem('bossSkin')==='boss2')BS='boss2'}catch(e){}
+function skinKey(k){return k==='boss'?BS:k}
+function skinCss(){document.documentElement.classList.toggle('sk2',BS==='boss2')}skinCss();
+function setSkin(s){if(s===BS)return;dropFrames([G&&G.key].filter(Boolean));BS=s;PTS={};skinCss();try{localStorage.setItem('bossSkin',s)}catch(e){}}
+function loadMon(keys,cb){keys=keys.map(skinKey);var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]}),n=need.length;if(!n){cb&&cb();return}
   need.forEach(function(k){var s=document.createElement('script');s.src=MONBASE+k+'.js?v=7';s.onload=s.onerror=function(){if(--n===0&&cb)cb()};document.head.appendChild(s)})}
 
 /* ---------- 設定 ---------- */
@@ -719,7 +725,7 @@ document.addEventListener('visibilitychange',function(){try{if(AC)document.hidde
  * 整張長條圖先切成一格一格的點陣圖（ImageBitmap）放在記憶體，出招時不必臨時解碼，也不會超過手機的貼圖上限。 */
 var FRM={};   /* key → {動作: [frames]} */
 function loadAct(key,n){
-  var F=FRM[key]||(FRM[key]={}),m=(MON_ANIM[key]||{})[n];if(!m)return Promise.resolve();if(F[n])return F[n].p;
+  key=skinKey(key);var F=FRM[key]||(FRM[key]={}),m=(MON_ANIM[key]||{})[n];if(!m)return Promise.resolve();if(F[n])return F[n].p;
   var o=F[n]={img:null,fr:null};
   o.p=new Promise(function(res){var i=new Image();i.decoding='async';i.onerror=function(){delete F[n];res()};
     i.onload=function(){o.img=i;var ps=[];if(!window.createImageBitmap)return res();
@@ -727,20 +733,20 @@ function loadAct(key,n){
       Promise.all(ps).then(function(a){if(FRM[key]!==F){a.forEach(function(b){b.close&&b.close()});return res()}o.fr=a;o.img=null;res()},function(){res()})};
     i.src=m.src});
   return o.p}
-function dropFrames(keep){Object.keys(FRM).forEach(function(k){if(keep.indexOf(k)>=0)return;var F=FRM[k];delete FRM[k];Object.keys(F).forEach(function(n){(F[n].fr||[]).forEach(function(b){b.close&&b.close()})})})}
+function dropFrames(keep){keep=keep.map(skinKey);Object.keys(FRM).forEach(function(k){if(keep.indexOf(k)>=0)return;var F=FRM[k];delete FRM[k];Object.keys(F).forEach(function(n){(F[n].fr||[]).forEach(function(b){b.close&&b.close()})})})}
 function warm(key,acts){return new Promise(function(r){loadMon([key],function(){Promise.all((acts||['idle','attack','skill','hurt']).map(function(n){return loadAct(key,n)})).then(r)})})}
 /* 開打後在背景依序載入（一次一張，不搶頻寬）：先載馬上會用到的，魔王大招和倒地最後 */
 var PIC={};
 function pic(u){if(PIC[u])return PIC[u].p;var i=new Image(),o=PIC[u]={i:i};i.src=u;return o.p=(i.decode?i.decode():new Promise(function(r){i.onload=i.onerror=r})).catch(function(){delete PIC[u]})}
 function bgLoad(g,key){var e=G.el,c='boss/card/',A=function(k,n){return function(){return loadAct(k,n)}},I=function(u){return function(){return pic(u)}};
-  var Q=[I(c+'k-'+e+'.webp'),A(key,'hurt'),A('boss','hurt'),A('boss','attack'),I(c+'u-'+e+'.webp'),I(c+'k-b1.webp'),I(art(e,G.stage,1)),I(c+'beast-'+e+'.webp'),I(c+'k-b2.webp'),I(c+'u-boss.webp'),I('stand/boss.webp'),A('boss','skill'),A('boss','defeat'),A(key,'victory')];
+  var Q=[I(c+'k-'+e+'.webp'),A(key,'hurt'),A('boss','hurt'),A('boss','attack'),I(c+'u-'+e+'.webp'),I(c+bk('k-b1')+'.webp'),I(art(e,G.stage,1)),I(c+'beast-'+e+'.webp'),I(c+bk('k-b2')+'.webp'),I(c+bk('u-boss')+'.webp'),I(art('boss')),A('boss','skill'),A('boss','defeat'),A(key,'victory')];
   (function nx(){if(G!==g||g.over||!Q.length)return;Promise.resolve(Q.shift()()).then(nx,nx)})()}
 function Spr(host,key,o){
   o=o||{};var cv=document.createElement('canvas'),W=o.W||520,H=o.H||430,X=W/2,Y=H-4,sc=o.scale||1;cv.width=W;cv.height=H;
   host.innerHTML='<div class="shd"></div>';host.appendChild(cv);
   var g=cv.getContext('2d'),cur='idle',fi=0,tm=0,done=null,hold=false,fl=0,FPS={idle:7,attack:12,skill:9,hurt:12,victory:8,defeat:8};
-  function meta(n){var a=MON_ANIM[key];return a&&a[n]}
-  function draw(){var m=meta(cur),f=FRM[key]&&FRM[key][cur];if(!m||!f||!(f.fr||f.img))return;var s=sc*(o.body?o.body/m.bodyW:1),dx=X-m.anchorX*s,dy=Y-m.groundY*s;g.clearRect(0,0,W,H);g.imageSmoothingEnabled=!m.pixel;
+  function meta(n){var a=MON_ANIM[skinKey(key)];return a&&a[n]}
+  function draw(){var m=meta(cur),F=FRM[skinKey(key)],f=F&&F[cur];if(!m||!f||!(f.fr||f.img))return;var s=sc*(o.body?o.body/m.bodyW:1),dx=X-m.anchorX*s,dy=Y-m.groundY*s;g.clearRect(0,0,W,H);g.imageSmoothingEnabled=!m.pixel;
     if(f.fr)g.drawImage(f.fr[fi],dx,dy,m.w*s,m.h*s);else g.drawImage(f.img,fi*m.w,0,m.w,m.h,dx,dy,m.w*s,m.h*s);
     if(fl){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,'+fl+')';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}}
   function tick(){var m=meta(cur);if(!m)return;if(performance.now()<FZ)return;if(fi<m.frames-1)fi++;else if(cur==='idle'||cur==='victory')fi=0;else if(hold)return;else{var d=done;done=null;if(d)d();else play('idle');return}draw()}
@@ -1262,17 +1268,18 @@ function shareCard(win,rk,acc){
     c.toBlob(function(b){if(!b)return;var f=new File([b],'理化大魔王成績卡.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'挑戰理化大魔王',text:'我的成績 '+rk}).catch(function(){});
       else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})};
-  im.onerror=function(){};im.src='stand/boss.webp';
+  im.onerror=function(){};im.src=art('boss');
 }
 
 var XART=!!(window.XMAS_ON&&XMAS_ON());
 /* ---------- 紙牌 ---------- */
 var SKN={fire:['火羽連彈','烈焰風暴'],water:['水波激射','潮汐衝擊'],wood:['飛葉亂舞','森林怒放'],earth:['落石連擊','大地崩裂'],elec:['電光連閃','雷霆萬鈞'],wind:['風刃亂舞','颯風之舞']};
 
-function art(k,st,a){return k==='boss'?'stand/boss.webp':'boss/art/'+(k==='wood'&&XART?'xmas':k+(st||1))+(a?'a':'')+'.webp'}
-function face(k,st,s){return 'boss/card/'+(s===2?'r-':s?'s-':'')+(k==='boss'?'boss':(k==='wood'&&XART?'xwood':k)+(st||1))+'.webp'}
+function art(k,st,a){return k==='boss'?'stand/'+BS+'.webp':'boss/art/'+(k==='wood'&&XART?'xmas':k+(st||1))+(a?'a':'')+'.webp'}
+function face(k,st,s){return 'boss/card/'+(s===2?'r-':s?'s-':'')+(k==='boss'?BS:(k==='wood'&&XART?'xwood':k)+(st||1))+'.webp'}
 function monCard(k,st,sty,holo){return '<div class="kc" style="'+(sty||'')+'"><img src="'+face(k,st)+'" alt="">'+(holo?'<i class="hol"></i>':'')+'</div>'}
-function skCard(id){return '<div class="kc b"><img src="boss/card/'+id+'.webp" alt=""></div>'}
+function bk(id){return BS==='boss2'?id.replace('k-b','k2-b').replace('u-boss','u-boss2'):id}
+function skCard(id){return '<div class="kc b"><img src="boss/card/'+bk(id)+'.webp" alt=""></div>'}
 function flyCard(front,back,x0,y0,z0,x1,y1,ms,flip){
   var d=document.createElement('div'),fs=Math.max(11,Math.min(16,FH*.026));d.className='flyw';d.innerHTML='<div class="fly" style="font-size:'+fs+'px">'+front+back+'</div>';$('#app').appendChild(d);
   var w=fs*5,h=fs*7,T=function(x,y,r,z,s){return 'translate('+(x-w).toFixed(1)+'px,'+(y-h).toFixed(1)+'px) perspective(800px) rotateY('+r+'deg) rotateZ('+z+'deg) scale('+s+')'};
@@ -1286,7 +1293,7 @@ function bossCard(id){var bo=bossPt(),p=appXY(bo.x,bo.y),t=appXY(FW*.5,FH*.46);f
 /* 奧義：大卡旋轉登場，角色從卡片裡跳出來 */
 function bigCard(k,st,small,big,c,dur){
   var d=document.createElement('div');d.className='ci';d.style.cssText='--c:'+c+';--cd:'+dur+'s';
-  d.innerHTML='<div class="ray"></div><div class="dk"></div>'+(k==='boss'?'':'<img class="aura" src="boss/card/beast-'+k+'.webp" alt="">')+'<div class="cc"><div class="kc"><img src="boss/card/u-'+k+'.webp" alt=""></div><img class="pop" src="'+art(k,st,1)+'" alt=""></div><div class="wh"></div><div class="nmx"><small>'+esc(small)+'</small><b>'+esc(big)+'</b></div>';
+  d.innerHTML='<div class="ray"></div><div class="dk"></div>'+(k==='boss'?'':'<img class="aura" src="boss/card/beast-'+k+'.webp" alt="">')+'<div class="cc"><div class="kc"><img src="boss/card/'+bk('u-'+k)+'.webp" alt=""></div><img class="pop" src="'+art(k,st,1)+'" alt=""></div><div class="wh"></div><div class="nmx"><small>'+esc(small)+'</small><b>'+esc(big)+'</b></div>';
   $('#app').appendChild(d);setTimeout(function(){d.remove()},dur*1000+50)}
 /* 召喚：卡片砸上桌，光柱升起，角色從卡裡站起來 */
 function summon(who){
@@ -1407,6 +1414,7 @@ function setup(){
   ov.innerHTML='<div class="set"><div class="top"><button class="back" id="bk" aria-label="回首頁"><svg class="i" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M15 4l-8 8 8 8"/></svg></button><h1>選一張出戰卡</h1></div>'+
    '<div class="show"><div id="shc"></div><div class="inf" id="inf"></div></div><div class="pick">'+CKEYS.map(function(k){return '<button class="mc" data-e="'+k+'" style="--ec:'+EL[k].c+'" aria-label="'+EL[k].n+'系"><img alt=""></button>'}).join('')+'</div>'+
    '<div class="sec"><h2>外觀</h2><div class="seg" id="stg"></div></div>'+
+   '<div class="sec"><h2>魔王</h2><div class="seg" id="sks"><button data-k="boss">經典魔王</button><button data-k="boss2">便服魔王</button></div></div>'+
    '<div class="sec"><h2>難度</h2><div class="seg" id="dfs">'+Object.keys(DIFF).map(function(k){return '<button data-d="'+k+'">'+DIFF[k].n+'</button>'}).join('')+'</div><p class="dn" id="dn"></p></div>'+
    '<div class="sec"><h2>出題範圍<button id="all"></button></h2><div class="bks">'+[1,2,3,4,5,6].map(function(n){return '<button data-b="'+n+'">第 '+n+' 冊<small>'+BOOK[n][0]+' '+BOOK[n][1]+'</small>'+TICK+'</button>'}).join('')+'</div><p class="dn" id="pg"></p></div>'+
    '<div class="sec"><p class="dn">辛巴王 製作。卡片圖示：game-icons.net（CC BY 3.0）</p></div>'+
@@ -1421,7 +1429,7 @@ function setup(){
     $('#inf').innerHTML='<b>'+e.n+'系「'+e.pn+'」</b><span>'+e.pd+'</span>'+(wk===SV.el?'<span class="weak">本週魔王怕'+e.n+'系：傷害 +30%</span>':'');
     $('#stg').innerHTML=[1,2,3].map(function(n){return '<button data-s="'+n+'" aria-pressed="'+(n===SV.stage)+'"'+(n>maxS?' disabled':'')+'>第 '+n+' 階'+(n>maxS?'<small>贏 '+(n===2?1:3)+' 場解鎖</small>':'')+'</button>'}).join('');
     ov.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){SV.stage=+b.dataset.s;save();sync()}});
-    pr('[data-d]',function(b){return b.dataset.d===SV.df});$('#dn').textContent=DIFF[SV.df].s.replace(/・/g,'，');
+    pr('[data-k]',function(b){return b.dataset.k===BS});pr('[data-d]',function(b){return b.dataset.d===SV.df});$('#dn').textContent=DIFF[SV.df].s.replace(/・/g,'，');
     pr('[data-b]',function(b){return SV.bks.indexOf(+b.dataset.b)>=0});$('#all').textContent=SV.bks.length<6?'全選':'';
     var av=diffLv(SV.df),tot=qPool(SV.bks,av,function(){return 1}).length,sn=qPool(SV.bks,av,function(i){return SEEN[i]}).length;$('#pg').textContent='這個範圍有 '+tot+' 題，已經出過 '+sn+' 題。全部出完才會重複，答錯的會提早回來複習。';
     /* 選好就在背景把動畫切好，按開戰不用等 */
@@ -1430,6 +1438,7 @@ function setup(){
   ov.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){SV.el=b.dataset.e;save();sync()}});
   ov.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){SV.df=b.dataset.d;save();sync()}});
   ov.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){var n=+b.dataset.b,i=SV.bks.indexOf(n);if(i>=0){if(SV.bks.length>1)SV.bks.splice(i,1)}else SV.bks.push(n);SV.bks.sort();save();sync()}});
+  ov.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){setSkin(b.dataset.k);sync()}});
   $('#all').onclick=function(){SV.bks=[1,2,3,4,5,6];save();sync()};
   $('#bk').onclick=title;$('#go').onclick=function(){au();MU.prep(1);start()};
   sync();
