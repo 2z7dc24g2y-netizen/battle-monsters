@@ -194,6 +194,7 @@ j9MazeDraw=function(o,cx,cy,h,v,bob,bubble,label){if(!mz||mz.id!=='x1')return d0
  const pass=c=>c&&!'~THRSA'.includes(c),sol=new Set();DEC.forEach(d=>{for(let j=0;j<d.n;j++)for(let i=0;i<d.n;i++)sol.add((d.x-X-i)+','+(d.y-j));});
  X7C.solid=new Set([...sol].map(s=>{const [a,b]=s.split(',');return (+a+X)+','+b;}));}
 WMAP=G.map(r=>r.join(''));WOX=-X;WOY=0;WW=W;WH=HH;VMAP=WMAP.slice();VOX=WOX;VOY=WOY;ISLID=null;ISLm=null;
+window.X7PICK=PE.map(p=>[p.x,p.y]);
 j9Solid=(x,y)=>!mz&&!room&&X7C.solid.has(x+','+y);isleClosed=()=>false;
 j9TreeKey=function(x,y){if(room||mz)return null;return tile(x,y)==='T'?'x_peach':null;};
 objects=function(){if(mz)return mazeObjs();if(room)return roomObjs();
