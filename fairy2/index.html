@@ -3899,7 +3899,7 @@ function mazeDraw(o,cx,cy,h,v,bob,bubble,label){
   const dia=(c,k)=>P(c,[[cx,cy-v*k],[cx+h*k,cy],[cx,cy+v*k],[cx-h*k,cy]]);
   if(o.kind==='maze'&&MAZES[o.i].pal){if(prop('palace_gate',cx,cy+v*.5,h*2.2)){bubble(cx,cy-h*1.9+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);return;}const t=now_()/900;for(let i=0;i<5;i++){ctx.strokeStyle=`rgba(${120+i*20},${200+i*10},255,${.8-i*.12})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy-h*.2,h*(.75-i*.13),h*(.4-i*.07),t*(1+i*.2)+i,0,4.7);ctx.stroke();}
     bubble(cx,cy-h*1.1+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.8);}
-  else if(o.kind==='maze'){if(!prop(MAZES[o.i]&&MAZES[o.i].id==='m4'&&picOK('mill_gate')?'mill_gate':'maze_gate',cx,cy+v*.7,h*1.7*(MAZES[o.i]&&MAZES[o.i].id==='m4'?1.75:PICS.maze_gate&&(PICS.maze_gate===PICS.b_manor||PICS.maze_gate===PICS.b_gate)?1.55:1))){O('#7a5a3a',cx,cy-h*.35,h*.55,h*.7);O('#2b1b3a',cx,cy-h*.3,h*.38,h*.54);}
+  else if(o.kind==='maze'){if(!prop(MAZES[o.i]&&MAZES[o.i].id==='m4'&&picOK('mill_gate')?'mill_gate':'maze_gate',cx,cy+v*.7,h*1.7*(MAZES[o.i]&&MAZES[o.i].id==='m4'?1.75:PICS.maze_gate&&(PICS.maze_gate===PICS.b_manor||PICS.maze_gate===PICS.b_gate||PICS.maze_gate===PICS.b_oldmill)?1.55:1))){O('#7a5a3a',cx,cy-h*.35,h*.55,h*.7);O('#2b1b3a',cx,cy-h*.3,h*.38,h*.54);}
     bubble(cx,cy-h*1.85+bob,save.quest[MAZES[o.i].id]?'✓':'！','#c4122f');label(MAZES[o.i].name,cx,cy+v*.75);}
   else if(o.kind==='king'&&prop('sea_king',cx,cy+v*.8,h*1.6)){if(!o.used)bubble(cx,cy-h*1.95+bob,'！','#c4122f');label('海王',cx,cy+v*.75);}
   else if(o.kind==='king'){pic('v_trader','#e6c25a',cx,cy+v*.2,h*1.6);P('#ffd24a',[[cx-h*.26,cy-h*1.3],[cx-h*.2,cy-h*1.62],[cx-h*.08,cy-h*1.42],[cx,cy-h*1.68],[cx+h*.08,cy-h*1.42],[cx+h*.2,cy-h*1.62],[cx+h*.26,cy-h*1.3]]);
@@ -9298,7 +9298,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=3"></script>
 <script src="books/shelf.js?v=4"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=42"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=43"><\/script>');</script>
 <script src="books/farm.js?v=2"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
