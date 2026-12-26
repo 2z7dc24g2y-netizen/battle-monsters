@@ -36,15 +36,15 @@ details{grid-column:1/-1;font-size:15px;color:var(--sub)}summary{cursor:pointer;
 <script>
 {
 const $=i=>document.getElementById(i),BN={0:'整套遊戲共用',2:'第二冊　花園與動物國',3:'第三冊　一千零一夜',4:'第四冊　格林魔法廚房',5:'第五冊　西遊記'},C=14,
- BT={1:['第一批　必畫','主角夥伴、島主、封面'],2:['第二批　主要畫面','人物、房子、劇情繪卷'],3:['第三批　擺設和寶物','場景物件、道具、傳說寶物'],4:['第四批　錦上添花','小遊戲背景、大招、戰鬥背景、小妖、迷宮的門']},KS=['封面','人物','房子','繪卷','場景物件','寶物','小遊戲背景','大招','戰鬥背景','小妖','迷宮的門','地面'];
-const D=a=>!!(a.got||done[a.id]);let A=[],R=1,done={},copied={},V={r:'2',b:'',k:''},hide=false,db=null,timer=0;
-try{V=Object.assign(V,JSON.parse(localStorage.getItem('art.v3')||'{}'));copied=JSON.parse(localStorage.getItem('art.cp')||'{}');done=JSON.parse(localStorage.getItem('art.done')||'{}');}catch(e){}
-const keep=()=>{try{localStorage.setItem('art.v3',JSON.stringify(V));localStorage.setItem('art.cp',JSON.stringify(copied));localStorage.setItem('art.done',JSON.stringify(done));}catch(e){}};
+ BT={1:['第一批　必畫','主角夥伴、島主、封面'],2:['第二批　主要畫面','人物、房子、劇情繪卷'],3:['第三批　擺設和寶物','場景物件、道具、傳說寶物'],4:['第四批　錦上添花','小遊戲背景、大招、戰鬥背景、小妖、迷宮的門'],5:['森林的樹','樹木和花草，畫好一張整片森林都會換']},KS=['封面','人物','房子','繪卷','場景物件','寶物','小遊戲背景','大招','戰鬥背景','小妖','迷宮的門','地面'];
+const D=a=>!!(a.got||done[a.id]);let A=[],R=1,done={},copied={},V={r:'5',b:'',k:''},hide=false,db=null,timer=0;
+try{V=Object.assign(V,JSON.parse(localStorage.getItem('art.v4')||'{}'));copied=JSON.parse(localStorage.getItem('art.cp')||'{}');done=JSON.parse(localStorage.getItem('art.done')||'{}');}catch(e){}
+const keep=()=>{try{localStorage.setItem('art.v4',JSON.stringify(V));localStorage.setItem('art.cp',JSON.stringify(copied));localStorage.setItem('art.done',JSON.stringify(done));}catch(e){}};
 const say=t=>{$('msg').textContent=t;$('msg').style.visibility='visible';clearTimeout(timer);timer=setTimeout(()=>$('msg').style.visibility='hidden',2600);};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
 const pick=()=>A.filter(a=>(!V.r||a.r==V.r)&&(V.b===''||a.b==V.b)&&(!V.k||a.k===V.k)&&!(hide&&D(a))).sort((x,y)=>(x.first&&!D(x)?x.first:99)-(y.first&&!D(y)?y.first:99));
 function count(){const n=A.filter(D).length;$('cnt').textContent=`共 ${A.length} 張，畫好 ${n} 張。按「複製」貼去生圖，畫好打勾，把圖傳到對話裡就會換進遊戲。`;$('bar').style.width=(A.length?n/A.length*100:0)+'%';
- const t=$('bt');t.textContent='';for(const k of [1,2,3,4]){const L=A.filter(a=>a.r==k),d=L.filter(D).length,b=el('button');b.append(el('b','',BT[k][0]),el('span','',`${BT[k][1]}　${d}／${L.length}`));b.setAttribute('aria-pressed',V.r==k);b.onclick=()=>{V.r=V.r==k?'':''+k;V.b=V.k='';go();};t.append(b);}}
+ const t=$('bt');t.textContent='';for(const k of [5,1,2,3,4]){const L=A.filter(a=>a.r==k),d=L.filter(D).length,b=el('button');b.append(el('b','',BT[k][0]),el('span','',`${BT[k][1]}　${d}／${L.length}`));b.setAttribute('aria-pressed',V.r==k);b.onclick=()=>{V.r=V.r==k?'':''+k;V.b=V.k='';go();};t.append(b);}}
 const go=()=>{keep();nav();draw();};
 function nav(){const n=$('nav');n.textContent='';const sel=(k,all,L)=>{const s=el('select');s.setAttribute('aria-label',all);s.append(new Option(all,''));L.forEach(([v,t])=>s.append(new Option(t,v)));s.value=V[k];s.onchange=()=>{V[k]=s.value;go();};n.append(s);};
  const base=A.filter(a=>!V.r||a.r==V.r);sel('b',V.r?BT[V.r][0].slice(0,3)+'・全部冊數':'全部冊數',[0,2,3,4,5].filter(b=>base.some(a=>a.b===b)).map(b=>[''+b,BN[b]]));sel('k','全部類型',KS.filter(k=>base.some(a=>a.k===k)).map(k=>[k,k]));
