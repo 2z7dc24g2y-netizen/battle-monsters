@@ -522,8 +522,8 @@ const GEAR={helmet:['⛑️','磚瓦頭盔',150,'體力 +35%'],whet:['🪨','磨
   crown:['\uE005','智者之冠',0,'體力 +30%、攻擊 +30%、行動變快','l'],longboots:['\uE006','長靴貓的長靴',0,'攻擊 +25%、移動 +2','l'],
   windmill:['\uE00A','磨坊風車',0,'攻擊 +45%、體力 +25%、移動 +1'],
   blade:['\uE007','無知剋星',0,'攻擊 +55%、射程 +1','e'],armor:['\uE008','真理之甲',0,'體力 +70%、攻擊 +15%','e'],wing:['\uE009','疾風之翼',0,'移動 +2、行動變快、攻擊 +20%','e']};
-const DN=['普通','困難','地獄'],DM=[{hp:1,atk:1,drop:1},{hp:1.4,atk:1.25,drop:1.2},{hp:1.9,atk:1.5,drop:1.4}];
-const diffOK=i=>i===0||(i===1&&(save.open||cleared(20)||cleared(30)))||(i===2&&(save.open||!!save.hclear));
+const DN=['普通','困難','地獄'],DM=[{hp:1,atk:1,drop:1,g:1},{hp:1.4,atk:1.25,drop:1.25,g:1.3},{hp:1.9,atk:1.5,drop:1.5,g:1.6}];   // 越難：血量、攻擊、掉寶機率、金幣都越高
+const diffOK=i=>true;   // 三種難度一開始就能選（books/start.js），過程中也能改
 const gTier=g=>GEAR[g][4]==='r'?' [稀有]':GEAR[g][4]==='e'?' ★★史詩':GEAR[g][2]?'':' ★傳說';
 const glvOf=g=>(save.glv&&save.glv[g])||0;
 const gLvTag=g=>glvOf(g)?` +${glvOf(g)}`:'';
@@ -547,7 +547,7 @@ function rollDrop(rate){
   let p=guard?.65:LV.maze?.3:lv===NCH?.45:boss?.6:.35;
   const d=save.diff|0;p=Math.min(.92,(p+Math.min(.2,(stats.best||0)*.02)+(rate>=80?.1:0))*DM[d].drop);
   if(Math.random()>p)return '';
-  const ep=d===2?(boss?.15:.04):0,lp=[boss?.15:.05,boss?.22:.08,boss?.3:.1][d],rp=[boss?.45:.3,boss?.5:.35,boss?.5:.35][d],r=Math.random(),
+  const ep=d===2?(boss?.18:.06):0,lp=[boss?.15:.05,boss?.26:.1,boss?.34:.15][d],rp=[boss?.45:.3,boss?.5:.42,boss?.44:.48][d],r=Math.random(),
     pool=r<ep?DROPS.e:r<ep+lp?DROPS.l:r<ep+lp+rp?DROPS.r:DROPS.n,g=pool[Math.floor(Math.random()*pool.length)],nm=GEAR[g][1]+gTier(g);
   if(!save.gear[g]){save.gear[g]=1;return `掉落：${nm}（新裝備）`;}
   save.glv=save.glv||{};
@@ -1581,7 +1581,7 @@ let deploying=false,dsel=null;
 const ZONE=7;     // 可佈陣的列：7 到 9
 function startLevel(i){
   leaveWorld();lv=i;audioStart();$('eMap').style.display='none';init();
-  if(!LV.deploy)return fight();
+  if(!LV.deploy&&!(window.needDeploy&&needDeploy()))return fight();
   deploying=true;started=false;dsel=units[0];$('panel').style.display='none';$('eDeploy').style.display='block';
   centerOn(3,7);camX=camTX;camY=camTY;setMsg(`第 ${lvName(lv)} 關　佈陣`);showDeploy();
 }
@@ -1594,7 +1594,6 @@ function fight(){
   if(save.rested){for(const u of units)if(u.side==='P')u.energy=1;delete save.rested;store();setMsg('😴 好眠加成：全隊能量 +1');}
   tut.m=tut.a=0;if(tutOn())for(const u of units)if(u.side==='P')u.energy=1;
   tipped.delete('lv');if(LV.tip&&!tutOn())tip('lv',LV.tip);
-  if(lv===2&&!mz&&!save.tutAdv)advCard(false);
 }
 function showDeploy(){
   const box=$('eDeploy'),team=units.filter(u=>u.side==='P'),u=dsel,e=st(u),g=gearOf(u),own=Object.keys(save.gear),home=onHome(u);
@@ -1625,7 +1624,7 @@ function deployTap(px,py){
   if(u&&u.side==='P'){dsel=u;showDeploy();}
   else if(u){const e=st(u);setMsg(`${e.hero}（${ELEM[u.type].name}）體力 ${e.hp} 攻 ${e.atk}`);}
 }
-function startGame(){audioStart();showWorld();}
+function startGame(){audioStart();if(window.DFPICK&&!save.dfPick)return DFPICK(()=>showWorld());showWorld();}
 $('bStory').onclick=()=>{$('eMap').style.display='none';page=0;showPage();$('eStory').style.display='flex';};
 $('bMap').onclick=()=>{if(LV&&LV.net&&NET.on&&!over&&!netLeaveAsk())return;showWorld();};$('bToMap').onclick=showWorld;
 $('bBackW').onclick=showWorld;
@@ -1657,7 +1656,7 @@ function showInfo(u){
      :u.kind==='giant'?'<br><small>糊塗（護盾）：大幅減傷。每 3 次行動糊塗一次，護盾長回來並讓兩人聽錯。怕木屬性和必殺。</small>':u.kind==='witch'?'<br><small>謠言（護盾）：大幅減傷。每 3 次行動散播一次謠言，護盾長回來並騙住兩人。怕水屬性和必殺。</small>':u.kind==='braggart'?'<br><small>牛皮（護盾）：大幅減傷。每 3 次行動吹一次牛，護盾長回來並唬住兩人。怕土屬性和必殺。</small>':u.kind==='bear'?'<br><small>無知護盾：大幅減傷。打瞌睡：不叫醒就回血（用木屬性或必殺）。大哈欠：附近的人行動變慢。</small>':u.kind==='boss'?'<br><small>無知護盾：大幅減傷。答對後攻擊削 1 層，用剋制屬性或必殺削 2 層。每次行動後換屬性。<br>吹倒磚牆：先吸氣標出危險區，下次行動吹襲；用剋制屬性或必殺打牠可打斷。<br>散布謠言：題目上出現騙人的「聽說」。</small>':'');
 }
 const tut={m:0,a:0};
-const tutOn=()=>lv===0&&!save.tutDone&&!cleared(0)&&started&&!mz;
+const tutOn=()=>BOOK===1&&lv===0&&!save.tutDone&&!cleared(0)&&started&&!mz;
 function tutSpot(pulse){
   const sp=$('eSpot');let r=null;
   try{
@@ -3178,7 +3177,7 @@ function guideTarget(){
 function guideDraw(W,H,now){
   if(mz||room||talking)return;
   const h=W_h,v=h*.56,[px,py]=wpos(P0.dx,P0.dy);
-  if(!save.quest.mv1){const T0=guideTarget(),ck=P0.x+','+P0.y;if(guideDraw.ck!==ck){guideDraw.ck=ck;const r=T0&&route(T0[0],T0[1]);guideDraw.st=r&&r.length?r[Math.min(2,r.length-1)]:[P0.x+1,P0.y];}const k=(now%1400)/1400,[tx,ty]=wpos(guideDraw.st[0],guideDraw.st[1]);ctx.save();
+  if(BOOK===1&&!save.quest.mv1){const T0=guideTarget(),ck=P0.x+','+P0.y;if(guideDraw.ck!==ck){guideDraw.ck=ck;const r=T0&&route(T0[0],T0[1]);guideDraw.st=r&&r.length?r[Math.min(2,r.length-1)]:[P0.x+1,P0.y];}const k=(now%1400)/1400,[tx,ty]=wpos(guideDraw.st[0],guideDraw.st[1]);ctx.save();
     for(let r=0;r<2;r++){const q=(k+r*.5)%1;ctx.globalAlpha=(1-q)*.9;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(tx,ty,h*(.2+q*.8),v*(.2+q*.8),0,0,6.283);ctx.stroke();}
     ctx.globalAlpha=1;O('#ffb300',tx,ty,h*.12,v*.12);
     const t='點一下地面，小紅帽就會走過去',fs=Math.round(Math.max(14,h*.3));ctx.font=`800 ${fs}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -5346,6 +5345,7 @@ function reward(win){
   let xpD=xp2,goldD=gold2,lootTxt='';
   if(win&&LV.dojo){const t=LV.dojo;xpD=30+t*25+stats.right*2;goldD=25+t*25;const L=j9Loot(t-1);if(L.length)lootTxt='　🎁 '+L.join('、');}
   else if(win&&lv>=25&&lv<NCH&&!mx){const L=j9Loot(0);if(L.length&&Math.random()<.6)lootTxt='　🎁 '+L.join('、');}
+  if(win)goldD=Math.round(goldD*(DM[save.diff|0]||DM[0]).g);
   save.gold+=goldD;const up=gain(xpD);if(up.length)try{SFX.levelup(.9);}catch(e){}
   return `經驗 +${xpD}　💰+${goldD}${lootTxt}${up.length?`　⬆ 升到 Lv.${save.level}！體力補滿、攻擊提升`:''}`;
 }
@@ -5849,7 +5849,7 @@ const hRatio=k=>mz?Math.max(.3,mst().hp[k]??1):Math.max(.5,save.hp[k]??1);
 const face=(k,c='')=>PICS[k]?`<img class="face ${c}" src="${PICS[k].src}" alt="">`:'';
 const gTag=k=>save.equip[k]?`${GEAR[save.equip[k]][0]}${GEAR[save.equip[k]][1]}`:'沒有裝備';
 const HB=[
- ()=>`<div class="card"><div><b>隊伍 Lv.${save.level}</b>　💰${save.gold}<div class="bar"><i style="width:${save.level<MAXLV?100*save.xp/need(save.level):100}%;background:#ffb300"></i></div>經驗 ${save.level<MAXLV?save.xp+' / '+need(save.level):'已滿級'}${save.rested?'　<span class="tag go1">😴 好眠加成</span>':''}<div style="margin-top:6px">難度　${[0,1,2].map(i=>`<button data-df="${i}" ${diffOK(i)?'':'disabled'} style="margin-right:4px;${(save.diff|0)===i?'font-weight:700;background:#ffb300;':''}">${['\uE00B','\uE00C','\uE00D'][i]}${DN[i]}</button>`).join('')}<br><small>${diffOK(1)?'':'通關四章後開放困難。'}${diffOK(2)?'':'用困難通關第五章最終關後開放地獄。'}敵人越強，掉落越好；地獄才會掉史詩裝備。</small></div></div></div>`+
+ ()=>`<div class="card"><div><b>隊伍 Lv.${save.level}</b>　💰${save.gold}<div class="bar"><i style="width:${save.level<MAXLV?100*save.xp/need(save.level):100}%;background:#ffb300"></i></div>經驗 ${save.level<MAXLV?save.xp+' / '+need(save.level):'已滿級'}${save.rested?'　<span class="tag go1">😴 好眠加成</span>':''}<div style="margin-top:6px">難度　${[0,1,2].map(i=>`<button data-df="${i}" ${diffOK(i)?'':'disabled'} style="margin-right:4px;${(save.diff|0)===i?'font-weight:700;background:#ffb300;':''}">${['\uE00B','\uE00C','\uE00D'][i]}${DN[i]}</button>`).join('')}<br><small>${diffOK(1)?'':'通關四章後開放困難。'}${diffOK(2)?'':'用困難通關第五章最終關後開放地獄。'}隨時可以改。越難，金幣越多、掉的裝備越好；地獄才會掉史詩裝備。</small></div></div></div>`+
   party().map(u=>{const e=hStat(u),r=hRatio(u.k);return`<div class="card" data-who="${u.k}">${face(u.k)}<div><b>${e.hero}</b>（${ELEM[u.type].name}） <span class="tag ${u.go?'go1':''}">${u.go?'出戰':'待命'}</span>
    <div class="bar"><i style="width:${r*100}%"></i></div>體力 ${Math.round(e.hp*r)} / ${e.hp}　<small>${gTag(u.k)}</small></div></div>`;}).join('')+'<small>點夥伴看詳細能力。</small>',
  ()=>{const team=party(),u=team.find(p=>p.k===hbWho)||team[0],e=hStat(u),own=Object.keys(save.gear),prey=BEATS[u.type],fear=Object.keys(BEATS).find(k=>BEATS[k]===u.type);hbWho=u.k;
@@ -5914,7 +5914,7 @@ function drawHb(){
   if($('gNone'))$('gNone').onclick=()=>{party().forEach(p=>delete save.equip[p.k]);store();drawHb();};
   body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const L={};party().forEach(p=>{if(save.equip[p.k])L[p.k]=save.equip[p.k];});save.loads[b.dataset.sv]=L;store();SFX.ok();drawHb();});
   body.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{const L=save.loads[b.dataset.ld];if(!L)return;party().forEach(p=>delete save.equip[p.k]);for(const k in L)if(save.gear[L[k]])equipSet(k,L[k]);store();SFX.step();drawHb();});
-  body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const i=+b.dataset.df;if(!diffOK(i))return;save.diff=i;store();SFX.step();drawHb();});
+  body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const i=+b.dataset.df;if(window.setDiff?!setDiff(i):(save.diff=i,store(),0))return;drawHb();});
   if($('hbSv'))$('hbSv').onclick=saveBackupUI;cloudBind();if($('hbFin'))$('hbFin').onclick=()=>{$('eHb').style.display='none';playFinale();};
   if($('hbNew')){let t=null;$('hbNew').onclick=function(){
     if(!t){this.textContent='再按一次，確定清空';this.style.background='#d33';this.style.color='#fff';t=setTimeout(()=>{t=null;if($('hbNew')){$('hbNew').textContent='開新遊戲';$('hbNew').style.background='';$('hbNew').style.color='';}},5000);return;}
@@ -9305,6 +9305,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="moves2.js?v=3"></script>
 <script src="trans.js?v=1"></script>
 <script src="cine.js?v=3"></script>
+<script src="books/start.js?v=1"></script>
 <script src="books/shelf.js?v=4"></script>
 <script src="books/b1book.js?v=1"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=48"><\/script>');</script>
