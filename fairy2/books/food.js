@@ -196,7 +196,7 @@ const SPOT={2:{2:[21,4,'smor','三明治阿姨','v_baker',()=>stall('#c8322c','#
   3:[24,39,'brezel','扭結麵包師傅','v_inn1',()=>stall('#3a6fb0','#fff',[60,110,160].map(x=>`<g fill="none" stroke-linecap="round"><path id="k" stroke="#fff" stroke-width="12" d="M${x-14} 124Q${x+34} 98 ${x+14} 90Q${x} 88 ${x} 104Q${x} 88 ${x-14} 90Q${x-34} 98 ${x+14} 124"/><path stroke="#9a5426" stroke-width="7" d="M${x-14} 124Q${x+34} 98 ${x+14} 90Q${x} 88 ${x} 104Q${x} 88 ${x-14} 90Q${x-34} 98 ${x+14} 124"/></g>`).join(''))],
   6:[29,30,'cuckoo','咕咕鐘師傅','v_mason',()=>stall('#4f7a44','#e8dcb0',[64,152].map(x=>`<g stroke="#fff" stroke-width="3"><path fill="#5a3a1e" d="M${x-30} 96L${x} 74L${x+30} 96Z"/><path fill="#8a5a30" d="M${x-22} 94H${x+22}V126H${x-22}Z"/></g><circle cx="${x}" cy="110" r="11" fill="#fff8e6"/><path d="M${x} 110V102M${x} 110H${x+6}" stroke="#2a1a10" stroke-width="3"/>`).join(''))]}};
 const sp=(SPOT[BOOK]||{})[save.x7i||1];
-if(sp){const [x,y,id,who,art,pic]=sp,X=x-WOX,k='fd_st_'+id;K.setPic(k,pic());
+if(sp){const [x,y,id,who,art,pic]=sp,X=x-WOX,k='fd_st_'+id;K.setPic(k,id==='paper'&&K.PIC('b_paper')||pic());   // 剪紙攤有正式圖
  if(art==='fd_spice')K.setPic(art,man({robe:'#c8602a',vest:'#e8b84a',sash:'#7a3a5a',hat:'scarf',hc:'#7a3a5a'}));if(art==='fd_tile')K.setPic(art,man({robe:'#2a7ac0',vest:'#e8f0f4',sash:'#e8b84a',hat:'cap',hc:'#1a4a7a',beard:'#6a5a4a'}));if(art==='fd_mint')K.setPic(art,man({robe:'#f4ead0',vest:'#2f8a5a',sash:'#d8a84a',hat:'turban',hc:'#c8402e',beard:'#3a2a20'}));
  FACE[who]=art;const act=()=>FG[id]();
  [[x,y],[x+1,y]].forEach(([a,b])=>{const r=WMAP[b];if(r&&'fg'.includes(r[a]))WMAP[b]=r.slice(0,a)+'.'+r.slice(a+1);});if(VMAP!==WMAP)VMAP=WMAP.slice();
