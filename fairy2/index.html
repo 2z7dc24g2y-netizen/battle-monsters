@@ -5195,6 +5195,8 @@ const GN_SVG={
  pearl:'<circle cx="12" cy="12" r="7.5" fill="#f4efe6"/><circle cx="9.5" cy="9.5" r="2.2" fill="#fff"/>',
  seed:'<ellipse cx="12" cy="13" rx="5" ry="7" fill="#c89a5a" transform="rotate(20 12 13)"/>'
 };
+// 傳說寶物有正式圖（art/g_代號.webp）就用圖，沒有就用表情符號
+const gPic=g=>window.X7K&&X7K.PIC('g_'+g)?`<img src="${X7K.PIC('g_'+g)}" style="max-width:100%;max-height:100%;object-fit:contain">`:GEAR[g][0];
 function gnIco(spec){
   if(spec.startsWith('svg:'))return `<span class="gi"><svg width="50" height="50" viewBox="0 0 24 24" stroke="#5a3a22" stroke-width="1" stroke-linejoin="round">${GN_SVG[spec.slice(4)]||GN_SVG.seed}</svg></span>`;
   if(spec.startsWith('svgc:'))return `<span class="gi"><svg width="50" height="50" viewBox="0 0 24 24" stroke="#5a3a22" stroke-width="1"><circle cx="12" cy="12" r="8" fill="${spec.slice(5)}"/><circle cx="9.5" cy="9.5" r="2.4" fill="#fff6"/></svg></span>`;
@@ -5208,7 +5210,7 @@ function invSnap(){
   o['fish']=[save.fish||0,'魚','🐟'];
   for(const k in SEA)o['s:'+k]=[seaN(k),SEA[k].n,'svg:'+k];
   for(const k in SEEDS){o['c:'+k]=[cropN(k),SEEDS[k].n,'svgc:'+SEEDS[k].c];o['d:'+k]=[seedN(k),SEEDS[k].n+'種子','svg:seed'];}
-  for(const g in GEAR)o['g:'+g]=[save.gear&&save.gear[g]?1:0,GEAR[g][1],GEAR[g][0]];
+  for(const g in GEAR)o['g:'+g]=[save.gear&&save.gear[g]?1:0,GEAR[g][1],gPic(g)];
   return o;
 }
 let gnBase=null;
@@ -5235,7 +5237,7 @@ function itemDetail(key){
   if(t==='i'){nm=ITEM[k][1];ic=ITEM[k][0];ds=ITEM[k][3];have=save.items[k]||0;ex=`市集收購約 ${mkPrice(k)} 金幣（買入價 ${ITEM[k][2]}）`;}
   else if(t==='f'){nm=MK_NAME[k];ic='svg:'+k;ds=k==='apple'?'交給媽媽烤蘋果派，3 顆換 1 個。也可以賣到市集。':'可以賣到市集。';have=(save.fruits||{})[k]||0;ex=`市集收購約 ${mkPrice(k)} 金幣`;}
   else if(t==='fish'){nm='魚';ic='🐟';ds='釣魚得到的。可以賣到市集。';have=save.fish||0;ex=`市集收購約 ${mkPrice('fish')} 金幣`;}
-  else if(t==='g'){nm=GEAR[k][1]+gLvTag(k)+gTier(k);ic=GEAR[k][0];ds=GEAR[k][3];have=1;ex=gnWear(k)+'。裝備只有一件，不能賣。';}
+  else if(t==='g'){nm=GEAR[k][1]+gLvTag(k)+gTier(k);ic=gPic(k);ds=GEAR[k][3];have=1;ex=gnWear(k)+'。裝備只有一件，不能賣。';}
   else return;
   modal(`<div class="bigic">${gnIco(ic)}</div><div style="text-align:center"><b style="font-size:23px">${nm}</b>${t==='g'?'':`　×${have}`}</div>
    <p style="margin:10px 4px;font-size:17px;line-height:1.6">${ds}</p><p style="margin:6px 4px;font-size:15px;opacity:.8">${ex}</p>
@@ -5804,7 +5806,7 @@ HB_GEAR=()=>{
   <h4>配置（存下目前的穿法，下次一鍵換回）</h4><div class="loads">${[1,2,3].map(n=>`<b>配置 ${n} <small>${ld(n)}</small></b><button data-sv="${n}">存</button><button data-ld="${n}" class="off">讀</button>`).join('')}</div>`+
   team.map(p=>{const e=hStat(p),cur=save.equip[p.k];
     return`<div class="card" data-keep="1">${face(p.k)}<div><b>${e.hero}</b>　<span class="tag ${p.go?'go1':''}">${p.go?'出戰':'待命'}</span><br><small>${cur?GEAR[cur][0]+' '+GEAR[cur][1]+'：'+GEAR[cur][3]:'沒有裝備'}</small>
-    <div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}"><span class="gi2">${GEAR[g][0]}</span>${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div></div></div>`;}).join('')+
+    <div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}"><span class="gi2">${gPic(g)}</span>${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div></div></div>`;}).join('')+
   '<small>灰色＝別人正穿著，點了會換過來。紅點＝新裝備。</small>';
 };
 HB_SPLICE=1;
@@ -9298,7 +9300,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=3"></script>
 <script src="books/shelf.js?v=4"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=45"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=46"><\/script>');</script>
 <script src="books/farm.js?v=2"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>

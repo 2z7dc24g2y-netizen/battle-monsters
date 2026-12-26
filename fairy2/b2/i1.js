@@ -147,6 +147,7 @@ J9INN.u1inn='歡迎！花瓣床剛換過，今晚是玫瑰口味的。';
  if(id==='u1queen')return say([['女王蜂','我一天可以生一千多顆卵。蜂窩裡的蜜蜂，全部都是我的孩子。'],['小紅帽','那你記得大家的名字嗎？'],['女王蜂','記得啊。小蜂、小蜂、小蜂、小蜂……']]);
  if(id==='u1cat')return say([['花仙子的小學徒','我把一顆番茄種下去，長出了一整排番茄！'],['小紅帽','因為一顆番茄裡面有很多種子。'],['花仙子的小學徒','那我把一塊錢種下去……'],['小紅帽','錢不會生錢啦。錢不是生物。']]);
  return t0(id);};}
+K.setPic('b_daisyt',K.PIC('b_daisyt'),1);
 const J=J9DI;J.b_bigtulip=()=>say([['小紅帽','好大的鬱金香！中間高高的是雌蕊，旁邊黃黃的是雄蕊。'],['拇指姑娘','這是我的房間。沒有門，不過有花瓣。']]);J.b_mill=()=>say([['小紅帽','風車轉呀轉。風可以磨麵粉，也可以幫忙傳花粉。'],['拇指姑娘','稻子、玉米的花很小、不香，就是靠風傳花粉的。']]);J.b_cake=()=>cake();J.b_paper=()=>paper();J.b_pots=()=>plant();J.b_dew=()=>say([['小紅帽','一滴露水，比我的頭還大。'],['拇指姑娘','早上洗臉用，一滴可以洗三天。']]);J.b_page=()=>say([['系統','《知識之書》的一頁：「每一個新生命，都從一個細胞開始。」'],['小紅帽','再大的大象，也是嗎？'],['拇指姑娘','大象也是喔！']]);J.b_lily=()=>say([['小紅帽','荷葉好大，可以當船。']]);
 /* 小紅帽縮小了，花就跟樹一樣高 */
 {const t0=j9TreeProp;j9TreeProp=function(t,x,y,cx,b,w){return t0(t,x,y,cx,b,room||mz?w:w*(1.35+((x*3+y*5)%4)*.14));};}
@@ -158,7 +159,7 @@ const epi=()=>{if(done1()&&!q().end1b){q().end1b=1;save.gold+=150;store();
  if(cleared(0)&&!q().u1take){q().u1take=1;store();j9Emaki('荷葉上',EM.slice(2,3),()=>say([['系統','半夜，「啪答、啪答」。早上起來，拇指姑娘的胡桃殼小床不見了！'],['小紅帽','地上有泥巴腳印，一路通到西南邊的池塘。快追！']]));return true;}
  if(!q().u1in){q().u1in=1;store();j9Emaki('拇指姑娘',EM.slice(0,2),()=>say([['系統','呼——！風把書頁吹起來，小紅帽跟著書頁一起飛進花田。'],['小紅帽','哎唷！……咦？鬱金香怎麼變成大樹了？'],['螞蟻鐵匠','是你變小了，小姐。你現在跟豌豆差不多大。'],['小紅帽','你、你是螞蟻？還比我高？！'],['螞蟻鐵匠','別擔心，風停了就會變回來。大概。'],['螞蟻鐵匠','有一頁紙飄進北邊那朵最大的鬱金香。那朵花最近怪怪的，半夜會打噴嚏。'],['小紅帽','花會打噴嚏？我去看看！'],['系統','沿著路往北走，找到大鬱金香旁邊的「！」。']]));return true;}return false;};
 /* ---- 地圖：五片花瓣形狀的島 ---- */
-K.world({name:'花田島',W:42,HH:34,start:[21,20],trees:['b_tulip1','b_daisy','b_tulip2','b_clover','b_tulip3','b_daisy2','b_clover'],
+K.world({name:'花田島',W:42,HH:34,start:[21,20],trees:['b_tulip1','b_daisyt','b_tulip2','b_clover','b_tulip3','b_daisy2','b_clover','b_daisy'],
  land:(x,y)=>{const dx=(x-20.5)/18.6,dy=(y-17)/16,a=Math.atan2(dy,dx);return Math.hypot(dx,dy)<.79+.2*Math.cos(5*(a+Math.PI/2));},
  paint({set,get,near,seg,W,HH}){for(let y=0;y<HH;y++)for(let x=0;x<W;x++){if(get(x,y)==='~')continue;if(x>30&&near(x,y,1))set(x,y,'s');else if(x>32&&y>13)set(x,y,'s');}
   for(let y=22;y<31;y++)for(let x=7;x<17;x++)if(((x-12)/2.9)**2+((y-26)/2.3)**2<1)set(x,y,'~');   // 荷花池
@@ -166,7 +167,7 @@ K.world({name:'花田島',W:42,HH:34,start:[21,20],trees:['b_tulip1','b_daisy','
   [[17,6],[18,4],[25,5],[16,9],[25,9],[10,12],[14,11],[7,12],[8,17],[12,15],[13,18],[9,18],[11,21],[14,21],[17,25],[22,23],[28,27],[29,29],[31,28],[31,21],[29,12],[27,10],[34,12],[9,25],[14,29],[17,28],[10,29],[18,2],[24,28],[28,25],[6,11]].forEach(([x,y])=>{if(get(x,y)!=='~')set(x,y,'TSA'[(x+y)%3]);});
   seg(20,5,20,20);seg(7,14,33,14);seg(15,14,15,23);seg(15,22,15,23);seg(26,14,26,28);seg(17,20,26,20);seg(15,20,17,20);},
  bt:[[20,9],[15,23],[24,18],[27,26],[8,14],[33,14]],
- dec:[{art:'b_bigtulip',n:2,x:22,y:6,w:1.35},{art:'b_page',n:1,x:18,y:7,w:1.1},{art:'b_mill',n:2,x:23,y:17,w:1.3},{art:'b_perch',n:1,x:17,y:11,w:2.6},{art:'b_lily',n:1,x:11,y:25,w:2.4},{art:'b_lily',n:1,x:13,y:27,w:2},{art:'b_lily',n:1,x:10,y:28,w:1.8},{art:'b_cake',n:1,x:24,y:22,w:2.3},{art:'b_paper',n:1,x:28,y:22,w:2.3},{art:'b_pots',n:1,x:29,y:18,w:2.1},{art:'b_dew',n:1,x:23,y:11,w:1.1},{art:'b_dew',n:1,x:12,y:17,w:1},{art:'b_dew',n:1,x:31,y:16,w:1},{art:'b_bell',n:1,x:19,y:12,w:1},{art:'b_bell',n:1,x:19,y:16,w:1},{art:'b_bell',n:1,x:25,y:12,w:1},{art:'b_bell',n:1,x:13,y:13,w:1},{art:'b_bell',n:1,x:25,y:25,w:1},{art:'b_bell',n:1,x:30,y:13,w:1},{art:'b_bell',n:1,x:16,y:19,w:1}],
+ dec:[{art:'b_bigtulip',n:2,x:22,y:6,w:1.35},{art:'b_page',n:1,x:18,y:7,w:1.1},{art:'b_mill',n:2,x:23,y:17,w:1.3},{art:'b_perch',n:1,x:17,y:11,w:2.6},{art:'b_lily',n:1,x:11,y:25,w:2.4},{art:'b_lily',n:1,x:13,y:27,w:2},{art:'b_lily',n:1,x:10,y:28,w:1.8},{art:'b_cake',n:1,x:24,y:22,w:2.3},{art:'b_paper',n:1,x:28,y:22,w:2.3},{art:'b_pots',n:1,x:29,y:18,w:2.1},{art:'b_dew',n:1,x:23,y:11,w:1.1},{art:'b_dew',n:1,x:12,y:17,w:1},{art:'b_dew',n:1,x:31,y:16,w:1},{art:'b_bell',n:1,x:19,y:12,w:1.6},{art:'b_bell',n:1,x:19,y:16,w:1.6},{art:'b_bell',n:1,x:25,y:12,w:1.6},{art:'b_bell',n:1,x:13,y:13,w:1.6},{art:'b_bell',n:1,x:25,y:25,w:1.6},{art:'b_bell',n:1,x:30,y:13,w:1.6},{art:'b_bell',n:1,x:16,y:19,w:1.6}],
  houses:[{x:17,y:16,name:'花房旅館',art:'b_inn',inn:1,who:'u1inn',find:[]},{x:9,y:10,name:'田鼠太太的家',art:'b_hole',who:'u1mouse',find:[{gold:50,text:'大麥堆裡藏著幾枚金幣。'}]},{x:36,y:12,name:'癩蛤蟆的泥巴屋',art:'b_mudhouse',who:'u1son',bed:1,find:[{item:'eraser',text:'泥巴裡挖到一塊橡皮擦。'}]},{x:30,y:26,name:'蜂窩皇宮',art:'b_hive',who:'u1queen',find:[{item:'pie',text:'蜂蜜罐後面藏著一塊派。'}]},{x:30,y:10,name:'蘑菇小屋',art:'b_mushhouse',who:'u1cat',bed:1,find:[{gold:60,text:'撲滿裡有一些錢，還種在花盆裡。'}]}],
  npcs:[{id:'smith',name:'螞蟻鐵匠',x:22,y:21,col:'#8a5a3a'},{id:'shop',name:'蝸牛雜貨',x:18,y:18,col:'#b98a4a'}],
  walkers:[{name:'燕子',art:'b_perch',x:10,y:17,when:()=>cleared(4)&&!(q().u1bird===2&&done1()),act:bird},{name:'蜜蜂小隊長',art:'b_bee',x:24,y:28,act:bee},{name:'花仙子',art:'v_flowergirl',x:28,y:16,act:plant},{name:'剪紙爺爺',art:'v_mason',x:29,y:23,act:paper},{name:'蛋糕老闆',art:'v_baker',x:23,y:20,act:cake},
