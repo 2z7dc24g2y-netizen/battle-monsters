@@ -39,7 +39,7 @@ const TMP={
 for(const k in TMP)setPic(k,X7PIC(k)||TMP[k],X7PIC(k)&&X7H[k]||1);
 /* 滿版背景：小遊戲 mg_<代號>（打開時才下載）、戰場 bg<冊>_<島>。DIM＝背景太亮，字會看不清楚時蓋一層顏色 */
 {const DIM={w_lamp:'rgba(34,24,66,.62)',w_mirror:'rgba(40,34,90,.42)',t7_orb:'rgba(10,16,54,.62)',t7_rid:'rgba(16,20,60,.3)',t6_bone:'rgba(40,26,60,.25)'},s0=j9Scene;
- j9Scene=function(key,g1,g2,title,hint,draw,down){const n='scene_'+key;if(X7HAVE.includes('mg_'+key)){if(!PICS[n])setPic(n,X7PIC('mg_'+key));const d0=draw;draw=(g,W,H,now,S)=>{if(DIM[key]&&picOK(n)){g.fillStyle=DIM[key];g.fillRect(0,0,W,H);}d0(g,W,H,now,S);};}const S=s0(key,g1,g2,title,hint,draw,down);if(X7HAVE.includes('mg_'+key)&&S&&S.T)S.T.style.cssText+=';left:42%;right:auto;width:max-content;transform:translateX(-50%);background:rgba(46,28,14,.72);padding:4px 14px!important;border-radius:14px;white-space:nowrap';return S;};}
+ j9Scene=function(key,g1,g2,title,hint,draw,down){const n='scene_'+key;if(X7HAVE.includes('mg_'+key)){if(!PICS[n])setPic(n,X7PIC('mg_'+key));const d0=draw;draw=(g,W,H,now,S)=>{if(DIM[key]&&picOK(n)){g.fillStyle=DIM[key];g.fillRect(0,0,W,H);}d0(g,W,H,now,S);};}const S=s0(key,g1,g2,title,hint,draw,down);if(X7HAVE.includes('mg_'+key)&&S&&S.T)S.T.style.cssText+=';left:42%;right:auto;width:max-content;transform:translateX(-50%);background:rgba(46,28,14,.72);padding:4px 14px;border-radius:14px;white-space:nowrap';return S;};}
 window.X7BG=()=>{const k='bg'+BOOK+'_'+(save.x7i||1);if(!X7HAVE.includes(k))return null;if(!PICS[k])setPic(k,X7PIC(k));return picOK(k);};
 /* 繪卷的圖：代號（例 d6_em4）加進 X7HAVE 就會用；打開繪卷時才下載 */
 {const e0=j9Emaki;j9Emaki=function(t,L,d){L.forEach(p=>{if(p.img&&X7HAVE.includes(p.img)&&!PICS[p.img])setPic(p.img,X7PIC(p.img));});return e0(t,L,d);};}
@@ -251,7 +251,7 @@ function dragon(){const n='東海龍王';if(!cleared(5))return say([[n,'唉，�
  say([['孫悟空','老鄰居！俺老孫缺一件兵器，借一件來用用！'],[n,'這、這是三千六百斤的叉子……'],['孫悟空','太輕！'],[n,'七千二百斤的戟……'],['孫悟空','太輕太輕！'],[n,'那……那根壓在海底的鐵柱，一萬三千五百斤，你拿得動就拿走！'],['系統','悟空念了一聲「小」，鐵柱縮成繡花針，被他塞進耳朵裡。如意金箍棒到手！'],['小紅帽','塞進耳朵？那樣很不衛生。'],[n,'快走快走……這 200 金幣也給你們，拜託不要再來了。'],['系統','獲得 💰200　']]);}
 function tudi(){const n='土地公';if(!q().xtudi){q().xtudi=1;save.items.pie+=1;store();return say([['孫悟空','土地公！出來！（咚咚咚，用腳踩地板）'],[n,'來了來了！等我把另一隻袖子穿好！'],['小紅帽','你的鞋子只有一隻……'],[n,'你們每次都敲這麼急！前面就是水臟洞，混世魔王住裡面。'],[n,'他會越衝越快。你們每答對一題，他就慢一點，慢到停下來就好打了。記住了嗎？'],['系統','土地公塞給你一個 🥧']]);}
  return say([[n,['我襪子還沒穿好！','我才剛睡著……','下次可以先按門鈴嗎？'][Math.floor(Math.random()*3)]],[n,'他的加速度是正的，你們要讓它變負的。']]);}
-{const s0=j9Scene;j9Scene=function(...a){const S=s0(...a);S.T.style.padding='0 80px';S.T.style.boxSizing='border-box';if(innerWidth<600)S.T.style.fontSize='15px';return S;};}
+{const s0=j9Scene;j9Scene=function(...a){const S=s0(...a);if(!X7HAVE.includes('mg_'+a[0]))S.T.style.padding='0 80px';S.T.style.boxSizing='border-box';if(innerWidth<600)S.T.style.fontSize='15px';return S;};}
 /* ---------- 廟會：糖葫蘆、捏麵人、皮影戲 ---------- */
 function sugar(){const n='糖葫蘆伯';
  const play=()=>{let T=60,round=0,good=0,ph='cook',pt=0,stir=0,msg='';const res=[];
