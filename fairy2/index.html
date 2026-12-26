@@ -439,6 +439,9 @@ let saveInfo='';   // 'new' 新玩家｜'ok' 正常｜'migrated:舊版' 已升�
       catch(e){saveInfo='migfail';Object.assign(save,old);}   // 升級失敗就用原樣，備份還在
     }else saveInfo='ok';
   }else save.ver=SAVE_VER;
+  // 第一次翻開新的一冊：把上一冊的等級、金幣、裝備、道具、種子帶過來（上一冊專屬的傳說寶物在 books/farm.js 濾掉）
+  if(saveInfo==='new'&&BOOK>1&&bookDone(BOOK-1)){try{const o=JSON.parse(localStorage.getItem('fairy2.b'+(BOOK-1))||'{}');
+    ['level','xp','gold','forge','items','gear','glv','seenGear','seeds','crops','fruits','diff','hclear','fxLite'].forEach(k=>{if(o[k]!==undefined)save[k]=o[k];});save.carry=1;}catch(e){}}
 }
 save.maze=save.maze||{};
 if(!(save.level>=1))save.level=6;
@@ -481,11 +484,11 @@ const FOE={
   giant:{hero:'糊塗巨人',short:'巨人',move:2,rng:2,atk:36,hp:480,spd:7,layers:3}
 };
 const CYCLE=['water','fire','wood','earth','lightning'];
-const MAXLV=20;
+const MAXLV=BOOK===1?20:60;   // 第一冊的最終決戰是照 20 級設計的；之後等級會一路帶下去
 // 九下各島可以自由探索：敵人強弱不再看是第幾座島，而是看玩家現在的等級（再乘上選的難易度）。
 // 每座島 6 關的難度起伏相同（前兩關較輕、守關與混戰較重、最後是首領），以 Lv.18 為基準。
 const J9ROLE=[{t:1.64,s:1.89},{t:1.64,s:1.89},{t:1.74,s:2.12},{t:2.0,s:2.5},{t:2.05,s:2.6},{t:1.95,s:2.48,boss:875}];
-const j9LvF=()=>Math.max(.55,Math.min(1.35,(1+.06*((save.level||1)-1))/(1+.06*17)));
+const j9LvF=()=>Math.max(.55,Math.min(9,(1+.06*((save.level||1)-1))/(1+.06*17)));
 function j9Scaled(i){const L=LEVELS[i];if(!(i>=25&&i<=54)||!j9Show())return L;
   const r=J9ROLE[(i-25)%6],f=j9LvF()*(i>=49?1.1:1);   // 鬼島是最終章，稍微強一點
   const o=Object.assign({},L,{tough:+(r.t*f).toFixed(2),soft:+(r.s*f).toFixed(2)});if(L.bossHp)o.bossHp=Math.round((i===54?1500:r.boss||L.bossHp)*f);/* 鬼王是最終首領，血量較多 */return o;}
@@ -3023,7 +3026,7 @@ function note(){
 const wcv=$('eWcv'),wctx=wcv.getContext('2d');
 let inWorld=false,W_h=40,path=[],pending=null,stepAt=0,trail=[],talking=false;
 const P0={x:8,y:37,dx:8,dy:37};
-const need=l=>60*l;
+const need=l=>l<20?60*l:700;   // 20 級以後每級都是 700，才升得動
 function gain(xp){
   const up=[];save.xp+=xp;
   while(save.level<MAXLV&&save.xp>=need(save.level)){save.xp-=need(save.level);save.level++;up.push(save.level);}
@@ -4060,7 +4063,7 @@ function farmStuff(arr){
 function healTeam(f){for(const p of party()){const r=save.hp[p.k];if(r!==undefined&&r<1)save.hp[p.k]=Math.min(1,r+f);}}
 function cropModal(){
   const ks=Object.keys(SEEDS).filter(k=>cropN(k));
-  modal(`<b style="font-size:21px">作物</b> <span style="opacity:.7">金幣 ${save.gold}</span>`+(ks.length?ks.map(k=>{const s=SEEDS[k];return`<div style="margin:10px 0;padding:8px;background:#fff;border-radius:10px"><b>${s.n}</b> ×${cropN(k)}<br><small>${s.d}${s.k==='b'?'；也可以送給村民':''}</small><div style="display:flex;gap:8px">${s.k==='f'?`<button data-eat="${k}" style="flex:1;min-height:42px">吃</button>`:''}<button data-sell="${k}" style="flex:1;min-height:42px">賣 ${s.sell}</button></div></div>`;}).join(''):'<p>還沒有作物。到魔豆島的田地種種看。</p>')+`<button id="mdX" style="${mbtn}">關閉</button>`,b=>{
+  modal(`<b style="font-size:21px">作物</b> <span style="opacity:.7">金幣 ${save.gold}</span>`+(ks.length?ks.map(k=>{const s=SEEDS[k];return`<div style="margin:10px 0;padding:8px;background:#fff;border-radius:10px"><b>${s.n}</b> ×${cropN(k)}<br><small>${s.d}${s.k==='b'?'；也可以送給村民':''}</small><div style="display:flex;gap:8px">${s.k==='f'?`<button data-eat="${k}" style="flex:1;min-height:42px">吃</button>`:''}<button data-sell="${k}" style="flex:1;min-height:42px">賣 ${s.sell}</button></div></div>`;}).join(''):'<p>還沒有作物。'+(BOOK===1?'到魔豆島的田地種種看。':'到田地種種看。')+'</p>')+`<button id="mdX" style="${mbtn}">關閉</button>`,b=>{
     b.querySelector('#mdX').onclick=()=>{modalX();hud();if($('eHb').style.display==='block')drawHb();};
     b.querySelectorAll('[data-eat]').forEach(x=>x.onclick=()=>{const k=x.dataset.eat;if(!cropN(k))return;save.crops[k]--;healTeam(SEEDS[k].heal);store();SFX.ok();hud();cropModal();});
     b.querySelectorAll('[data-sell]').forEach(x=>x.onclick=()=>{const k=x.dataset.sell;if(!cropN(k))return;save.crops[k]--;save.gold+=SEEDS[k].sell;store();SFX.ok();hud();cropModal();});
@@ -4596,7 +4599,7 @@ function plotUse(i){
   const p=save.farm.p[i];
   if(!p.s){
     const ks=Object.keys(SEEDS).filter(k=>seedN(k));
-    if(!ks.length)return say([['田地','空的田地。去找賣豆商人買種子吧。']]);
+    if(!ks.length)return say([['田地','空的田地。去找'+(window.FARMX&&FARMX.who||(BOOK===6?'町家市集':'賣豆商人'))+'買種子吧。']]);
     return modal(`<b style="font-size:21px">要種什麼？</b>`+ks.map(k=>`<button data-sd="${k}" style="${mbtn}">${SEEDS[k].n}　×${seedN(k)}　（${SEEDS[k].min} 分鐘成熟）</button>`).join('')+`<button id="mdX" style="${mbtn};background:#fff;color:#8a5a34">先不種</button>`,b=>{
       b.querySelector('#mdX').onclick=modalX;
       b.querySelectorAll('[data-sd]').forEach(x=>x.onclick=()=>{const k=x.dataset.sd;if(!seedN(k))return;save.seeds[k]--;save.farm.p[i]={s:k,t:Date.now(),w:0,q:0};store();SFX.ok();modalX();say([['系統',`種下了${SEEDS[k].n}。澆水之後才會長大。`]],[['澆水',()=>waterPlot(i)],['等一下']]);});
@@ -9282,6 +9285,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/shelf.js?v=3"></script>
 <script src="books/b1book.js?v=1"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=39"><\/script>');</script>
+<script src="books/farm.js?v=1"></script>
 <script src="puns.js?v=15"></script>
 <script src="paper.js?v=4"></script>
 <script src="moves3.js?v=2"></script>
