@@ -70,7 +70,11 @@ function desk(W,H,ox,oy,dim){if(dim)return deskRaw(ctx,W,H,ox,oy,1);
   const k=[W,H,Math.round(ox),Math.round(oy),dpr].join();if(DC.k===k){ctx.drawImage(DC.c,0,0,W,H);return;}
   if(DC.l===k){DC.c=DC.c||document.createElement('canvas');DC.c.width=W*dpr;DC.c.height=H*dpr;const g=DC.c.getContext('2d',{alpha:false});g.scale(dpr,dpr);deskRaw(g,W,H,ox,oy,0);vig(g,W,H);DC.k=k;ctx.drawImage(DC.c,0,0,W,H);return;}
   DC.l=k;deskRaw(ctx,W,H,ox,oy,0);vig(ctx,W,H);}
-drawSky=function(now,W,H){desk(W,H,-camX,-camY,0);};
+// 戰場遠景：有 bg<冊>_<島> 的圖就鋪滿，不然是書桌
+const BGC={k:'',c:null};
+drawSky=function(now,W,H){const i=window.X7BG&&X7BG();if(!i)return desk(W,H,-camX,-camY,0);
+  const k=[W,H,dpr,i.src].join();if(BGC.k!==k){BGC.k=k;const c=BGC.c=BGC.c||mk(1,1);c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d',{alpha:false}),q=Math.max(c.width/i.naturalWidth,c.height/i.naturalHeight),w=i.naturalWidth*q,h=i.naturalHeight*q;g.imageSmoothingQuality='high';g.drawImage(i,(c.width-w)/2,(c.height-h)/2,w,h);}
+  ctx.drawImage(BGC.c,0,0,W,H);};
 
 // 紙板背面（翻面時看到的）
 const BK_=new WeakMap();let PB=false;

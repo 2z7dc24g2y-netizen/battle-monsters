@@ -20,7 +20,7 @@ tintFrom('x_tang','v_monk','sepia(.5) saturate(1.8) hue-rotate(-18deg) brightnes
 PICS.maze_gate=PICS.x_cave;PICS.guipo=PICS.x_gui;PICS.lingan=PICS.x_ling;
 Object.assign(FACE,{'唐僧':'x_tang','白龍馬':'x_horse','豬八戒':'bajie','沙悟淨':'shaseng','觀音菩薩':'x_guanyin','靈感大王':'x_ling','鱖婆':'x_gui','蝦兵':'x_shrimp','老烏龜':'x_turtle','陳員外':'x_chen','一秤金':'v_girl','陳關保':'v_boy','篆刻師傅':'v_trader','豆腐老闆':'v_baker','撿石頭爺爺':'x_stonepa','驛館老闆':'v_inn1'});
 /* 冰面材質 */
-K.setPic('tx_snow',svg(256,256,`<rect width="256" height="256" fill="#c4e6f8"/><path d="M0 60L70 40L120 90L190 70L256 110M120 90L100 170L150 256M190 70L210 0M100 170L30 200L0 256" stroke="#fff" stroke-width="5" fill="none"/><path d="M20 120l40 -18M160 150l50 -20M170 210l36 -14M60 20l26 -10" stroke="#e6f6ff" stroke-width="9" stroke-linecap="round"/>`));
+K.setPic('tx_snow',svg(256,256,`<rect width="256" height="256" fill="#c4e6f8"/><path d="M0 60L70 40L120 90L190 70L256 110M120 90L100 170L150 256M190 70L210 0M100 170L30 200L0 256" stroke="#fff" stroke-width="5" fill="none"/><path d="M20 120l40 -18M160 150l50 -20M170 210l36 -14M60 20l26 -10" stroke="#e6f6ff" stroke-width="9" stroke-linecap="round"/>`));K.PIC('tx5_ice')&&K.setPic('tx_snow',K.PIC('tx5_ice'));
 /* ---- 魔王：石牆會沉積、會變硬 ---- */
 FOE.guipo={hero:'鱖婆',short:'鱖婆',move:3,rng:2,atk:25,hp:300,spd:9};HITFX.guipo='wood';
 FOE.lingan={hero:'靈感大王',short:'大王',move:2,rng:2,atk:27,hp:400,spd:8,layers:4};J9BOSS.lingan=1;HITFX.lingan='splash';
@@ -102,7 +102,7 @@ function ferry(){const n='老烏龜';if(!cleared(3))return say([[n,'我的家被
  const play=()=>{let d=0,hp=3,inv=0,x=null,tx=null,t=0,say_='',st_=0;const LEN=26;
   const S=j9Scene('t5_boat','#3a8ac0','#8fd0e0','老烏龜過彎','左右滑動，走水深的外側',(g,W,H,now,S)=>{const dt=S.dt||.016;t+=dt;const hw=W*.31,A=W*.15,ph=y=>(d*1.0+(H*.74-y)/H*2.6),C=y=>W/2+A*Math.sin(ph(y)),bar=y=>{const s=Math.sin(ph(y));return hw*1.02*Math.min(1,Math.abs(s)*1.15);},side=y=>Math.sin(ph(y))>0?-1:1;
    if(x===null)x=tx=W/2;if(!S.end){d+=dt*1.05;x+=Math.max(-W*.9*dt,Math.min(W*.9*dt,tx-x));inv=Math.max(0,inv-dt);}
-   g.fillStyle='#7fb85a';g.fillRect(0,0,W,H);const st=8,L=[],Rr=[],B1=[];for(let y=-st;y<=H+st;y+=st){const c=C(y);L.push([c-hw,y]);Rr.push([c+hw,y]);B1.push([side(y)<0?c-hw+bar(y):c+hw-bar(y),y,side(y)]);}
+   if(!picOK('scene_t5_boat')){g.fillStyle='#7fb85a';g.fillRect(0,0,W,H);}const st=8,L=[],Rr=[],B1=[];for(let y=-st;y<=H+st;y+=st){const c=C(y);L.push([c-hw,y]);Rr.push([c+hw,y]);B1.push([side(y)<0?c-hw+bar(y):c+hw-bar(y),y,side(y)]);}
    const poly=(P,c)=>{g.fillStyle=c;g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.fill();};
    poly(L.map(p=>[p[0]-10,p[1]]).concat(Rr.map(p=>[p[0]+10,p[1]]).reverse()),'#a8703a');poly(L.concat(Rr.slice().reverse()),'#2f86c4');
    for(let i=0;i<B1.length-1;i++){const [a,y,s]=B1[i],c=C(y);const e=s<0?c-hw:c+hw;g.fillStyle='#7ac0dc';g.fillRect(Math.min(a,e)-(s<0?0:12),y,Math.abs(a-e)+12,st+1);g.fillStyle='#f0dca0';g.fillRect(Math.min(a,e),y,Math.abs(a-e),st+1);}
