@@ -52,5 +52,8 @@ j9Scaled=function(i){const L=s0(i);if(!L||L.brawl||L.net)return L;const f=X7SCAL
  const bs=(L.e||[]).find(u=>isBoss(u)||isBoss({kind:u[3]}));if(L.bossHp)o.bossHp=Math.round(L.bossHp*f.hp);else if(bs){const k=bs.kind||bs[3];if(FOE[k])o.bossHp=Math.round(FOE[k].hp*f.hp);}
  return o;};
 })();
-/* 帶著上一冊的裝備翻開新的一冊：第一次先幫夥伴穿好 */
-if(save.carry===1){try{for(const g in save.gear)if(!GEAR[g])delete save.gear[g];save.equip={};autoGear();}catch(e){}save.carry=2;store();}
+/* 這一冊沒有的裝備先收到 save.gearX（shSave 會合回去）；帶著舊裝備第一次翻開這一冊，先幫夥伴穿好 */
+try{save.gearX=save.gearX||{};for(const g in save.gear)if(!GEAR[g]){save.gearX[g]=save.gear[g];delete save.gear[g];}
+ for(const g in save.gearX)if(GEAR[g]){save.gear[g]=save.gearX[g];delete save.gearX[g];}
+ if(save.carry===1){save.equip={};autoGear();save.carry=2;}
+ for(const h in save.equip)if(!GEAR[save.equip[h]])delete save.equip[h];}catch(e){}

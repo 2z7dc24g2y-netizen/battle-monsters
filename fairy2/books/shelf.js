@@ -19,6 +19,6 @@ if(BOOK<6){let ok=0;setInterval(()=>{try{
   if(!bookDone(BOOK)||save.quest.nextBk||!inWorld||talking||document.hidden||document.getElementById('j9em')||document.getElementById('eShelf')||['eFin','eMod','eHb','eQuiz','eStory'].some(vis)){ok=0;return;}
   if(++ok<3)return;
   save.quest.nextBk=1;store();const n=BOOK+1,b=BOOKS[n];
-  say([['系統',`恭喜！${BOOKS[BOOK].n}《${BOOKS[BOOK].t}》完成了！`],['系統',`${b.n}《${b.t}》（${b.g}）解鎖了！`]],
-   [[`翻開${b.n}`,()=>{try{store();localStorage.setItem('fairy2.book',n);}catch(x){}window.__freeze=1;location.href=location.pathname;}],['我還想在這裡逛逛']]);
+  say([['系統',`恭喜！${BOOKS[BOOK].n}《${BOOKS[BOOK].t}》完成了！`],['系統',`${b.n}《${b.t}》（${b.g}）解鎖了！以後從小紅帽村也可以${n<6?'搭「'+['','','燕子','飛毯','白鴨船','筋斗雲'][n]+'」':'走南邊的橋'}過去。`]],
+   [[`翻開${b.n}`,()=>bookGo(n)],['我還想在這裡逛逛']]);
 }catch(e){}},1000);}
