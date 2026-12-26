@@ -316,7 +316,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);fxTick(ts)}
     }
     function play(n, o) {
       o = o || {}; if (!meta(n)) n = 'idle'; if (!meta(n)) return;
-      cur = n; fi = 0; done = o.done || null; hold = !!o.hold; clearInterval(tm); tm = setInterval(tick, 1000 / (FPS[n] || 8)); draw();
+      cur = n; fi = 0; done = o.done || null; hold = !!o.hold; clearInterval(tm); tm = setInterval(tick, 1000 / (meta(n).fps || FPS[n] || 8)); draw();
     }
     ['idle', 'attack', 'skill', 'hurt', 'victory', 'defeat'].forEach(img);
     play('idle');

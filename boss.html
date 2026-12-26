@@ -750,7 +750,7 @@ function Spr(host,key,o){
     if(f.fr)g.drawImage(f.fr[fi],dx,dy,m.w*s,m.h*s);else g.drawImage(f.img,fi*m.w,0,m.w,m.h,dx,dy,m.w*s,m.h*s);
     if(fl){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,'+fl+')';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}}
   function tick(){var m=meta(cur);if(!m)return;if(performance.now()<FZ)return;if(fi<m.frames-1)fi++;else if(cur==='idle'||cur==='victory')fi=0;else if(hold)return;else{var d=done;done=null;if(d)d();else play('idle');return}draw()}
-  function play(n,op){op=op||{};if(!meta(n))n='idle';if(!meta(n))return;loadAct(key,n);cur=n;fi=0;done=op.done||null;hold=!!op.hold;clearInterval(tm);tm=setInterval(tick,1000/(FPS[n]||8));draw()}
+  function play(n,op){op=op||{};if(!meta(n))n='idle';if(!meta(n))return;loadAct(key,n);cur=n;fi=0;done=op.done||null;hold=!!op.hold;clearInterval(tm);tm=setInterval(tick,1000/(meta(n).fps||FPS[n]||8));draw()}
   var f1=0,f2=0;
   play('idle');
   /* 受擊閃白：直接畫在角色上，取代整層 brightness 濾鏡 */
