@@ -1111,6 +1111,7 @@ function computeReach(){const r=reach(sel);reachKeys=new Set(r.map(([x,y])=>key(
 // ---- 行動條 ----
 function tickATB(dt){
   if(LV.net&&NET.guest)return;
+  if(LV.net&&NET.on&&NET.host){netTick(dt);return;}
   if(paused||active||over||!started||performance.now()<busy)return;
   for(const u of units)if(u.alive)u.gauge=Math.min(100,u.gauge+st(u).spd*(u.stun?Math.min(u.mul||1,.4):(u.mul||1))*dt*.012);
   const ready=units.filter(u=>u.alive&&u.gauge>=100).sort((a,b)=>b.gauge-a.gauge)[0];
@@ -1125,7 +1126,7 @@ function startTurn(u){
   active=u;sel=null;reachKeys=new Set();u.guard=false;brA=null;
   if(LV.net&&NET.host&&netTurn(u))return;
   if(visible(u))centerOn(u.x,u.y);
-  if(u.side==='P'&&!u.ai){actState='quiz';openQuiz(u);}
+  if(u.side==='P'&&!u.ai){if(!(LV.net&&netPre(u))){actState='quiz';openQuiz(u);}}
   else{
     actState='enemy';
     if(visible(u))setMsg(`${st(u).hero}（${ELEM[u.type].name}）行動`);
@@ -1211,10 +1212,11 @@ function pick(o){
   const {item}=quiz,ok=o===item.a,g=game;
   for(const b of eQo.children){b.disabled=true;if(b.textContent===item.a)b.className='ok';else if(b.textContent===o)b.className='no';}
   stats.total++;
-  if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent='答對了！';setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
+  if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent='答對了！';if(LV.net)netQEarly(true);setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
   else{SFX.no();wrongAdd(item);stats.wrong.set(item.q,item);
     $('eFb').textContent=(o===null?'時間到！':'答錯了！')+'正解：'+item.a+'。'+item.e+'（這次只能移動或防禦）';
-    $('bGo').style.display='inline-block';$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
+    $('bGo').style.display='inline-block';$('bGo').onclick=()=>{if(quizUnit)answer(false);};
+    if(LV.net)netQEarly(false);}
 }
 function tickQuiz(now){
   if(!quiz||quiz.done||!quizUnit)return;
@@ -1224,6 +1226,7 @@ function tickQuiz(now){
   if(!left)pick(null);
 }
 function answer(ok){
+  if(LV.net&&netQAns(ok))return;
   const u=quizUnit;
   eQuiz.style.display='none';quizUnit=null;quiz=null;
   sel=u;moved=false;undo=null;canAtk=ok;
@@ -8918,7 +8921,7 @@ function netBegin(){
   const cfg=NET.cfg,me=netSeatIdx(cfg,NET.seat);
   if(me<0){alert('這場對戰已經開始，你不在名單裡。');netQuit();netList();return;}
   NET.on=true;NET.view='battle';NET.me=me;NET.myTeam=netPeople(cfg)[me]?(me<cfg.size?cfg.ht:(cfg.ht==='A'?'B':'A')):'A';
-  NET.flip=NET.guest&&NET.myTeam!==cfg.ht;NET.q=[];NET.qBusy=false;NET.ready=false;NET.turnN=0;NET.doneN=-1;NET.wait=null;NET.cur=null;NET.endWin=null;NET.gone={};
+  NET.flip=NET.guest&&NET.myTeam!==cfg.ht;NET.q=[];NET.qBusy=false;NET.ready=false;NET.turnN=0;NET.doneN=-1;NET.rd=null;NET.rq=null;NET.qn=0;NET.qDoneN=0;NET.wait=null;NET.cur=null;NET.endWin=null;NET.gone={};
   const r=document.getElementById('eNet');if(r)r.remove();
   const o=netOpt(cfg),mine=netPeople(cfg).filter((p,i)=>(i<cfg.size)!==NET.flip),oth=netPeople(cfg).filter((p,i)=>(i<cfg.size)===NET.flip);
   brVs({hero:mine[0].hero,mates:mine.slice(1).map(p=>p.hero),foes:oth.map(p=>p.hero)},()=>{
@@ -8942,7 +8945,7 @@ const NET_KEEP={id:1,type:1,kind:1,guest:1,side:1,ai:1,bh:1,rp:1,dx:1,dy:1,flash
 function netSnap(){return units.map(u=>{const o={};for(const k in u){if(NET_KEEP[k]||typeof u[k]==='function')continue;o[k]=u[k];}return o;});}
 function netPush(act){
   if(!NET.on||!NET.host)return;
-  const s={seq:++NET.seq,cfg:NET.cfg,act:act||null,u:netSnap(),h:[...herbs],c:[...chests],turn:NET.turnInfo||null,end:NET.endWin||null};
+  const s={seq:++NET.seq,cfg:NET.cfg,act:act||null,u:netSnap(),h:[...herbs],c:[...chests],turn:NET.turnInfo||null,rq:NET.rq||null,end:NET.endWin||null};
   netRef('m/'+NET.id+'/state').set({seq:s.seq,j:JSON.stringify(s)}).catch(()=>{});
 }
 // ---------- 房主 ----------
@@ -8960,7 +8963,7 @@ function netHostRun(){
 function netTurn(u){
   NET.cur={u:u.id,a:'wait'};NET.turnInfo=null;
   if(u.rp&&!u.gone){
-    const n=++NET.turnN;NET.wait={u:u.id,seat:u.rp,n};NET.turnInfo={u:u.id,seat:u.rp,n};
+    const n=++NET.turnN;NET.wait={u:u.id,seat:u.rp,n};NET.turnInfo={u:u.id,seat:u.rp,n,q:NET.rd&&NET.rd.ans[u.id]!=null?(NET.rd.ans[u.id]?1:0):null};
     actState='remote';if(visible(u))centerOn(u.x,u.y);setMsg(`等待 ${u.nm||'同學'}（${st(u).short||''}）行動…`);showInfo(u);
     const g=game;NET.waitT=setTimeout(()=>{if(g===game&&NET.wait&&NET.wait.n===n)netAuto(u);},75000);
     netPush(null);return true;
@@ -8974,17 +8977,19 @@ function netAuto(u){
 }
 function netHostIn(seat,v){
   if(!v||typeof v!=='object')return;
+  if(v.k==='qz'){const R=NET.rd;if(!R||R.phase!=='quiz'||Number(v.n)!==R.n)return;const qu=units.find(x=>x.rp===seat&&!x.gone);if(qu&&R.ans[qu.id]==null){R.ans[qu.id]=!!v.q;netQMsg();}return;}
   const w=NET.wait;if(!w||v.k!=='act'||w.seat!==seat||Number(v.n)!==w.n)return;
   const u=units[w.u];if(!u)return;
   clearTimeout(NET.waitT);NET.wait=null;NET.turnInfo=null;actState='enemy';
   const g=game;
-  if(v.q){u.energy=Math.min(3,(u.energy||0)+1);brXp(u,6);}
+  const qok=NET.rd&&NET.rd.ans[u.id]!=null?!!NET.rd.ans[u.id]:!!v.q;
+  if(qok){u.energy=Math.min(3,(u.energy||0)+1);brXp(u,6);}
   const x=Number(v.x),y=Number(v.y);
   if(x!==u.x||y!==u.y){if(u.alive&&!u.bound&&reach(u).some(([a,b])=>a===x&&b===y)){u.x=x;u.y=y;if(traps.has(key(x,y)))trapEffect(u);}else NET.rej=(NET.rej||0)+1;}
   if(!u.alive){endTurn(u);return;}
   if(visible(u))centerOn(u.x,u.y);
-  if(v.a==='atk'&&v.q){const t=units[Number(v.t)];if(t&&t.alive&&t.side!==u.side&&md(u,t)<=st(u).rng)performAttack(u,t);}
-  else if(v.a==='ult'&&v.q&&u.energy>=3){u.energy=0;ultimate(u);}
+  if(v.a==='atk'&&qok){const t=units[Number(v.t)];if(t&&t.alive&&t.side!==u.side&&md(u,t)<=st(u).rng)performAttack(u,t);}
+  else if(v.a==='ult'&&qok&&u.energy>=3){u.energy=0;ultimate(u);}
   else if(v.a==='guard'){u.guard=true;popup(u.x,u.y,'防禦','#7fc4ff',false);}
   if(g===game)endTurn(u);
 }
@@ -9044,11 +9049,14 @@ function netApply(s){
   });
   herbs.clear();(s.h||[]).forEach(k=>herbs.add(k));chests.clear();(s.c||[]).forEach(k=>chests.add(k));
   if(s.end&&!NET.ended){netGuestCancel();NET.ended=true;const w=s.end===NET.myTeam;end(w,w?'我們這隊贏了！':'對方贏了…');return;}
+  const rq=s.rq,mu=units[NET.me];
+  if(rq&&mu&&mu.alive&&(rq.ids||[]).includes(mu.id)&&NET.qDoneN!==rq.n&&!NET.qn){NET.qn=rq.n;NET.qDoneN=rq.n;NET.qEarly=0;active=null;sel=null;actState='quiz';openQuiz(mu);showInfo(mu);setMsg('全員同時作答中');}
+  else if(!rq&&NET.qn){NET.qn=0;try{eQuiz.style.display='none';}catch(e){}quizUnit=null;quiz=null;actState=null;}
   const tn=s.turn;
   if(NET.myTurn&&(!tn||tn.n!==NET.myTurn)){netGuestCancel();setMsg('時間到，由電腦代打');}
   if(tn){const u=units[tn.u];
     if(tn.seat===NET.seat&&tn.n!==NET.doneN&&NET.myTurn!==tn.n&&u&&u.alive){
-      NET.myTurn=tn.n;active=u;sel=null;reachKeys=new Set();u.guard=false;centerOn(u.x,u.y);actState='quiz';openQuiz(u);showInfo(u);
+      NET.myTurn=tn.n;active=u;sel=null;reachKeys=new Set();u.guard=false;centerOn(u.x,u.y);if(tn.q!=null){quizUnit=u;answer(!!tn.q);}else{actState='quiz';openQuiz(u);}showInfo(u);
     }else if(tn.seat!==NET.seat&&u){active=u;setMsg(`輪到 ${u.nm||'同學'}（${st(u).short||''}）`);showInfo(u);}
   }else if(!NET.myTurn){active=null;}
 }
@@ -9119,6 +9127,67 @@ function netQuit(){
   Object.assign(NET,{on:false,id:null,host:false,guest:false,view:'',started:false,myJ:null,myTurn:0,q:[],ready:false,settled:false,ended:false});
 }
 function netBack(){netQuit();$('eEnd').style.display='none';showWorld();setTimeout(netLobby,50);}
+
+// ---------- 全員同時作答（回合制） ----------
+// 每回合：先讓所有真人同時答題（各自不同題、30 秒），再依角色速度輪流行動；答對可移動＋攻擊，答錯只能移動。
+function netHumans(){return units.filter(u=>u.alive&&((u.rp&&!u.gone)||(!u.ai&&u.side==='P'&&u===units[NET.me])));}
+function netQMsg(){const R=NET.rd;if(!R||R.phase!=='quiz')return;const h=netHumans();const k=h.filter(u=>R.ans[u.id]!=null).length;setMsg(`第 ${R.n} 回合：全員同時作答（${k}/${h.length}）`);}
+function netRound(){
+  const R=NET.rd=NET.rd||{n:0};R.n++;R.phase='quiz';R.ans={};R.order=[];R.idx=0;
+  const h=netHumans();
+  if(!h.length){netActPhase();return;}
+  NET.qEarly=0;R.deadline=performance.now()+QTIME+4000;
+  const rem=h.filter(u=>u.rp);
+  NET.rq=rem.length?{n:R.n,ids:rem.map(u=>u.id)}:null;
+  const me=units[NET.me];
+  if(me&&me.alive&&!me.ai){NET.qn=-1;active=null;sel=null;actState='quiz';openQuiz(me);showInfo(me);}
+  netQMsg();netPush(null);
+}
+function netActPhase(){
+  const R=NET.rd;R.phase='act';NET.rq=null;
+  const key=u=>st(u).spd*(u.mul||1)*(u.stun?.4:1);
+  R.order=units.filter(u=>u.alive).sort((a,b)=>key(b)-key(a)||a.id-b.id).map(u=>u.id);R.idx=0;
+  R.order.forEach((id,i)=>{units[id].gauge=Math.round(100-i*(90/Math.max(1,R.order.length)));});
+  setMsg(`第 ${R.n} 回合：依速度行動`);netPush(null);
+}
+// 房主每個 tick
+function netTick(){
+  if(paused||active||over||!started||performance.now()<busy)return;
+  let R=NET.rd;
+  if(!R||R.phase==='done'){netRound();return;}
+  if(R.phase==='quiz'){
+    const h=netHumans();
+    if(h.every(u=>R.ans[u.id]!=null)||performance.now()>R.deadline){h.forEach(u=>{if(R.ans[u.id]==null)R.ans[u.id]=false;});
+      if(NET.qn){NET.qn=0;try{eQuiz.style.display='none';}catch(e){}quizUnit=null;quiz=null;actState=null;}
+      netActPhase();}
+    return;
+  }
+  while(R.idx<R.order.length){
+    const u=units[R.order[R.idx++]];if(!u||!u.alive)continue;
+    if(u.burn){const b=u.burn;u.burn=0;hit(u,b);}
+    if(u.alive&&u.psn&&u.psn.t>0){u.psn.t--;hit(u,u.psn.d);}
+    if(!u.alive){u.gauge=0;checkOver();if(over)return;continue;}
+    startTurn(u);return;
+  }
+  R.phase='done';
+}
+// 房主自己的行動：用先前答題的結果
+function netPre(u){
+  const R=NET.rd;if(!R||R.ans[u.id]==null)return false;
+  quizUnit=u;answer(!!R.ans[u.id]);return true;
+}
+// 答題結果：一選完就送出（不用等按「繼續」），畫面上的講解可以慢慢看
+function netQEarly(ok){
+  if(NET.qEarly)return;
+  if(NET.host&&NET.rd&&NET.rd.phase==='quiz'&&NET.qn===-1){const u=quizUnit;if(u&&NET.rd.ans[u.id]==null){NET.rd.ans[u.id]=!!ok;NET.qEarly=1;setMsg('已作答，等其他同學…');netQMsg();}return;}
+  if(NET.guest&&NET.qn>0){NET.qEarly=1;netRef('m/'+NET.id+'/resp/rt'+NET.seat+'_'+Date.now().toString(36)).set({k:'qz',n:NET.qn,q:!!ok}).catch(()=>setMsg('送出失敗，請檢查網路'));setMsg('已作答，等其他同學…');}
+}
+// 按「繼續」或自動收起題目：同時作答階段只收起畫面
+function netQAns(ok){
+  if((NET.host&&NET.rd&&NET.rd.phase==='quiz'&&NET.qn===-1)||(NET.guest&&NET.qn>0)){
+    netQEarly(ok);const u=quizUnit;eQuiz.style.display='none';quizUnit=null;quiz=null;actState=null;NET.qn=0;return true;}
+  return false;
+}
 
 function cloudCard(){
   if(STU.on)return`<div class="card" id="hbCl"><div><b>學生帳號存檔</b><br><small>已用學生帳號登入，進度每分鐘自動存一次。<br>按「立即同步」＝以這台的進度為準；其他裝置打開遊戲時，會自動換成這份。</small></div><button id="hbSync">立即同步</button></div>`;
