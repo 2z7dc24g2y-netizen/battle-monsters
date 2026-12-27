@@ -192,6 +192,7 @@ def fix(out):
       if x['q'].startswith(t):x.update(ED[t]);USED.add(t)
     r.append(x)
   return r
+import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import extra;extra.add(4,N)   # 2026-12-27 補的會考題
 bank=json.load(open(R+'bank.json'));bank=bank if isinstance(bank,list) else next(v for v in bank.values() if isinstance(v,list));B={x['id']:x for x in bank}
 KEEPOLD='/tmp/t/b4q/old/';os.makedirs(KEEPOLD,exist_ok=True);os.makedirs(F+'q',exist_ok=True)
 norm=lambda s:re.sub(r'\s','',s)

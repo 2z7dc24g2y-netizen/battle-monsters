@@ -169,6 +169,7 @@ N={1:[
 ]}
 FR={'108-31':(0,.18,1,1),'114-10':(0,.07,1,1),'114-18':(0,0,1,.93),'112-23':(.09,0,1,1),'112-19':(0,0,1,.93),'109-40':(0,0,1,.93),'109-09':(0,0,1,.93),'108-12':(0,0,1,.93),'113-10':(0,0,.37,.335),'115-14':(.08,0,1,.19)}
 ST={'108-18':(.488,.88),'108-46':(.475,.87)}
+import sys;sys.path.insert(0,HERE);import extra;extra.add(5,N)   # 2026-12-27 補的會考題
 bank=json.load(open(R+'bank.json'));bank=bank if isinstance(bank,list) else next(v for v in bank.values() if isinstance(v,list));B={x['id']:x for x in bank}
 os.makedirs(F+'q',exist_ok=True)
 rep={};pics=0;tot=[0,0,0];USE=[]

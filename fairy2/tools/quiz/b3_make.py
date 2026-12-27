@@ -159,6 +159,7 @@ N={1:[
 ('6-5',2,'瓶子裡只裝了氯化氫分子（HCl）。瓶子裡的氣體屬於哪一類？','化合物',['元素','混合物','合金'],'只有一種分子，是純物質；分子裡有兩種原子，所以是化合物。',0,0),
 ('6-2',2,'下列哪一個元素，在常溫下是液態的「非金屬」？','溴',['汞','氯','碘'],'汞雖然是液態，但它是金屬；氯是氣體，碘是固體。',0,0),
 ]}
+import sys;sys.path.insert(0,HERE);import extra;extra.add(3,N)   # 2026-12-27 補的會考題
 bank=json.load(open(R+'bank.json'));bank=bank if isinstance(bank,list) else next(v for v in bank.values() if isinstance(v,list));B={x['id']:x for x in bank}
 os.makedirs(F+'q',exist_ok=True);
 FR={'107-43':.13,'113-27':.13,'109-39':.13,'112-30':.14,'114-02':.12}  # 裁掉底部的比例

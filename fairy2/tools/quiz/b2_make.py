@@ -131,6 +131,7 @@ N={1:[
 ('5-1',2,'下列哪一種能源，使用時「不會」增加空氣中的二氧化碳？','風力發電',['燒煤發電','燒天然氣發電','汽車燒汽油'],'煤、天然氣和汽油都是化石燃料，燃燒會放出二氧化碳。',0,0),
 ]}
 FR={'106-37':(0,0,1,.86),'113-49':(.2,.12,.82,.55),'114-30':(0,.05,1,1),'108-51':(0,0,1,.99)}
+import sys;sys.path.insert(0,HERE);import extra;extra.add(2,N)   # 2026-12-27 補的會考題
 bank=json.load(open(R+'bank.json'));bank=bank if isinstance(bank,list) else next(v for v in bank.values() if isinstance(v,list));B={x['id']:x for x in bank}
 os.makedirs(F+'q',exist_ok=True)
 rep={};pics=0;tot=[0,0,0]
