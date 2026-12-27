@@ -33,11 +33,12 @@ if(BOOK===1){(function(){
   {w:'草屋小豬',say:'我搬到沒力了！快給我最能馬上補充體力的食物！',t:'接 5 個「醣類」食物',need:{醣:5},why:'醣類是身體最主要的能量來源。'},
   {w:'木屋小豬',say:'我想練出大肌肉！要吃能長肌肉的食物！',t:'接 5 個「蛋白質」食物',need:{蛋:5},why:'蛋白質能構成肌肉、修補身體。'},
   {w:'磚屋小豬',say:'我要一個營養均衡的便當，每一種都要有！',t:'醣類 2、蛋白質 2、脂質 1、維生素 2',need:{醣:2,蛋:2,脂:1,維:2},why:'沒有一種食物含有全部養分，所以要吃得均衡。'}];
- function lunch(){let i=0;const log=[];
+ const BGI=new Image();
+ function lunch(){if(!BGI.src)BGI.src='art/mg_b1_lunch.webp';let i=0;const log=[];
   const round=()=>{const Q=R3[i];say([[Q.w,Q.say],['系統',Q.t+'。左右移動便當盒去接，接錯會扣分。']],[['開始',()=>play(Q)]]);};
   const play=Q=>{let t=0,bx=.5,nx=.2,bad=0,L=[],ended=0,msg='',mt=0;const got={},T=24,ks=Object.keys(Q.need),need=k=>(Q.need[k]||0)-(got[k]||0),fin=()=>ks.every(k=>need(k)<=0);
-   const S=j9Scene('b1_lunch','#bfe3f2','#f2dcae','便當站','',(g,W,H,now,S)=>{const dt=S.dt||.016;t+=dt;nx-=dt;mt-=dt;const u=Math.min(1,W/520)*1.15,by=H*.84;
-    g.lineJoin='round';g.fillStyle='#c98f5a';g.fillRect(0,H*.91,W,H*.09);
+   const S=j9Scene('b1_lunch','#bfe3f2','#f2dcae','便當站','',(g,W,H,now,S)=>{const dt=S.dt||.016;t+=dt;nx-=dt;mt-=dt;const u=Math.min(1,W/520)*1.15,by=H*.84;const bi=BGI.naturalWidth?BGI:null;if(bi){const z=Math.max(W/bi.width,H/bi.height),w=bi.width*z,h=bi.height*z;g.drawImage(bi,(W-w)/2,(H-h)/2,w,h);}
+    g.lineJoin='round';if(!bi){g.fillStyle='#c98f5a';g.fillRect(0,H*.91,W,H*.09);}
     if(nx<=0&&!ended){nx=Math.max(.42,.72-t*.01);const want=F.filter(f=>need(f.k)>0),f=want.length&&Math.random()<.5?want[Math.floor(Math.random()*want.length)]:F[Math.floor(Math.random()*F.length)];L.push({f,x:.1+Math.random()*.8,y:.02,v:.2+t*.004+Math.random()*.06,r:Math.random()*6});}
     for(const o of L){if(!ended)o.y+=o.v*dt;const x=o.x*W,y=o.y*H;if(!o.d&&!ended&&y>by-26*u&&y<by+20*u&&Math.abs(x-bx*W)<62*u){o.d=1;const k=o.f.k;if(need(k)>0){got[k]=(got[k]||0)+1;SFX.ok();msg='接到'+o.f.n+'！（'+KN[k]+'）';}else{bad++;SFX.no();msg=o.f.n+'是'+KN[k]+(Q.need[k]?'，已經夠了':'，不是他要的');}mt=1.3;if(fin()){ended=1;setTimeout(done,700);}}
      if(o.d)continue;g.save();g.translate(x,y);g.scale(u,u);g.save();g.rotate(Math.sin(t*2+o.r)*.15);o.f.d(g);g.restore();g.font='900 17px sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#fff';g.fillStyle='#4a2f1a';g.strokeText(o.f.n,0,44);g.fillText(o.f.n,0,44);g.restore();}

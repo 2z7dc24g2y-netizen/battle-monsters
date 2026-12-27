@@ -105,7 +105,7 @@ function song(){const n='吹笛人',RL=['生產者','消費者','分解者'],IT=
   const S=j9Scene('u4_sg','#3a3a6a','#8a6ab0','吹笛人的樂譜','音符碰到線以前，按對牠的角色',(g,W,H,now,S)=>{const dt=S.dt||.016;t+=dt;fl=Math.max(0,fl-dt);const f=Math.round(Math.min(19,W*.046)),LN=H*.68;
    g.strokeStyle='#ffffff44';g.lineWidth=2;for(let i=0;i<5;i++){g.beginPath();for(let x=0;x<=W;x+=12){const yy=H*(.2+i*.09)+Math.sin(x*.012+t)*9;x?g.lineTo(x,yy):g.moveTo(x,yy);}g.stroke();}
    if(!S.end){y+=dt*(.2+r*.011);if(y>=1)go(-1);}
-   if(!S.end&&L[r]){const yy=H*.1+(LN-H*.1)*y,x=W/2+Math.sin(t*1.6)*W*.16;g.fillStyle='#fff8e8';g.beginPath();g.arc(x,yy,W*.13,0,7);g.fill();g.strokeStyle='#ffd34a';g.lineWidth=5;g.stroke();EMO(g,L[r][0],x,yy-W*.015,W*.14);g.fillStyle='#fff';g.font='900 '+f+'px sans-serif';g.textAlign='center';g.fillText(L[r][1],x,yy+W*.13+f*1.2);}
+   if(!S.end&&L[r]){const yy=H*.1+(LN-H*.1)*y,x=W/2+Math.sin(t*1.6)*W*.16;g.fillStyle='#fff8e8';g.beginPath();g.arc(x,yy,W*.13,0,7);g.fill();g.strokeStyle='#ffd34a';g.lineWidth=5;g.stroke();EMO(g,L[r][0],x,yy-W*.015,W*.14);g.fillStyle='#fff';g.font='900 '+f+'px sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#2a2050';g.strokeText(L[r][1],x,yy+W*.13+f*1.2);g.fillText(L[r][1],x,yy+W*.13+f*1.2);}
    g.strokeStyle='#ff8aa0';g.lineWidth=5;g.beginPath();g.moveTo(0,LN);g.lineTo(W,LN);g.stroke();
    if(fl>0){g.fillStyle=fc;g.beginPath();g.roundRect(W*.08,H*.71,W*.84,f*2.2,12);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font='900 '+f+'px sans-serif';g.fillText(msg,W/2,H*.71+f*1.5);}
    if(t>2.5)S.T.textContent=`${Math.min(15,r+1)}／15　吹對 ${ok}`;SG.r=L[r]?L[r][2]:-1;});

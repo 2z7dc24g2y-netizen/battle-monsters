@@ -57,6 +57,6 @@ K.wrap=(g,t,x,y,w,lh)=>{let l='';const L=[];for(const c of t){if(g.measureText(l
 /* 小遊戲下方的按鈕列、文字框 */
 K.bar=S=>{const box=document.createElement('div');box.style.cssText='position:absolute;left:0;right:0;bottom:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 10px';S.root.appendChild(box);
  return{clear(){box.innerHTML='';},add(a,f,c){const e=document.createElement('button');e.textContent=a;e.style.cssText='min-height:58px;min-width:70px;font-size:18px;padding:6px 14px'+(c?';background:'+c:'');e.onclick=f;box.appendChild(e);}};};
-K.card=(g,W,y,h,c,t,f,tc='#fff')=>{g.fillStyle=c;g.beginPath();g.roundRect(W*.04,y,W*.92,h,12);g.fill();g.fillStyle=tc;g.textAlign='center';g.font='900 '+f+'px sans-serif';return K.wrap(g,t,W/2,y+f*1.55,W*.84,f*1.42);};
+K.card=(g,W,y,h,c,t,f,tc='#fff')=>{if(tc==='#fff'&&/^#(0{3}[0-9a-f]|[0-9a-f]{6}[0-9a-b][0-9a-f])$/i.test(c))c='#2e1c0ec8';/* 白字配太淡的底，換成深色 */g.fillStyle=c;g.beginPath();g.roundRect(W*.04,y,W*.92,h,12);g.fill();g.fillStyle=tc;g.textAlign='center';g.font='900 '+f+'px sans-serif';return K.wrap(g,t,W/2,y+f*1.55,W*.84,f*1.42);};
 K.EMO=(g,e,x,y,s)=>{g.textAlign='center';g.textBaseline='middle';g.font=Math.round(s)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.fillStyle='#000';g.fillText(e,x,y);g.textBaseline='alphabetic';};
 })();

@@ -9,7 +9,7 @@ window.X7FOE=t=>{const k='foe'+BOOK+'_'+t;return PICS[k]&&PICS[k].img&&PICS[k].i
 for(const t in FH){const k='foe'+BOOK+'_'+t;if(HAS(k))K.setPic(k,K.PIC(k),FH[t]);}
 /* ---------- 大招 ---------- */
 // c 光的顏色、x 人物在圖裡的左右位置（直式手機會裁掉兩邊）、w 飄什麼
-const U={thumb:{c:'#ffd0e4',x:.5,w:'petal'},duck:{c:'#bfeaff',x:.5,w:'feather'},rabbit:{c:'#ffe08a',x:.6,w:'gear'},piper:{c:'#ffe9a0',x:.46,w:'note'}},D={c:'#ffe9a0',x:.5,w:'spark'},code=k=>'ult_'+(AL[k]||k);
+const U={thumb:{c:'#ffd0e4',x:.5,w:'petal'},duck:{c:'#bfeaff',x:.5,w:'feather'},rabbit:{c:'#ffe08a',x:.6,w:'gear'},piper:{c:'#ffe9a0',x:.46,w:'note'},sinbad:{c:'#bff4ff',x:.47,w:'drop'},alibaba:{c:'#ffe27a',x:.42,w:'spark'},aladin:{c:'#fff0a8',x:.5,w:'spark'},ebony:{c:'#a8ffd0',x:.52,w:'gear'}},D={c:'#ffe9a0',x:.5,w:'spark'},code=k=>'ult_'+(AL[k]||k);
 const load=k=>{const c=code(k);if(HAS(c)&&!PICS[c])K.setPic(c,K.PIC(c),1);const p=PICS[c]&&PICS[c].img;return p&&p.naturalWidth?p:null;};
 const s0=startLevel;startLevel=function(){const r=s0.apply(this,arguments);try{units.forEach(u=>u.guest&&u.side==='P'&&load(u.guest));}catch(e){}return r;};
 const R=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x);},cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),out=x=>1-(1-cl(x))**3,A=.34;
@@ -17,6 +17,7 @@ const bit=(g,w,i)=>{if(w==='petal'){g.fillStyle=['#ff9cc0','#ffd0e4','#ffb85a'][
  else if(w==='feather'){g.fillStyle='#ffffffe0';g.beginPath();g.ellipse(0,0,10,40,0,0,7);g.fill();g.strokeStyle='#9fd4ee';g.lineWidth=3;g.beginPath();g.moveTo(0,-34);g.lineTo(0,50);g.stroke();}
  else if(w==='gear'){g.strokeStyle='#ffd34a';g.lineWidth=9;g.beginPath();g.arc(0,0,18,0,7);g.stroke();g.lineWidth=8;for(let k=0;k<8;k++){const a=k*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*20,Math.sin(a)*20);g.lineTo(Math.cos(a)*32,Math.sin(a)*32);g.stroke();}}
  else if(w==='note'){g.fillStyle='#fff3b0';g.beginPath();g.ellipse(-8,24,15,11,-.4,0,7);g.fill();g.fillRect(3,-34,6,58);g.beginPath();g.moveTo(9,-34);g.quadraticCurveTo(34,-18,26,8);g.quadraticCurveTo(26,-10,9,-14);g.fill();}
+ else if(w==='drop'){g.fillStyle='#d8f8ffd0';g.beginPath();g.moveTo(0,-30);g.quadraticCurveTo(24,8,0,22);g.quadraticCurveTo(-24,8,0,-30);g.fill();}
  else{g.fillStyle='#fff6c8';g.beginPath();for(let k=0;k<8;k++){const r=k%2?7:28,a=k*Math.PI/4;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.fill();}};
 function art(p,s,im,k,name){const g=document.getElementById('mvc').getContext('2d'),W=innerWidth,H=innerHeight,u=Math.min(W,H*.78),VX=W/u*500,VY=H/u*500,o=U[k]||D,q=(p-A)/(1-A),z=Math.max(2*VX/im.naturalWidth,2*VY/im.naturalHeight)*(1.22-.16*out(q*1.3)),w=im.naturalWidth*z,h=im.naturalHeight*z;
  // 直式：鏡頭從旁邊慢慢移到人物；橫式：慢慢推近
