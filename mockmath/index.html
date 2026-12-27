@@ -113,7 +113,7 @@ main{padding:clamp(18px,2.6vw,36px) clamp(14px,2.6vw,36px) 48px;max-width:1420px
 
 <style id="phone">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}@media(max-width:600px){body{font-size:19px}h2{font-size:21px}h3{font-size:21px}small{font-size:16px}select{font-size:18px}#nav b{font-size:19px}#nav a,#nav button{font-size:18px}#nav a,#nav button{font-size:16px}.tile>h2+p{font-size:17px}#ring span{font-size:17px}.kp div{font-size:16px}#nums button{font-size:22px}#nums .no{font-size:17px}.key2{font-size:17px}#map{font-size:17px}#map button{font-size:18px}#map button.no{font-size:16px}#fix button{font-size:17px}.bk div{font-size:18px}.bk b{font-size:22px}#cl p{font-size:19px}.pass{font-size:18px}.opts small{font-size:17px}.id{font-size:17px}.t{font-size:18px}.t{font-size:17px}#list table{font-size:17px}#cls{font-size:21px}#cls header,#cls footer{font-size:19px}#cls header b{font-size:23px}#nav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}#nums button{height:56px;font-size:21px}#nav a,#nav button{font-size:16px!important;letter-spacing:-.06em;padding:4px 0!important}#map button{width:46px;height:46px}main{padding-left:12px;padding-right:12px}}</style>
 <script src="../exam/zoom.js?v=2" defer></script>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>{
 const $=i=>document.getElementById(i),L='ABCD',Q=window.QS,K='simba.mockmath115.v1',BK=['七上','七下','八上','八下'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -161,7 +161,7 @@ function read(){
  const cur=$('strip').querySelector('[aria-current=true]');$('strip').scrollLeft=cur.offsetLeft-$('strip').clientWidth/2+20;
  const q=by(st.cur),p=sub.main,open=st.show||p!=null||sub.open,w=st.w.includes(q.n),dd=st.d.includes(q.n);
  let h=`<article class="card"><div class="head"><b>${nm(q)}</b><span class="soft">${q.bk} ${q.un}，難度${q.lv}</span></div>${pass(q)}<p class="stem">${E(q.s)}</p>${figs(q)}${q.o?opts(q.o,q.a,p,open,q.w,'main',E)+msg(p,q.a):open?`<p class="msg o">答案：${E(q.ans)}</p>`:'<p class="id gap">先在紙上寫出完整過程，再對答案。</p>'}<div class="act">${open?'':'<button class="btn" id="op">看解析</button>'}<button class="btn g" id="tw">${dd?'還要再練':w?'我弄懂了':'加入我的錯題'}</button></div></article>`;
- if(open)h+=`<article class="card"><div class="sec"><h3>核心概念</h3><p class="key">${E(q.c)}</p><p>${E(q.k)}</p></div><div class="sec"><h3>這樣想</h3>${dia(q)}<ol class="steps">${q.h.map(x=>`<li>${E(x)}</li>`).join('')}</ol></div>${q.r?`<div class="sec"><h3>自己評分</h3><ul>${q.r.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}</article><div class="wide">${bank(q)}${vari(q)}</div>`;
+ if(open)h+=`<article class="card"><div class="sec"><h3>核心概念</h3><p class="key">${E(q.c)}</p><p>${E(q.k)}</p></div><div class="sec"><h3>這樣想</h3>${dia(q)}<ol class="steps">${q.h.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${q.m?`<p class="gap"><b>常見錯誤：</b>${E(q.m)}</p>`:''}</div>${q.r?`<div class="sec"><h3>自己評分</h3><ul>${q.r.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}</article><div class="wide">${bank(q)}${vari(q)}</div>`;
  $('q').innerHTML=h;const i=ls.findIndex(x=>x.n==st.cur);$('prev').style.visibility=i?'':'hidden';$('nxt').style.visibility=i<ls.length-1?'':'hidden';save();
 }
 const VW=['home','read','list'],view=v=>{if(!VW.includes(v))v='home';VW.forEach(k=>$(k).hidden=k!=v);document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v=='read')read();scrollTo(0,0)};
