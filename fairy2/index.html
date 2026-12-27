@@ -301,6 +301,22 @@ button,b,h3,h4,th{font-weight:800}
 </style>
 </head>
 <body>
+<!-- 載入畫面：第一次開啟、換島、翻書時蓋住還沒到齊的畫面。收掉的條件寫在 books/load.js；程式壞掉或網路太慢時 30 秒後也會自己收掉 -->
+<style>.mgT{color:#fff!important;text-shadow:0 1px 2px #000!important}
+#eLd{position:fixed;inset:0;z-index:400;background:radial-gradient(circle at 50% 42%,#fff6dc,#f1dcae 62%,#dcbf84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#5a2f12;transition:opacity .35s;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+#eLd.off{opacity:0;pointer-events:none}#eLd>*{opacity:0;animation:ldin .3s .45s forwards}@keyframes ldin{to{opacity:1}}
+#eLd img{height:min(30vh,190px);animation:ldin .3s .45s forwards,ldhop .7s .45s infinite alternate ease-in-out}@keyframes ldhop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-12px) rotate(3deg)}}
+#ldT{font-size:25px;font-weight:900}#ldB{width:min(76vw,340px);height:18px;border-radius:9px;background:#fff;border:3px solid #a8703a;box-sizing:border-box;overflow:hidden}#ldB i{display:block;height:100%;width:4%;background:linear-gradient(#ff9a5a,#e8532f);transition:width .25s}
+#ldS{font-size:17px;line-height:1.6;max-width:min(86vw,420px)}#eLd #ldGo{font-size:18px;min-height:46px;padding:6px 22px;visibility:hidden}#eLd #ldGo.on{visibility:visible}
+@media(prefers-reduced-motion:reduce){#eLd img{animation:ldin .1s forwards}}</style>
+<div id="eLd" role="status"><img alt="" fetchpriority="high" src="a/906e660d11.webp"><div id="ldT">翻開故事書…</div><div id="ldB"><i></i></div><div id="ldS"></div><button id="ldGo">先進去玩</button></div>
+<script>(()=>{const L=['小紅帽正在綁鞋帶。鞋帶也在綁她。','正在把樹種回去，請勿踩草皮。','外婆說：好圖不怕等，怕等的是湯。','無知獸也在等載入，大家都一樣。','正在叫倉鼠起床。牠說再五分鐘。','島主正在化妝，請給他一點時間。','小提醒：答錯的題目會自動記進錯題本。','小提醒：對戰答題不限時間，慢慢想。'];
+const e=document.getElementById('eLd'),b=e.querySelector('#ldB i');let p=4,t='';try{t=sessionStorage.getItem('fairy2.ld')||'';sessionStorage.removeItem('fairy2.ld');}catch(x){}
+const T=s=>{if(s)e.querySelector('#ldT').textContent=s;e.querySelector('#ldS').textContent=L[Math.random()*L.length|0];};T(t);
+const c=window.LD={t0:Date.now(),el:e,on:true,set(v){if(v>p){p=v;b.style.width=Math.min(100,p)+'%';}},off(){if(!c.on)return;c.on=false;clearInterval(k);c.set(100);e.classList.add('off');setTimeout(()=>{if(!c.on)e.style.display='none';},380);}};
+const k=setInterval(()=>{c.set(p+(45-p)*.05);if(Date.now()-c.t0>30000)c.off();},200);
+e.querySelector('#ldGo').onclick=()=>c.off();
+window.LDSHOW=s=>{T(s);c.on=true;p=0;b.style.width='4%';e.style.display='flex';void e.offsetWidth;e.classList.remove('off');};})();</script>
 <canvas id="c"></canvas><div id="vign"></div>
 <div id="hud"><div id="eHud"></div><div style="display:flex;gap:6px"><button id="bMute" aria-label="聲音開關">🔊</button><button id="bMap" aria-label="選關">🗺️</button><button id="bReset">重來</button></div></div>
 <div id="eMsg"></div>
@@ -9325,7 +9341,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/start.js?v=1"></script>
 <script src="books/shelf.js?v=4"></script>
 <script src="books/b1book.js?v=2"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=62"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=63"><\/script>');</script>
 <script src="books/farm.js?v=5"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
@@ -9340,6 +9356,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="kirie.js?v=2"></script>
 <script src="books/ultart.js?v=4"></script>
 <script src="books/bossq.js?v=1"></script>
+<script src="books/load.js?v=1"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
