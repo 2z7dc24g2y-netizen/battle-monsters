@@ -8,13 +8,15 @@ const OX=-WOX,Q=()=>save.quest,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const TEST=(()=>{try{return localStorage.getItem('fairy2.all')==='1';}catch(e){return false;}})();
 /* ================= 一、光線和空氣 ================= */
-const DAY=600;   // 一天 10 分鐘
+// 一天 10 分鐘，跟著現實時間：分鐘尾數 0～4 是白天、5～9 是晚上（老師 2026-12-27 決定）。SEG：[第幾秒, 天色的時刻]
+const SEG=[[0,.02],[50,.18],[235,.56],[300,.72],[340,.83],[565,.955],[600,1.02]];
+const realU=()=>(Date.now()/1000)%600,realT=()=>{const u=realU();let i=0;while(i<SEG.length-2&&u>=SEG[i+1][0])i++;const a=SEG[i],b=SEG[i+1];return (a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]))%1;},realN=()=>realU()>=300;
 // 一天的顏色：[時刻, 相乘的天色, 遠方薄霧的顏色, 薄霧濃度]；0 天亮、.3 中午、.62 黃昏、.8 夜晚
 const KEY=[[0,[255,216,196],[255,226,206],.62],[.09,[255,244,226],[255,246,230],.46],[.18,[255,255,255],[226,242,255],.3],[.5,[255,253,246],[226,242,255],.28],[.6,[255,234,200],[255,220,170],.42],[.69,[255,204,172],[255,164,130],.55],[.77,[150,132,196],[120,96,170],.42],[.83,[98,112,186],[52,66,140],.4],[.95,[98,112,186],[60,76,150],.42],[1,[255,216,196],[255,226,206],.62]];
-let T=typeof Q().clk==='number'?Q().clk:.12,fly=null,lastT=0,snT=0,rain=0,rainA=0,bow=0,slow=0,HIDE=0;
+let T=realT(),hold=null,force=null,fly=null,lastT=0,rain=0,rainA=0,bow=0,slow=0,HIDE=0;
 const sky=t=>{let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],u=cl((t-a[0])/(b[0]-a[0])),m=(p,q)=>p.map((v,j)=>Math.round(lerp(v,q[j],u)));return{c:m(a[1],b[1]),f:m(a[2],b[2]),fa:lerp(a[3],b[3],u)};};
 const nightOf=t=>t<.04?1-t/.04*.9:t<.09?.1*(1-(t-.04)/.05):t<.68?0:t<.83?(t-.68)/.15:t<.955?1:1-(t-.955)/.045*.0;
-const isNight=()=>T>=.78||T<.02,isDay=()=>T>=.05&&T<.66;
+const isNight=()=>T>=.72||T<.02,isDay=()=>!isNight();
 /* 先畫好的光點、霧、光束，畫面上只是貼圖，手機比較省 */
 const dot=(r,g,b,p=1)=>{const c=mk(64,64),x=c.getContext('2d'),e=x.createRadialGradient(32,32,0,32,32,32);e.addColorStop(0,`rgba(${r},${g},${b},1)`);e.addColorStop(.28*p,`rgba(${r},${g},${b},.45)`);e.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=e;x.fillRect(0,0,64,64);return c;};
 const WARM=dot(255,196,110),FIREFLY=dot(214,255,120,.6),MOTE=dot(255,240,200,.7),LAMP=dot(255,214,150,2.2),GLINT=dot(255,255,255,.5);
@@ -34,7 +36,7 @@ const amb=now=>{if(!AC||AC.state!=='running'||muted)return;const t=performance.n
  if(rainA>.02&&!rainN&&noiseBuf){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.4;g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();rainN={s,g};}
  if(rainN){rainN.g.gain.setTargetAtTime(inWorld&&!room&&!mz?rainA*.09:0,AC.currentTime,.3);if(rainA<.02&&!rain){try{rainN.s.stop(AC.currentTime+1);}catch(e){}rainN=null;}}
  if(bgmGain&&bgmNow==='village')bgmGain.gain.setTargetAtTime(FL.on?.05:.55*(1-.5*nightOf(T)),AC.currentTime,.5);};
-const MOOD=window.MOOD={get T(){return T;},set T(v){T=v;},get rain(){return rain;},night:isNight,TREES,
+const MOOD=window.MOOD={get T(){return T;},set T(v){force=v;if(v!=null)T=v;},real:realT,get rain(){return rain;},night:isNight,TREES,
  low(now,W,H,h,v,tall){
   const n=nightOf(T),lite=fxLite()||slow>40;
   /* 樹影：早上和傍晚拉長，中午縮短 */
@@ -47,8 +49,8 @@ const MOOD=window.MOOD={get T(){return T;},set T(v){T=v;},get rain(){return rain
  high(now,W,H,h,v){
   const dt=Math.min(.2,(now-lastT)/1000||0);lastT=now;const t0=performance.now();
   if(fly){fly.p=Math.min(1,fly.p+dt/3.6);const e=fly.p*fly.p*(3-2*fly.p);T=(fly.a+fly.d*e)%1;if(fly.p>=1){const f=fly.f;fly=null;f&&f();}}
-  else if(!talking)T=(T+dt/DAY)%1;
-  if(now-snT>4000){snT=now;Q().clk=+T.toFixed(4);}
+  else if(force!=null)T=force;
+  else{const R=realT();if(hold&&realN()===hold.n&&R>=hold.t&&R<hold.t+.2)hold=null;T=hold?hold.t:R;}   // 吹笛子換的天色，撐到現實時間也走到那裡為止
   if(rain>0&&!talking){rain-=dt;if(rain<=0){rain=0;if(isDay())bow=9;}}rainA+=((rain>0?1:0)-rainA)*Math.min(1,dt*1.6);if(rainA<.01&&!rain)rainA=0;if(bow>0)bow-=dt;
   const n=nightOf(T),S=sky(T),lite=fxLite()||slow>40,[px,py]=wpos(P0.dx,P0.dy);
   /* 清晨和樹林的薄霧、遠方的空氣 */
@@ -88,8 +90,8 @@ const MOOD=window.MOOD={get T(){return T;},set T(v){T=v;},get rain(){return rain
 const NT=[['Do',523,'#e0563a'],['Re',587,'#e8962a'],['Mi',659,'#4aa84a'],['Sol',784,'#3a8ad8'],['La',880,'#8a5ad0']];
 // 曲子都是自己編的六個音；g＝吹完會怎樣
 const SONG={
- am:{n:'早安曲',s:[0,2,3,4,3,4],d:'天就亮了'},
- pm:{n:'晚安曲',s:[4,3,2,3,2,0],d:'天就黑了'},
+ am:{n:'早安曲',s:[0,2,3,4,3,4],d:'天就亮了，過幾分鐘再回到現在的時間'},
+ pm:{n:'晚安曲',s:[4,3,2,3,2,0],d:'天就黑了，過幾分鐘再回到現在的時間'},
  rat:{n:'老鼠進行曲',s:[2,2,3,2,2,1],d:'老鼠會排隊跟著你走'},
  rain:{n:'下雨歌',s:[4,2,4,2,1,1],d:'下一場小雨，白天停雨後會有彩虹'},
  door:{n:'石頭歌',s:[0,3,0,3,4,2],d:'站在會發光的音符旁邊吹'},
@@ -175,12 +177,12 @@ const RAT={until:0,hist:[],n:8,done:0,arts:['b_rat','b_ratbake','b_ratpack','b_r
   for(let i=0;i<this.n;i++){const p=at(.8+i*.7);if(!p)break;const [cx,cy]=wpos(p[0],p[1]),hop=Math.abs(Math.sin(now/(mv?85:260)+i*1.1))*h*(mv?.2:.09);tall.push([p[0]+p[1]+.98,()=>{ctx.globalAlpha=al;O('#0002',cx,cy+v*.2,h*.26,v*.13);prop(this.arts[i%this.arts.length],cx,cy+v*.25-hop,h*.74);ctx.globalAlpha=1;},1]);}
   if(left>0&&!talking&&!Q().flrat&&Math.hypot(P0.x-(OX+35),P0.y-14)<2.6&&now-this.t0>4000&&this.hist.length>12){Q().flrat=1;save.gold+=150;save.items.pie=(save.items.pie||0)+1;store();this.until=now;SFX.win();hud();say([['老鼠一家','孩子們都回來了！一、二、三……咦，多一隻？'],['小紅帽','那隻是跟著音樂來的。'],['老鼠一家','沒關係，多一雙筷子而已。……啊，是多一塊乳酪。'],['系統','送老鼠回家！💰+150　🥧×1']]);}}};
 /* ---------- 每首曲子吹完會怎樣 ---------- */
-const sweep=(to,f)=>{fly={a:T,d:((to-T)%1+1)%1||1,p:0,f};talking=true;},free=L=>()=>{talking=false;say(L);};
+const sweep=(n,f)=>{force=null;hold=realN()===n?null:{n,t:n?.86:.3};const to=hold?hold.t:realT();fly={a:T,d:((to-T)%1+1)%1||1,p:0,f};talking=true;},free=L=>()=>{talking=false;say(L);};
 const NOTE=[[35,8,{gold:260},'小紅帽','石頭在唱歌耶！'],[20,19,{item:'glass'},'小紅帽','它唱得比白兔好聽。']];
 const STOP=[['燕子站牌',7,17],['市集',24,16],['市政廳',29,11],['麥田',33,25],['鐘樓',33,22],['山洞口',36,9]];
 function cast(k){
- if(k==='am'){if(isDay())return say([['小紅帽','現在就是白天呀。太陽：「我已經在上班了。」']]);return sweep(.1,free([['小紅帽','天亮了！早安！'],['白兔','我昨天的約會，現在算遲到一天嗎？']]));}
- if(k==='pm'){if(isNight())return say([['小紅帽','已經是晚上了。月亮說：「不用再催了。」']]);return sweep(.86,free([['小紅帽','哇，好多螢火蟲！'],['拇指姑娘','牠們的光不太燙，叫做「冷光」。大部分的能量都拿去發光了。']]));}
+ if(k==='am'){if(isDay())return say([['小紅帽','現在就是白天呀。太陽：「我已經在上班了。」']]);return sweep(false,free([['小紅帽','天亮了！早安！'],['白兔','我昨天的約會，現在算遲到一天嗎？']]));}
+ if(k==='pm'){if(isNight())return say([['小紅帽','已經是晚上了。月亮說：「不用再催了。」']]);return sweep(true,free([['小紅帽','哇，好多螢火蟲！'],['拇指姑娘','牠們的光不太燙，叫做「冷光」。大部分的能量都拿去發光了。']]));}
  if(k==='rain'){rain=70;const a=!Q().flrain;if(a){Q().flrain=1;save.gold+=120;store();hud();}return say([['系統','滴答、滴答……下雨了。'],['農夫漢斯',a?'（遠遠地）麥子喝到水啦！這是謝禮！':'（遠遠地）麥子說謝謝！']].concat(a?[['系統','💰+120']]:[]));}
  if(k==='rat'){if(!TEST&&cleared(2)&&!cleared(5))return say([['系統','笛聲傳得好遠……可是，一隻老鼠都沒有來。'],['小紅帽','對喔，牠們都搬去河對岸了。']]);RAT.start();return say([['系統','窸窸窣窣……老鼠從四面八方跑出來，在你後面排成一列！']].concat(Q().flrat?[]:[['老鼠','（吱！帶我們回東邊的穀倉好嗎？）']]));}
  if(k==='door'){const i=NOTE.findIndex(n=>Math.hypot(P0.x-OX-n[0],P0.y-n[1])<3.2);if(i<0)return say([['系統','笛聲飄走了。附近沒有東西回應你。'],['小紅帽','要站在會發光的音符旁邊才行。']]);const n=NOTE[i];if(Q()['flst'+i])return say([['系統','音符跟著你唱了一遍，心情很好。']]);Q()['flst'+i]=1;const o=n[2];if(o.gold)save.gold+=o.gold;if(o.item)save.items[o.item]=(save.items[o.item]||0)+1;store();hud();SFX.chest();return say([['系統','音符越來越亮，跟著你一起唱！地面打開，升起一個小寶箱。'],[n[3],n[4]],['系統',o.gold?`得到 💰+${o.gold}`:'得到 ⏳×1']]);}

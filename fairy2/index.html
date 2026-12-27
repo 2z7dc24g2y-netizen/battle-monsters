@@ -3605,7 +3605,7 @@ function hamRender(playing){
         <button data-h="pet">${hic('ic_pet')}摸摸牠</button><button data-h="groom">${hic('ic_pet')}梳毛</button><button data-h="walk">${hic('ic_pet')}放風散步</button>
         <button data-h="wheel">${hic('ic_wheel')}玩滾輪</button><button data-h="doctor">${hic('ic_doctor')}看醫生<small>100 金</small></button><button data-h="close">關上書本</button></div>`;
     }
-    h+=`<div class="hhint">可以直接點畫面裡的倉鼠、滾輪、飯碗、水瓶。白天牠睡覺，一天沒管會餓渴，兩天沒理就回不來了。</div>`;
+    h+=`<div class="hhint">可以直接點畫面裡的倉鼠、滾輪、飯碗、水瓶。白天牠睡覺，一天沒管會餓渴，兩天沒理就回不來了。好幾天不能來，就先把牠取出籠子。</div>`;
   }
   h+=swp+'</div></div>';
   if(!(document.activeElement&&document.activeElement.tagName==='INPUT'))e.innerHTML=h;
@@ -9319,7 +9319,8 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/fest.js?v=3"></script>
 <script src="books/extra.js?v=1"></script>
 <script src="books/forest.js?v=7"></script>
-<script src="books/mood.js?v=1"></script>
+<script src="books/mood.js?v=2"></script>
+<script src="books/ham.js?v=1"></script>
 <script src="paper.js?v=5"></script>
 <script src="moves3.js?v=2"></script>
 <script src="kirie.js?v=1"></script>
