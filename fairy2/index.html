@@ -932,6 +932,7 @@ function bgmTick(){
   let hamU=document.getElementById('hamUI'),want=hamU&&hamU.classList.contains('show')?'ham':(document.getElementById('j9f')?(window.j9fin?'j9fw':'j9fest'):null)||(document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')||getComputedStyle($('eStory')).display!=='none'?'story':inWorld?(talking&&cutscene||typeof mz==='object'&&mz?'story':(save.pos&&save.pos[0]>=33&&save.pos[1]>=28&&save.pos[1]<46&&isle5()?'ch5':(typeof j9Show==='function'&&j9Show()&&save.pos&&save.pos[1]>=47?(save.pos[1]>=90?'j9oni':'j9map'):'village')))
     :((started&&!over)||deploying)?((save.diff|0)===2?'hell':LV.goal==='kill'?(lv>=25&&lv<NCH?'j9boss':'boss'):(lv>=25&&lv<NCH?'j9bat':'battle')):null;
   if(want==='story'&&typeof j9Show==='function'&&j9Show()&&(typeof lv==='number'&&lv>=25&&lv<NCH&&!inWorld||inWorld&&save.pos&&save.pos[1]>=47))want=(lv===NCH-1&&!inWorld&&document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')?'j9oni':'j9map';
+  if(window.FESTBGM)want=FESTBGM(want);
   if(want&&!bgmBuf[want])bgmGet(want);
   if(want===bgmNow||(want&&!bgmBuf[want]))return;
   const t=AC.currentTime,prev=bgmNow;
@@ -9313,6 +9314,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
 <script src="puns.js?v=16"></script>
+<script src="books/fest.js?v=1"></script>
 <script src="books/forest.js?v=7"></script>
 <script src="paper.js?v=5"></script>
 <script src="moves3.js?v=2"></script>
