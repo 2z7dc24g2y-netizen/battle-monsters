@@ -7832,7 +7832,7 @@ function j9Occ(){const t=performance.now();if(t-J9OCC.t<12)return J9OCC.pts;
   J9OCC={t,pts};return pts;}
 /* 島上圖片的大小（第二～五冊）：以小紅帽的身高當尺。h＝房子、t＝樹、g＝迷宮入口、a＝攤位，數字是放大倍數；某一張圖要單獨調就寫在 X7ART */
 const X7SZ=BOOK>=2&&BOOK<=5?{h:1.32,t:1.3,g:1.3}:{h:1,t:1,g:1};
-const X7ART={b_daisyt:.88,b_board:.8,b_daisy:.78,b_daisy2:.78,b_tulip2:.85,b_tulip3:.85,b_ginger:1.25,b_rhole:1.15,b_iceberg:1.35,b_hay:1.15,b_cakes:.8,b_clock:.85,b_dew:.85,b_page:.9,b_reed:1.1};
+const X7ART={b_bell2:.68,b_daisyt:.88,b_board:.8,b_daisy:.78,b_daisy2:.78,b_tulip2:.85,b_tulip3:.85,b_ginger:1.25,b_rhole:1.15,b_iceberg:1.35,b_hay:1.15,b_cakes:.8,b_clock:.85,b_dew:.85,b_page:.9,b_reed:1.1};
 function szArt(k){return BOOK>=2&&BOOK<=5&&X7ART[k]||1;}
 /* 窄橋、窄路：站在這一格會把路切斷，村民散步時不走上去 */
 function narrowAt(x,y){const r=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([a,b])=>walkable(x+a,y+b));return r.filter((v,i)=>v&&!r[(i+7)%8]).length>1;}
@@ -9308,7 +9308,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/start.js?v=1"></script>
 <script src="books/shelf.js?v=4"></script>
 <script src="books/b1book.js?v=1"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=48"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=49"><\/script>');</script>
 <script src="books/farm.js?v=5"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
