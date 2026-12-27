@@ -1,7 +1,7 @@
 /* 第四冊第 4 島「睡美人島」：課本第 4 章 反應速率與平衡；格林童話《睡美人》＋《甜粥》（造型自己設計，不要像迪士尼） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,timber,sh,eye,EMO,card}=K,GR=K.GR,IH=K.IH,SW=K.SW,RP=['wood',2,9,'rosep'];
 K.bank('c4.json?v=3','第 4 章 反應速率與平衡');
-K.setPic('tx_snow',svg(384,384,`<rect width="384" height="384" fill="#f2f8ff"/>${[...Array(9)].map((_,i)=>{const x=i%3*128,y=(i/3|0)*128,k=i*37%40;return `<path fill="#dfebf8" d="M${x+20+k} ${y+40+k*.8}q18 -13 40 0q-20 11 -40 0z"/><circle cx="${x+100-k}" cy="${y+96-k*.4}" r="4" fill="#fff"/><circle cx="${x+30+k*.5}" cy="${y+104}" r="3" fill="#e4eefa"/>`;}).join('')}`));
+K.setPic('tx_snow',svg(384,384,`<rect width="384" height="384" fill="#f2f8ff"/>${[...Array(9)].map((_,i)=>{const x=i%3*128,y=(i/3|0)*128,k=i*37%40;return `<path fill="#dfebf8" d="M${x+20+k} ${y+40+k*.8}q18 -13 40 0q-20 11 -40 0z"/><circle cx="${x+100-k}" cy="${y+96-k*.4}" r="4" fill="#fff"/><circle cx="${x+30+k*.5}" cy="${y+104}" r="3" fill="#e4eefa"/>`;}).join('')}`));K.PIC('tx4_snow')&&K.setPic('tx_snow',K.PIC('tx4_snow'));
 /* ---- 圖（暫代） ---- */
 const ROSE=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r})"><circle r="14" fill="#e2456a" stroke="#fff" stroke-width="4"/><path d="M-6 2q6 -12 12 0q-6 8 -12 0M-9 -3q9 -10 18 0" stroke="#a82a4a" stroke-width="3" fill="none"/></g>`,
  POT=(c,face)=>`<g ${O_}><path fill="${c}" d="M34 122Q30 250 135 256Q240 250 236 122Z"/><path fill="${c}" d="M34 150Q4 140 10 176Q18 200 44 192ZM236 150Q266 140 260 176Q252 200 226 192Z"/><path fill="#4a4652" d="M22 104H248V130H22Z"/></g><path fill="#fff3dc" stroke="#e8cfa0" stroke-width="4" d="M34 106Q30 72 62 76Q70 40 108 56Q130 26 160 52Q198 38 206 74Q240 72 236 106Q232 140 214 118Q204 168 188 120Q150 128 120 118Q108 176 88 118Q60 126 48 150Q38 140 34 106Z"/>${face}`;
