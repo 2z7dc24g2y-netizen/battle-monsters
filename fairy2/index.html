@@ -4097,7 +4097,7 @@ const BOTTLE_C=[[47,15],[55,15],[45,16],[57,16],[44,17],[58,17],[46,18],[56,18]]
 const GLOW_C=[[50,17],[46,17],[54,17]];
 const BCH_TIPS=['滿月和新月的時候，太陽、月亮、地球差不多排成一直線，潮差最大，叫做大潮。','上弦月和下弦月的時候，潮差比較小，叫做小潮。','多數海邊一天有兩次漲潮、兩次退潮。','月亮自己不會發光，月光是它反射太陽的光。','月食發生在滿月，日食發生在新月。','地球自轉一圈約一天，造成晝夜；公轉一圈約一年，加上地軸傾斜，才有四季。'];
 const bhour=()=>window.__bh!=null?window.__bh:new Date().getHours();
-const bphase=()=>{const h=bhour();return h>=17&&h<19?'sunset':(h>=19||h<5)?'night':'day';};
+const bphase=()=>{if(window.MOOD)return MOOD.phase();const h=bhour();return h>=17&&h<19?'sunset':(h>=19||h<5)?'night':'day';};
 const dayKey=()=>new Date().toLocaleDateString('en-CA');
 function bch(){const k=dayKey();let b=save.bch;if(!b||b.d!==k)b=save.bch={d:k,b:{},gl:{},cT:(b&&b.cT)||0,kid:(b&&b.kid)||'',eld:(b&&b.eld)||''};return b;}
 function bottleSpots(){let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const ix=[];let i=h%8;while(ix.length<3){if(!ix.includes(i))ix.push(i);i=(i+3)%8;}return ix.map(n=>BOTTLE_C[n]);}
@@ -4142,7 +4142,7 @@ function bottleUse(o){
 }
 function sistersUse(){
   const b=bch();
-  if(bphase()!=='night')return say([['海面','海面靜靜的，姊姊們還沒浮上來。晚上七點以後再來看看。']]);
+  if(bphase()!=='night')return say([['海面','海面靜靜的，姊姊們還沒浮上來。等天黑了再來看看。']]);
   if(b.sis===dayKey())return say([['五位姊姊','今天已經見過面了，明天晚上再來吧！']]);
   say([['五位姊姊','小妹！我們每天晚上都浮上來，聽聽你的消息。'],['五位姊姊','奶奶說，只要你過得好，我們就放心了。'],['五位姊姊','這顆珍珠是我們一起找的，收下吧。月亮不發光，卻照亮了整片海，你也一樣。'],['系統','獲得：珍珠 ×1']]);
   b.sis=dayKey();seaAdd('pearl',1);store();SFX.win();hud();
@@ -4208,7 +4208,7 @@ function beachKid(o){
 }
 function sunsetMan(o){
   const b=bch(),name=o.name;
-  if(bphase()!=='sunset')return say([[name,'夕陽時分，我才會浮上來。傍晚五點到七點，再來找我聊聊吧。']]);
+  if(bphase()!=='sunset')return say([[name,'夕陽時分，我才會浮上來。等天空變成橘色，再來找我聊聊吧。']]);
   if(b.eld===dayKey())return say([[name,'夕陽把海面染成金色，今天也平安，這就是最好的願望了。']]);
   say([[name,'每天這個時候，我都會浮上來看夕陽。小時候，我也偷偷看過人類的船。'],[name,'人類活得很短，卻有不滅的靈魂。我們活三百歲，死後卻化成海上的泡沫。'],[name,'你從小就這樣好奇岸上的世界。來，對著夕陽許個願吧。']],[['許願',()=>{b.eld=dayKey();save.hp={};save.gold+=100;store();SFX.win();hud();
     say([['系統','夕陽暖暖的，全隊的疲倦都消失了。'],['系統','全隊體力補滿，獲得金幣 100']]);}],['不用了']]);
@@ -4286,7 +4286,7 @@ function wetGag(now){
     ctx.fillStyle='#2b5a8a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(wetMsg.t,px,by+14);ctx.restore();}
 }
 function beachTint(W,H,now){
-  if(mz||room||!isle4())return;wetGag(now);
+  if(mz||room||!isle4())return;wetGag(now);if(window.MOOD)return;   // 天色改由 books/mood.js 畫
   const k=Math.max(0,Math.min(1,(P0.dy-12)/2));if(!(k>0)||P0.dx<43||P0.dy>=46)return;
   const ph=bphase();if(ph==='day')return;
   ctx.save();
@@ -9319,7 +9319,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/fest.js?v=3"></script>
 <script src="books/extra.js?v=1"></script>
 <script src="books/forest.js?v=7"></script>
-<script src="books/mood.js?v=2"></script>
+<script src="books/mood.js?v=3"></script>
 <script src="books/ham.js?v=2"></script>
 <script src="paper.js?v=5"></script>
 <script src="moves3.js?v=2"></script>

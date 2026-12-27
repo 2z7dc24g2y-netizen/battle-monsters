@@ -1,9 +1,10 @@
 // 童話勇者2：光線空氣感＋吹笛子。要在 forest.js 後面載入（要知道樹種在哪裡）。
 // index.html 的 wdraw 有兩個掛鉤：MOOD.low（地面畫完、人物樹木之前：影子、雲影、排隊的老鼠）、MOOD.high（全部畫完、名字標籤之前：天色、燈光、霧、光束、螢火蟲、雨）。
-// 要開新的島：在 ON 加「冊-島」；笛子的曲子和教的人寫在 SONG、下面的「誰教哪一首」。
+// 光線：六冊都有，每座島的味道寫在 TH（冊-島；第一、六冊共用一張大地圖，用離玩家最近的關卡判斷在哪一座）。笛子只有鼠鎮島 2-4：曲子在 SONG，效果在 cast，最後是「誰教哪一首」。
 (function(){
-if(!window.X7D||!window.X7K)return;
-const N=save.x7i||1,ON={'2-4':1};if(!ON[BOOK+'-'+N])return;
+if(!BOOK)return;
+const BIG=BOOK===1||BOOK===6,N=BIG?0:save.x7i||1;
+let FL={on:0,notes(){}},RAT={draw(){}};   // 沒有笛子的島用空的
 const OX=-WOX,Q=()=>save.quest,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,hs=(x,y,s=1)=>{const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n);};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const TEST=(()=>{try{return localStorage.getItem('fairy2.all')==='1';}catch(e){return false;}})();
@@ -11,10 +12,54 @@ const TEST=(()=>{try{return localStorage.getItem('fairy2.all')==='1';}catch(e){r
 // 一天 10 分鐘，跟著現實時間：分鐘尾數 0～4 是白天、5～9 是晚上（老師 2026-12-27 決定）。SEG：[第幾秒, 天色的時刻]
 const SEG=[[0,.02],[50,.18],[235,.56],[300,.72],[340,.83],[565,.955],[600,1.02]];
 const realU=()=>(Date.now()/1000)%600,realT=()=>{const u=realU();let i=0;while(i<SEG.length-2&&u>=SEG[i+1][0])i++;const a=SEG[i],b=SEG[i+1];return (a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]))%1;},realN=()=>realU()>=300;
-// 一天的顏色：[時刻, 相乘的天色, 遠方薄霧的顏色, 薄霧濃度]；0 天亮、.3 中午、.62 黃昏、.8 夜晚
-const KEY=[[0,[255,216,196],[255,226,206],.62],[.09,[255,244,226],[255,246,230],.46],[.18,[255,255,255],[226,242,255],.3],[.5,[255,253,246],[226,242,255],.28],[.6,[255,234,200],[255,220,170],.42],[.69,[255,204,172],[255,164,130],.55],[.77,[150,132,196],[120,96,170],.42],[.83,[98,112,186],[52,66,140],.4],[.95,[98,112,186],[60,76,150],.42],[1,[255,216,196],[255,226,206],.62]];
+/* 每座島的味道。c：[清晨, 白天, 黃昏, 夜晚] 相乘的天色；f：同樣四段的遠方薄霧顏色；m 晨霧多少
+   day 白天飄什麼、nt 夜裡飄什麼；moon 月光光柱、snow 雪地閃光、aurora 極光、stars 天邊的星星、shoot 流星、lamps 房子燈的顏色、heat 熱氣、still 永遠是這個時刻、bug 有沒有蟲叫鳥叫 */
+const C0=[[255,216,196],[255,255,255],[255,204,172],[98,112,186]],F0=[[255,226,206],[226,242,255],[255,164,130],[56,70,146]];
+const TB={c:C0,f:F0,m:1,day:'mote',nt:'firefly',bug:1};
+const SEA={c:[[255,220,206],[255,255,255],[255,202,170],[92,112,196]],f:[[255,220,206],[214,240,255],[255,160,124],[40,66,150]],m:.6,day:'mote',nt:'star',stars:1,moon:1,bug:0},
+ SAND={c:[[255,212,170],[255,250,232],[255,168,112],[84,98,186]],f:[[255,214,168],[255,236,190],[255,120,70],[44,48,124]],m:.25,day:'sand',nt:'star',stars:1,heat:1,bug:0},
+ SNOW={c:[[232,226,255],[250,252,255],[255,206,214],[126,146,222]],f:[[240,226,255],[232,244,255],[255,180,200],[86,110,196]],m:.9,day:'snow',nt:'snow',snow:1,moon:1,bug:0},
+ INK={c:[[232,232,240],[252,255,252],[255,206,176],[92,112,170]],f:[[240,244,248],[232,244,244],[250,180,150],[70,88,140]],m:1.7,day:'leaf',nt:'firefly',moon:1,bug:1};
+const TH={
+ '2-1':{c:[[255,214,214],[255,255,255],[255,186,196],[106,108,196]],f:[[255,224,232],[236,246,255],[255,156,180],[84,70,160]],m:1.4,day:'petal',pc:['#ffb8d0','#fff','#ffe08a']},
+ '2-2':{c:[[226,232,240],[255,255,255],[255,210,176],[96,120,190]],f:[[236,244,248],[222,242,255],[255,176,140],[64,90,156]],m:2,day:'fluff',moon:1,snow:1},
+ '2-3':{c:[[244,212,255],[250,244,255],[255,170,214],[112,92,196]],f:[[250,216,255],[236,226,255],[255,130,200],[90,50,160]],m:1.2,day:'dream',nt:'dream',shroom:1},
+ '2-4':{},
+ '2-5':{c:[[236,240,214],[250,255,244],[255,206,150],[84,120,176]],f:[[240,246,214],[224,246,226],[255,180,110],[44,96,130]],m:1.2,day:'leaf',pc:['#9ad87a','#d8e88a','#fff0b0'],moon:1},
+ '3-1':{...SEA,day:'fluff'},
+ '3-2':{...SEA,c:[[214,232,240],[250,255,255],[255,186,160],[78,122,190]],f:[[206,236,240],[206,242,248],[255,150,130],[30,96,140]],m:1.2,nt:'bubble',day:'bubble'},
+ '3-3':{...SAND,shoot:0},
+ '3-4':{...SAND,c:[[255,214,200],[255,252,240],[240,150,170],[98,86,190]],f:[[255,214,190],[255,238,206],[230,100,150],[70,40,140]],lamps:['#ff6a6a','#6ad87a','#5a9aff','#ffd35a','#d87aff'],heat:0,day:'mote',nt:'lantern'},
+ '3-5':{...SAND,c:[[236,220,226],[255,252,236],[255,160,120],[88,108,206]],moon:1,shoot:1},
+ '3-6':{...SAND,c:[[255,216,160],[255,244,214],[255,150,86],[84,120,160]],f:[[255,220,160],[255,228,170],[240,110,50],[30,90,110]],day:'gold',nt:'gold',shoot:0},
+ '4-1':{c:[[255,218,214],[255,252,246],[255,180,170],[104,98,184]],f:[[255,226,226],[246,240,255],[255,146,160],[80,60,150]],day:'sugar',nt:'sugar',shroom:1,m:1.3},
+ '4-2':{c:[[220,240,214],[248,255,244],[250,210,150],[78,122,160]],f:[[224,244,220],[220,244,226],[240,190,110],[40,100,110]],m:2,shroom:1},
+ '4-3':{c:[[255,220,186],[255,252,240],[255,178,120],[104,104,176]],f:[[255,230,196],[255,244,224],[255,140,80],[74,60,130]],day:'leaf',pc:['#e8602a','#f0a83a','#c8382a']},
+ '4-4':{...SNOW,aurora:1},
+ '4-5':{c:[[250,220,196],[255,253,244],[255,192,140],[96,102,176]],f:[[250,232,214],[240,240,246],[255,160,110],[64,64,136]],nt:'elf',m:1.3},
+ '4-6':{c:[[255,222,190],[255,252,238],[255,172,110],[100,104,182]],f:[[255,232,200],[250,242,226],[255,130,70],[72,62,140]],day:'leaf',pc:['#e88a2a','#f0c03a','#b8482a'],lamps:['#ffd35a','#ff8a5a','#7ad0ff','#ffd35a'],nt:'lantern'},
+ '5-1':{c:[[255,220,214],[255,255,252],[255,196,176],[98,116,190]],f:[[255,232,232],[230,246,250],[255,170,160],[62,80,150]],m:1.5,day:'petal',pc:['#ffb0c4','#ffd8e2','#fff'],moon:1},
+ '5-2':{...INK},
+ '5-3':{c:[[255,226,190],[255,253,240],[255,184,112],[100,108,178]],f:[[255,236,206],[250,246,226],[255,150,70],[70,66,136]],day:'fluff',lamps:['#ff7a4a','#ffb04a'],nt:'firefly'},
+ '5-4':{...INK,c:[[232,226,244],[250,250,255],[244,176,190],[96,96,196]],f:[[232,226,246],[228,232,250],[230,130,170],[70,54,160]],m:1,day:'mote',lamps:['#ff7a4a','#ffb04a'],nt:'lantern'},
+ '5-5':{...SNOW,m:1.4},
+ '5-6':{c:[[255,196,160],[255,236,214],[255,146,96],[214,126,116]],f:[[255,180,130],[255,206,160],[255,96,40],[150,30,30]],m:.3,day:'ember',nt:'ember',heat:1,bug:0,lamps:['#ff7a3a'],cool:{c:C0,f:F0,m:1,day:'mote',nt:'firefly',heat:0,bug:1}},
+ '5-7':{c:[[142,156,226],[142,156,226],[142,156,226],[142,156,226]],f:[[70,80,170],[70,80,170],[70,80,170],[70,80,170]],m:.8,day:'osman',nt:'osman',moon:1,stars:1,shoot:1,snow:1,bug:0,still:.88},
+ // 第一、六冊的大地圖：a 開頭是舊島（依章），j 開頭是日本童話的島
+ a0:{},a1:{day:'fluff',c:[[255,220,196],[255,254,244],[255,196,146],[100,108,182]]},a2:{c:[[236,232,250],[255,255,255],[255,204,190],[100,116,196]],f:[[246,244,255],[232,242,255],[255,176,170],[70,86,170]],m:1.8,day:'fluff',moon:1},a3:{...SEA},a4:{},
+ nm:{c:[[250,232,240],[255,255,255],[255,255,255],[255,255,255]],f:[[220,220,255],[220,220,255],[80,80,160],[30,34,100]],nt:'lantern',market:1},
+ j0:{day:'leaf',pc:['#d8482a','#f0953a','#c8302a'],c:[[255,222,196],[255,252,242],[255,176,130],[100,104,180]],lamps:['#ffb04a','#ff8a4a']},j1:{...SEA},j2:{...SNOW,day:'',nt:''},j3:{c:[[255,222,222],[255,255,255],[255,190,190],[106,108,190]],f:[[255,230,236],[240,244,255],[255,164,176],[84,72,156]],day:'',lamps:['#ffb04a','#ff8ab0']},
+ j4:{c:[[250,206,190],[255,244,234],[255,150,120],[150,96,130]],f:[[240,190,180],[240,214,206],[240,90,60],[110,30,60]],m:.5,day:'ember',nt:'ember',bug:0,lamps:['#ff7a3a']}};
+for(const k in TH)TH[k]={...TB,...TH[k]};
+const mixc=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
+/* 一天的顏色：[時刻, 天色, 薄霧色, 薄霧濃度] */
+const keyOf=t=>t.K||(t.K=(()=>{const [a,d,k0,n]=t.c,k=mixc(k0,[255,250,240],.36),[A,D,U,M]=t.f;return[[0,a,A,.62],[.09,mixc(a,d,.65),mixc(A,D,.55),.46],[.18,d,D,.3],[.5,d,D,.28],[.6,mixc(d,k,.45),mixc(D,U,.55),.42],[.69,k,U,.55],[.77,mixc(k,n,.68),mixc(U,M,.66),.44],[.83,n,M,.4],[.95,n,M,.42],[1,a,A,.62]];})());
+let th=TH[BOOK+'-'+N]||TH.a0,rkT=0,rk='';
+/* 大地圖：離玩家最近的關卡是第幾章，就是哪一座島；日本童話的島有現成的判斷 */
+const region=()=>{const j=typeof j9WorldIsle==='function'?j9WorldIsle():-1;if(j>=0)return'j'+j;if(typeof isle5==='function'&&isle5()&&P0.y>26&&P0.x>=36&&P0.y<46)return'nm';let b=1e9,k=0;for(let i=0;i<25&&i<BATTLE.length;i++){const d=Math.hypot(BATTLE[i][0]-P0.x,BATTLE[i][1]-P0.y);if(d<b){b=d;k=i<6?0:Math.floor((i-1)/5);}}return'a'+Math.min(4,k);};
+const pick=now=>{if(BIG){if(now-rkT>500){rkT=now;rk=region();}th=TH[rk]||TH.a0;}else if(th.cool&&cleared(5))th=TH[BOOK+'-'+N]={...TB,...th.cool};};
 let T=realT(),hold=null,force=null,fly=null,lastT=0,rain=0,rainA=0,bow=0,slow=0,HIDE=0;
-const sky=t=>{let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],u=cl((t-a[0])/(b[0]-a[0])),m=(p,q)=>p.map((v,j)=>Math.round(lerp(v,q[j],u)));return{c:m(a[1],b[1]),f:m(a[2],b[2]),fa:lerp(a[3],b[3],u)};};
+const sky=t=>{const KEY=keyOf(th);let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],u=cl((t-a[0])/(b[0]-a[0])),m=(p,q)=>p.map((v,j)=>Math.round(lerp(v,q[j],u)));return{c:m(a[1],b[1]),f:m(a[2],b[2]),fa:lerp(a[3],b[3],u)};};
 const nightOf=t=>t<.04?1-t/.04*.9:t<.09?.1*(1-(t-.04)/.05):t<.68?0:t<.83?(t-.68)/.15:t<.955?1:1-(t-.955)/.045*.0;
 const isNight=()=>T>=.72||T<.02,isDay=()=>!isNight();
 /* 先畫好的光點、霧、光束，畫面上只是貼圖，手機比較省 */
@@ -26,58 +71,99 @@ const SHAFT=(()=>{const c=mk(160,220),x=c.getContext('2d');[[18,26,.5],[52,16,.8
 /* 島上的東西：樹、水邊、房子（以後才會亮燈） */
 const TREES=[],SHORE=[],SPOTS=[];
 WMAP.forEach((r,y)=>[...r].forEach((c,x)=>{if('TSA'.includes(c))TREES.push([x+OX,y]);else if(c==='~'&&x>1&&y>1&&x<WW-2&&[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]].some(([a,b])=>(WMAP[y+b]||'')[x+a]&&(WMAP[y+b]||'')[x+a]!=='~')&&hs(x,y)<.6)SHORE.push([x+OX,y]);}));
-const SH=TREES.filter(([x,y])=>hs(x,y,3)<.24),FF=TREES.filter(([x,y])=>hs(x,y,4)<.6);
+const SH=[];TREES.map(t=>[hs(t[0],t[1],3),t]).sort((a,b)=>a[0]-b[0]).forEach(([,t])=>{if(!SH.some(q=>Math.hypot(q[0]-t[0],q[1]-t[1])<5.5))SH.push(t);});   // 光束彼此隔開，才不會疊成一片白
+const SH0=0,FF=TREES.filter(([x,y])=>hs(x,y,4)<.6);
 const vis=(sx,sy,W,H,m)=>sx>-m&&sx<W+m&&sy>-m&&sy<H+m;
-let LC=null;
+let LC=null,sm=null;
+/* 每座島自己的光 */
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),LMP={},lampOf=k=>{const L=th.lamps;if(!L)return[LAMP,WARM];const c=L[k%L.length];return LMP[c]||(LMP[c]=[dot(...rgb(c).map(v=>Math.round(v*.8+50)),2.2),dot(...rgb(c),1)]);};
+const SHC=['#5af0e0','#ff8ad8','#a8ff7a'].map(c=>[dot(...rgb(c),2),dot(...rgb(c),1)]),MOONL=dot(150,180,255,3),ROUND=dot(255,150,60,1.4),
+ SHRM=window.X7TK?TREES.filter(([x,y])=>/mush|shroom/i.test((X7TK.get(x+','+y)||{}).k||'')).map(([x,y])=>[x,y,Math.floor(hs(x,y,12)*3)]):[],
+ SNOWS=[];WMAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((BOOK===5&&N===7?'.fg-'.includes(c):c==='w')&&hs(x,y,14)<.5)SNOWS.push([x+OX,y]);}));
+const MSHAFT=(()=>{const c=mk(160,220),x=c.getContext('2d');x.drawImage(SHAFT,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(150,190,255,.85)';x.fillRect(0,0,160,220);return c;})();
+const AUR=['80,255,190','120,190,255','190,120,255'].map(q=>{const c=mk(4,128),x=c.getContext('2d'),e=x.createLinearGradient(0,0,0,128);e.addColorStop(0,`rgba(${q},0)`);e.addColorStop(.55,`rgba(${q},.5)`);e.addColorStop(.82,`rgba(${q},.9)`);e.addColorStop(1,`rgba(${q},0)`);x.fillStyle=e;x.fillRect(0,0,4,128);return c;});
+function aurora(now,W,H,n){ctx.globalCompositeOperation='screen';const w=Math.max(10,W/42);AUR.forEach((im,j)=>{for(let x=-w;x<W+w;x+=w){const u=x/W,y=H*(.1+j*.055)+Math.sin(u*5+now*.00022*(1+j*.4)+j*2)*H*.05,hh=H*(.24+.08*Math.sin(u*9-now*.0003+j));ctx.globalAlpha=n*(.36+.2*Math.sin(u*13+now*.0006+j*3));ctx.drawImage(im,x,y,w+1,hh);}});ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+function heat(now,W,H,h,a){ctx.strokeStyle='#fff4d8';ctx.lineWidth=h*.3;ctx.lineCap='round';for(let i=0;i<7;i++){const p=(now*.00009+hs(i,71))%1,y=H*(1-p*.9),x0=((hs(i,72)*W*1.4+camw[0]*.8)%(W*1.4)+W*1.4)%(W*1.4)-W*.2;ctx.globalAlpha=.09*a*Math.sin(p*Math.PI);ctx.beginPath();for(let k=0;k<=8;k++){const x=x0+k*h*.6,q=y+Math.sin(k*.9+now*.003+i)*h*.16;k?ctx.lineTo(x,q):ctx.moveTo(x,q);}ctx.stroke();}ctx.globalAlpha=1;}
+/* 夜空：天邊的星星、流星、月光光柱、慢慢升起的燈籠 */
+function nightSky(now,W,H,h,v,n,lite){if(th.aurora&&!lite)aurora(now,W,H,n);ctx.globalCompositeOperation='lighter';
+ if(th.moon&&!lite){let k=0;for(const [x,y] of SH){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*2)||!fogSeen(x,y))continue;if(++k>5)break;const w=h*3.4,hh=h*5.4;ctx.save();ctx.translate(cx,cy+v*.5);ctx.transform(1,0,.3,1,0,0);ctx.globalAlpha=n*(.42+.12*Math.sin(now*.0005+x+y));ctx.drawImage(MSHAFT,-w/2,-hh,w,hh);ctx.restore();}}
+ if(th.stars||th.aurora)for(let i=0;i<46;i++){const y=hs(i,81)**1.6*H*(th.still?.95:.42),z=2.4+hs(i,82)*4.2;ctx.globalAlpha=n*(.45+.45*Math.sin(now*.0012*(1+hs(i,83))+i*3))*(th.still?.8:1-y/H*1.6);if(ctx.globalAlpha>.02)ctx.drawImage(GLINT,hs(i,84)*W-z,y-z,z*2,z*2);}
+ if(th.shoot){const q=now%9000/900,i=Math.floor(now/9000);if(q<1){const x=W*(.25+hs(i,85)*.7),y=H*(.04+hs(i,86)*.16),L=h*3.4,X=x-q*h*6,Y=y+q*h*2.6,g=ctx.createLinearGradient(X,Y,X+L,Y-L*.43);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(180,210,255,0)');ctx.globalAlpha=n*Math.sin(q*Math.PI);ctx.strokeStyle=g;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+L,Y-L*.43);ctx.stroke();}}
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+/* 雪地（和月宮的地面）一閃一閃 */
+function sparkle(now,W,H,h,n){ctx.globalCompositeOperation='lighter';let k=0;for(const [x,y] of SNOWS){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h)||!fogSeen(x,y))continue;if(++k>80)break;const s=Math.sin(now*.0011*(1+hs(x,y,15))+hs(x,y,16)*60);if(s<.7)continue;const z=h*.55*(s-.7)/.3*(.5+hs(x,y,17)*.5);ctx.globalAlpha=.75;const X=cx+(hs(x,y,18)-.5)*h,Y=cy+(hs(x,y,19)-.5)*h*.5;ctx.drawImage(GLINT,X-z*1.5,Y-z*.12,z*3,z*.24);ctx.drawImage(GLINT,X-z*.12,Y-z,z*.24,z*2);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+/* 空中飄的東西。每一種：數量、往右、往下、大小、怎麼畫 */
+const DR={petal:[20,-16,24,5],leaf:[16,-22,26,6],fluff:[16,14,-6,5],snow:[46,-10,34,3.4],sugar:[22,-5,16,3.6],osman:[18,-7,14,3.4],sand:[26,260,6,1],gold:[26,10,-10,5],ember:[30,9,-34,5],bubble:[16,4,-22,7],dream:[22,5,-9,9],star:[14,3,-3,5],lantern:[9,5,-12,11]};
+const DCOL={petal:['#ffc2d6','#ffe0ea','#fff'],leaf:['#e8902a','#c8502a','#f0c04a'],osman:['#ffd34a','#ffe890','#ffb83a'],sugar:['#fff','#ffd0e4','#d0ecff'],snow:['#fff']},DIM={},dimOf=c=>DIM[c]||(DIM[c]=dot(...rgb(c),1));
+function drift(k,now,W,H,h,n,lite){const D=DR[k];if(!D)return;const t=now/1000,m=Math.round(D[0]*(lite?.5:1)*Math.min(1.6,Math.max(1,W/700))),wr=(a,b)=>(a%b+b)%b,col=(k==='petal'||k==='leaf')&&th.pc||DCOL[k];ctx.save();if(!col&&k!=='sand')ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<m;i++){const q=.6+hs(i,91)*.9,x=wr(hs(i,92)*W*1.4+(D[1]*q+Math.sin(t*.5+i)*8)*t*(k==='sand'?1:1)+camw[0]*.9,W+80)-40+Math.sin(t*.9+i*2)*12,y=wr(hs(i,93)*H*1.4+D[2]*q*t+camw[1]*.9,H+80)-40,z=D[3]*q;
+  if(k==='sand'){ctx.globalAlpha=.2+.18*Math.sin(t*1.3+i);ctx.fillStyle='#fff0c8';ctx.fillRect(x,y,34+q*60,1.3);continue;}
+  if(k==='petal'||k==='leaf'||k==='osman'){ctx.globalAlpha=.85;ctx.fillStyle=col[i%col.length];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate(x,y);ctx.rotate(t*(.8+q*.5)+i);ctx.scale(1,.35+.65*Math.abs(Math.sin(t*1.6+i)));ctx.beginPath();if(k==='leaf'){ctx.moveTo(-z,0);ctx.quadraticCurveTo(0,-z*.8,z,0);ctx.quadraticCurveTo(0,z*.8,-z,0);}else ctx.ellipse(0,0,z*(k==='osman'?.55:.8),z*(k==='osman'?.55:.48),0,0,6.283);ctx.fill();ctx.setTransform(dpr,0,0,dpr,0,0);continue;}
+  if(k==='snow'||k==='sugar'){ctx.globalAlpha=.85;ctx.fillStyle=col[i%col.length];ctx.beginPath();ctx.arc(x,y,z*.62,0,6.283);ctx.fill();continue;}
+  const b=.5+.5*Math.sin(t*1.4*q+i*2.1);
+  if(k==='fluff'){ctx.globalAlpha=.75;ctx.drawImage(GLINT,x-z*1.3,y-z*1.3,z*2.6,z*2.6);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+z*1.5);ctx.stroke();continue;}
+  if(k==='bubble'){ctx.globalAlpha=.55;ctx.strokeStyle='#dff6ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,z*.8,0,6.283);ctx.stroke();ctx.drawImage(GLINT,x-z*.6,y-z*.7,z*.6,z*.6);continue;}
+  if(k==='lantern'){ctx.globalAlpha=n*.8;const g=z*3;ctx.drawImage(ROUND,x-g,y-g,g*2,g*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=n;ctx.fillStyle='#ffb65a';ctx.beginPath();ctx.roundRect(x-z*.55,y-z*.75,z*1.1,z*1.4,z*.35);ctx.fill();ctx.fillStyle='#fff2b8';ctx.beginPath();ctx.ellipse(x,y+z*.25,z*.3,z*.34,0,0,6.283);ctx.fill();ctx.globalCompositeOperation='lighter';continue;}
+  const im=k==='ember'?dimOf(i%3?'#ff7a2a':'#ffc04a'):k==='gold'?dimOf('#ffc85a'):k==='dream'?dimOf(['#ff9ae0','#9ab8ff','#b8ffd8'][i%3]):GLINT,g=z*(k==='dream'?1.5:1);ctx.globalAlpha=(.25+.6*b)*(k==='star'?n:1);ctx.drawImage(im,x-g,y-g,g*2,g*2);}
+ ctx.restore();ctx.globalAlpha=1;}
 /* 夜裡的小聲音：蟲叫、清晨的鳥叫、雨聲（音量都很小） */
 let nextS=0,rainN=null;
 const amb=now=>{if(!AC||AC.state!=='running'||muted)return;const t=performance.now();
- if(t>nextS){nextS=t+(isNight()?1300+Math.random()*1700:6000+Math.random()*9000);if(rainA<.3){if(isNight()){const f=3900+Math.random()*500;for(let i=0;i<4;i++)tone(f,.05,{at:i*.075,type:'sine',vol:.014});}else if(isDay()&&!talking){const f=2100+Math.random()*700;for(let i=0;i<3;i++)tone(f*(1+i*.07),.09,{at:i*.13,to:f*1.35,type:'sine',vol:.02});}}}
+ if(t>nextS){nextS=t+(isNight()?1300+Math.random()*1700:6000+Math.random()*9000);if(rainA<.3&&th.bug){if(isNight()){const f=3900+Math.random()*500;for(let i=0;i<4;i++)tone(f,.05,{at:i*.075,type:'sine',vol:.014});}else if(isDay()&&!talking){const f=2100+Math.random()*700;for(let i=0;i<3;i++)tone(f*(1+i*.07),.09,{at:i*.13,to:f*1.35,type:'sine',vol:.02});}}}
  if(rainA>.02&&!rainN&&noiseBuf){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.4;g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();rainN={s,g};}
  if(rainN){rainN.g.gain.setTargetAtTime(inWorld&&!room&&!mz?rainA*.09:0,AC.currentTime,.3);if(rainA<.02&&!rain){try{rainN.s.stop(AC.currentTime+1);}catch(e){}rainN=null;}}
  if(bgmGain&&bgmNow==='village')bgmGain.gain.setTargetAtTime(FL.on?.05:.55*(1-.5*nightOf(T)),AC.currentTime,.5);};
-const MOOD=window.MOOD={get T(){return T;},set T(v){force=v;if(v!=null)T=v;},real:realT,get rain(){return rain;},night:isNight,TREES,
+const MOOD=window.MOOD={get T(){return T;},set T(v){force=v;if(v!=null)T=v;},real:realT,get rain(){return rain;},night:isNight,phase:()=>isNight()?'night':T>.58?'sunset':'day',get th(){return th;},TH,TREES,
  low(now,W,H,h,v,tall){
+  pick(now);if(th.still)T=th.still;
   const n=nightOf(T),lite=fxLite()||slow>40;
   /* 樹影：早上和傍晚拉長，中午縮短 */
   const u=cl((T-.02)/.68),sun=T<.7?Math.sin(u*Math.PI):0,a=T<.7?.2:n*.16,len=T<.7?lerp(2,.35,sun):.7,dir=T<.7?(u<.5?1:-1):1;
   ctx.fillStyle=`rgba(36,30,72,${a*(1-rainA*.7)})`;ctx.beginPath();
-  for(const [x,y] of TREES){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*3)||!fogSeen(x,y))continue;const tk=window.X7TK&&X7TK.get((x-OX)+','+y),w=h*(tk?tk.w:1.4)*.36,L=w*(1+len),sx=cx+(tk?tk.j*h:0)+dir*L*.72,sy=cy+v*.35+L*.16;ctx.moveTo(sx+L,sy);ctx.ellipse(sx,sy,L,w*.42,dir*.2,0,6.283);}
+  for(const [x,y] of TREES){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*3)||!fogSeen(x,y))continue;const tk=window.X7TK&&X7TK.get(x+','+y),w=h*(tk?tk.w:1.4)*.36,L=w*(1+len),sx=cx+(tk?tk.j*h:0)+dir*L*.72,sy=cy+v*.35+L*.16;ctx.moveTo(sx+L,sy);ctx.ellipse(sx,sy,L,w*.42,dir*.2,0,6.283);}
   ctx.fill();
   if(!lite&&n<.6){ctx.globalAlpha=.5*(1-n);const S=h*13;for(let i=0;i<4;i++){const wx=((i*17+now*.00022*60)%64)-8,wy=(i*13)%36,[cx,cy]=wpos(OX+wx,wy);if(vis(cx,cy,W,H,S*.6))ctx.drawImage(CLOUD,cx-S/2,cy-S*.27,S,S*.55);}ctx.globalAlpha=1;}
   RAT.draw(now,h,v,tall);},
  high(now,W,H,h,v){
   const dt=Math.min(.2,(now-lastT)/1000||0);lastT=now;const t0=performance.now();
   if(fly){fly.p=Math.min(1,fly.p+dt/3.6);const e=fly.p*fly.p*(3-2*fly.p);T=(fly.a+fly.d*e)%1;if(fly.p>=1){const f=fly.f;fly=null;f&&f();}}
+  else if(th.still)T=th.still;
   else if(force!=null)T=force;
   else{const R=realT();if(hold&&realN()===hold.n&&R>=hold.t&&R<hold.t+.2)hold=null;T=hold?hold.t:R;}   // 吹笛子換的天色，撐到現實時間也走到那裡為止
   if(rain>0&&!talking){rain-=dt;if(rain<=0){rain=0;if(isDay())bow=9;}}rainA+=((rain>0?1:0)-rainA)*Math.min(1,dt*1.6);if(rainA<.01&&!rain)rainA=0;if(bow>0)bow-=dt;
-  const n=nightOf(T),S=sky(T),lite=fxLite()||slow>40,[px,py]=wpos(P0.dx,P0.dy);
+  const n=nightOf(T)*(th.market?0:1),S=sky(T),lite=fxLite()||slow>40,[px,py]=wpos(P0.dx,P0.dy);
+  if(BIG){const u=Math.min(1,dt*1.5);if(!sm)sm={c:S.c,f:S.f,fa:S.fa};else{sm.c=mixc(sm.c,S.c,u);sm.f=mixc(sm.f,S.f,u);sm.fa+=(S.fa-sm.fa)*u;}S.c=sm.c.map(Math.round);S.f=sm.f.map(Math.round);S.fa=sm.fa;}
   /* 清晨和樹林的薄霧、遠方的空氣 */
   {const g=ctx.createLinearGradient(0,0,0,H*.62),f=S.f.join(',');g.addColorStop(0,`rgba(${f},${S.fa})`);g.addColorStop(.45,`rgba(${f},${S.fa*.35})`);g.addColorStop(1,`rgba(${f},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.62);}
-  const mist=T<.16?1-T/.16:n*.45+rainA*.4;
-  if(mist>.03&&!lite){const F=h*11;for(let i=0;i<9;i++){const X=((hs(i,21)*1.6*W+now*(.006+hs(i,22)*.008)+camw[0]*.6)%(W+F)+W+F)%(W+F)-F/2,Y=((hs(i,23)*1.4*H+camw[1]*.6)%(H*1.2)+H*1.2)%(H*1.2)-H*.1;ctx.globalAlpha=mist*(.5+.3*Math.sin(now*.0004+i));ctx.drawImage(FOGS,X-F/2,Y-F*.25,F,F*.5);}ctx.globalAlpha=1;}
+  const mist=Math.min(.72,(T<.16?1-T/.16:n*.45+(th.m>1.5?.35:0))*th.m+rainA*.4);
+  if(mist>.03&&!lite){const F=h*11;for(let i=0;i<(th.m>1.5?14:9);i++){const X=((hs(i,21)*1.6*W+now*(.006+hs(i,22)*.008)+camw[0]*.6)%(W+F)+W+F)%(W+F)-F/2,Y=((hs(i,23)*1.4*H+camw[1]*.6)%(H*1.2)+H*1.2)%(H*1.2)-H*.1;ctx.globalAlpha=mist*(.5+.3*Math.sin(now*.0004+i));ctx.drawImage(FOGS,X-F/2,Y-F*.25,F,F*.5);}ctx.globalAlpha=1;}
   /* 樹林裡的光束 */
   const beam=T<.7?cl(T/.05)*(1-cl((T-.6)/.09))*(1-rainA)*(T<.16||T>.5?1:.62):0;
-  if(beam>.03&&!lite){ctx.globalCompositeOperation='screen';let k=0;for(const [x,y] of SH){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*2)||!fogSeen(x,y))continue;if(++k>7)break;const w=h*2.9,hh=h*4.6;ctx.save();ctx.translate(cx,cy+v*.5);ctx.transform(1,0,T<.36?-.38:.38,1,0,0);ctx.globalAlpha=beam*(.8+.2*Math.sin(now*.0007+x*2+y));ctx.drawImage(SHAFT,-w/2,-hh,w,hh);ctx.restore();}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+  if(beam>.03&&!lite){ctx.globalCompositeOperation='screen';let k=0;for(const [x,y] of SH){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*2)||!fogSeen(x,y))continue;if(++k>7)break;const w=h*2.9,hh=h*4.6;ctx.save();ctx.translate(cx,cy+v*.5);ctx.transform(1,0,T<.36?-.38:.38,1,0,0);ctx.globalAlpha=beam*(1-Math.min(.45,mist*.45))*(.72+.18*Math.sin(now*.0007+x*2+y));ctx.drawImage(SHAFT,-w/2,-hh,w,hh);ctx.restore();}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+  if(th.heat&&n<.5&&!lite)heat(now,W,H,h,1-n);
   /* 天色：先在小畫布調好顏色、挖出燈光，再整張乘上去 */
   const rc=rainA*.3,c=S.c.map((q,i)=>Math.round(q*(1-rc*(i===2?.6:1))));
   if(c[0]<254||c[1]<254||c[2]<250){
    if(n<.03){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${c})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';}
    else{const w=Math.ceil(W/5),q=Math.ceil(H/5);if(!LC||LC.width!==w||LC.height!==q)LC=mk(w,q);const x=LC.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=`rgb(${c})`;x.fillRect(0,0,w,q);x.globalCompositeOperation='lighter';
-    const L=(cx,cy,r,a)=>{x.globalAlpha=cl(a*n);x.drawImage(LAMP,(cx-r)/5,(cy-r*.72)/5,r*2/5,r*1.44/5);};
+    const L=(cx,cy,r,a,lp)=>{x.globalAlpha=cl(a*n);x.drawImage(lp||LAMP,(cx-r)/5,(cy-r*.72)/5,r*2/5,r*1.44/5);};
     L(px,py-h*.4,h*3,.8+.05*Math.sin(now*.006));
-    SPOTS.length=0;for(const o of HOUSES){if(!fogSeen(o.x,o.y))continue;const [cx,cy]=wpos(o.x,o.y);if(vis(cx,cy,W,H,h*4)){L(cx,cy-h*.5,h*3.4,.85);SPOTS.push([cx,cy,o.x]);}}
+    SPOTS.length=0;for(const o of HOUSES){if(!fogSeen(o.x,o.y))continue;const [cx,cy]=wpos(o.x,o.y);if(vis(cx,cy,W,H,h*4)){const q=lampOf(o.x+o.y);L(cx,cy-h*.5,h*3.4,.85,q[0]);SPOTS.push([cx,cy,o.x,q[1]]);}}
+    if(th.shroom)for(const [x0,y0,k] of SHRM){const [cx,cy]=wpos(x0,y0);if(vis(cx,cy,W,H,h*2)&&fogSeen(x0,y0)){const q=SHC[k%3];L(cx,cy-h*.6,h*1.9,.75,q[0]);SPOTS.push([cx,cy-h*.2,k,q[1],1]);}}
+    if(th.moon)L(W*.5,H*.3,Math.max(W,H)*.75,.34,MOONL);
     for(const o of objects()){if(!['npc','battle','maze'].includes(o.kind)&&!(o.kind==='walker')&&o.art!=='b_note')continue;if(!fogSeen(o.x,o.y))continue;const [cx,cy]=o.kind==='walker'?wpos(o.dx,o.dy):wpos(o.x,o.y);if(vis(cx,cy,W,H,h*2))L(cx,cy-h*.3,h*(o.art==='b_note'?2.2:1.7),o.art==='b_note'?.8:.45);}
     x.globalAlpha=1;ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(LC,0,0,W,H);
     ctx.globalCompositeOperation='lighter';
-    for(const [cx,cy,k] of SPOTS){const f=.9+.1*Math.sin(now*.004+k);for(const [a,b,r] of [[-.42,-.35,.75],[.42,-.35,.75],[0,-1.05,.6]]){const z=h*r*X7SZ.h;ctx.globalAlpha=.5*n*f;ctx.drawImage(WARM,cx+a*h*X7SZ.h-z,cy+b*h*X7SZ.h-z,z*2,z*2);}}
+    for(const [cx,cy,k,q,one] of SPOTS){if(one){const z=h*1.1;ctx.globalAlpha=n*(.4+.12*Math.sin(now*.0016+k));ctx.drawImage(q,cx-z,cy-h*.4-z,z*2,z*2);continue;}const f=.9+.1*Math.sin(now*.004+k);for(const [a,b,r] of [[-.42,-.35,.75],[.42,-.35,.75],[0,-1.05,.6]]){const z=h*r*X7SZ.h;ctx.globalAlpha=.5*n*f;ctx.drawImage(q||WARM,cx+a*h*X7SZ.h-z,cy+b*h*X7SZ.h-z,z*2,z*2);}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}}
+  if(n>.2)nightSky(now,W,H,h,v,n,lite);
+  if(th.snow&&!lite)sparkle(now,W,H,h,n);
   /* 水面反光：黃昏金色、晚上月光 */
   {const w=cl((T-.55)/.1)*(1-cl((T-.72)/.05)),a=Math.max(w,n*.7,.25)*(1-rainA);ctx.globalCompositeOperation='lighter';let k=0;for(const [x,y] of SHORE){const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h))continue;if(++k>70)break;const s=Math.sin(now*.0018+hs(x,y,8)*40);if(s<.35)continue;const z=h*.34*(s-.35);ctx.globalAlpha=a*(s-.2);ctx.drawImage(w>.3?WARM:GLINT,cx+(hs(x,y,9)-.5)*h-z*1.6,cy-z*.45,z*3.2,z*.9);}ctx.globalAlpha=1;}
   /* 螢火蟲、飄在光裡的小花粉 */
-  if(n>.25&&rainA<.5){let k=0;for(const [x,y] of FF){if(!fogSeen(x,y))continue;const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*2))continue;if(++k>(lite?14:34))break;for(let j=0;j<2;j++){const s=hs(x,y,30+j)*50,b=Math.max(0,Math.sin(now*.0014+s))**1.5,X=cx+Math.sin(now*.0005+s)*h*1.5+Math.sin(now*.0013+s*2)*h*.4,Y=cy-h*.7+Math.cos(now*.0006+s*3)*h*.8,z=h*.5;ctx.globalAlpha=b*n;ctx.drawImage(FIREFLY,X-z,Y-z,z*2,z*2);ctx.globalAlpha=Math.min(1,b*1.4)*n;ctx.drawImage(GLINT,X-z*.3,Y-z*.3,z*.6,z*.6);}}}
-  else if(!lite&&rainA<.3){for(let i=0;i<22;i++){const X=((hs(i,41)*W*1.3+now*(.008+hs(i,42)*.01)+camw[0])%(W+40)+W+40)%(W+40)-20,Y=((hs(i,43)*H*1.3-now*.005+camw[1]+Math.sin(now*.001+i)*18)%(H+40)+H+40)%(H+40)-20,z=2+hs(i,44)*4;ctx.globalAlpha=(.25+.35*Math.sin(now*.0015+i*2))*(T>.5?1:.7);if(ctx.globalAlpha>0)ctx.drawImage(MOTE,X-z,Y-z,z*2,z*2);}}
+  if(n>.25&&rainA<.5&&(th.nt==='firefly'||th.nt==='elf')){const FY=th.nt==='elf'?WARM:FIREFLY;let k=0;for(const [x,y] of FF){if(!fogSeen(x,y))continue;const [cx,cy]=wpos(x,y);if(!vis(cx,cy,W,H,h*2))continue;if(++k>(lite?14:34))break;for(let j=0;j<2;j++){const s=hs(x,y,30+j)*50,b=Math.max(0,Math.sin(now*.0014+s))**1.5,X=cx+Math.sin(now*.0005+s)*h*1.5+Math.sin(now*.0013+s*2)*h*.4,Y=cy-h*.7+Math.cos(now*.0006+s*3)*h*.8,z=h*.5;ctx.globalAlpha=b*n;ctx.drawImage(FY,X-z,Y-z,z*2,z*2);ctx.globalAlpha=Math.min(1,b*1.4)*n;ctx.drawImage(GLINT,X-z*.3,Y-z*.3,z*.6,z*.6);}}}
+  else if(n<=.25&&th.day==='mote'&&!lite&&rainA<.3){for(let i=0;i<22;i++){const X=((hs(i,41)*W*1.3+now*(.008+hs(i,42)*.01)+camw[0])%(W+40)+W+40)%(W+40)-20,Y=((hs(i,43)*H*1.3-now*.005+camw[1]+Math.sin(now*.001+i)*18)%(H+40)+H+40)%(H+40)-20,z=2+hs(i,44)*4;ctx.globalAlpha=(.25+.35*Math.sin(now*.0015+i*2))*(T>.5?1:.7);if(ctx.globalAlpha>0)ctx.drawImage(MOTE,X-z,Y-z,z*2,z*2);}}
+  else if(rainA<.3)drift(n>.25?th.nt:th.day,now,W,H,h,n,lite);
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   /* 雨和彩虹 */
   if(rainA>0){ctx.strokeStyle=`rgba(214,232,255,${.5*rainA})`;ctx.lineWidth=1.4;ctx.beginPath();const m=lite?50:110;for(let i=0;i<m;i++){const X=((hs(i,51)*W*1.2-now*.12*(1+hs(i,53)*.4))%(W+60)+W+60)%(W+60)-20,Y=(hs(i,52)*H+now*(.75+hs(i,53)*.4))%(H+60)-40,l=13+hs(i,54)*14;ctx.moveTo(X,Y);ctx.lineTo(X-l*.17,Y+l);}ctx.stroke();
@@ -86,7 +172,8 @@ const MOOD=window.MOOD={get T(){return T;},set T(v){force=v;if(v!=null)T=v;},rea
   FL.notes(now,px,py,h);amb(now);
   slow=cl(slow+(performance.now()-t0>9?1:-.3),0,80);}   // 這台機器畫太慢，就自動少畫霧和光束
 };
-/* ================= 二、吹笛子 ================= */
+/* ================= 二、吹笛子（只有鼠鎮島） ================= */
+if(BOOK+'-'+N!=='2-4')return;
 const NT=[['Do',523,'#e0563a'],['Re',587,'#e8962a'],['Mi',659,'#4aa84a'],['Sol',784,'#3a8ad8'],['La',880,'#8a5ad0']];
 // 曲子都是自己編的六個音；g＝吹完會怎樣
 const SONG={
@@ -127,7 +214,7 @@ const css=document.createElement('style');css.textContent=`
 #eCart b{position:absolute;left:0;right:0;bottom:22%;text-align:center;color:#ffe8b0;font-size:21px}`;document.head.appendChild(css);
 const EW=$('eWorld');EW.insertAdjacentHTML('beforeend',`<button id="bFlute" aria-label="吹笛子"><svg width="38" height="38" viewBox="0 0 40 40"><g transform="rotate(-38 20 20)"><rect x="1" y="15" width="38" height="10" rx="5" fill="#d9a441" stroke="#6a4326" stroke-width="2"/><circle cx="9" cy="20" r="2.6" fill="#4a2c14"/><circle cx="19" cy="20" r="2" fill="#4a2c14"/><circle cx="25" cy="20" r="2" fill="#4a2c14"/><circle cx="31" cy="20" r="2" fill="#4a2c14"/></g></svg></button>
 <div id="eFlu"><div class="ft"><span id="flT"></span><button id="flX">收起來</button></div><canvas id="flC"></canvas><div class="sg" id="flS"></div><div class="kb" id="flK"></div></div><div id="eCart"><img alt=""><b></b></div>`);
-const FL={on:0,hist:[],cur:-1,off:null,guide:null,learn:null,busy:0,fly:[],
+FL={on:0,hist:[],cur:-1,off:null,guide:null,learn:null,busy:0,fly:[],
  notes(now,px,py,h){   // 從小紅帽身上飄出來的音符
   if(!this.fly.length)return;this.fly=this.fly.filter(o=>now-o.t<1700);ctx.textAlign='center';ctx.textBaseline='middle';
   for(const o of this.fly){const p=(now-o.t)/1700,x=px+o.x*h*.5+Math.sin(p*7+o.x*5)*h*.35,y=py-h*(1.3+p*2.2),s=h*.2;ctx.globalAlpha=1-p*p;ctx.globalCompositeOperation='lighter';ctx.drawImage(MOTE,x-s*2,y-s*2,s*4,s*4);ctx.globalCompositeOperation='source-over';ctx.fillStyle=NT[o.i][2];ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,s,s*.75,-.35,0,7);ctx.stroke();ctx.fill();ctx.beginPath();ctx.moveTo(x+s*.9,y-s*.2);ctx.lineTo(x+s*.9,y-s*2.5);ctx.lineTo(x+s*1.7,y-s*1.8);ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle=NT[o.i][2];ctx.lineWidth=2.5;ctx.stroke();}
@@ -168,7 +255,7 @@ $('flX').onclick=()=>FL.close();$('bFlute').onclick=()=>{if(!talking){audioWake(
 ['pointerdown','pointermove','pointerup','wheel'].forEach(t=>$('eFlu').addEventListener(t,e=>{if(t!=='pointerup')e.stopPropagation();}));
 setInterval(()=>{if(!FL.on){const s=inWorld&&!room&&!mz&&!talking&&has()?'block':'none';if($('bFlute').style.display!==s)$('bFlute').style.display=s;}},250);
 /* ---------- 老鼠排隊 ---------- */
-const RAT={until:0,hist:[],n:8,done:0,arts:['b_rat','b_ratbake','b_ratpack','b_ratflower','b_rat','b_ratguard','b_ratprof','b_rat'].filter(k=>PICS[k]),
+RAT={until:0,hist:[],n:8,done:0,arts:['b_rat','b_ratbake','b_ratpack','b_ratflower','b_rat','b_ratguard','b_ratprof','b_rat'].filter(k=>PICS[k]),
  start(){this.until=performance.now()+50000;this.hist=[[P0.dx,P0.dy]];this.t0=performance.now();},
  draw(now,h,v,tall){if(!this.until)return;const left=this.until-now;if(left<-1200){this.until=0;return;}
   const L=this.hist[0];if(Math.hypot(P0.dx-L[0],P0.dy-L[1])>.12){this.hist.unshift([P0.dx,P0.dy]);if(this.hist.length>90)this.hist.length=90;}
