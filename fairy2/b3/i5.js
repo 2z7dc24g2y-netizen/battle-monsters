@@ -67,7 +67,7 @@ function fly(){const n='烏木馬';
  const play=()=>{const O=shuffle(FQ.slice()).slice(0,8).map(c=>Math.random()<.5?c:[c[0],c[2],c[1],1-c[3]]);let r=0,ok=0,y=.5,ty=.5,x=1.25,t=0,fb=0,fg=0,fin=0;
   const S=j9Scene('c5_fly','#6ab8e8','#ffe0a8','騎木馬選雲朵','',(g,W,H,now,S)=>{const dt=Math.min(.05,S.dt||.016);t+=dt;const f=Math.round(Math.min(18,W*.043)),T0=H*.23,TH=H*.5;
    for(let i=0;i<5;i++){const xx=((i*.27-t*.05)%1.3+1.3)%1.3-.15;g.fillStyle='#ffffff55';g.beginPath();g.ellipse(xx*W,T0+TH*(.1+.2*i),W*.09,H*.014,0,0,7);g.fill();}
-   g.fillStyle='#e8b86a';g.beginPath();g.moveTo(0,H*.8);for(let i=0;i<=10;i++)g.lineTo(i*W/10,H*(.775+.018*Math.sin(i*1.4+t*.8)));g.lineTo(W,H);g.lineTo(0,H);g.fill();
+   if(!K.HAVE.includes('mg_c5_fly')){g.fillStyle='#e8b86a';g.beginPath();g.moveTo(0,H*.8);for(let i=0;i<=10;i++)g.lineTo(i*W/10,H*(.775+.018*Math.sin(i*1.4+t*.8)));g.lineTo(W,H);g.lineTo(0,H);g.fill();}
    card(g,W,H*.065,f*3.7,'#0005',fin?'到站了！':O[r][0],f+1);y+=(ty-y)*Math.min(1,dt*7);const hx=W*.2,hy=T0+TH*(y===undefined?.5:y);
    if(!fin){if(fb<=0){x-=dt*(.2+.012*r);if(x<.36){const pick=y<.5?0:1;fg=pick===O[r][3]?1:-1;if(fg>0){ok++;SFX.ok();}else SFX.no();fb=1.5;S.T.textContent=`第 ${r+1}／8 題　答對 ${ok}`;}}else{fb-=dt;if(fb<=0){r++;x=1.25;ty=.5;if(r>=8){fin=1;r=7;ui();}else S.T.textContent=`第 ${r+1}／8 題　答對 ${ok}`;}}
     [0,1].forEach(i=>{const cy=T0+TH*(i?.8:.2),cx=x*W+W*.12,good=fb>0&&i===O[r][3],bad=fb>0&&i!==O[r][3];g.globalAlpha=bad?.35:1;g.fillStyle=good?'#c8ffb0':'#fff';g.beginPath();g.ellipse(cx,cy,W*.2,H*.05,0,0,7);g.ellipse(cx-W*.1,cy-H*.022,W*.09,H*.04,0,0,7);g.ellipse(cx+W*.07,cy-H*.03,W*.11,H*.045,0,0,7);g.fill();g.fillStyle='#2a3a5a';g.textAlign='center';g.font='900 '+(f+2)+'px sans-serif';g.fillText(O[r][i+1],cx,cy+f*.3);g.globalAlpha=1;});}

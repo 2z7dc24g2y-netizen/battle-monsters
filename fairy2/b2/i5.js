@@ -156,6 +156,7 @@ K.world({name:'夜鶯島',W:50,HH:38,start:[24,14],tree:null,
  txt:{doneTxt:'第二冊全部完成！第三冊在沙漠等你',endTxt:'夜鶯島完成！每一個都重要',slowTxt:'太慢了，又走回原來的地方…',bart:{0:'b_cow',1:'b_box',2:'b_cone',3:'b_conex',4:'b_night',5:'mech'}}});
 /* 西邊的樹：一模一樣 → 枯掉 → 種回各種樹 */
 j9TreeKey=function(x,y){if(room||mz||!LF(x))return null;return done5()?null:cleared(3)?'b_conex':'b_cone';};
+window.X7STREE=(x,y)=>{const k=j9TreeKey(x,y);return k?[k,k==='b_conex'?1.8:1.32]:null;};   // 種了森林以後，大樹也要照劇情換
 {const t0=j9TreeProp;j9TreeProp=function(t,x,y,cx,b,w){return t0(!room&&!mz&&LF(x)&&done5()?'TSA'[(x*5+y*7)%3]:t,x,y,cx,b,w);};}
 Object.assign(window.X7D,{patrol,design,feast,garden,FR});
 })();
