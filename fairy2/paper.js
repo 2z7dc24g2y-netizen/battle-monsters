@@ -51,7 +51,8 @@ drawCell=function(x,y,atk,dyn){if(dyn&&!landed(x,y))return;if(dyn===0)bake('i17'
   tilePath(x,y);ctx.save();ctx.clip();ctx.globalAlpha=.8;ctx.fillStyle=ctx.createPattern(GR,'repeat');const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),a=Math.min(...xs),b=Math.min(...ys);ctx.fillRect(a,b,Math.max(...xs)-a,Math.max(...ys)-b);ctx.restore();
   crease(p,2.2);};
 drawBoardEdge=function(){const S=edgePts(),E=32,mx=(S[0][0]+S[2][0])/2,my=(S[0][1]+S[2][1])/2;
-  ctx.save();ctx.shadowColor='rgba(40,20,5,.6)';ctx.shadowBlur=26*dpr;ctx.shadowOffsetY=16*dpr;ctx.shadowOffsetX=9*dpr;P('#6e4a2a',S.map(([x,y])=>[x,y+E]));ctx.restore();
+  if(ang!==angT)P('rgba(40,20,5,.3)',S.map(([x,y])=>[x+9,y+E+18]));   // 轉鏡頭時不算模糊陰影
+  ctx.save();if(ang===angT){ctx.shadowColor='rgba(40,20,5,.6)';ctx.shadowBlur=26*dpr;}ctx.shadowOffsetY=16*dpr;ctx.shadowOffsetX=9*dpr;P('#6e4a2a',S.map(([x,y])=>[x,y+E]));ctx.restore();
   for(let k=0;k<4;k++){const q=S[k],r=S[(k+1)%4];if((q[1]+r[1])/2<=my)continue;corr(q,r,E,(q[0]+r[0])/2>=mx);}
   P('#cda06b',S);line([...S,S[0]],'#fff3d8',5);};
 const edgePts=()=>[[0,0],[COLS,0],[COLS,ROWS],[0,ROWS]].map(([x,y])=>[wx(x,y)-camX,wy(x,y)-camY]);
