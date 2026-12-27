@@ -5627,9 +5627,11 @@ function wdraw(now){
   {const d=(P0.x-P0.y)-(P0.dx-P0.dy);if(Math.abs(d)>.05)P0.face=d>0?1:-1;}
   if(ISO)WOCC.push([P0.dx+P0.dy+1,px,py+v*.25,h*.36,h*1.3]);
   tall.push([P0.dx+P0.dy+(ISO?1:0),()=>{ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py+v*.2,h*.45,v*.3,0,0,6.283);ctx.stroke();pic(rhArt(),ELEM.fire.color,px,py+v*.2-(walking?Math.abs(Math.sin(now/80))*8:0),h*1.1,P0.face||1);},2]);
+  if(ISO&&window.MOOD)MOOD.low(now,W,H,h,v,tall);   // books/mood.js：影子、雲影
   tall.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0)).forEach(t=>{ctx.globalAlpha=1;t[1]();});ctx.globalAlpha=1;curOff=false;if(J9IM&&!mz&&!room)j9Steam(now,h,v);   // 每個物件先把透明度歸 1，免得前一個沒還原（圖還沒下載好時會發生）
   if(room)roomLight(now);
   for(const [fx,fy,fa] of fogOv){ctx.fillStyle=`rgba(${window.PAPER?'48,26,10':'7,9,15'},${fa})`;ctx.beginPath();ctx.moveTo(fx,fy-v);ctx.lineTo(fx+h,fy);ctx.lineTo(fx,fy+v);ctx.lineTo(fx-h,fy);ctx.closePath();ctx.fill();}
+  if(ISO&&window.MOOD)MOOD.high(now,W,H,h,v);   // books/mood.js：天色、燈光、霧、雨
   over.forEach(f=>{ctx.globalAlpha=1;f();});ctx.globalAlpha=1;
   beachTint(W,H,now);nmTint(W,H,now);
   palaceFx(W,H,now);
@@ -9317,6 +9319,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/fest.js?v=3"></script>
 <script src="books/extra.js?v=1"></script>
 <script src="books/forest.js?v=7"></script>
+<script src="books/mood.js?v=1"></script>
 <script src="paper.js?v=5"></script>
 <script src="moves3.js?v=2"></script>
 <script src="kirie.js?v=1"></script>
