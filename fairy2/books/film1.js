@@ -1,9 +1,8 @@
 // 第一冊《小紅帽與五座童話島》島動畫：b1島a 登島、b1島b 夥伴加入、b1島c 打倒島主。工具在 books/film.js。
 (()=>{'use strict';
 const K=CINE.kit,{im,sp,glow,cloud,sky,wash,sea,petals,stars,puff,steam,sparks,burst,brush,strip,walk,idle,shadow,ridge,ground,bolt,word,fly,pose,bridge,bsnd,FL,page,pages,book,smoke,cam,cl,lerp,P,out,inn,io,back,R,nz,put}=K;
-const {reg,bg,shake,rush,speed,slash,ring,ghost,narr,beam,leaf}=FILMKIT;
+const {reg,bg,shake,rush,speed,slash,ring,ghost,narr,beam,leaf,DAY,EVE,NGT,meadow,fgTree,wind,zz,dizzy,qs,shadowOut,pageGet,PSN,SEA,talk,waveFg,nightSea,notes}=FILMKIT,isle=n=>FILMKIT.isle(n,ISL[n]);
 let g,VW;const film=(id,F)=>{const d=F.draw;F.draw=function(t,G,V){g=G;VW=V;d.call(this,t);};reg(id,F);};
-const DAY={m:'#fff',rim:'#fffbe8'},EVE={g:['#fff0dc','#ffdcc0','#d8a0a0'],rim:'#fff0b8',rx:1.3},NGT={g:['#98a4e0','#a898d0','#8a7ab0'],rim:'#c8dcff'};
 /* ---- 五座島的紙雕模型（拼一次存起來） ---- */
 const ISL={
  s1:{c:'#7cc35a',it:[['@tree',-300,330,190],['@tree',-210,290,170],['@tree',240,300,200],['@tree',320,350,170],['@house',-70,390,250],['@tree',90,310,210],['@tree',-360,400,170],['@tree',180,420,150]]},
@@ -11,35 +10,11 @@ const ISL={
  s3:{c:'#74c069',it:[['@house_jack',-190,400,240],['@tree',310,340,180],['@tree',-340,350,150],['@vine',110,410,190],['@house_cloud',150,120,170]],stalk:1},
  s4:{c:'#f2dca4',it:[['@palace_gate',180,430,190],['@beach_shell',-280,430,120],['@seaweed',-360,390,130],['@beach_castle',-60,420,210],['@pearl_pile',320,410,110]]},
  s5:{c:'#d8c06a',it:[['@tree',-320,330,170],['@tree',310,330,180],['@mill_gate',0,430,370],['@flour_bag',-190,440,120],['@flour_bag',210,450,110]]}};
-const isle=n=>{if(im(n))return;const s=ISL[n],c=document.createElement('canvas');c.width=900;c.height=640;const q=c.getContext('2d');q.translate(450,0);
- const el=(y,rx,ry,f)=>{q.fillStyle=f;q.beginPath();q.ellipse(0,y,rx,ry,0,0,7);q.fill();};
- q.fillStyle='#8a5a34';q.beginPath();q.moveTo(-430,420);q.quadraticCurveTo(-330,560,-150,590);q.quadraticCurveTo(0,640,170,588);q.quadraticCurveTo(340,560,430,420);q.fill();q.fillStyle='#6e4426';for(let i=0;i<13;i++){q.beginPath();q.moveTo(-390+i*62,455);q.lineTo(-360+i*56,560-Math.abs(i-6)*9);q.lineTo(-345+i*62,455);q.fill();}
- el(420,438,122,'#fff6dc');el(416,428,114,'#5a8a3e');el(408,424,112,s.c);q.fillStyle='rgba(255,255,255,.22)';q.beginPath();q.ellipse(-70,390,270,56,0,0,7);q.fill();
- if(s.stalk){q.strokeStyle='#3f7a30';q.lineWidth=26;q.lineCap='round';q.beginPath();q.moveTo(110,400);q.bezierCurveTo(30,300,220,230,150,110);q.stroke();q.strokeStyle='#6ab84a';q.lineWidth=12;q.stroke();}
- [...s.it].sort((a,b)=>a[2]-b[2]).forEach(([k,x,y,h])=>{const i=im(k);if(!i)return;const w=h*i.width/i.height;q.fillStyle='rgba(30,40,10,.22)';if(y>200){q.beginPath();q.ellipse(x+8,y-4,w*.42,h*.07,0,0,7);q.fill();}q.drawImage(i,x-w/2,y-h,w,h);});put(n,c);};
 const deps=n=>ISL[n].it.map(x=>x[0]);
 /* ---- 布景 ---- */
-function meadow(t,o={}){sky(...(o.sky||[[0,'#3f95e0'],[.5,'#a8def6'],[.75,'#fff2d0']]));if(o.sun!==0)glow(o.sx??VW*.3,150,360,o.sun||'#fff3b0',.75);for(let i=0;i<6;i++)cloud(((R(i)*VW*1.4+t*(o.wind||12))%(VW*1.4))-VW*.7,80+R(i*3)*190,260+R(i*5)*170,o.cl||'#ffffff',.65);ridge(560,130,2,o.r1||'#8cc6a0');ridge(610,80,6,o.r2||'#6cb478',1.5);
- for(let i=0;i<8;i++){const x=(i/7-.5)*VW*1.15,y=640+R(i*3)*18;if(Math.abs(x)>(o.gap??250))sp('@tree',x,y,210+R(i*5)*90,{L:o.L||null,r:Math.sin(t*1.2+i)*.012*(o.sway||1)});}ground(620,o.g1||'#5a9a44',o.g2||'#7cc05c');}
-const fgTree=(t,L)=>{for(const s of [-1,1])sp('@tree',s*(VW*.5+20),900,560,{L:L||{m:'#4a6a48'},r:s*.03+Math.sin(t+s)*.01,flip:s>0});};
-const wind=(t,n,c='#fff',a=.6)=>{g.save();g.strokeStyle=c;g.lineCap='round';for(let i=0;i<n;i++){const p=(R(i)+t*(.7+R(i*3)*.6))%1,x=(p-.5)*(VW+500),y=150+R(i*7)*520;g.globalAlpha=a*Math.sin(p*3.14);g.lineWidth=3+R(i*5)*4;g.beginPath();g.moveTo(x-150,y);g.bezierCurveTo(x-50,y-26,x+30,y+26,x+110,y);g.quadraticCurveTo(x+165,y-26,x+128,y-44);g.stroke();}g.restore();};
 const brick=(x,y,w,h,c)=>{g.fillStyle=c;g.strokeStyle='#7a2a1c';g.lineWidth=3;g.beginPath();g.rect(x-w/2,y-h,w,h);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x-w/2+5,y-h+5,w-10,5);};
 // 一塊塊砌起來的磚牆；q 0→1
 function wall(q,x0,y0,cols=6,rows=5){const w=78,h=40;let n=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=n++,p=P(q,i/(cols*rows)*.85,.15);if(p<=0)continue;const X=x0+(c-(cols-1)/2)*w+(r%2?w*.25:-w*.25),Y=y0-r*h;brick(X,Y-(1-out(p))*420,w-3,h-3,['#d8694a','#c95a3e','#e07a56'][(i*7)%3]);if(p>.8&&p<1)puff(X,Y,.4,34);}}
-const zz=(x,y,t,n=3)=>{for(let i=0;i<n;i++){const p=(t*.45+i/n)%1;word('Z',x+p*90+Math.sin(p*6)*14,y-p*190,34+p*50,{a:Math.sin(p*3.14),c:'#d8ccff',st:'#3a2a6a'});}};
-const dizzy=(x,y,t,r=80)=>{for(let i=0;i<5;i++){const a=t*4+i*1.257;word('★',x+Math.cos(a)*r,y+Math.sin(a)*r*.28,34,{c:'#ffe25a',st:'#7a4a10'});}};
-const qs=(t,n,a=1)=>{for(let i=0;i<n;i++){const an=t*1.1+i*6.283/n,rr=230+50*Math.sin(t*2+i);word('？',Math.cos(an)*rr,360+Math.sin(an)*rr*.5,70+20*Math.sin(t*3+i),{a,c:'#e8c0ff',st:'#3a1454'});}};
-/* ---- 共用橋段：黑影逃走、拿回書頁 ---- */
-function shadowOut(t,t0,x=0){const p=P(t,t0,2.6);if(p<=0||p>=1)return;const a=Math.min(1,p*5)*(1-P(p,.75,.25));glow(x,360,430,'#7a1ab8',.55*a,'source-over');sp('@shadow',x+Math.sin(t*5)*14,lerp(760,520,io(p)),lerp(260,470,out(p)),{a,r:Math.sin(t*3)*.05});for(let i=0;i<14;i++){const k=(t*.9+R(i))%1;glow(x+(R(i*3)-.5)*330,700-k*560,40+k*40,'#5a1a90',a*.5*Math.sin(k*3.14),'source-over');}}
-// t0 起約 4 秒：書頁從天而降、小紅帽接住、毛筆字
-function pageGet(t,t0,w,n,o={}){const u=t-t0;if(u<0)return;sky([0,'#7a3a10'],[.5,'#e89a34'],[1,'#fff0b4']);burst(0,300,t*1.4,'#fff6c8',.42);glow(0,300,620,'#fff3c0',.8);const e=out(P(u,.1,1.5)),y=lerp(-160,330,e)+Math.sin(t*2)*8;for(let i=-3;i<4;i++)beam(0,y+40,3.14+i*.22,60,520,'rgba(255,246,200,.8)',.18);leaf(0,y+215,250,Math.sin(t*1.6)*.12+(1-e)*7);
- const who=o.who||[['@fire',0,330]];who.forEach(([k,x,h],i)=>sp(k,x,lerp(1180,885,out(P(u,.5+i*.1,.7)))-Math.abs(Math.sin(t*5+i))*10*P(u,1.4,.3),h,{L:{m:'#fff4e0',rim:'#fff6c8',rx:0,ry:1.8}}));for(let i=0;i<34;i++){const k=(R(i)+t*.3)%1;glow((R(i*3)-.5)*VW,820-k*860,6+R(i*5)*12,'#fff2b0',Math.sin(k*3.14));}
- ring(0,420,P(u,1.4,.8),800,'#fff6c0',40);brush(w,0,130,150,u-1.45);strip('奪回《知識之書》第'+n+'頁',0,246,34,u-1.95,'#8a2a14');wash('#fff',1-P(u,0,.35));}
-const PSN=t0=>[[t0,'whoosh'],[t0+1.4,'page'],[t0+1.5,'gong']];
-const ALLH={fire:'@fire',earth:'@earth',wood:'@wood',water:'@water',lightning:'@lightning'};
-const SEA={s0:'#5ec0dc',s1:'#175a9a',gl:'#ffffff',cl:'#ffffff'};
-const talk=(k,x,y,h,t,on,o={})=>{const j=on?Math.abs(Math.sin(t*9))*8:0;shadow(x,y+4,h*.3);sp(k,x,y-j,h,{sy:1+Math.sin(t*2.4+x)*.012,...o});};
-
 /* ================= 第一島：小紅帽的森林 ================= */
 film('b11a',{name:'小紅帽出發',len:17.4,load:[...deps('s1'),'@fire','@mom','@shadow','@boss','page'].filter(x=>x!=='page'),prep(){isle('s1');},bgm:'story',
  k:{isle:'s1',title:'小紅帽的森林',chap:'第 1 章　生命的發現',sc:'#a8322a',sky:[[0,'#3a8ae0'],[.42,'#a8e0f8'],[.56,'#fff4d8']],sun:'#fff0b0',...SEA,halo:'#fff0c0'},
@@ -118,10 +93,7 @@ film('b13c',{name:'打倒吹牛魔王',len:23.6,load:['@braggart','@wood','@fire
   else bridge(t,t-15.9,this.k);}});
 
 /* ================= 第四島：小美人魚 ================= */
-const waveFg=(t,y,c,a=1,s=0)=>{g.save();g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(-VW,900);for(let x=-VW;x<=VW;x+=20)g.lineTo(x,y+Math.sin(x*.012+t*1.8+s)*16+Math.sin(x*.027-t*1.2+s)*8);g.lineTo(VW,900);g.fill();g.restore();};
-function nightSea(t,o={}){sky([0,'#0a1238'],[.45,o.mid||'#24407e'],[.6,o.hz||'#7a9ad0']);stars(t,70,o.st??1);const mx=o.mx??-VW*.24;glow(mx,150,260,'#cfe4ff',.55);glow(mx,150,74,'#f8fbff',1);sea(440,t,'#3a62a8','#0a1c4a','#dfeeff',mx);for(let i=0;i<4;i++)cloud(((R(i)*VW*1.4+t*9)%(VW*1.4))-VW*.7,120+R(i*3)*150,320,'#5a78b8',.45);}
 const rockAt=(x,y,s)=>{g.fillStyle='#1a2450';g.strokeStyle='#4a68a8';g.lineWidth=5;g.beginPath();g.moveTo(x-s*1.3,y);g.lineTo(x-s*.95,y-s*.5);g.lineTo(x-s*.45,y-s*.62);g.lineTo(x-s*.1,y-s*.8);g.lineTo(x+s*.5,y-s*.7);g.lineTo(x+s*.95,y-s*.34);g.lineTo(x+s*1.35,y);g.closePath();g.fill();g.stroke();};
-const notes=(x,y,t,n,a=1)=>{for(let i=0;i<n;i++){const p=(t*.32+i/n)%1;word(i%2?'♪':'♫',x+p*(i%3-1)*230+Math.sin(t*2+i)*26,y-p*330,46+p*20,{a:a*Math.sin(p*3.14),c:'#c8f4ff',st:'#143a6a',r:Math.sin(t+i)*.3});}};
 film('b14a',{name:'初到小美人魚之島',len:16.4,load:[...deps('s4'),'@fire','@wood','@earth','@water','@witch'],prep(){isle('s4');},bgm:'story',
  k:{isle:'s4',title:'小美人魚之島',chap:'第 4 章　協調作用',sc:'#1f5a9a',sky:[[0,'#2f7ad0'],[.42,'#8fd8f4'],[.56,'#fff4d8']],sun:'#fff0b0',...SEA,halo:'#c8f4ff'},
  sub:[[7,8.8,'小紅帽','好美的歌聲……是誰在唱？'],[10.4,12.4,'謠言海巫','聽說了嗎？她的歌會害船沉喔！'],[12.6,14,'大家','聽說了！聽說了！聽說了！'],[14.3,16,'傑克','等等，是「誰」說的？']],

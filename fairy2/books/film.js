@@ -1,7 +1,7 @@
 // 童話勇者＋：電影工具箱＋總片頭（op）。畫法沿用 cine.js（舞台高 800、x 以 0 為中心，重要的東西放中間 ±330）。
 // 每冊的島動畫另外寫在 books/film冊.js，用 FILMKIT.reg('id',{...}) 登記。看過的記在 save.quest.cin_id；片頭記在 localStorage fairy2.op（六冊共用）。
 (()=>{'use strict';
-const K=CINE.kit,{im,sp,lit,glow,cloud,sky,wash,sea,petals,stars,puff,sparks,burst,brush,strip,walk,idle,shadow,ridge,bolt,word,page:sheet,pages,book,cam,SFXS,NC,T,N_,cl,lerp,P,out,inn,io,back,R,nz,KAI,SANS,put}=K;
+const K=CINE.kit,{im,sp,lit,glow,cloud,sky,wash,sea,petals,stars,puff,sparks,burst,brush,strip,walk,idle,shadow,ridge,bolt,word,page:sheet,pages,book,cam,SFXS,NC,T,N_,ground,snowf,embers,smoke,flame,steam,cl,lerp,P,out,inn,io,back,R,nz,KAI,SANS,put}=K;
 let g,VW;
 const reg=(id,F)=>{const d=F.draw;F.draw=function(t){g=K.g;VW=K.VW;return d.call(this,t,g,VW);};CINE.FILM[id]=F;return F;};
 Object.assign(NC,{'旁白':'#ffe6a8','媽媽':'#ffc8a8','奶奶':'#ffd0dc','獵人':'#a8e08a','大野狼':'#c8a0ff','迷信大野狼':'#c8a0ff','無知獸的黑影':'#c89aff','草屋小豬':'#ffe08a','木屋小豬':'#e8b888','磚屋小豬':'#ffb090','偷懶大熊':'#c8b8ff','傑克':'#a8e88a','吹牛魔王':'#ffc85a','小美人魚':'#8ae8f0','謠言海巫':'#d8a0ff','長靴貓':'#ffd24a','糊塗巨人':'#e8c090','大家':'#fff0b0'});
@@ -46,7 +46,37 @@ const beam=(x,y,a,w,l,col,al)=>{g.save();g.translate(x,y);g.rotate(a);g.globalCo
 function plus(x,y,s,r=0){g.save();g.translate(x,y);g.rotate(r);g.scale(s/40,s/40);const p=()=>{g.beginPath();[[-5,-16],[5,-16],[5,-5],[16,-5],[16,5],[5,5],[5,16],[-5,16],[-5,5],[-16,5],[-16,-5],[-5,-5]].forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();};g.lineJoin='round';p();g.strokeStyle='#7a2e12';g.lineWidth=6;g.stroke();const q=g.createLinearGradient(0,-16,0,16);q.addColorStop(0,'#fff6b0');q.addColorStop(.5,'#ffd23c');q.addColorStop(1,'#f29a12');g.fillStyle=q;g.fill();g.restore();}
 // 發光的書頁（正式圖）
 const leaf=(x,y,h,r=0,a=1)=>{glow(x,y-h*.5,h*1.3,'#ffd76a',.8*a);sp('@page',x,y,h,{r,a,mid:1});};
-window.FILMKIT={reg,bg,shake,rush,speed,slash,ring,ghost,narr,beam,plus,leaf};
+/* ---- 布景和共用橋段（各冊都能用） ---- */
+const DAY={m:'#fff',rim:'#fffbe8'},EVE={g:['#fff0dc','#ffdcc0','#d8a0a0'],rim:'#fff0b8',rx:1.3},NGT={g:['#98a4e0','#a898d0','#8a7ab0'],rim:'#c8dcff'};
+// 紙雕小島模型：s.c 草地色、s.it [[圖,x,y,高]…]、s.pre(q) 先畫的東西
+const isle=(n,s)=>{if(im(n))return;const c=document.createElement('canvas');c.width=900;c.height=640;const q=c.getContext('2d');q.translate(450,0);
+ const el=(y,rx,ry,f)=>{q.fillStyle=f;q.beginPath();q.ellipse(0,y,rx,ry,0,0,7);q.fill();};
+ q.fillStyle='#8a5a34';q.beginPath();q.moveTo(-430,420);q.quadraticCurveTo(-330,560,-150,590);q.quadraticCurveTo(0,640,170,588);q.quadraticCurveTo(340,560,430,420);q.fill();q.fillStyle='#6e4426';for(let i=0;i<13;i++){q.beginPath();q.moveTo(-390+i*62,455);q.lineTo(-360+i*56,560-Math.abs(i-6)*9);q.lineTo(-345+i*62,455);q.fill();}
+ el(420,438,122,'#fff6dc');el(416,428,114,'#5a8a3e');el(408,424,112,s.c);q.fillStyle='rgba(255,255,255,.22)';q.beginPath();q.ellipse(-70,390,270,56,0,0,7);q.fill();
+ if(s.pre)s.pre(q);if(s.stalk){q.strokeStyle='#3f7a30';q.lineWidth=26;q.lineCap='round';q.beginPath();q.moveTo(110,400);q.bezierCurveTo(30,300,220,230,150,110);q.stroke();q.strokeStyle='#6ab84a';q.lineWidth=12;q.stroke();}
+ [...s.it].sort((a,b)=>a[2]-b[2]).forEach(([k,x,y,h])=>{const i=im(k);if(!i)return;const w=h*i.width/i.height;q.fillStyle='rgba(30,40,10,.22)';if(y>200){q.beginPath();q.ellipse(x+8,y-4,w*.42,h*.07,0,0,7);q.fill();}q.drawImage(i,x-w/2,y-h,w,h);});put(n,c);};
+function meadow(t,o={}){sky(...(o.sky||[[0,'#3f95e0'],[.5,'#a8def6'],[.75,'#fff2d0']]));if(o.sun!==0)glow(o.sx??VW*.3,150,360,o.sun||'#fff3b0',.75);for(let i=0;i<6;i++)cloud(((R(i)*VW*1.4+t*(o.wind||12))%(VW*1.4))-VW*.7,80+R(i*3)*190,260+R(i*5)*170,o.cl||'#ffffff',.65);ridge(560,130,2,o.r1||'#8cc6a0');ridge(610,80,6,o.r2||'#6cb478',1.5);
+ for(let i=0;i<8;i++){const x=(i/7-.5)*VW*1.15,y=640+R(i*3)*18;if(Math.abs(x)>(o.gap??250))sp('@tree',x,y,210+R(i*5)*90,{L:o.L||null,r:Math.sin(t*1.2+i)*.012*(o.sway||1)});}ground(620,o.g1||'#5a9a44',o.g2||'#7cc05c');}
+const fgTree=(t,L)=>{for(const s of [-1,1])sp('@tree',s*(VW*.5+20),900,560,{L:L||{m:'#4a6a48'},r:s*.03+Math.sin(t+s)*.01,flip:s>0});};
+const wind=(t,n,c='#fff',a=.6)=>{g.save();g.strokeStyle=c;g.lineCap='round';for(let i=0;i<n;i++){const p=(R(i)+t*(.7+R(i*3)*.6))%1,x=(p-.5)*(VW+500),y=150+R(i*7)*520;g.globalAlpha=a*Math.sin(p*3.14);g.lineWidth=3+R(i*5)*4;g.beginPath();g.moveTo(x-150,y);g.bezierCurveTo(x-50,y-26,x+30,y+26,x+110,y);g.quadraticCurveTo(x+165,y-26,x+128,y-44);g.stroke();}g.restore();};
+const zz=(x,y,t,n=3)=>{for(let i=0;i<n;i++){const p=(t*.45+i/n)%1;word('Z',x+p*90+Math.sin(p*6)*14,y-p*190,34+p*50,{a:Math.sin(p*3.14),c:'#d8ccff',st:'#3a2a6a'});}};
+const dizzy=(x,y,t,r=80)=>{for(let i=0;i<5;i++){const a=t*4+i*1.257;word('★',x+Math.cos(a)*r,y+Math.sin(a)*r*.28,34,{c:'#ffe25a',st:'#7a4a10'});}};
+const qs=(t,n,a=1)=>{for(let i=0;i<n;i++){const an=t*1.1+i*6.283/n,rr=230+50*Math.sin(t*2+i);word('？',Math.cos(an)*rr,360+Math.sin(an)*rr*.5,70+20*Math.sin(t*3+i),{a,c:'#e8c0ff',st:'#3a1454'});}};
+const waveFg=(t,y,c,a=1,s=0)=>{g.save();g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(-VW,900);for(let x=-VW;x<=VW;x+=20)g.lineTo(x,y+Math.sin(x*.012+t*1.8+s)*16+Math.sin(x*.027-t*1.2+s)*8);g.lineTo(VW,900);g.fill();g.restore();};
+function nightSea(t,o={}){sky([0,'#0a1238'],[.45,o.mid||'#24407e'],[.6,o.hz||'#7a9ad0']);stars(t,70,o.st??1);const mx=o.mx??-VW*.24;glow(mx,150,260,'#cfe4ff',.55);glow(mx,150,74,'#f8fbff',1);sea(440,t,'#3a62a8','#0a1c4a','#dfeeff',mx);for(let i=0;i<4;i++)cloud(((R(i)*VW*1.4+t*9)%(VW*1.4))-VW*.7,120+R(i*3)*150,320,'#5a78b8',.45);}
+const notes=(x,y,t,n,a=1)=>{for(let i=0;i<n;i++){const p=(t*.32+i/n)%1;word(i%2?'♪':'♫',x+p*(i%3-1)*230+Math.sin(t*2+i)*26,y-p*330,46+p*20,{a:a*Math.sin(p*3.14),c:'#c8f4ff',st:'#143a6a',r:Math.sin(t+i)*.3});}};
+/* ---- 共用橋段：黑影逃走、拿回書頁 ---- */
+function shadowOut(t,t0,x=0){const p=P(t,t0,2.6);if(p<=0||p>=1)return;const a=Math.min(1,p*5)*(1-P(p,.75,.25));glow(x,360,430,'#7a1ab8',.55*a,'source-over');sp('@shadow',x+Math.sin(t*5)*14,lerp(760,520,io(p)),lerp(260,470,out(p)),{a,r:Math.sin(t*3)*.05});for(let i=0;i<14;i++){const k=(t*.9+R(i))%1;glow(x+(R(i*3)-.5)*330,700-k*560,40+k*40,'#5a1a90',a*.5*Math.sin(k*3.14),'source-over');}}
+// t0 起約 4 秒：書頁從天而降、小紅帽接住、毛筆字
+function pageGet(t,t0,w,n,o={}){const u=t-t0;if(u<0)return;sky([0,'#7a3a10'],[.5,'#e89a34'],[1,'#fff0b4']);burst(0,300,t*1.4,'#fff6c8',.42);glow(0,300,620,'#fff3c0',.8);const e=out(P(u,.1,1.5)),y=lerp(-160,330,e)+Math.sin(t*2)*8;for(let i=-3;i<4;i++)beam(0,y+40,3.14+i*.22,60,520,'rgba(255,246,200,.8)',.18);leaf(0,y+215,250,Math.sin(t*1.6)*.12+(1-e)*7);
+ const who=o.who||[['@fire',0,330]];who.forEach(([k,x,h],i)=>sp(k,x,lerp(1180,885,out(P(u,.5+i*.1,.7)))-Math.abs(Math.sin(t*5+i))*10*P(u,1.4,.3),h,{L:{m:'#fff4e0',rim:'#fff6c8',rx:0,ry:1.8}}));for(let i=0;i<34;i++){const k=(R(i)+t*.3)%1;glow((R(i*3)-.5)*VW,820-k*860,6+R(i*5)*12,'#fff2b0',Math.sin(k*3.14));}
+ ring(0,420,P(u,1.4,.8),800,'#fff6c0',40);brush(w,0,130,150,u-1.45);strip(o.strip||'奪回《知識之書》第'+n+'頁',0,246,34,u-1.95,'#8a2a14');wash('#fff',1-P(u,0,.35));}
+const PSN=t0=>[[t0,'whoosh'],[t0+1.4,'page'],[t0+1.5,'gong']];
+const ALLH={fire:'@fire',earth:'@earth',wood:'@wood',water:'@water',lightning:'@lightning'};
+const SEA={s0:'#5ec0dc',s1:'#175a9a',gl:'#ffffff',cl:'#ffffff'};
+const talk=(k,x,y,h,t,on,o={})=>{const j=on?Math.abs(Math.sin(t*9))*8:0;shadow(x,y+4,h*.3);sp(k,x,y-j,h,{sy:1+Math.sin(t*2.4+x)*.012,...o});};
+
+window.FILMKIT={reg,bg,shake,rush,speed,slash,ring,ghost,narr,beam,plus,leaf,DAY,EVE,NGT,isle,meadow,fgTree,wind,zz,dizzy,qs,waveFg,nightSea,notes,shadowOut,pageGet,PSN,SEA,talk};
 
 /* ===== 總片頭（44 秒，配魔王曲：前段低沉，38 秒最大聲） ===== */
 const WD=[['第一冊','小紅帽與五座童話島',['a/97def33910.webp'],[[.5,.46]],'#ff8a5a'],['第二冊','花園與動物國',['art/ult_thumb.webp','art/ult_duck.webp'],0,'#ffb0d0'],['第三冊','一千零一夜',['art/ult_aladin.webp','art/ult_sinbad.webp'],0,'#ffd06a'],['第四冊','格林魔法廚房',['art/ult_snow.webp','art/ult_gretel.webp'],0,'#c8a0ff'],['第五冊','西遊記',['art/ult_wukong.webp','art/ult_baima.webp'],0,'#ffb84a'],['第六冊','日本童話',['art/cv_b6.webp'],[[.5,.5]],'#ff9aba']];
