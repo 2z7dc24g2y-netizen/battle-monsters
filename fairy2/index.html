@@ -937,6 +937,9 @@ BGM.j9bat='url:j9/music/j9bat.mp3';
 BGM.j9boss='url:j9/music/j9boss.mp3';
 BGM.j9map='url:j9/music/j9map.mp3';
 BGM.j9oni='url:j9/music/j9oni.mp3';
+// 每冊自己的大地圖音樂。BGML＝循環區段 [從第幾秒, 循環幾秒]：檔案前後各多留 0.5 秒，mp3 的空白就不會造成停頓
+BGM.b2='url:a/bgm_b2.mp3';BGM.b3='url:a/bgm_b3.mp3';
+const BGMAP={2:'b2',3:'b3'},BGML={b2:[.5,110.91363],b3:[.5,100.00054]};
 const bgmBuf={},bgmPend={};let cutscene=false;let bgmNow=null,bgmSrc=null,bgmGain=null;
 /* 省記憶體：7 首音樂一次全部解開要 170MB 左右，手機平板容易當掉或重新整理。
    改成要播哪首才解開那首，只留正在播的和上一首（村莊⇄戰鬥來回切換不用重解）。 */
@@ -949,7 +952,7 @@ function bgmGet(k){
     AC.decodeAudioData(bytes.buffer,buf=>{bgmPend[k]=0;bgmBuf[k]=buf;},()=>{bgmPend[k]=2;});
   }catch(e){bgmPend[k]=2;}
 }
-function bgmLoad(){bgmGet('village');}
+function bgmLoad(){bgmGet(BGMAP[BOOK]||'village');}
 function bgmTick(){
   if(!AC)return;
   if(AC.state!=='running'){audioWake();bgmNow=null;if(bgmSrc){try{bgmSrc.stop();}catch(e){}bgmSrc=null;}return;}
@@ -957,16 +960,16 @@ function bgmTick(){
   let hamU=document.getElementById('hamUI'),want=hamU&&hamU.classList.contains('show')?'ham':(document.getElementById('j9f')?(window.j9fin?'j9fw':'j9fest'):null)||(document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')||getComputedStyle($('eStory')).display!=='none'?'story':inWorld?(talking&&cutscene||typeof mz==='object'&&mz?'story':(save.pos&&save.pos[0]>=33&&save.pos[1]>=28&&save.pos[1]<46&&isle5()?'ch5':(typeof j9Show==='function'&&j9Show()&&save.pos&&save.pos[1]>=47?(save.pos[1]>=90?'j9oni':'j9map'):'village')))
     :((started&&!over)||deploying)?((save.diff|0)===2?'hell':LV.goal==='kill'?(lv>=25&&lv<NCH?'j9boss':'boss'):(lv>=25&&lv<NCH?'j9bat':'battle')):null;
   if(want==='story'&&typeof j9Show==='function'&&j9Show()&&(typeof lv==='number'&&lv>=25&&lv<NCH&&!inWorld||inWorld&&save.pos&&save.pos[1]>=47))want=(lv===NCH-1&&!inWorld&&document.getElementById('eFin')&&document.getElementById('eFin').style.display==='flex')?'j9oni':'j9map';
-  if(window.FESTBGM)want=FESTBGM(want);if(window.CINEBGM)want=CINEBGM;
+  if(want==='village'&&BGMAP[BOOK])want=BGMAP[BOOK];if(window.FESTBGM)want=FESTBGM(want);if(window.CINEBGM)want=CINEBGM;
   if(want&&!bgmBuf[want])bgmGet(want);
   if(want===bgmNow||(want&&!bgmBuf[want]))return;
   const t=AC.currentTime,prev=bgmNow;
   for(const k in bgmBuf)if(k!==want&&k!==prev&&!(k==='j9fw'&&document.getElementById('j9f')))delete bgmBuf[k];
   if(bgmSrc){bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);bgmGain.gain.linearRampToValueAtTime(0,t+.6);bgmSrc.stop(t+.65);bgmSrc=null;}
   bgmNow=want;if(!want)return;
-  bgmSrc=AC.createBufferSource();bgmSrc.buffer=bgmBuf[want];bgmSrc.loop=true;
+  bgmSrc=AC.createBufferSource();bgmSrc.buffer=bgmBuf[want];bgmSrc.loop=true;const lp=BGML[want];if(lp){bgmSrc.loopStart=lp[0];bgmSrc.loopEnd=lp[0]+lp[1];}
   bgmGain=AC.createGain();bgmGain.gain.setValueAtTime(0,t);bgmGain.gain.linearRampToValueAtTime(want==='battle'||want==='boss'||want==='hell'||want==='j9bat'||want==='j9boss'?.45:want==='ham'?.5:.55,t+.8);
-  bgmSrc.connect(bgmGain).connect(master);bgmSrc.start(t);
+  bgmSrc.connect(bgmGain).connect(master);bgmSrc.start(t,lp?lp[0]:0);
 }
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){bgmNow=null;AC.suspend().catch(()=>{});}else audioWake();});
 
