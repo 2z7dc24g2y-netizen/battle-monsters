@@ -4,10 +4,12 @@
 if(!X7||!window.X7K||!window.X7D)return;
 const N=save.x7i||1,OX=-WOX;
 /* 還沒有正式圖的樹，先借用畫好的樹；正式圖加進 X7HAVE 以後會自動換回來 */
-const AL={d_pine:'tree_s',d_oak:'tree',d_shroom:'b_mushA',d_apl:'tree_apple',d_cottontree:'tree',d_birch:'tree_f',d_fern:'b_daisy',d_snowpine:'tree_s',x_bamboo:'tree_s',x_willow:'tree',x_taohua:'j_sakura',x_maple:'tree_f',x_banana:'x_pinecn',c_olive:'c_fig',c_bush:'c_cactus',b_roset:'j_sakura'},A=k=>AL[k]&&!X7K.HAVE.includes(k)?AL[k]:k,L=t=>t.split(' ').map(a=>{const [k,w]=a.split(':');return [A(k),+w];});
+const AL={d_pine:'tree_s',d_oak:'tree',d_shroom:'b_mushA',d_apl:'tree_apple',d_cottontree:'tree',d_birch:'tree_f',d_fern:'b_daisy',d_snowpine:'tree_s',x_bamboo:'tree_s',x_willow:'tree',x_taohua:'j_sakura',x_maple:'tree_f',x_banana:'x_pinecn',c_olive:'c_fig',c_bush:'c_cactus',b_roset:'j_sakura'},A=k=>AL[k]&&!X7K.HAVE.includes(k)?AL[k]:k,
+/* 細膩的圖畫大一點才看得清楚：正式圖裝進來以後，寬度再乘這個倍數 */
+ BIG={d_oak:1.4,d_shroom:1.3,d_birch:1.25,d_fern:1.35,d_snowpine:1.45,d_apl:1.4,d_cottontree:1.4,x_peach:1.5,x_pinecn:1.5,x_gui_tree:1.5,x_bamboo:1.7,x_willow:1.5,x_taohua:1.5,x_maple:1.5,x_banana:1.5},L=t=>t.split(' ').map(a=>{const [k,w]=a.split(':');return [A(k),+w*(X7K.HAVE.includes(k)&&BIG[k]||1)];});
 /* 高÷寬。圖換了也沒關係，畫的時候會縮到這個高度以內 */
 const RT={tree:1.22,tree_apple:1.27,tree_f:1.26,tree_s:2.04,j_sakura:1.22,j_sakura2:1.22,j_maple:1.22,b_reed:1.25,b_tulip1:2.28,b_daisyt:1.73,b_clover:1.52,b_tulip2:1.17,b_tulip3:1.14,b_daisy:1.2,b_daisy2:1.19,b_bell:1.3,b_mushA:1.71,b_mushB:1.71,b_mushC:1.71,b_mushD:1.71,b_roseR:1.02,b_roseW:1.02,
- c_palm:1.25,c_fig:1.1,c_cactus:1.31,d_pine:1.39,d_oak:1.1,d_apl:1.1,d_shroom:1.06,x_peach:1.2,x_pinecn:1.2,x_gui_tree:1.13,d_cottontree:1.2,d_birch:1.7,d_fern:.8,d_snowpine:1.7,x_bamboo:2,x_willow:1.15,x_taohua:1.1,x_maple:1.2,x_banana:1.3,c_olive:1.1,c_bush:.8,b_roset:1.3,d_lolly:1.73,d_cane:1.6};
+ c_palm:1.25,c_fig:1.1,c_cactus:1.31,d_pine:1.39,d_oak:1.06,d_apl:1.18,d_shroom:1.18,x_peach:0.99,x_pinecn:0.89,x_gui_tree:1.01,d_cottontree:1.1,d_birch:1.82,d_fern:0.89,d_snowpine:1.47,x_bamboo:1.33,x_willow:1.04,x_taohua:0.98,x_maple:0.99,x_banana:1.2,c_olive:1.1,c_bush:.8,b_roset:1.3,d_lolly:2.01,d_cane:2.11};
 /* 每座島：b 大、m 中、l 小（代號:寬），d 種多密（0～1），snow 特殊地面（雪地、月亮）、sand 沙地 */
 const GER={b:'d_pine:1.8 d_oak:2.4 d_pine:1.65 tree_f:2.3 d_birch:2',m:'d_oak:1.9 d_pine:1.4 d_birch:1.6 d_shroom:1.4 d_pine:1.3',l:'d_shroom:.95 d_fern:1.15 d_pine:1 b_daisy2:1.1 b_mushD:.9'},
  ARA={b:'c_palm:2.5 c_fig:2.3 c_palm:2.2',m:'c_palm:1.9 c_olive:1.8 c_palm:1.7',l:'c_bush:1 c_palm:1.3 c_fig:1.2',sand:{b:'c_palm:2.3',m:'c_palm:1.7 c_cactus:1.25',l:'c_cactus:1',d:.2}},

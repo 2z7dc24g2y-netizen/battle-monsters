@@ -16,7 +16,7 @@ X7K.world=function(d){const {W,HH}=d,G=[];
  put(WALKERS,d.walkers.map(w=>({...w,x:X+w.x})));wander=null;put(CHESTS,d.chests.map(([x,y,o])=>({x:X+x,y,...o})));put(MAZES,[d.maze]);J9MQ[d.maze.id]=d.mq;
  for(const [x,y] of [...d.bt,...d.chests,...d.walkers.map(w=>[w.x,w.y]),...(d.picks||[]).flatMap(p=>p.at)])if(get(x,y)==='R')set(x,y,'.');
  /* 擺設寬度（格）：裝了正式圖才套用，圖裡主角偏小或形狀較扁的放大一點。MG＝迷宮入口的倍率 */
- const WS={b_well:2.4,b_fount:2.9,c_ship:4.2,c_cliff:4,c_jars:3.1,c_mirr:2.4,c_lamps:3.3,c_sundial:2.5,c_iceb:2.8,c_kit:2.6,c_tile6:3.2,c_mol6:2.3,c_atom6:2.2,c_bell6:3},MG={c_cave:1.75,c_oven:1.6,c_door:1.5,c_gate6:1.45,c_jar:1.05};
+ const WS={b_well:2.4,b_fount:2.9,c_ship:4.83,c_cliff:4.6,c_jars:3.56,c_mirr:2.76,c_lamps:3.79,c_sundial:2.88,c_iceb:3.22,c_kit:2.99,c_tile6:3.68,c_mol6:2.64,c_atom6:2.53,c_bell6:3.45,d_lolly:1.65,d_cane:1.7,x_gui_tree:4},MG={c_cave:1.93,c_oven:1.76,c_door:1.65,c_gate6:1.59,c_jar:1.16};
  for(const k in MG)if(X7K.HAVE.includes(k)&&PICS[k]&&PICS[k]===PICS.maze_gate)PICS.maze_gate.mg=MG[k];
  const DEC=d.dec.map(o=>({...o,x:X+o.x,kind:'j9d',w:X7K.HAVE.includes(o.art)&&WS[o.art]||o.w})),cells=o=>{const L=[];for(let j=0;j<o.n;j++)for(let i=0;i<o.n;i++)L.push([o.x-X-i,o.y-j]);return L;};
  const busy=new Set(),keep=(x,y,r=1)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)busy.add((x+i)+','+(y+j));};

@@ -2205,7 +2205,7 @@ function brTile(t,x,y,cx,cy,h,v,tall){
 const BRW1=6.4,BRW2=7.4;
 function prop(key,cx,bottom,w){
   const i=PICS[key]&&PICS[key].img;if(!i||!i.complete||!i.naturalWidth)return false;
-  const hh=w*i.height/i.width;{let q=i;if(!inWorld){const s=Math.ceil(w*dpr/16)*16/dpr;q=scaledImg(i,s,s*i.height/i.width);}ctx.drawImage(q,cx-w/2,bottom-hh,w,hh);};return true;
+  const hh=w*i.height/i.width;{let q=i;if(!inWorld||i.naturalWidth>640&&w<420){const s=Math.ceil(w*dpr/16)*16/dpr;q=scaledImg(i,s,s*i.height/i.width);}ctx.drawImage(q,cx-w/2,bottom-hh,w,hh);};return true;
 }
 
 
@@ -2291,7 +2291,7 @@ const PSC=new WeakMap();let ZST=0,ZHW=0;
 function scaledImg(img,w,h){
   const dw=Math.round(w*dpr),dh=Math.round(h*dpr);if(dw<6||dh<6||dw>=img.width*.85||performance.now()-ZST<400)return img;
   let m=PSC.get(img);if(!m)PSC.set(img,m=new Map());let c=m.get(dw);if(c)return c;
-  if(m.size>=3){const f=m.keys().next().value;m.delete(f);}
+  if(m.size>=(inWorld?9:3)){const f=m.keys().next().value;m.delete(f);}
   c=document.createElement('canvas');c.width=dw;c.height=dh;const x=c.getContext('2d');x.imageSmoothingQuality='high';
   x.drawImage(img,0,0,dw,dh);
   m.set(dw,c);return c;}
@@ -9364,14 +9364,14 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/start.js?v=1"></script>
 <script src="books/shelf.js?v=5"></script>
 <script src="books/b1book.js?v=2"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=68"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=69"><\/script>');</script>
 <script src="books/farm.js?v=5"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
 <script src="puns.js?v=16"></script>
-<script src="books/fest.js?v=3"></script>
+<script src="books/fest.js?v=4"></script>
 <script src="books/extra.js?v=1"></script>
-<script src="books/forest.js?v=7"></script>
+<script src="books/forest.js?v=8"></script>
 <script src="books/mood.js?v=4"></script>
 <script src="books/ham.js?v=2"></script>
 <script src="paper.js?v=6"></script>
