@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),cv=$('cv');let c=cv.getContext('2d');const
 const FRESH={v:2,coin:0,star:{},st:{pow:0,vit:0,eng:0,ref:0},ult:'special',own:[0],look:0,town:[0],trail:0,ach:{},best:0,run:0,day:'',tut:0,seen:{},fail:{},mute:false,music:true,soft:matchMedia('(prefers-reduced-motion:reduce)').matches,tap:true,vib:true};
 let save=JSON.parse(JSON.stringify(FRESH));
 try{const s=JSON.parse(localStorage.getItem('boxing-v2')||'null');if(s)save={...save,...s,st:{...save.st,...s.st}};else{const o=JSON.parse(localStorage.getItem('boxing-v1')||'null');if(o){for(const k of['best','mute','music','soft'])if(k in o)save[k]=o[k];save.coin=(o.un||0)*150+100}}}catch(e){}
-const store=()=>{try{localStorage.setItem('boxing-v2',JSON.stringify(save))}catch(e){}};
+const storeL=()=>{try{localStorage.setItem('boxing-v2',JSON.stringify(save))}catch(e){}},store=()=>{storeL();if(typeof cloudMark=='function')cloudMark()};
 // ---------- 聲音
 let ac,nb;
 function au(){if(!ac)try{ac=new (window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch(e){}if(ac&&ac.state=='suspended')ac.resume().catch(()=>{})}

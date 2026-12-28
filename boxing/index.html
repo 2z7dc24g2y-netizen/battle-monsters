@@ -18,7 +18,7 @@ p,h1,h2,h3{margin:0}[hidden]{display:none!important}
 #stage{position:relative;flex:1;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;inset:0 0 auto;padding:8px max(10px,calc(50% - 370px)) 24px;background:linear-gradient(#0c0a12dd,#0c0a1200);display:grid;grid-template-columns:44px 1fr 54px 1fr 44px;gap:3px 7px;align-items:center;pointer-events:none}
-#hud img{width:46px;height:46px;grid-row:span 2}
+#hud img{width:46px;height:46px;border-radius:50%;background:#3a3546;border:2px solid #fff;object-fit:cover;grid-row:span 2}
 .bar{height:19px;background:#4b0b12;border:3px solid #fff;transform:skewX(-14deg);position:relative;overflow:hidden}
 #b2{transform:skewX(14deg)}
 .bar i,.bar b{position:absolute;inset:0;background:linear-gradient(#fff59a,#ffc81a 50%,#ff8a00);transform-origin:100% 0}
@@ -34,7 +34,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stro
 #tip{position:absolute;left:12px;right:12px;bottom:12px;margin:auto;max-width:460px;background:#fff8ea;color:var(--ink);border:4px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:18px;font-weight:900;line-height:1.35;text-align:center;box-shadow:0 6px 0 #0006}
 #tip small{display:block;font-size:14px;font-weight:500}
 #skip{position:absolute;left:10px;top:76px;min-height:44px;padding:0 14px;border-radius:22px;background:#17141dcc;border:2px solid #ffffff88;font-size:14px}
-#toast{position:absolute;z-index:9;left:50%;top:70px;transform:translateX(-50%);width:min(340px,92%);background:var(--yel);color:var(--ink);border:4px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:900;text-align:center;box-shadow:0 6px 0 #0006;animation:dr .3s}
+#toast{position:absolute;z-index:9;left:50%;top:6px;transform:translateX(-50%);width:min(340px,92%);background:var(--yel);color:var(--ink);border:4px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:900;text-align:center;box-shadow:0 6px 0 #0006;animation:dr .3s}
 @keyframes dr{from{transform:translate(-50%,-80px)}}
 </style>
 <main id="stage"><canvas id="cv" role="img" aria-label="拳擊場景：戴頭盔的選手對戰對手"></canvas>
@@ -49,9 +49,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stro
 .top h2{font-size:26px;font-weight:900;line-height:1.1;flex:1}
 .money{display:flex;align-items:center;gap:5px;background:#0007;border-radius:20px;padding:3px 12px 3px 5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .money img{width:28px;height:28px}
-#home{justify-content:space-between;background:linear-gradient(#0c0a1299,#0c0a1200 30%,#0c0a1200 46%,#0c0a12f2 74%)}
+#home{justify-content:space-between;background:linear-gradient(#17141d00 48%,#17141d 76%),url(a/cover.webp) center top/auto 84% no-repeat #17141d}
+@media(min-aspect-ratio:9/16){#home{background-size:auto,cover;background-position:0 0,center 42%}}
+#acct{position:absolute;width:auto!important;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 14px 0 10px;border-radius:22px;background:#17141ddd;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}#acct[hidden]{display:none}#acct .i{width:24px;height:24px}#acct.in{color:#8ff0b8}textarea{width:100%;box-sizing:border-box;background:#17141d;color:#fff;border:2px solid #5a5468;border-radius:10px;padding:10px;font:16px/1.4 monospace;resize:none;word-break:break-all;-webkit-user-select:text;user-select:text}
 #home .money{width:auto;align-self:flex-end}
-h1{margin:0;font-size:clamp(46px,14vw,66px);font-weight:900;line-height:1.05;color:var(--yel);text-align:center;transform:skewX(-8deg) rotate(-3deg);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--red)}#home h1{margin-bottom:auto}
+h1{margin:0;font-size:clamp(46px,14vw,66px);font-weight:900;line-height:1.05;color:var(--yel);text-align:center;transform:skewX(-8deg) rotate(-3deg);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--red)}#home h1{margin:-34px auto auto;transform:none;-webkit-text-stroke:0;text-shadow:none;max-width:min(400px,82vw);font-size:0}#home h1 img{width:100%;height:auto;display:block}
 #hp{display:grid;gap:9px}
 .go{min-height:54px;padding:8px 16px;background:var(--red);border-radius:10px;font-size:18px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;box-shadow:0 5px 0 #7d0c12,inset 0 3px 0 #fff3}
 .go small{font-size:14px;font-weight:500}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #7d0c12}
@@ -65,46 +67,51 @@ h1{margin:0;font-size:clamp(46px,14vw,66px);font-weight:900;line-height:1.05;col
 .chap{border-radius:14px;overflow:hidden;background:var(--pan)}
 .chap header{padding:44px 14px 10px;background:#444 center 40%/cover;position:relative}
 .chap header::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 10%,#17141de6)}
-.chap header>*{position:relative}.chap h3{font-size:22px;font-weight:900;line-height:1.2}.chap header p{font-size:14px;font-weight:500}
+.chap header>*{position:relative}.chap header .bd{position:absolute;right:8px;bottom:6px;width:76px;height:76px}.chap .bd.no{filter:grayscale(1) brightness(.35);opacity:.7}.chap h3{font-size:22px;font-weight:900;line-height:1.2}.chap header p{font-size:14px;font-weight:500}
 .nodes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 8px}
 .node{background:none;padding:6px 2px;border-radius:12px;display:grid;justify-items:center;gap:2px;font-size:14px;line-height:1.25}
-.node img{width:76px;height:76px}.node[disabled] img{filter:brightness(0) opacity(.45)}.node[disabled]{color:#a9a3b8}
+.node img{width:76px;height:76px;border-radius:18px;background:#3a3546}.node[disabled] img{background:none;filter:brightness(0) opacity(.45)}.node[disabled]{color:#a9a3b8}
 .node.nx{background:#e5262b;animation:pu .7s infinite alternate}
 .st{color:var(--yel);letter-spacing:1px;font-size:16px;line-height:1}.st i{color:#5a5468;font-style:normal}
-#fight{position:sticky;bottom:0;z-index:3;box-shadow:0 5px 0 #a87a00,0 0 0 8px #17141dcc!important}#vs{background:#17141d center/cover;justify-content:flex-start}
-.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding-top:4px}
-.duel img{width:min(36vw,150px);height:min(36vw,150px)}.duel b{font-size:44px;font-weight:900;color:var(--yel);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;transform:skewX(-10deg)}
-.duel span{display:block;font-weight:900;font-size:18px;text-shadow:0 2px 4px #000}
+#fight{position:sticky;bottom:0;z-index:3;box-shadow:0 5px 0 #a87a00,0 26px 0 10px #17141d!important}#vs{background:#17141d center/cover;justify-content:flex-start}
+.duel{position:relative;display:grid;grid-template-columns:1fr 1fr;text-align:center;height:min(44vh,370px);overflow:hidden;margin-top:-8px}.duel>b{position:absolute;left:50%;top:52%;margin:-34px 0 0 -40px;z-index:2}.duel .l,.duel .r{position:relative}
+.duel img{position:absolute;top:0;left:50%;margin-left:-125px;width:250px;height:375px;-webkit-mask:linear-gradient(#000 70%,#0000 97%);mask:linear-gradient(#000 70%,#0000 97%)}.duel b{font-size:44px;font-weight:900;color:var(--yel);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;transform:skewX(-10deg)}
+.duel span{position:absolute;left:0;right:0;bottom:4px;z-index:2;font-weight:900;font-size:18px;text-shadow:0 2px 4px #000}
 .duel .l{animation:sl .35s}.duel .r{animation:sr .35s}@keyframes sl{from{transform:translateX(-120%)}}@keyframes sr{from{transform:translateX(120%)}}
 .box{background:#17141dee;border-radius:12px;padding:12px 14px}
 .say{font-size:18px;text-align:center}.box h3{font-size:15px;color:var(--yel)}
 .ln{display:flex;gap:10px;align-items:center;padding:4px 0;font-weight:500}.ln b{flex:none;font-size:14px;padding:3px 9px;border-radius:6px}
 .ln .s{color:#5a5468;font-size:20px;line-height:1}.ln .s.y{color:var(--yel)}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg button{min-height:52px;border-radius:10px;background:#3a3546;font-size:14px;line-height:1.2;padding:4px}
-.seg button[aria-pressed=true]{background:var(--blue);outline:3px solid #fff}.seg button[disabled]{color:#8f889f;background:#2a2535}
+.seg button[aria-pressed=true]{background:var(--blue);outline:3px solid #fff}.seg img{display:block;width:46px;height:46px;margin:2px auto 3px}.seg img.lk{filter:grayscale(1) brightness(.35)}.seg button[disabled]{color:#8f889f;background:#2a2535}
 .card{display:grid;grid-template-columns:56px 1fr auto;gap:4px 12px;align-items:center;background:var(--pan);border-radius:12px;padding:12px}
 .card img{width:56px;height:56px;object-fit:contain;grid-row:span 2}.card h3{font-size:19px;font-weight:900;line-height:1.2}.card p{font-size:14px;font-weight:500}
 .card .go{grid-column:3;grid-row:1/3;min-height:48px;font-size:16px;padding:6px 12px}
 .pip{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:4px}.pip i{height:8px;border-radius:2px;background:#4a4458}.pip i.y{background:var(--yel)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.it{background:var(--pan);border-radius:12px;padding:8px 2px;font-size:13px;line-height:1.3;display:grid;justify-items:center;gap:2px}.it img{width:62px;height:62px}.it[aria-pressed=true]{outline:3px solid var(--yel)}.it.lk img{opacity:.55}
+.it{background:var(--pan);border-radius:12px;padding:8px 2px;font-size:13px;line-height:1.3;display:grid;justify-items:center;gap:2px}.it img{width:62px;height:62px;border-radius:14px;background:#3a3546}.it[aria-pressed=true]{outline:3px solid var(--yel)}.it.lk img{opacity:.55}
 .sw{width:54px;height:30px;border-radius:15px;border:3px solid #fff}
 .ach{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--pan);border-radius:12px;padding:10px 12px}.ach img{width:44px;height:44px;object-fit:contain}.ach p{font-size:14px;font-weight:500}.ach.no img{filter:grayscale(1) brightness(.5)}.ach.no{color:#b5afc4}
 .mid{justify-content:center;background:#17141de6}
 .mid h2,#res h2{font-size:34px;font-weight:900;line-height:1.15;text-align:center}
-#res{justify-content:flex-end;background:#17141d center 18%/cover no-repeat;text-align:center}
+#res>*{position:relative}#res>#rp{position:absolute;left:50%;top:0;margin-left:-170px;width:340px;max-width:none;height:510px;-webkit-mask:linear-gradient(#000 60%,#0000 88%);mask:linear-gradient(#000 60%,#0000 88%)}
+@media(min-aspect-ratio:2/3){#res{background-size:cover!important}}
+#gain .bg{display:flex;align-items:center;justify-content:center;gap:8px}
+#res{justify-content:flex-end;background:#17141d center top/100% auto no-repeat;text-align:center}
 #res h2{font-size:clamp(44px,13vw,60px);line-height:1.1;color:var(--yel);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+#end{justify-content:flex-end;text-align:center;gap:8px}#end>img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:auto;height:80%;max-width:none;-webkit-mask:linear-gradient(#000 86%,#0000);mask:linear-gradient(#000 86%,#0000)}#end>*{position:relative}#end h2{position:absolute;top:13%;left:0;right:0;margin:auto;font-size:clamp(34px,10vw,48px);font-weight:900;line-height:1.1;color:var(--yel);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}@media(max-aspect-ratio:9/16){#end>img{width:100%;height:auto}}
 #stars{display:flex;justify-content:center;gap:12px;height:76px}#stars svg{width:72px;height:72px;fill:#4a4458;stroke:var(--ink);stroke-width:1.6}#stars svg:nth-child(2){transform:translateY(-10px)}#stars svg.y{fill:var(--yel);animation:st .45s backwards}
 @keyframes st{from{transform:scale(3) rotate(40deg);opacity:0}}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);background:#17141de6;border-radius:10px;padding:10px 6px}#stats span{font-size:14px;font-weight:500}#stats b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
 @keyframes pu{to{filter:brightness(1.35)}}
 </style>
 <div id="toast" hidden role="status"></div>
-<section class="ov" id="home"><div class="money"><img src="a/item_coin.webp" alt="金幣"><span class="cn">0</span></div><h1>咒光拳擊</h1><div id="hp"><button class="go" id="play"><span>生涯挑戰</span><small id="nx"></small></button><div class="r3"><button class="go b" id="daily">每日挑戰<small></small></button><button class="go b" id="endless">無盡賽<small></small></button><button class="go b" id="train">打靶訓練<small></small></button></div><div class="r4"><button id="tGym"><svg class="i" viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M6 12h12M18 6v12M21 9v6"/></svg>升級</button><button id="tLook"><svg class="i" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0v6h-5v-5H9v5H4z"/></svg>外觀</button><button id="tAch"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v3M8 20h8"/></svg>成就</button><button id="tSet"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定</button></div></div></section>
+<section class="ov" id="home"><button id="acct" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 01-.5-9A6 6 0 0118 8.500a4.800 4.800 0 01-.5 9.500zM12 17v-6M9.500 13.500L12 11l2.500 2.500"/></svg><span></span></button><div class="money"><img src="a/item_coin.webp" alt="金幣"><span class="cn">0</span></div><h1><img src="a/logo.webp" alt="咒光拳擊" width="900" height="432"></h1><div id="hp"><button class="go" id="play"><span>生涯挑戰</span><small id="nx"></small></button><div class="r3"><button class="go b" id="daily">每日挑戰<small></small></button><button class="go b" id="endless">無盡賽<small></small></button><button class="go b" id="train">打靶訓練<small></small></button></div><div class="r4"><button id="tGym"><svg class="i" viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M6 12h12M18 6v12M21 9v6"/></svg>升級</button><button id="tLook"><svg class="i" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0v6h-5v-5H9v5H4z"/></svg>外觀</button><button id="tAch"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v3M8 20h8"/></svg>成就</button><button id="tSet"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定</button></div></div></section>
 <section class="ov sc" id="map" hidden></section>
 <section class="ov" id="vs" hidden></section>
 <section class="ov sc" id="gym" hidden></section><section class="ov sc" id="look" hidden></section><section class="ov sc" id="ach" hidden></section><section class="ov sc" id="set" hidden></section>
 <section class="ov mid" id="pz" hidden><h2>暫停中</h2><button class="go c" id="resume">繼續比賽</button><button class="go d c" id="again">重新開始</button><button class="go d c" id="quit">離開比賽</button></section>
+<section class="ov sc" id="end" hidden></section>
 <section class="ov" id="res" hidden><h2 id="rt"></h2><div id="stars"></div><p id="rm"></p><div id="stats"></div><div class="box" id="gain"></div><button class="go c" id="next"></button><div class="r3" style="grid-template-columns:1fr 1fr"><button class="go d" id="retry">再打一次</button><button class="go d" id="menu">回主選單</button></div></section>
 </main>
 <style>
@@ -115,11 +122,12 @@ h1{margin:0;font-size:clamp(46px,14vw,66px);font-weight:900;line-height:1.05;col
 #jab{background:linear-gradient(#3b8cff,#1258c8)!important}#heavy{background:linear-gradient(#ff4a4a,#c3121c)!important}#duck{background:linear-gradient(#8a48f0,#5a1cc0)!important}#back{background:linear-gradient(#e87a10,#b04e00)!important}
 #sp{grid-column:1/-1;height:44px!important;overflow:hidden;background:#2a2535!important}
 #sp i{position:absolute;inset:0;background:linear-gradient(90deg,#0a4bd6,#4fd8ff);transform-origin:0 0;transform:scaleX(0)}
+#sp img{position:absolute;left:8px;top:3px;width:38px;height:38px}@media(max-height:560px){#sp img{width:28px;height:28px}}
 #sp span{position:relative;font-size:16px;text-shadow:0 1px 3px #000}
 #sp.full{animation:pu .5s infinite alternate}#sp.full i{background:linear-gradient(90deg,#b3001b,#ff4a4a)}
 #pad.lock button:not(.hint){opacity:.28}#pad button.hint{outline:5px solid #fff;outline-offset:2px;animation:pu .35s infinite alternate;z-index:2}
 @media(max-height:560px){#pad button{height:52px;font-size:17px}#pad small{display:none}#sp{height:34px!important}}
 </style>
-<nav id="pad" hidden aria-label="拳擊操作"><button id="sp"><i></i><span></span></button><button id="duck">蹲下<small>躲高拳</small></button><button id="back">後閃<small>躲低拳</small></button><button id="jab">刺拳<small>快</small></button><button id="heavy">重拳<small>破紅光</small></button></nav>
-<script src="data.js"></script><script src="audio.js"></script><script src="art.js"></script><script src="game.js"></script><script src="ui.js"></script>
+<nav id="pad" hidden aria-label="拳擊操作"><button id="sp"><i></i><span></span><img alt=""></button><button id="duck">蹲下<small>躲高拳</small></button><button id="back">後閃<small>躲低拳</small></button><button id="jab">刺拳<small>快</small></button><button id="heavy">重拳<small>破紅光</small></button></nav>
+<script src="data.js"></script><script src="audio.js"></script><script src="art.js"></script><script src="anim.js"></script><script src="game.js"></script><script src="ui.js"></script><script src="cloud.js"></script>
 </body></html>
