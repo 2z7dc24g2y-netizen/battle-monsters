@@ -2247,6 +2247,13 @@ function cliff(q,r,hh,grassy,n){
   const sy=grassy?30:84,sh=Math.min(256-sy,hh*256/Math.hypot(r[0]-q[0],r[1]-q[1]));
   quadImg(i,q,r,[q[0],q[1]+hh],(((n%3)+3)%3)*256,sy,256,sh);return true;
 }
+// 戰鬥裡的真正身高（小紅帽＝1.4）。大人要比她高、孩子差不多、小動物矮一點。只管戰鬥，地圖上的大小看 X7H。
+// 圖裡有長武器或大背包時，數字要再加一點，讓「人」的身高對。沒寫在這裡的照舊。
+const BTH={thumb:1.2,minnow:1.15,duck:1.15,rabbit:1.35,piper:1.6,sinbad:1.75,carpet:1.15,hasan:1.72,alibaba:1.76,aladin:1.6,ebony:1.7,morg:1.55,moon:1.6,prince:1.65,kingg:1.75,
+ gretel:1.4,hansel:1.4,henry:1.8,frogp:1.55,snow:1.66,miner:1.25,rosep:1.62,elf:1.15,cobbler:1.5,donkey:1.45,wukong:1.6,tongbei:1.4,boqin:1.8,baima:1.65,bajie:1.7,shaseng:1.78,
+ toadma:1.55,turkey:1.55,queen:1.68,ratking:1.55,mech:1.55,roc:1.85,jinn:1.85,chief:1.8,shade:1.75,sandk:1.7,brass:1.9,witch:1.72,rusty:1.72,queen4:1.78,potty:1.65,namer:1.6,giant4:2.05,
+ hunshi:1.88,bailong:1.8,zhu:1.8,shaguai:1.78,daxian:1.75,guipo:1.6,lingan:1.8,tieshan:1.7,niumo:1.95,jiagz:1.5,yutu:1.65,hunter:1.68,grandma:1.5};
+const bth=a=>BTH[a]&&!(BOOK===1&&a==='witch')?BTH[a]:0;
 function picSprite(art){
   const p=PICS[art],k='pic:'+art;if(SPR.has(k))return SPR.get(k);
   const mk=()=>{const c=document.createElement('canvas');c.width=c.height=576;return c;};
@@ -2257,7 +2264,7 @@ function picSprite(art){
   for(let d=D;d>0;d-=2)x.drawImage(d>D-5?back:d>D*.45&&d<=D*.65?lite:mid,d,d*.38);   // 側面：深色背板＋瓦楞層
   x.drawImage(p.img,288-w/2,492-h,w,h);
   const sh=mk(),y=sh.getContext('2d');y.drawImage(out,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#2a1a30';y.fillRect(0,0,576,576);
-  out.pic=sh.pic=p.h*h/480;out.ph=sh.ph=h;out.asp=w/h;out.sh=sh;SPR.set(k,out);return out;
+  out.pic=sh.pic=bth(art)?bth(art)*480/h:p.h*h/480;out.ph=sh.ph=h;out.asp=w/h;out.sh=sh;SPR.set(k,out);return out;
 }
 ART.giant=ART.bear;
 function sprite(art,color){
