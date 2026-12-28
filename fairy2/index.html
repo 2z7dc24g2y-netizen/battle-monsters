@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>童話勇者2</title>
-<link rel="icon" href="a/9607c1ef3f.png">
-<link rel="apple-touch-icon" href="a/9607c1ef3f.png">
+<title>童話勇者＋</title>
+<link rel="icon" href="a/icon-plus.png">
+<link rel="apple-touch-icon" href="a/icon-plus.png">
 <meta name="claude:search" content="回合制戰棋網頁遊戲：五位童話角色勇者對抗無知獸與無知小兵。行動條滿格時答對題目才能攻擊，具五行屬性相剋與必殺技。第一章為自然科題目，不限時作答，含魔王護盾與錯題複習。">
 <style>
 :root{color-scheme:dark}
@@ -233,6 +233,15 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
  background-size:100% 100%;animation:sparkle 6s linear infinite}
 @keyframes sparkle{0%{transform:translateY(4%);opacity:0}20%{opacity:.95}80%{opacity:.8}100%{transform:translateY(-10%);opacity:0}}
 #eStory.title h1{animation:tfloat 4.5s ease-in-out infinite, tin .9s cubic-bezier(.2,1.6,.4,1) both;z-index:2}
+/* 書名「童話勇者＋」：＋是金色會發光的升級符號，唸作「加」 */
+.plus{display:inline-block;width:.78em;height:.78em;vertical-align:.32em;margin-left:.04em;overflow:visible;animation:plG 2.2s ease-in-out infinite alternate}
+@keyframes plG{from{filter:drop-shadow(0 0 2px #ffe98a)}to{filter:drop-shadow(0 0 9px #ffe14d)}}
+#eStory h1 small{display:block;font-size:.46em;margin-top:.25em;letter-spacing:.06em}
+#eStory.title h1{font-size:10.4cqw;line-height:1.15}
+/* 答對時飛出「勇者＋1」 */
+.up1{position:fixed;z-index:95;transform:translate(-50%,-50%);pointer-events:none;font-size:34px;font-weight:900;color:#ffd83c;white-space:nowrap;text-shadow:0 2px 0 #7a2e12,2px 0 0 #7a2e12,-2px 0 0 #7a2e12,0 -2px 0 #7a2e12;animation:up1 1.1s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes up1{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}70%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.plus{animation:none}.up1{animation:up1r 1.1s forwards}@keyframes up1r{0%,80%{opacity:1}100%{opacity:0}}}
 @keyframes tfloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @keyframes tin{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 #eStory .stfoot{z-index:2}
@@ -263,7 +272,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
   #eStory .box{width:min(96vw,760px);aspect-ratio:auto;height:calc(100vh - 56px);height:calc(100dvh - 56px);display:flex;background:#fff8e8}
   #eStImg{position:static;width:auto;height:100%;aspect-ratio:1024/1050;object-position:50% 0;flex:none;max-width:60%}
   #eStory .stfoot{position:static;flex:1;padding:8px;min-width:0}
-  #eStory h1{right:40%;font-size:28px}
+  #eStory h1,#eStory.title h1{right:56%;font-size:clamp(24px,4.6vw,40px)}
   #eStText{font-size:16px}
 }
 #eCg{display:none;width:100%;height:min(44vh,360px);object-fit:cover;object-position:50% 0;border-radius:12px;margin-bottom:8px}
@@ -346,7 +355,7 @@ window.LDSHOW=s=>{T(s);c.on=true;p=0;b.style.width='4%';e.style.display='flex';v
 </div>
 <div id="eStory"><img id="eStBg" alt=""><div class="box">
   <img id="eStImg" alt="">
-  <h1>童話勇者2</h1>
+  <h1>童話勇者<svg class="plus" viewBox="0 0 40 40" role="img" aria-label="加"><defs><linearGradient id="plG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffd23c"/><stop offset="1" stop-color="#f29a12"/></linearGradient></defs><path d="M15 4h10v11h11v10H25v11H15V25H4V15h11z" fill="url(#plG)" stroke="#7a2e12" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></svg><small>大戰無知獸・六冊完整版</small></h1>
   <div class="stfoot"><div id="gCard" onclick="bookShelf()"><div class="gl"><span>現在翻開的書</span><b>換一本 ›</b></div><div class="gn" id="gName"></div><div class="gr" id="gRange"></div></div><div id="eStText"></div>
   <div class="stbtns"><button id="bNext">下一頁</button><button id="bSkip" style="background:#b8a58a">跳過</button></div></div></div>
   <div class="stunder">
@@ -380,7 +389,7 @@ function rqTick(now,busy){
 let dpr=1,HW=20,HH=10,ORX=0,PAD=20,camX=0,camY=0,camTX=0,camTY=0,baseHW=14,zoom=3;
 
 // ---- 資料 ----
-// ===== 童話勇者2：六冊共用一個程式，每一冊有自己的存檔 =====
+// ===== 童話勇者＋（2026-12-28 由「童話勇者2」改名；資料夾 fairy2 和存檔代號不變）：六冊共用一個程式，每一冊有自己的存檔 =====
 // 1 舊島（七上）　2～4 還沒做　5 西遊記（九上，程式在 x7/）　6 日本童話（九下，程式裡叫 j9）
 const BOOKS=[null,
  {n:'第一冊',t:'小紅帽與五座童話島',cv:'a/97def33910.webp',g:'七年級上學期',art:'cg_title',c:'#c4433a',ok:1,s:'五座島都可以玩'},
@@ -1288,11 +1297,13 @@ function pick(o){
   const {item}=quiz,ok=o===item.a,g=game;
   for(const b of eQo.children){b.disabled=true;if(b.textContent===item.a)b.className='ok';else if(b.textContent===o)b.className='no';}
   stats.total++;
-  if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent=window.PUN?PUN.cheer():'答對了！';setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
+  if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent=window.PUN?PUN.cheer():'答對了！';up1();setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
   else{SFX.no();wrongAdd(item);stats.wrong.set(item.q,item);
     $('eFb').textContent='答錯了！'+'正解：'+item.a+'。'+item.e+'（這次只能移動或防禦）';
     $('bGo').style.display='inline-block';try{$('bGo').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
 }
+// 答對：從題目卡上緣飛出「勇者＋1」，不蓋住題目
+function up1(){const r=(eQuiz.querySelector('.box')||eQo).getBoundingClientRect(),e=document.createElement('div');e.className='up1';e.textContent='勇者＋1';e.setAttribute('aria-hidden','true');e.style.left=r.left+r.width/2+'px';e.style.top=Math.max(80,r.top-4)+'px';document.body.append(e);setTimeout(()=>e.remove(),1150);}
 function answer(ok){
   const u=quizUnit;
   eQuiz.style.display='none';quizUnit=null;quiz=null;
@@ -7401,7 +7412,7 @@ function j9Credits(){
   const IMG=k=>{try{return picOK(k);}catch(e){return null;}};
   // 結局的旁白（一行一行出現），之後是捲動的片尾名單
   const STORY=[['那天晚上，鬼島的天空第一次放起了煙火。'],['紅鬼和青鬼負責點火，','說好了：放之前先算好安全距離。'],['桃太郎把寶物一件一件還給村子，','最後一件，是那本《知識之書》九下篇。'],['小紅帽翻開最後一頁，上面寫著：'],['「不懂，不可怕。','不想懂，才可怕。」']];
-  const CR=[['big','童話勇者大戰無知獸'],['sub','九年級下學期・日本童話篇'],['gap'],['h','主角'],['n','小紅帽'],['n','桃太郎'],['n','小白狗辛巴　猴子　雉雞'],['gap'],['h','一起冒險的朋友'],['n','文福狸貓　茂林寺和尚'],['n','浦島太郎　海龜　乙姬'],['n','老爺爺　老婆婆　六尊地藏'],['n','開花爺爺　天氣預報員'],['n','紅鬼　青鬼'],['gap'],['h','最後的對手'],['n','鬼王 ／ 無知獸'],['gap'],['h','冒險過的島'],['n','文福茶釜之島（電流與生活）'],['n','浦島之島（電與磁）'],['n','笠地藏之島（天氣與氣候）'],['n','開花爺爺之島（氣候變遷）'],['n','桃太郎之島・鬼島（總複習）'],['gap'],['h','作者'],['n','辛巴王'],['gap'],['h','美術'],['n','ChatGPT 繪圖 ＋ 辛巴王 挑選'],['gap'],['h','程式'],['n','Claude'],['gap'],['h','煙火音效'],['n','Pixabay（freesound_community）'],['gap'],['h','特別感謝'],['n','每一位認真把題目弄懂的你'],['gap'],['gap'],['big','謝謝遊玩'],['sub','（九下全破）']];
+  const CR=[['big','童話勇者＋'],['sub','九年級下學期・日本童話篇'],['gap'],['h','主角'],['n','小紅帽'],['n','桃太郎'],['n','小白狗辛巴　猴子　雉雞'],['gap'],['h','一起冒險的朋友'],['n','文福狸貓　茂林寺和尚'],['n','浦島太郎　海龜　乙姬'],['n','老爺爺　老婆婆　六尊地藏'],['n','開花爺爺　天氣預報員'],['n','紅鬼　青鬼'],['gap'],['h','最後的對手'],['n','鬼王 ／ 無知獸'],['gap'],['h','冒險過的島'],['n','文福茶釜之島（電流與生活）'],['n','浦島之島（電與磁）'],['n','笠地藏之島（天氣與氣候）'],['n','開花爺爺之島（氣候變遷）'],['n','桃太郎之島・鬼島（總複習）'],['gap'],['h','作者'],['n','辛巴王'],['gap'],['h','美術'],['n','ChatGPT 繪圖 ＋ 辛巴王 挑選'],['gap'],['h','程式'],['n','Claude'],['gap'],['h','煙火音效'],['n','Pixabay（freesound_community）'],['gap'],['h','特別感謝'],['n','每一位認真把題目弄懂的你'],['gap'],['gap'],['big','謝謝遊玩'],['sub','（九下全破）']];
   const CAST=['fire','momo','dog','monkey','pheasant','j_koni'];
   // 煙火
   const SPR=['fwb_kiku','fwb_botan','fwb_heart','fwb_star','fwb_ring','fwb_sakura','fwb_spiral','fwb_yanagi'],COLS=['#ff5a5a','#ffd23f','#7cf0ff','#b78cff','#7dff9a','#ff9ad5','#ffffff'];
@@ -9243,7 +9254,7 @@ function playFinale(done){
    {bg:'cg_story3',t:'查證　扎實　誠實　慎言　清醒'},
    {bg:'cg_story1',t:'聽到什麼，先問「為什麼」。<br>學到什麼，再問一次「真的嗎」。'},
    {bg:'cg_story2',t:'無知不會消失，<br>但只要有人願意弄懂，它就沒有力量。'},
-   {bg:'cg_title',t:'童話勇者大戰無知獸<br><small style="font-size:16px;opacity:.9">製作　辛巴王</small><br><small style="font-size:15px;opacity:.85">冒險者等級 Lv.'+S.lv+'　累積星星 '+S.s+'</small><br><small style="font-size:15px;opacity:.85">謝謝你陪小紅帽走完這一趟</small>',end:1}
+   {bg:'cg_title',t:'童話勇者＋<br><small style="font-size:.62em">大戰無知獸</small><br><small style="font-size:16px;opacity:.9">製作　辛巴王</small><br><small style="font-size:15px;opacity:.85">冒險者等級 Lv.'+S.lv+'　累積星星 '+S.s+'</small><br><small style="font-size:15px;opacity:.85">謝謝你陪小紅帽走完這一趟</small>',end:1}
   ];
   let i=0,busy=false,tmr=null;
   const show=()=>{
@@ -9339,7 +9350,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="trans.js?v=1"></script>
 <script src="cine.js?v=3"></script>
 <script src="books/start.js?v=1"></script>
-<script src="books/shelf.js?v=4"></script>
+<script src="books/shelf.js?v=5"></script>
 <script src="books/b1book.js?v=2"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=67"><\/script>');</script>
 <script src="books/farm.js?v=5"></script>

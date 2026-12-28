@@ -12,7 +12,7 @@ def tree(L):
         for x in L:
             if x['b']==b:T.setdefault(b,O()).setdefault(x['isl'],[]).append(x)
     return T
-M=['# 童話勇者2　素材清單','',f'2026-12-27 更新｜共 {len(D)} 張，完成 {g(D)} 張，還差 {len(D)-g(D)} 張','','打勾＝圖已經放進遊戲。第一冊、第六冊沿用舊圖，不在這份清單。','','## 進度','','| 冊 | 完成 | 還差 |','|---|---|---|']
+M=['# 童話勇者＋　素材清單','',f'2026-12-27 更新｜共 {len(D)} 張，完成 {g(D)} 張，還差 {len(D)-g(D)} 張','','打勾＝圖已經放進遊戲。第一冊、第六冊沿用舊圖，不在這份清單。','','## 進度','','| 冊 | 完成 | 還差 |','|---|---|---|']
 for b in BN:
     L=[x for x in D if x['b']==b];M.append(f"| {BN[b]} | {g(L)}／{len(L)} | {len(L)-g(L)} |")
 for b,I in tree(D).items():
@@ -22,9 +22,9 @@ for b,I in tree(D).items():
         for k in KS+sorted({x['k'] for x in L}-set(KS)):
             Q=[x for x in L if x['k']==k]
             if Q:M+=['',f'**{k}**　{g(Q)}／{len(Q)}','']+[f"- [{'x' if x.get('got') else ' '}] {head(x)}" for x in Q]
-open(o+'/童話勇者2_素材清單.md','w').write('\n'.join(M)+'\n')
+open(o+'/童話勇者加_素材清單.md','w').write('\n'.join(M)+'\n')
 R=[x for x in D if not x.get('got')]
-M=['# 童話勇者2　還沒畫的圖（可直接複製）','',f'2026-12-27 更新｜還差 {len(R)} 張','','一次貼一段，一張一張畫，不要五張拼在一起。畫好把圖傳到對話裡，就會換進遊戲。']
+M=['# 童話勇者＋　還沒畫的圖（可直接複製）','',f'2026-12-27 更新｜還差 {len(R)} 張','','一次貼一段，一張一張畫，不要五張拼在一起。畫好把圖傳到對話裡，就會換進遊戲。']
 for b,I in tree(R).items():
     M+=['',f'## {BN[b]}']
     for isl,L in I.items():
@@ -32,4 +32,4 @@ for b,I in tree(R).items():
         for k in KS+sorted({x['k'] for x in L}-set(KS)):
             for x in L:
                 if x['k']==k:M+=['',f"- [ ] **{x['name']}**（{k}・{x['f']}）",'','```text',x['p'],'```']
-open(o+'/童話勇者2_還沒畫的提示詞.md','w').write('\n'.join(M)+'\n')
+open(o+'/童話勇者加_還沒畫的提示詞.md','w').write('\n'.join(M)+'\n')
