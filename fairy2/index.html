@@ -3194,7 +3194,7 @@ function iso(cx,cy,w,t,top,l,r,lift=0){
 function decoDraw(o,cx,cy){
   const h=W_h,v=h*.56;
   if(j9Room()){if(J9DRAW[o.d]){if(propW(o,'f_'+o.d,cx,cy+v*.75,h*1.35))return;J9DRAW[o.d](cx,cy,h,v);return;}if(o.d==='chabudai')j9Zabuton(cx,cy,h,v);}
-  if(propW(o,'f_'+o.d,cx,cy+v*.75,h*({stove:1.55,shelf:1.35,table:1.6,plant:.85,irori:1.5,tansu:1.2,bonsai:.9,chabudai:1.4}[o.d]||1.35)))return;
+  if(propW(o,'f_'+o.d,cx,cy+v*.75,h*({stove:BOOK===3?1.05:1.55,shelf:1.35,table:1.6,plant:.85,irori:1.5,tansu:1.2,bonsai:.9,chabudai:1.4}[o.d]||1.35)))return;
   if(o.d==='stove'){iso(cx,cy,.75,h*1.05,'#b9b2bb','#a49ca8','#8c8490');iso(cx,cy,.45,h*.5,'#8c8490','#817987','#6f6874',h*1.05);
     P('#3a2318',[[cx+h*.1,cy+v*.55],[cx+h*.6,cy+v*.12],[cx+h*.6,cy-h*.42],[cx+h*.35,cy-h*.45],[cx+h*.1,cy-h*.1]]);
     const f=Math.sin(performance.now()/120)*h*.04;O('#ff8a2a',cx+h*.35,cy-h*.02,h*.15,h*.2+f);O('#ffd24a',cx+h*.35,cy+h*.04,h*.07,h*.11+f);}
@@ -3822,7 +3822,7 @@ function homeDraw0(o,cx,cy,h,v,bob,bubble,label){
   else if(o.kind==='folk'){folkPic(o,cx,cy+v*.2,h*1.1);label(o.name,cx,cy+v*.8);const q=questMark(o.id);if(q)bubble(cx,cy-h*1.95+bob,q,'#d1742c');}
   else if(o.kind==='out'){const m=(k,c)=>P(c,[[cx,cy-v*k],[cx+h*k,cy],[cx,cy+v*k],[cx-h*k,cy]]);m(.78,'#6b4226');m(.68,'#c8432f');m(.5,'#e8735a');m(.3,'#c8432f');
     label('出門',cx,cy);}
-  else if(o.kind==='bed'){if(!propW(o,j9Room()?'j_futon':'bed',cx,cy+v*.95,h*1.8)){box('#8a5a34','#6b4226','#fff8ee',.85,h*.3);P('#e0455a',[[cx-h*.2,cy-h*.3-v*.4],[cx+h*.85,cy-h*.3],[cx,cy+v*.85-h*.3],[cx-h*.55,cy-h*.3+v*.25]]);}bubble(cx,cy-h*1.5+bob,'💤','#4a3428');}
+  else if(o.kind==='bed'){if(!propW(o,j9Room()?'j_futon':'bed',cx,cy+v*.95,h*(BOOK===3&&!room.inn?2.1:1.8))){box('#8a5a34','#6b4226','#fff8ee',.85,h*.3);P('#e0455a',[[cx-h*.2,cy-h*.3-v*.4],[cx+h*.85,cy-h*.3],[cx,cy+v*.85-h*.3],[cx-h*.55,cy-h*.3+v*.25]]);}bubble(cx,cy-h*1.5+bob,'💤','#4a3428');}
   else if(o.kind==='hamster'&&prop('ham_cage',cx,cy+v*.6,h*1.3)){const m=hamNeed();if(m)bubble(cx,cy-h*1.5+bob,m,'#d1542c');label('倉鼠籠',cx,cy+v*.75);}
   else if(o.kind==='hamster'){
     const H=save.ham,live=H&&H.st==='live',bx=(by,c1,c2,c3,w,t)=>{P(c1,[[cx-h*w,by-t],[cx,by+v*w-t],[cx,by+v*w],[cx-h*w,by]]);P(c2,[[cx,by+v*w-t],[cx+h*w,by-t],[cx+h*w,by],[cx,by+v*w]]);P(c3,[[cx,by-v*w-t],[cx+h*w,by-t],[cx,by+v*w-t],[cx-h*w,by-t]]);};
@@ -3841,7 +3841,7 @@ function homeDraw0(o,cx,cy,h,v,bob,bubble,label){
     line([[cx-h*w,gy-t],[cx,gy+v*w-t],[cx+h*w,gy-t],[cx,gy-v*w-t],[cx-h*w,gy-t]],'#6b5a42',2);
     const m=hamNeed();if(m)bubble(cx,cy-h*1.5+bob,m,'#d1542c');
     label('倉鼠籠',cx,cy+v*.75);}
-  else if(o.kind==='cupboard'){if(!propW(o,j9Room()?(room&&room.who==='weather'&&picOK('j9_thermo')&&o.i===0?'j9_thermo':picOK('j9_tansu')?'j9_tansu':'j_chadansu'):'wardrobe',cx,cy+v*.6,h*1.1))box('#b07a48','#8a5a34','#d3a472',.6,h);if(!o.used)bubble(cx,cy-h*1.7+bob,'…','#4a3428');}
+  else if(o.kind==='cupboard'){if(!propW(o,j9Room()?(room&&room.who==='weather'&&picOK('j9_thermo')&&o.i===0?'j9_thermo':picOK('j9_tansu')?'j9_tansu':'j_chadansu'):'wardrobe',cx,cy+v*.6,h*(BOOK===3?1.45:1.1)))box('#b07a48','#8a5a34','#d3a472',.6,h);if(!o.used)bubble(cx,cy-h*1.7+bob,'…','#4a3428');}
   else{if(!propW(o,j9Room()?'j_kame':'barrel',cx,cy+v*.6,h*.85)){box('#b07a48','#8a5a34','#d3a472',.5,h*.55);R('#5a3a22',cx-h*.1,cy-h*.2,h*.2,h*.08);}if(!o.used)bubble(cx+h*.45,cy-h*.7+bob,'…','#4a3428');}
 }
 let VMAP=WMAP.slice(),VOX=WOX,VOY=WOY;
@@ -9364,7 +9364,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/start.js?v=1"></script>
 <script src="books/shelf.js?v=5"></script>
 <script src="books/b1book.js?v=2"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=69"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=70"><\/script>');</script>
 <script src="books/farm.js?v=5"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
