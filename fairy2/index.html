@@ -78,7 +78,7 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 @keyframes gtPop{0%{transform:scale(.3) rotate(-22deg)}55%{transform:scale(1.35) rotate(8deg)}100%{transform:none}}
 .bigic{text-align:center;margin:6px 0}.bigic .gi{width:92px;height:92px;margin:0 auto;font-size:64px}.bigic .gi .ico{height:92px}.bigic .gi .ico.fr{height:100px}
 .card[data-it]{cursor:pointer}.card[data-it]::after{content:'›';margin-left:auto;font-size:26px;opacity:.4;padding-left:6px}
-#eTip{position:absolute;left:10px;right:10px;bottom:178px;background:#fff3b0;color:#4a3428;border:2px solid #fff;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5;box-shadow:0 4px 10px #0003;display:none;pointer-events:none}
+#eTip{position:absolute;left:10px;right:10px;bottom:calc(var(--ph,170px) + 8px);background:#fff3b0;color:#4a3428;border:2px solid #fff;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5;box-shadow:0 4px 10px #0003;display:none;pointer-events:none}
 #eEnd{position:absolute;inset:0;background:#2a1830aa;display:none;align-items:center;justify-content:center;z-index:4}
 #eEnd .box{width:min(90vw,390px);max-height:84vh;overflow-y:auto;touch-action:pan-y;background:#fff8e8;border-radius:18px;padding:16px;text-align:center;border:3px solid #fff}
 #eEnd h2{margin:0 0 6px;color:#d1542c}
@@ -205,6 +205,29 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eDeploy button{min-height:38px;padding:4px 9px;font-size:16px;font-weight:700}
 #eDeploy button.off{background:#efe3c8;color:#4a3428;box-shadow:none}
 #eDeploy .go{flex:1;min-height:46px;font-size:20px}
+#dSheet{max-height:min(38vh,300px);overflow-y:auto;touch-action:pan-y;border-bottom:1px dashed #d9c295;margin-bottom:6px;padding-bottom:4px}
+#dSheet[hidden]{display:none}
+#eDeploy #dTeam{flex-wrap:nowrap;margin-top:0}
+#dHs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;touch-action:pan-x;padding-bottom:3px}
+#dHs button{flex:none;min-width:58px}
+#dMore{flex:none;min-width:0;background:#fff;color:#8a5a34;box-shadow:inset 0 0 0 2px #e0c999}
+#eInfo .i1{display:none}
+/* 手機：戰鬥中的框只留一行重點，點「詳細」才展開 */
+@media (max-width:699px) and (orientation:portrait),(max-height:520px){
+  #eInfo.sh{display:flex;align-items:center;gap:6px;overflow:hidden;font-size:15px;flex-wrap:wrap}
+  #eInfo.sh .i1{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+  #eInfo.sh .i2{display:none;flex:0 0 100%;max-height:22vh;overflow-y:auto;touch-action:pan-y}
+  #eInfo.sh.op .i2{display:block}
+  #eInfo.sh{max-height:none}
+  #eInfo .mo{flex:none;min-width:0;min-height:30px;padding:2px 9px;font-size:14px;font-weight:700;background:#fff;color:#8a5a34;box-shadow:inset 0 0 0 2px #e0c999}
+  #eInfo.sh{min-height:0}
+  #eItems .it{font-size:14px;padding:0 8px 0 4px}
+  #eItems{margin:0}
+  #eItems .it .ico{height:19px}
+  #eItems .it .n{display:none}
+  #panel{gap:6px;padding-top:6px}
+}
+@media not all and (max-width:699px) and (orientation:portrait){@media (min-height:521px){#eInfo .mo{display:none}}}
 @media (orientation:landscape){#eDeploy{left:auto;right:10px;bottom:10px;width:min(380px,44vw);max-height:calc(100vh - 80px);border-radius:14px}}
 .tbtn{position:fixed;right:10px;bottom:10px;z-index:4}
 #gCard{display:none;width:100%;box-sizing:border-box;background:#fff8e8;border:2px solid #e8a04a;border-radius:12px;padding:6px 10px 7px;cursor:pointer;box-shadow:0 3px 0 #d9b27a;text-align:left}
@@ -1614,10 +1637,20 @@ const ZONE=7;     // 可佈陣的列：7 到 9
 function startLevel(i){
   leaveWorld();lv=i;audioStart();$('eMap').style.display='none';init();
   if(!LV.deploy&&!(window.needDeploy&&needDeploy()))return fight();
-  deploying=true;started=false;dsel=units[0];$('panel').style.display='none';$('eDeploy').style.display='block';
-  centerOn(3,7);camX=camTX;camY=camTY;setMsg(`第 ${lvName(lv)} 關　佈陣`);showDeploy();
+  deploying=true;started=false;dOpen=false;dsel=units[0];$('panel').style.display='none';$('eDeploy').style.display='block';
+  showDeploy();deployCam();setMsg('佈陣：選夥伴，再點藍色格子');
 }
-function endDeploy(){deploying=false;$('eDeploy').style.display='none';$('panel').style.display='';}
+/* 佈陣時把鏡頭拉遠，敵我都看得到；開戰再回到原本的大小 */
+let depZ=0,dOpen=false;
+function deployCam(){
+  const L=units.filter(u=>u.alive!==false),xs=L.map(u=>wx(u.x+.5,u.y+.5)),ys=L.map(u=>wy(u.x+.5,u.y+.5)),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+  PANH=$('eDeploy').offsetHeight;const aw=innerWidth-(side()?Math.min(390,innerWidth*.44):0)-90,ah=innerHeight-botPad()-190;
+  const k=Math.min(1,Math.max(.62,Math.min(aw/w,ah/h)));depZ=0;
+  if(!zoomed&&k<.98){depZ=zoom;const z=zoom*k;HW=baseHW*(zoom=z);HH=HW*TILT;ORX=SPAN*HW;}
+  const X=L.map(u=>u.x),Y=L.map(u=>u.y),P=L.filter(u=>u.side==='P'),av=(q,f)=>q.reduce((a,u)=>a+u[f],0)/q.length,m=.5;
+  centerOn(av(P,'x')*m+(Math.min(...X)+Math.max(...X))/2*(1-m),av(P,'y')*m+(Math.min(...Y)+Math.max(...Y))/2*(1-m));camX=camTX;camY=camTY;
+}
+function endDeploy(){if(depZ&&!zoomed){const cx=camX,k=depZ/zoom;zoom=depZ;HW=baseHW*zoom;HH=HW*TILT;ORX=SPAN*HW;if(units&&units[0])centerOn(units[0].x,units[0].y);camX=camTX;camY=camTY;}depZ=0;deploying=false;$('eDeploy').style.display='none';$('panel').style.display='';}
 function fight(){
   endDeploy();started=true;stats.start=performance.now();setMsg(`第 ${lvName(lv)} 關　${LV.name}`);showInfo(null);
   {const inMaze=LV.maze&&mz,src=inMaze?mst().hp:save.hp;
@@ -1630,13 +1663,14 @@ function fight(){
 function showDeploy(){
   const box=$('eDeploy'),team=units.filter(u=>u.side==='P'),u=dsel,e=st(u),g=gearOf(u),own=Object.keys(save.gear),home=onHome(u);
   const low=LV.rec&&save.level<LV.rec;
-  box.innerHTML=`<b>佈陣：選勇者，再點藍色格子</b>　${LV.rec?`<span style="color:${low?'#c4122f':'#3f8f45'}">建議 Lv.${LV.rec}（你 Lv.${save.level}）</span>`:''}
-  <div class="row" id="dTeam"></div>
-  ${LV.final?finLine(u):''}<div>${e.hero}（${ELEM[u.type].name}）體力 ${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}${home?'　<b style="color:#d1742c">地利加成</b>':''}</div>
-  <div class="row"><button id="dAuto">一鍵最佳裝備</button><button id="dGear">${g?GEAR[g][0]+' '+GEAR[g][1]+'：'+GEAR[g][3]:own.length?'🎒 點我換裝備':'🎒 還沒有裝備（找鐵匠買）'}</button></div>
-  <div><small>並肩：夥伴相鄰受傷 -20%　落單：2 格內沒人受傷 +25%　夾擊：目標旁有夥伴傷害 +20%<br>道具 🥧${save.items.pie} 🧽${save.items.eraser} ⏳${save.items.glass}${save.items.pie?'':'（沒有蘋果派，先去雜貨店）'}</small></div>
+  const warn=LV.final?(finPen(u)[0]<1||finPen(u)[1]>1?`<div style="color:#c4122f"><b>還沒達到最終決戰門檻</b>：要 Lv.${finReq().lv}、每人裝備${gNeedTxt(save.diff|0)}</div>`:''):low?`<div style="color:#c4122f"><b>建議 Lv.${LV.rec}</b>（你 Lv.${save.level}），先練一下比較好打</div>`:'';
+  box.innerHTML=`<div id="dSheet"${dOpen?'':' hidden'}>${LV.final?finLine(u):''}<div><b>${e.hero}</b>（${ELEM[u.type].name}）體力 ${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}${home?'　<b style="color:#d1742c">地利加成</b>':''}</div>
+  <div class="row"><button id="dGear">${g?GEAR[g][0]+' '+GEAR[g][1]+'：'+GEAR[g][3]:own.length?'🎒 點我換裝備':'🎒 還沒有裝備（找鐵匠買）'}</button></div>
+  <div class="row"><button id="dAuto" class="off">一鍵最佳裝備</button></div></div>
+  ${warn}<div class="row" id="dTeam"><div id="dHs"></div><button id="dMore" aria-expanded="${dOpen}">${dOpen?'收起 ▾':'裝備／難度 ▴'}</button></div>
   <div class="row"><button class="go" id="dGo">⚔️ 開戰</button><button id="dOut" class="off">回村莊</button></div>`;
-  for(const p of team){const b=document.createElement('button');b.textContent=st(p).short+(gearOf(p)?GEAR[gearOf(p)][0]:'');if(p!==u)b.className='off';b.onclick=()=>{dsel=p;showDeploy();};$('dTeam').appendChild(b);}
+  $('dMore').onclick=()=>{dOpen=!dOpen;showDeploy();};
+  for(const p of team){const b=document.createElement('button');b.textContent=st(p).short;if(p!==u)b.className='off';b.onclick=()=>{dsel=p;showDeploy();};$('dHs').appendChild(b);}
   $('dGear').onclick=()=>{
     if(!own.length)return;
     const list=[null,...own],next=list[(list.indexOf(g)+1)%list.length],who=u.guest||u.type;
@@ -1687,6 +1721,14 @@ function showInfo(u){
     (u.side==='P'?`<br><small>移動「${MOVE[u.type].name}」${MOVE[u.type].desc}</small><br><small>攻擊「${atkName(u)}」${atkDesc(u)}</small><br><small>必殺「${ultName(u)}」${ultDesc(u)}</small>`
      :u.kind==='giant'?'<br><small>糊塗（護盾）：大幅減傷。每 3 次行動糊塗一次，護盾長回來並讓兩人聽錯。怕木屬性和必殺。</small>':u.kind==='witch'?'<br><small>謠言（護盾）：大幅減傷。每 3 次行動散播一次謠言，護盾長回來並騙住兩人。怕水屬性和必殺。</small>':u.kind==='braggart'?'<br><small>牛皮（護盾）：大幅減傷。每 3 次行動吹一次牛，護盾長回來並唬住兩人。怕土屬性和必殺。</small>':u.kind==='bear'?'<br><small>無知護盾：大幅減傷。打瞌睡：不叫醒就回血（用木屬性或必殺）。大哈欠：附近的人行動變慢。</small>':u.kind==='boss'?'<br><small>無知護盾：大幅減傷。答對後攻擊削 1 層，用剋制屬性或必殺削 2 層。每次行動後換屬性。<br>吹倒磚牆：先吸氣標出危險區，下次行動吹襲；用剋制屬性或必殺打牠可打斷。<br>散布謠言：題目上出現騙人的「聽說」。</small>':'');
 }
+/* 手機：能力說明先給一行重點，「詳細」展開全部（桌機維持原樣） */
+let infoOpen=false;
+{const s0=showInfo;showInfo=function(u){s0(u);eInfo.classList.toggle('sh',!!u);eInfo.classList.toggle('op',!!u&&infoOpen);if(!u)return;
+  const e=st(u),i2=document.createElement('div'),i1=document.createElement('div'),b=document.createElement('button');i2.className='i2';i2.append(...eInfo.childNodes);i1.className='i1';b.className='mo';
+  const weak=ELEM[Object.keys(BEATS).find(k=>BEATS[k]===u.type)].name;
+  i1.innerHTML=`<b>${e.hero}</b> ${u.hp}/${e.hp} `+(u.side==='P'?`能量 ${'●'.repeat(u.energy)}${'○'.repeat(Math.max(0,3-u.energy))} 移${e.move} 距${e.rng}`:`攻${e.atk} 移${e.move} 距${e.rng} <b style="color:#c4122f">怕${weak}</b>`);
+  b.textContent=infoOpen?'收起':'詳細';b.onclick=()=>{infoOpen=!infoOpen;eInfo.classList.toggle('op',infoOpen);b.textContent=infoOpen?'收起':'詳細';};
+  eInfo.append(i1,b,i2);};}
 const tut={m:0,a:0};
 const tutOn=()=>BOOK===1&&lv===0&&!save.tutDone&&!cleared(0)&&started&&!mz;
 function tutSpot(pulse){
@@ -1737,7 +1779,7 @@ function updateUI0(){
   {const bx=$('eItems'),it=save.items,fc=flowerCount();
    if(sel&&sel.side==='P'){
      const canPie=menu&&it.pie>0&&sel.hp<st(sel).hp,canFl=menu&&fc>0;
-     const chip=(k,ic,nm,n,on)=>n>0?`<span class="it ${on?'on':'off'}" data-u="${k}">${ic}${nm} ×${n}</span>`:'';
+     const chip=(k,ic,nm,n,on)=>n>0?`<span class="it ${on?'on':'off'}" data-u="${k}">${ic}<span class="n">${nm} </span>×${n}</span>`:'';
      const h=chip('pie','🥧','蘋果派',it.pie|0,canPie)+chip('flower','🌼','花草',fc,canFl)+chip('food','🎃','作物',FOODS.reduce((t,k)=>t+cropN(k),0),menu&&alive('P').some(u=>u.hp<st(u).hp))+chip('eraser','🧽','橡皮擦',it.eraser|0,false)+chip('glass','⏳','沙漏',it.glass|0,false);
      if(bx._h!==h){bx._h=h;bx.innerHTML=h;}bx.style.display=h?'flex':'none';
    }else{bx.style.display='none';}}
@@ -1750,7 +1792,9 @@ function updateUI0(){
 
 // ---- 繪製 ----
 const side=()=>innerWidth>innerHeight;
-const botPad=()=>side()?10:170;
+let PANH=0;   // 底下的框現在有多高（鏡頭會避開它）
+const botPad=()=>side()?10:PANH?PANH+8:170;
+try{const f=()=>{PANH=$(deploying?'eDeploy':'panel').offsetHeight;document.documentElement.style.setProperty('--ph',(PANH||170)+'px');},ro=new ResizeObserver(f);ro.observe($('panel'));ro.observe($('eDeploy'));}catch(e){}
 function centerOn(x,y){
   camTX=clampX(wx(x+.5,y+.5)-innerWidth/2+(side()?Math.min(190,innerWidth*.16):0));
   camTY=clampY(wy(x+.5,y+.5)-(innerHeight-botPad())/2);
@@ -2879,7 +2923,7 @@ function resize(){
 const corners=f=>[[0,0],[COLS,0],[COLS,ROWS],[0,ROWS]].map(([x,y])=>f(x,y));
 function bound(v,list,view,head,tail){const lo=Math.min(...list)-head,hi=Math.max(...list)+tail-view;return hi<lo?(lo+hi)/2:Math.max(lo,Math.min(v,hi));}
 function clampX(v){return bound(v,corners(wx),innerWidth,8,side()?Math.min(390,innerWidth*.37):8);}
-function clampY(v){return bound(v,corners(wy),innerHeight-botPad(),105,16);}
+function clampY(v){return bound(v,corners(wy),innerHeight-botPad(),105,side()||inWorld?16:84);}
 function init(){
   game++;endDeploy();
   LV=j9Scaled(lv);wave=0;acts=0;pages=new Set(LV.pages||[]);
@@ -9361,7 +9405,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=4"></script>
 <script src="books/film.js?v=2"></script>
 <script>if(BOOK<3)document.write("<script src=\"books/film"+BOOK+".js?v=2\"><\/script>");</script>
-<script src="books/start.js?v=1"></script>
+<script src="books/start.js?v=2"></script>
 <script src="books/shelf.js?v=5"></script>
 <script src="books/b1book.js?v=2"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=71"><\/script>');</script>

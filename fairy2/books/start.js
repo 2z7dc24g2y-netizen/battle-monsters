@@ -67,7 +67,7 @@ window.FORMATION=done=>{const P=[['earth','小豬'],['fire','小紅帽'],['hunte
   for(const e of [...b.children])if(e!==w&&!e.contains($('dGo')))e.style.display='none';
   for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();
   if(step===3)$('dGo').classList.add('tp');return;}
- const go=$('dGo').parentNode;go.before(chips('難度'));
+ $('dSheet').append(chips('難度'));
  if(!t){const h=el('button','off','怎麼擺？');h.onclick=()=>FORMATION();$('dAuto').parentNode.append(h);}};}
 {const s0=startLevel;startLevel=function(...a){step=0;return s0.apply(this,a);};}
 })();
