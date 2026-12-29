@@ -1,6 +1,13 @@
 'use strict';
 // 咒光拳擊　作者：辛巴王
 const $=i=>document.getElementById(i),cv=$('cv');let c=cv.getContext('2d',{alpha:false});const R=Math.random,PI=Math.PI,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,eo=x=>1-(1-cl(x))**3;
+// ---------- 鎖住網頁縮放：兩根手指一起按、連點，都不會把畫面放大
+{const np={passive:false},no=e=>{if(e.cancelable)e.preventDefault()};for(const k of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(k,no,np);
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!=1)no(e)},np);
+ // 搖桿、按鈕、戰鬥畫面都用 pointerdown，所以可以整個擋掉瀏覽器的手勢
+ document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('#cv,#pad,#pad2,#bbt'))no(e)},np);
+ // 萬一還是被放大了，自動縮回原本大小
+ const v=window.visualViewport,m=document.querySelector('meta[name=viewport]');let t=0;if(v&&m){const o=m.content,fix=()=>{clearTimeout(t);t=setTimeout(()=>{if(v.scale>1.02){m.content=o.replace('maximum-scale=1,','maximum-scale=1.001,');setTimeout(()=>{m.content=o;scrollTo(0,0)},60)}else if(v.offsetTop>1||v.offsetLeft>1)scrollTo(0,0)},180)};v.addEventListener('resize',fix);v.addEventListener('scroll',fix)}}
 // ---------- 存檔
 const FRESH={v:2,coin:0,star:{},st:{pow:0,vit:0,eng:0,ref:0},ult:'special',own:[0],look:0,town:[0],trail:0,ach:{},best:0,run:0,day:'',tut:0,seen:{},fail:{},side:{},sf:{},fr:{},bun:{},mute:false,music:true,soft:matchMedia('(prefers-reduced-motion:reduce)').matches,tap:true,vib:true};
 let save=JSON.parse(JSON.stringify(FRESH));
