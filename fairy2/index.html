@@ -339,6 +339,17 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 #eMini .tz{position:absolute;top:0;bottom:0;background:#6fd16f;opacity:.9}
 #eMini .tm{position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;background:#d8323a;border-radius:4px}
 #eMini .mres{min-height:3em;margin:6px 0;line-height:1.5}
+/* 小遊戲橫拿：左邊玩、右邊說明和按鈕，標題與「放棄」才不會掉到畫面外 */
+@media (orientation:landscape) and (max-height:520px){
+  #eMini .mbox{width:min(96vw,720px)!important;max-height:calc(100% - 16px);overflow-y:auto;box-sizing:border-box;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto auto 1fr auto auto;column-gap:14px}
+  #eMini .mbox>*{grid-column:2}
+  #eMini .mtop{font-size:19px;flex-wrap:wrap}
+  #eMini .mtop>*{white-space:nowrap}
+  #eMini #mA{grid-column:1;grid-row:1/6;align-self:center;margin:0;min-width:0}
+  #eMini #mR{align-self:center}
+  #eMini #mB button{width:100%;min-height:54px;font-size:20px}
+  #eMini #nmC{width:auto!important;height:auto!important;max-width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);margin:0 auto!important}
+}
 body{font-weight:600}
 button,b,h3,h4,th{font-weight:800}
 @media(max-width:430px){#eCmd button{font-size:16px;padding:6px 0;white-space:nowrap}}
