@@ -38,7 +38,7 @@ window.DFPICK=next=>{let d=save.diff|0;const [o,b]=box();b.append(el('h2','','�
  const ok=el('button','ok','開始冒險');ok.onclick=()=>{setDiff(d);save.dfPick=1;store();o.remove();next();};b.append(ok);};
 const chips=(label,after)=>{const r=el('div','dfr');r.append(el('span','',label));DN.forEach((n,i)=>{const b=el('button','',n);b.setAttribute('aria-pressed',i===(save.diff|0));b.onclick=()=>{if(setDiff(i)){[...r.querySelectorAll('button')].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));after&&after();}};r.append(b);});return r;};
 /* 戰鬥結束：直接改下一場的難度 */
-{const f0=finish;finish=function(win){const r=f0(win);if(!LV.brawl&&!LV.net){const g=$('eGot');let d=$('eDf');if(d)d.remove();d=chips(win?'下一場難度':'太難嗎？可以改難度');d.id='eDf';d.style.justifyContent='center';g.after(d);}else{const d=$('eDf');if(d)d.remove();}return r;};}
+{const f0=finish;finish=function(win){const r=f0(win);if(!LV.brawl&&!LV.net){const g=$('eGot');let d=$('eDf');if(d)d.remove();d=chips(win?'下一場難度':'太難？改難度');d.id='eDf';d.style.justifyContent='center';g.after(d);}else{const d=$('eDf');if(d)d.remove();}return r;};}
 
 /* ---------- 擺陣型 ---------- */
 /* 沒有夥伴的關卡直接開打；有兩個人以上就先擺陣型 */

@@ -86,6 +86,9 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eReview{text-align:left;font-size:16px;line-height:1.6;margin:10px 0}
 #eReview div{border-top:1px dashed #d9c295;padding:6px 0}
 #eEnd button{margin:4px}
+/* 結算：錯題多時只捲上面，按鈕固定在卡片底 */
+#eEndB{position:sticky;bottom:-16px;z-index:1;display:flex;gap:8px;margin:0 -16px -16px;padding:8px 14px 13px;background:#fff8e8;border-top:2px solid #ecd9b4}
+#eEnd #eEndB button{flex:1 1 0;margin:0;min-width:0;min-height:46px;padding:8px 4px;white-space:nowrap}
 #hud button{white-space:nowrap;flex:none}
 #eHud{flex:1;min-width:0}
 #eQuiz{z-index:2}
@@ -369,7 +372,7 @@ window.LDSHOW=s=>{T(s);c.on=true;p=0;b.style.width='4%';e.style.display='flex';v
   <div id="eItems"><button id="bEraser"></button><button id="bGlass"></button></div><div id="eFb"></div><button id="bGo">繼續</button>
 </div></div>
 <div id="eTip"></div>
-<div id="eEnd"><div class="box"><img id="eCg" alt=""><h2 id="eEndT"></h2><div id="eStars"></div><div id="eStat"></div><div id="eGot"></div><div id="eReview"></div><button id="bNextLv">下一關 ▶</button><button id="bAgain">再玩一次</button><button id="bToMap">回村莊</button><button id="bClose" style="background:#b8a58a">看戰場</button></div></div>
+<div id="eEnd"><div class="box"><img id="eCg" alt=""><h2 id="eEndT"></h2><div id="eStars"></div><div id="eStat"></div><div id="eGot"></div><div id="eReview"></div><div id="eEndB"><button id="bNextLv">下一關 ▶</button><button id="bAgain">再玩一次</button><button id="bToMap">回村莊</button><button id="bClose" style="background:#b8a58a">看戰場</button></div></div></div>
 <div id="eMini"><div class="mbox"><div class="mtop"><b id="mT"></b><span id="mS"></span></div><div id="mH" style="font-size:16px;margin-top:2px"></div><div id="mA"></div><div class="mres" id="mR"></div><div id="mB"></div><button id="mX" class="off" style="margin-top:6px;background:#fff;color:#8a5a34;box-shadow:0 3px 0 #d8bd92">放棄</button></div></div>
 <div id="eHb"><div class="hbox"><div class="htop"><b>📖 冒險手冊</b><button id="hbX">關閉</button></div><div class="htabs" id="hbTabs"></div><div id="hbOpt"><button id="hbFx" style="background:#fff;color:#8a5a34;box-shadow:0 3px 0 #d8bd92">特效：華麗</button></div><div class="hbody" id="hbBody"></div></div></div>
 <div id="eMap"><div class="box">
@@ -1389,7 +1392,7 @@ function finish(win){
     const r=$('eReview');r.innerHTML='';
     if(stats.wrong.size){const h=document.createElement('b');h.textContent='錯題複習';r.appendChild(h);
       for(const q of stats.wrong.values()){const d=document.createElement('div');d.textContent=`${q.q} → ${q.a}。${q.e}`;r.appendChild(d);}}
-    $('eEnd').style.display='flex';
+    $('eEnd').style.display='flex';$('eEnd').firstElementChild.scrollTop=0;
   },Math.max(1800,busy-performance.now()+250));
 }
 
@@ -9411,7 +9414,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="cine.js?v=4"></script>
 <script src="books/film.js?v=2"></script>
 <script>if(BOOK<3)document.write("<script src=\"books/film"+BOOK+".js?v=2\"><\/script>");</script>
-<script src="books/start.js?v=2"></script>
+<script src="books/start.js?v=3"></script>
 <script src="books/shelf.js?v=5"></script>
 <script src="books/b1book.js?v=2"></script>
 <script>if(X7)document.write('<script src="x7/x7.js?v=72"><\/script>');</script>
