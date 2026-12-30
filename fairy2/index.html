@@ -197,6 +197,9 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eSaid{white-space:pre-line;font-size:20px;line-height:1.7;margin:4px 0 10px}
 #eChoice{display:flex;flex-wrap:wrap;gap:8px}
 #eChoice button{flex:1 1 40%}
+#eChoice.gear button{white-space:pre-line;font-size:15px;line-height:1.45;padding:7px 4px}
+@media (max-width:379px){#eChoice.gear button{font-size:14px;padding:7px 2px}}
+@media (max-height:480px) and (orientation:landscape){#eChoice.gear button{flex-basis:30%}}
 #eItems{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #eItems button{font-size:15px;padding:8px 10px;background:#7a67c7;box-shadow:0 3px 0 #4f4191}
 #eItems button:disabled{background:#e4d9c4;box-shadow:none}
@@ -5281,7 +5284,7 @@ function say(lines,choices,done){
   if(lines.some(([w])=>typeof w==='string'&&(w.startsWith('無知獸')||w==='傳言紙條')))cutscene=true;
   const show=()=>{
     const [who,text]=lines[i],last=i===lines.length-1;
-    $('eWho').textContent=who;const face=PICS[who==='小紅帽'&&typeof rhArt==='function'?rhArt():FACE[who]];$('eFace').style.display=face?'block':'none';if(face)$('eFace').src=face.src;$('eTalk').classList.toggle('dark',who.startsWith('無知獸'));$('eSaid').textContent=text;const box=$('eChoice');box.innerHTML='';
+    $('eWho').textContent=who;const face=PICS[who==='小紅帽'&&typeof rhArt==='function'?rhArt():FACE[who]];$('eFace').style.display=face?'block':'none';if(face)$('eFace').src=face.src;$('eTalk').classList.toggle('dark',who.startsWith('無知獸'));$('eSaid').textContent=text;const box=$('eChoice');box.innerHTML='';box.className='';
     const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.appendChild(b);};
     if(!last)add('繼續 ▶',()=>{i++;show();});
     else if(choices)choices.forEach(([t,f])=>add(t,()=>{close();f&&f();}));
@@ -5400,9 +5403,9 @@ function interact(o){
     const shop=()=>{
       const left=Object.keys(GEAR).filter(k=>!save.gear[k]&&GEAR[k][2]);
       if(!left.length)return say([[who,'好貨都被你買光啦！佈陣時可以換裝備。']]);
-      say([[who,`你有 💰${save.gold}\n`+left.map(k=>`${GEAR[k][0]}${GEAR[k][1]}：${GEAR[k][3]}`).join('\n')]],
-        [...left.map(k=>[`${GEAR[k][0]} ${GEAR[k][1]} 💰${GEAR[k][2]}`,()=>{if(save.gold<GEAR[k][2])return poor();save.gold-=GEAR[k][2];save.gear[k]=1;
-          if(!save.equip.fire)save.equip.fire=k;store();SFX.shield();say([[who,'拿去！佈陣時可以換給別人。']],null,shop);}]),['離開']]);};
+      say([[who,`你有 💰${save.gold}\n點一下就買。`]],
+        [...left.map(k=>[`${GEAR[k][0]} ${GEAR[k][1]} 💰${GEAR[k][2]}\n${GEAR[k][3]}`,()=>{if(save.gold<GEAR[k][2])return poor();save.gold-=GEAR[k][2];save.gear[k]=1;
+          if(!save.equip.fire)save.equip.fire=k;store();SFX.shield();say([[who,'拿去！佈陣時可以換給別人。']],null,shop);}]),['離開']]);$('eChoice').className='gear';};
     return say([[who,`要打什麼？\n強化：主角們攻擊 +2（現在 +${save.forge*2}）`]],
       [['看裝備',shop],...(save.forge<5?[[`強化 💰${cost}`,()=>{if(save.gold<cost)return poor();save.gold-=cost;save.forge++;store();SFX.shield();say([[who,'鏘！好了。']]);}]]:[]),['不用']]);
   }
