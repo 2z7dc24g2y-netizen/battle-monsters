@@ -227,6 +227,12 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
   #eItems .it .n{display:none}
   #panel{gap:6px;padding-top:6px}
 }
+/* 答題卡：太長時在卡片裡面捲，「繼續」固定在卡片底；答錯後收起道具，不再把整頁往上推 */
+#eQuiz .box{box-sizing:border-box;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;touch-action:pan-y}
+#eQuiz #eItems{margin:12px 0 0}
+#eQuiz.ans #eItems{display:none}
+#eQuiz #bGo{position:sticky;bottom:0}
+@media (max-width:699px) and (orientation:portrait){#eQuiz .box{width:min(calc(100vw - 8px),420px);padding:16px 14px}}
 @media not all and (max-width:699px) and (orientation:portrait){@media (min-height:521px){#eInfo .mo{display:none}}}
 @media (orientation:landscape){#eDeploy{left:auto;right:10px;bottom:10px;width:min(380px,44vw);max-height:calc(100vh - 80px);border-radius:14px}}
 .tbtn{position:fixed;right:10px;bottom:10px;z-index:4}
@@ -1314,7 +1320,7 @@ function openQuiz(u){
     b.onclick=()=>{if(!quiz||quiz.done||!save.items[k])return;save.items[k]--;store();b.disabled=true;b.textContent=ITEM[k][0]+' 已使用';fn();};};
   item2('bEraser','eraser',()=>shuffle([...eQo.children].filter(o=>o.textContent!==quiz.item.a)).slice(0,2).forEach(o=>{o.disabled=true;o.style.visibility='hidden';}));
   item2('bGlass','glass',()=>{const o=quiz.item,bp=(window.BOSSQ&&BOSSQ.on()?BOSSQ.pool():battlePool()).filter(x=>x!==o),n=deck.pop()||bp[Math.floor(Math.random()*bp.length)];if(n){deck.unshift(o);show(n);$('eFb').textContent='⏳ 沙漏倒過來，換一題！';}});
-  eQuiz.style.display='flex';
+  eQuiz.classList.remove('ans');eQuiz.style.display='flex';eQuiz.querySelector('.box').scrollTop=0;
   setMsg(`換${st(u).hero}上場`);
 }
 // 選了答案
@@ -1326,7 +1332,7 @@ function pick(o){
   if(ok){markQ(item);store();stats.right++;if(LV.brawl&&quizUnit)brXp(quizUnit,6);SFX.ok();$('eFb').textContent=window.PUN?PUN.cheer():'答對了！';up1();setTimeout(()=>{if(g===game&&quizUnit)answer(true);},600);}
   else{SFX.no();wrongAdd(item);stats.wrong.set(item.q,item);
     $('eFb').textContent='答錯了！'+'正解：'+item.a+'。'+item.e+'（這次只能移動或防禦）';
-    $('bGo').style.display='inline-block';try{$('bGo').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
+    $('bGo').style.display='inline-block';eQuiz.classList.add('ans');{const B=eQuiz.querySelector('.box'),im=$('eQi').querySelector('img'),dn=()=>{try{B.scrollTo({top:B.scrollHeight,behavior:'smooth'});}catch(e){B.scrollTop=B.scrollHeight;}};dn();if(im&&!im.complete)im.onload=dn;}$('bGo').onclick=()=>{if(quizUnit)answer(false);};}
 }
 // 答對：從題目卡上緣飛出「勇者＋1」，不蓋住題目
 function up1(){const r=(eQuiz.querySelector('.box')||eQo).getBoundingClientRect(),e=document.createElement('div');e.className='up1';e.textContent='勇者＋1';e.setAttribute('aria-hidden','true');e.style.left=r.left+r.width/2+'px';e.style.top=Math.max(80,r.top-4)+'px';document.body.append(e);setTimeout(()=>e.remove(),1150);}
