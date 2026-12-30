@@ -73,6 +73,10 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 .gt .gi .ico,.bigic .gi .ico{height:50px;width:auto;margin:0;vertical-align:0}
 .gt .gi .ico.fr,.bigic .gi .ico.fr{height:56px}
 .gt b{color:#d1542c;margin-left:4px}
+.gt .gi{flex:none}.gt .gi .ico{max-width:50px;object-fit:contain}.gt>span:last-child{white-space:nowrap}
+/* 手機：通知縮小，一次拿到六樣也不蓋住下面的對話；橫拿改成橫著排 */
+@media (max-width:560px),(max-height:500px){.gt{gap:8px;padding:3px 14px 3px 6px;font-size:17px;border-radius:14px}.gt .gi{width:42px;height:42px;font-size:28px}.gt .gi .ico,.gt .gi .ico.fr{height:42px;max-width:42px}.gt .gi svg{width:42px;height:42px}}
+@media (orientation:landscape) and (max-height:500px){#eGain{top:56px;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:0 12px}}
 @keyframes gtIn{from{transform:translateY(-34px) scale(.55);opacity:0}}
 @keyframes gtOut{to{opacity:0;transform:translateY(-16px)}}
 @keyframes gtPop{0%{transform:scale(.3) rotate(-22deg)}55%{transform:scale(1.35) rotate(8deg)}100%{transform:none}}
