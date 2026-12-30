@@ -426,16 +426,19 @@ const key=(x,y)=>x+','+y;
 const TILT=.56;
 // 畫質自動調整：平板跑不動時把解析度降一級（記在這台裝置上）
 const RQS=[1,.8,.67,.55];let RQ=0;try{RQ=Math.max(0,Math.min(3,+localStorage.getItem('fairy2RQ2')||0));}catch(e){}
-const gDPR=()=>{const d=Math.min(2,window.devicePixelRatio||1);return Math.round(Math.max(d>1?1:.75,d*RQS[RQ])*100)/100;};
+// 大螢幕平板的點數太多：整張畫面最多約 220 萬點，手機和一般電腦不受影響
+const PXMAX=2.2e6,gDPR=()=>{const d0=Math.min(2,window.devicePixelRatio||1),d=d0>1?Math.max(1,Math.min(d0,Math.sqrt(PXMAX/(innerWidth*innerHeight)))):d0;return Math.round(Math.max(d>1?1:.75,d*RQS[RQ])*8)/8;};   // 取 1/8 的倍數：小數除不盡會讓「背景只畫一次」的快取失效
 const RQT={n:0,a:[],t:0,off:0,lock:0,at:0};let FCAP=12;   // 每格最少間隔（毫秒）：先跑每秒 60 格，跑不動才降到 30 格；過 20 秒再試一次，最多試三次
 function rqTick(now,busy){
   if(!busy||document.hidden||RQ>=3||(typeof mvState==='function'&&mvState())){RQT.t=now;return;}
   const dt=now-RQT.t;RQT.t=now;if(dt<=0||dt>400)return;
   RQT.a.push(dt);if(RQT.a.length<70)return;
   const s=[...RQT.a].sort((a,b)=>a-b),med=s[35];RQT.a=[];
+  const rqDown=()=>{RQ++;try{localStorage.setItem('fairy2RQ2',RQ);}catch(e){}if(typeof resize==='function')resize();if(inWorld&&typeof wresize==='function')wresize();};
+  if(FCAP<27&&med>21&&!RQ&&gDPR()>1.2){rqDown();return;}   // 先降一級解析度，還是跑不動才降到每秒 30 格
   if(FCAP<27&&med>23){FCAP=27;RQT.lock++;RQT.at=now;return;}
   if(FCAP===27&&RQT.lock<3&&med<36&&now-RQT.at>20000){FCAP=12;return;}
-  if(med>48&&gDPR()>(Math.min(2,window.devicePixelRatio||1)>1?1:.75)){RQ++;try{localStorage.setItem('fairy2RQ2',RQ);}catch(e){}if(typeof resize==='function')resize();if(inWorld&&typeof wresize==='function')wresize();}}
+  if(med>38&&gDPR()>(Math.min(2,window.devicePixelRatio||1)>1?1:.75))rqDown();}
 let dpr=1,HW=20,HH=10,ORX=0,PAD=20,camX=0,camY=0,camTX=0,camTY=0,baseHW=14,zoom=3;
 
 // ---- 資料 ----
@@ -1582,7 +1585,15 @@ const twist=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const wrap=d=>Math.atan2(Math.sin(d),Math.cos(d));
 function endPinch(){if(pinch&&pinch.rot)angT=Math.round(ang/(Math.PI/2))*(Math.PI/2);pinch=null;}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const clampZoom=z=>LV.brawl&&window.brZ0?Math.max(window.brZ0,Math.min(window.brZ0*1.8,z)):Math.max(0.8,Math.min(LV.brawl?14:4,z));
+const clampZoom=z=>LV.brawl&&window.brZ0?Math.max(window.brZ0,Math.min(window.brZ0*1.8,z)):Math.max(LV.brawl?.8:minZoom(),Math.min(LV.brawl?14:4,z));
+// 最多縮到看得到八成的格子（老師 12/30 要求），再小就看不清楚了
+const MNZ={k:'',z:.8};
+function minZoom(){
+  const W=innerWidth,H=innerHeight,k=[W,H,Math.round(ang*20),COLS,ROWS,baseHW].join();if(MNZ.k===k)return MNZ.z;
+  const X=[],Y=[];for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){X.push(wx(x+.5,y+.5)/HW);Y.push(wy(x+.5,y+.5)/HW);}
+  const mx=(Math.min(...X)+Math.max(...X))/2,my=(Math.min(...Y)+Math.max(...Y))/2,vw=W/2-10,vh=(H-60-(side()?10:170))/2;
+  let lo=.5,hi=6;for(let i=0;i<18;i++){const z=(lo+hi)/2,h=baseHW*z;let n=0;for(let j=0;j<X.length;j++)if(Math.abs(X[j]-mx)*h<vw&&Math.abs(Y[j]-my)*h<vh)n++;if(n>=X.length*.8)lo=z;else hi=z;}
+  MNZ.k=k;return MNZ.z=Math.max(.8,Math.min(lo,Math.max(40,Math.min(W*.15,H*.11,92))/baseHW));}
 // 以屏幕上 (sx,sy) 為中心縮放，該點下的格子保持不動
 let zoomed=false;
 function zoomAt(sx,sy,nz){
@@ -1894,7 +1905,7 @@ function drawCell(x,y,atk,dyn){
   if(!dyn&&!(LV.brawl&&brFogged(x,y))){tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}
 }
 // ---- 棋盤快取：地形、側面、格線先畫在離屏畫布，之後每一格只貼一次，平板才跑得動 ----
-let LVID=0;const BC={c:document.createElement('canvas'),k:'',x:0,y:0,w:0,h:0,n:0,t:0};
+let LVID=0;const BC={cell:new Map(),s:1,hw:0,lhw:0,zt:0,rt:0,c:document.createElement('canvas'),k:'',x:0,y:0,w:0,h:0,n:0,t:0};
 function bcTex(){const t=performance.now();if(t-BC.t<600)return BC.n;BC.t=t;let n=0;for(const k in PICS)if((k.startsWith('tx_')||k==='i17')&&picOK0(k))n++;return BC.n=n;}
 function bcRender(W,H){
   // 快取範圍：目前畫面＋鏡頭要移去的畫面，再多留一圈；太大就只顧目前畫面附近
@@ -1905,22 +1916,34 @@ function bcRender(W,H){
   const g=c.getContext('2d'),sc=ctx,sx=camX,sy=camY;ctx=g;camX=x0;camY=y0;
   try{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(dpr,0,0,dpr,0,0);drawBoardEdge();for(const [d,x,y] of cellOrder()){drawSides(x,y);drawCell(x,y,null,0);}}
   finally{ctx=sc;camX=sx;camY=sy;}
-  BC.x=x0;BC.y=y0;BC.w=w;BC.h=h;}
+  BC.x=x0;BC.y=y0;BC.w=w;BC.h=h;BC.cell.clear();}
 function bcDraw(W,H){
-  const k=LVID+','+HW+','+ang+','+dpr+','+W+','+H+','+(LV.snow?1:0)+','+bcTex();
-  if(k!==BC.k||camX<BC.x||camY<BC.y||camX+W>BC.x+BC.w||camY+H>BC.y+BC.h){bcRender(W,H);BC.k=k;}
+  const kk=','+ang+','+dpr+','+W+','+H+','+(LV.snow?1:0)+','+bcTex(),k=LVID+','+HW+kk,now=performance.now();
+  // 兩指縮放中：先把舊的棋盤圖放大縮小來用，手停下來再畫清楚的
+  if(HW!==BC.lhw){BC.lhw=HW;BC.zt=now;}
+  if(k!==BC.k&&BC.hw&&BC.k===LVID+','+BC.hw+kk&&now-BC.zt<140){const s=HW/BC.hw,x=BC.x*s-camX,y=BC.y*s-camY;
+    const X=corners(wx).map(v=>v-camX),Y=corners(wy).map(v=>v-camY),m=HW*.8,ok=(a,b,lo,hi,V)=>a<=Math.max(0,lo-m)&&b>=Math.min(V,hi+m);   // 舊圖蓋得住畫面，或蓋得住整個棋盤
+    if(s>.5&&s<2.2&&((ok(x,x+BC.w*s,Math.min(...X),Math.max(...X),W)&&ok(y,y+BC.h*s,Math.min(...Y),Math.max(...Y),H))||now-BC.rt<350)){BC.s=s;ctx.drawImage(BC.c,x,y,BC.w*s,BC.h*s);return;}}
+  BC.s=1;
+  if(k!==BC.k||camX<BC.x||camY<BC.y||camX+W>BC.x+BC.w||camY+H>BC.y+BC.h){bcRender(W,H);BC.k=k;BC.hw=HW;BC.rt=performance.now();}
   ctx.drawImage(BC.c,Math.round((BC.x-camX)*dpr)/dpr,Math.round((BC.y-camY)*dpr)/dpr,BC.c.width/dpr,BC.c.height/dpr);}
 // 把快取裡某一格（含側面）重新貼回來：前面比較高的格子要蓋住後面的標記和角色
 function bcCover(x,y){
+  const ck=x+','+y,hit=BC.s===1&&BC.cell.get(ck);
+  if(hit){ctx.drawImage(hit.c,Math.round((BC.x-camX)*dpr)/dpr+hit.x/dpr,Math.round((BC.y-camY)*dpr)/dpr+hit.y/dpr,hit.c.width/dpr,hit.c.height/dpr);return;}
   const e=elev(x,y),p=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].map(([a,b])=>[wx(a,b)-camX,wy(a,b)-camY-e]),q=[...p,...p.map(([a,b])=>[a,b+e+1])];
   q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
   for(const v of q){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],v)<=0)lo.pop();lo.push(v);}
   for(let i=q.length-1;i>=0;i--){const v=q[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],v)<=0)up.pop();up.push(v);}
-  const h=lo.slice(0,-1).concat(up.slice(0,-1));ctx.save();ctx.beginPath();h.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.clip();
+  const h=lo.slice(0,-1).concat(up.slice(0,-1)),path=(c,X,Y)=>{c.beginPath();h.forEach(([a,b],i)=>i?c.lineTo(a-X,b-Y):c.moveTo(a-X,b-Y));c.closePath();c.clip();};
   // 只貼這一格的範圍，不要整張快取都跑一遍
-  const ox=Math.round((BC.x-camX)*dpr)/dpr,oy=Math.round((BC.y-camY)*dpr)/dpr;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of h){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
-  let sx=Math.floor((x0-ox)*dpr)-2,sy=Math.floor((y0-oy)*dpr)-2,sw=Math.ceil((x1-x0)*dpr)+4,sh=Math.ceil((y1-y0)*dpr)+4;if(sx<0){sw+=sx;sx=0;}if(sy<0){sh+=sy;sy=0;}sw=Math.min(sw,BC.c.width-sx);sh=Math.min(sh,BC.c.height-sy);
-  if(sw>0&&sh>0)ctx.drawImage(BC.c,sx,sy,sw,sh,ox+sx/dpr,oy+sy/dpr,sw/dpr,sh/dpr);ctx.restore();}
+  const S=BC.s,ox=S===1?Math.round((BC.x-camX)*dpr)/dpr:BC.x*S-camX,oy=S===1?Math.round((BC.y-camY)*dpr)/dpr:BC.y*S-camY,q2=dpr/S;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of h){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
+  let sx=Math.floor((x0-ox)*q2)-2,sy=Math.floor((y0-oy)*q2)-2,sw=Math.ceil((x1-x0)*q2)+4,sh=Math.ceil((y1-y0)*q2)+4;const whole=sx>=0&&sy>=0&&sx+sw<=BC.c.width&&sy+sh<=BC.c.height;if(sx<0){sw+=sx;sx=0;}if(sy<0){sh+=sy;sy=0;}sw=Math.min(sw,BC.c.width-sx);sh=Math.min(sh,BC.c.height-sy);
+  if(sw<=0||sh<=0)return;
+  if(whole&&S===1&&ang===angT){   // 裁好的格子存起來，之後直接貼（每格都裁切在平板上很慢）
+    const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d');g.scale(dpr,dpr);path(g,ox+sx/dpr,oy+sy/dpr);g.setTransform(1,0,0,1,0,0);g.drawImage(BC.c,-sx,-sy);
+    if(BC.cell.size>90)BC.cell.delete(BC.cell.keys().next().value);BC.cell.set(ck,{c,x:sx,y:sy});ctx.drawImage(c,ox+sx/dpr,oy+sy/dpr,sw/dpr,sh/dpr);return;}
+  ctx.save();path(ctx,0,0);ctx.drawImage(BC.c,sx,sy,sw,sh,ox+sx/q2,oy+sy/q2,sw/q2,sh/q2);ctx.restore();}
 // 原創簡筆造型：以 figH 為單位，原點在腳底
 let solid=false;
 function volume(x0,y0,x1,y1){
@@ -2360,13 +2383,17 @@ function topple(img,figH,ang){
 // 縮放中不建新快取（給發光圖用）
 const PSC=new WeakMap();let ZST=0,ZHW=0;
 function scaledImg(img,w,h){
-  const dw=Math.round(w*dpr),dh=Math.round(h*dpr);if(dw<6||dh<6||dw>=img.width*.85||performance.now()-ZST<400)return img;
+  const dw=Math.round(w*dpr),dh=Math.round(h*dpr);if(dw<6||dh<6||dw>=img.width*.98||performance.now()-ZST<400)return img;
   let m=PSC.get(img);if(!m)PSC.set(img,m=new Map());let c=m.get(dw);if(c)return c;
   if(m.size>=(inWorld?9:3)){const f=m.keys().next().value;m.delete(f);}
   c=document.createElement('canvas');c.width=dw;c.height=dh;const x=c.getContext('2d');x.imageSmoothingQuality='high';
   x.drawImage(img,0,0,dw,dh);
   m.set(dw,c);return c;}
-const paste=(img,figH)=>{if(img.pic){const k=figH*img.pic/480;ctx.drawImage(scaledImg(img,576*k,576*k),-288*k,-492*k,576*k,576*k);return;}const r=img.width/288,k=figH/200;ctx.drawImage(img,-144*k,-246*k,img.width/r*k,img.height/r*k);};
+const paste=(img,figH)=>{if(img.pic){const k=figH*img.pic/480,im=scaledImg(img,576*k,576*k);
+  if(img.ph&&img.asp){   // 只貼有圖的範圍，周圍透明的部分不要畫
+    const w=img.ph*img.asp,q=im.width/576,x0=Math.max(0,Math.floor((285-w/2)*q)),y0=Math.max(0,Math.floor((489-img.ph)*q)),x1=Math.min(im.width,Math.ceil((318+w/2)*q)),y1=Math.min(im.height,Math.ceil(506*q)),z=k/q;
+    ctx.drawImage(im,x0,y0,x1-x0,y1-y0,x0*z-288*k,y0*z-492*k,(x1-x0)*z,(y1-y0)*z);return;}
+  ctx.drawImage(im,-288*k,-492*k,576*k,576*k);return;}const r=img.width/288,k=figH/200;ctx.drawImage(img,-144*k,-246*k,img.width/r*k,img.height/r*k);};
 // 站在家鄉地形的發光、受擊的白閃：先做成圖，不用每格模糊運算或濾鏡
 const GLW=new WeakMap();
 function glowImg(img,col,figH){
@@ -2862,7 +2889,7 @@ function drawParts(now){
 const SCN={c:null,k:'',l:''};
 function sceneOn(now,W,H,shx,shy){
   if(inWorld||(window.PAPER&&PAPER.ASM.on)||camX!==camTX||camY!==camTY||ang!==angT||HW!==ZHW||(typeof mvState==='function'&&mvState()))return false;
-  if(typeof mvCam==='function'){ctx.save();mvCam(now,W,H);const t=ctx.getTransform();ctx.restore();if(t.a!==dpr||t.b||t.e||t.f)return false;}   // 攻擊時鏡頭會推近
+  if(typeof mvCam==='function'){ctx.save();mvCam(now,W,H);const t=ctx.getTransform();ctx.restore();if(Math.abs(t.a-dpr)>.001||t.b||t.e||t.f)return false;}   // 攻擊時鏡頭會推近
   const bg=window.X7BG&&X7BG(),k=[LVID,HW,ang,dpr,W,H,LV.snow?1:0,bcTex(),camX,camY,bg?bg.src:''].join();
   if(SCN.k!==k){if(SCN.l!==k){SCN.l=k;SCN.t=now;return false;}if(now-SCN.t<250)return false;
     const c=SCN.c=SCN.c||document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d',{alpha:false}),m=ctx;ctx=g;
@@ -5635,11 +5662,13 @@ function wchDraw(now,W,H,h,v,mg,tileAt,base){
   return true;}
 function wdraw(now){
   {const d0=gDPR();if(wcv.width!==Math.round(innerWidth*d0)||wcv.height!==Math.round(innerHeight*d0)){wcv.width=Math.round(innerWidth*d0);wcv.height=Math.round(innerHeight*d0);}}
-  if(room){W_h=Math.max(30,Math.min(innerWidth/9.6,(innerHeight-140)/14.3));}else wresizeH();
+  if(room){W_h=Math.max(30,Math.min(innerWidth/7.8,(innerHeight-72)/7.7,150));}   // 房間盡量放滿畫面；手機直拿會比畫面寬一點，鏡頭跟著小紅帽走
+  else wresizeH();
   const ISO=!mz&&!room;if(ISO){islCur();const zm=wzMin();if(wz<zm-.001){wz=zm;wresizeH();}}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,wcv.width,wcv.height);
   const W=innerWidth,H=innerHeight,h=W_h,v=h*.56,d=gDPR();dpr=d;
-  camw=room?[W/2,H*.5-7*v]:[W/2-(P0.dx-P0.dy)*h,H*.46-(P0.dx+P0.dy+1)*v+wup(P0.dx,P0.dy)];
+  const rov=room?Math.max(0,5*h+14-W/2):0;
+  camw=room?[W/2-Math.max(-rov,Math.min(rov,(P0.dx-P0.dy)*h*.6)),62+(H-72)/2+h*.5-7*v]:[W/2-(P0.dx-P0.dy)*h,H*.46-(P0.dx+P0.dy+1)*v+wup(P0.dx,P0.dy)];
   camw=[camw[0]+wpan[0],camw[1]+wpan[1]];
   if(!room){const C=wcenter(),u=(C[0]-camw[0])/h,t=(C[1]-camw[1])/v-1,x=(t+u)/2,y=(t-u)/2,cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a)),bb=ISO&&curIsl>=0?ISLbb[curIsl]:[-WOX,-WOY,WW-1-WOX,WH-1-WOY],nx=cl(x,bb[0]-1,bb[2]+1),ny=cl(y,bb[1]-1,bb[3]+1);
     if(Math.abs(nx-x)>.01||Math.abs(ny-y)>.01){const ax=C[0]-(nx-ny)*h,ay=C[1]-(nx+ny+1)*v;wpan=[wpan[0]+ax-camw[0],wpan[1]+ay-camw[1]];camw=[ax,ay];}}
