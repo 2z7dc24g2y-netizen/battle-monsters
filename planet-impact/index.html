@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hant"><head><meta charset="utf-8"><script src="../classvol.js?v=1"></script>
 <title>星球撞擊實驗室</title>
 <meta name="claude:search" content="星球撞擊模擬遊戲：選兩個天體（八大行星、月球、可能適合生命的系外行星、參宿四等知名恆星、最大的恆星、中子星、黑洞），設定撞擊速度與角度，用真實質量、半徑和重力即時計算 3D 碰撞、潮汐瓦解、造月碎屑盤與重力波。深色太空畫面，附任務、撞擊報告，以及從宇宙形成、恐龍滅絕、通古斯到 DART 的歷史事件模擬。Planet collision sandbox, similar in genre to Universe Sandbox.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -59,7 +59,7 @@ label.sl{display:grid;grid-template-columns:1fr auto;font-size:15px;line-height:
 #cover{position:fixed;inset:0;background:#050406;display:flex;flex-direction:column;justify-content:flex-end}#cover img{position:absolute;inset:0 0 auto;width:100%;height:78%;object-fit:cover;object-position:34% 50%}
 #cover div{position:relative;padding:90px 20px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(#05040600,#050406f0 38%)}#cover h2{margin:0;font-size:clamp(40px,12vw,76px);font-weight:900;line-height:1.05}#cover p{margin:10px 0 18px;font-size:17px}#cover .go{max-width:420px;display:block}
 </style>
-<div id="cover"><img src="cover.jpg" alt="一顆岩石星球撞上地球，熔岩與碎片噴向太空"><div><h2>星球撞擊<br>實驗室</h2><p>選兩個天體，看看撞在一起會發生什麼事。<br>作者：辛巴王</p><button class="go" id="enter">進入實驗室</button><button class="gh" id="enterH">歷史事件：從宇宙形成到 2022 年</button></div></div>
+<div id="cover"><img src="cover.jpg" alt="一顆岩石星球撞上地球，熔岩與碎片噴向太空"><div><h2>星球撞擊<br>實驗室</h2><p>選兩個天體，看看撞在一起會發生什麼事。<br>作者：辛巴王</p><button class="go" id="enter">進入實驗室</button><button class="gh" id="enterH">歷史事件：從宇宙形成到 2022 年</button><a class="gh" href="../" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">← 回對戰吧</a></div></div>
 <div class="over" id="pick" hidden><div role="dialog" aria-label="選擇天體"><h2 id="pickT"></h2><div id="grid"></div></div></div>
 <div class="over" id="rep" hidden><div role="dialog" aria-label="撞擊報告"><div class="won" id="won" hidden></div><div class="won gr" id="gRes" hidden></div><h2 id="rH"></h2><p id="rP"></p><div id="rB"></div><dl id="rD"></dl><p id="rS"></p><div class="two"><button id="rK">繼續觀看</button><button class="go" id="rN">再撞一次</button></div></div></div>
 <div class="over" id="gu" hidden><div role="dialog" aria-label="先猜結果"><h2 id="gQ"></h2><p>先猜再看，猜對會累積連對次數。</p><div id="gL"></div></div></div>
@@ -89,5 +89,5 @@ label.sl{display:grid;grid-template-columns:1fr auto;font-size:15px;line-height:
 <div id="hS"><label class="sl"><span>直徑</span><output id="oL"></output><input type="range" id="sL" min="-0.7" max="0.7" step="0.05"></label><label class="sl"><span>速度</span><output id="oV"></output><input type="range" id="sV" min="11" max="70" step="0.1"></label></div>
 <div id="hB"><button id="hP2">暫停</button><button id="hA">重播</button><button id="hM">事件介紹</button></div></section></div>
 <div class="over" id="hCard" hidden><div role="dialog" aria-label="事件介紹"><p id="kW"></p><h2 id="kT"></h2><p id="kS"></p><dl id="kD"></dl><button class="go" id="kG">看模擬</button></div></div>
-<script src="sim.js"></script><script src="sfx.js"></script><script src="render.js"></script><script src="history.js"></script><script src="app.js"></script>
+<script src="sim.js"></script><script src="sfx.js"></script><script src="render.js"></script><script src="history.js"></script><script src="app.js"></script><script src="../live-beat.js?v=3"></script>
 </body></html>
