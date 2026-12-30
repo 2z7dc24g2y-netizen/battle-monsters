@@ -199,7 +199,7 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eChoice button{flex:1 1 40%}
 #eChoice.gear button{white-space:pre-line;font-size:15px;line-height:1.45;padding:7px 4px}
 @media (max-width:379px){#eChoice.gear button{font-size:14px;padding:7px 2px}}
-@media (max-height:480px) and (orientation:landscape){#eChoice.gear button{flex-basis:30%}}
+@media (max-height:480px) and (orientation:landscape){#eChoice.gear button{flex-basis:30%}#eTalk:has(#eChoice.gear) #eFace{height:72px}#eTalk:has(#eChoice.gear) #eSaid{font-size:17px;line-height:1.4;margin:2px 0 8px}}
 #eItems{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #eItems button{font-size:15px;padding:8px 10px;background:#7a67c7;box-shadow:0 3px 0 #4f4191}
 #eItems button:disabled{background:#e4d9c4;box-shadow:none}
@@ -5411,8 +5411,8 @@ function interact(o){
   }
   if(o.id==='shop'){
     const buy=k=>()=>{if(save.gold<ITEM[k][2])return say([[who,'錢不夠喔。']]);save.gold-=ITEM[k][2];save.items[k]++;store();SFX.ok();interact(o);};
-    return say([[who,'要買什麼？\n'+Object.values(ITEM).map(v=>`${v[0]}${v[1]}：${v[3]}`).join('\n')]],
-      [...Object.keys(ITEM).map(k=>[`${ITEM[k][0]} 💰${ITEM[k][2]}`,buy(k)]),...(()=>{const f=save.fruits||{},g=(f.apple||0)*8+(f.berry||0)*5;return g?[[`賣水果（蘋果 ${f.apple||0}、莓果 ${f.berry||0}）＋${g} 金幣`,()=>{save.gold+=g;save.fruits={apple:0,berry:0};store();SFX.ok();say([[who,`收下了！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[];})(),...(save.fish>0?[[`賣魚（${save.fish} 條）＋${save.fish*10} 金幣`,()=>{const g=save.fish*10;save.gold+=g;save.fish=0;store();SFX.ok();say([[who,`好新鮮！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[]),['離開']]);
+    say([[who,`你有 💰${save.gold}\n點一下就買。`]],
+      [...Object.keys(ITEM).map(k=>[`${ITEM[k][0]} ${ITEM[k][1]} 💰${ITEM[k][2]}\n${{pie:'回復一人一半體力',eraser:'刪掉兩個錯誤選項',glass:'換成另一題'}[k]||ITEM[k][3]}\n身上有 ${save.items[k]||0} 個`,buy(k)]),...(()=>{const f=save.fruits||{},g=(f.apple||0)*8+(f.berry||0)*5;return g?[[`賣水果 ＋${g} 金幣\n蘋果 ${f.apple||0}、莓果 ${f.berry||0}`,()=>{save.gold+=g;save.fruits={apple:0,berry:0};store();SFX.ok();say([[who,`收下了！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[];})(),...(save.fish>0?[[`賣魚 ＋${save.fish*10} 金幣\n${save.fish} 條`,()=>{const g=save.fish*10;save.gold+=g;save.fish=0;store();SFX.ok();say([[who,`好新鮮！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[]),['離開']]);$('eChoice').className='gear';return;
   }
   return say([[who,'想變勇敢，先把本事練好。草叢裡的小兵可以讓你一直練。']],[['現在就練',practice],['知道了']]);
 }
