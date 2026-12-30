@@ -47,7 +47,7 @@ fan:{book:5,at:[6,7,22,'借扇子的土地婆','grandma'],t:'狂搧芭蕉扇',bg
   s.gs=s.gs.filter(o=>{o.t+=dt*3;const x=W*.4+o.t*W*.34,y=gy-u*(.4+o.y*1.3);g.globalAlpha=Math.max(0,1-o.t);ln(g,[[x-u*.4,y],[x,y-4],[x+u*.18,y-u*.1]],5,'#fff');g.globalAlpha=1;return o.t<1;});
   const c=s.real?['#3aa04a','#1a5a2a','#a8e08a']:['#e24a3a','#7a1418','#ffb08a'],sz=s.real?1:1.06+.05*Math.sin(s.now/60);g.save();g.translate(W*.3,gy-u*.5);g.rotate(-.05+s.hit*.8);g.scale(sz,sz);rr(g,-u*.05,-u*.1,u*.1,u*.7,4,'#8a5a30','#3a2010',3);g.fillStyle=c[0];g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-u*.8,-u*.3,-u*.55,-u*1.3,0,-u*1.5);g.bezierCurveTo(u*.55,-u*1.3,u*.8,-u*.3,0,0);g.stroke();g.fill();ln(g,[[0,0],[0,-u*1.42]],5,c[1]);for(let i=1;i<6;i++)for(const d of [-1,1])ln(g,[[0,-u*.2*i],[d*u*(.44-Math.abs(i-3)*.06),-u*(.2*i+.2)]],2.5,c[2]);g.restore();
   sha(g,W*.17,gy,u*.5);pic(g,'fire',W*.17,gy,u*1.55,{r:s.hit*.06});
-  if(!s.over)txt(g,s.real?'真扇子，狂點！':'假的！停手！',W/2,HY(H),Math.min(W*.085,40,H*.075),s.real?'#d8ff9a':'#ff9a8a');if(s.bad>0){s.bad-=dt;txt(g,'火更大了！',fx,gy-u*2.4,u*.26,'#ffd84a');}
+  if(!s.over)txt(g,s.real?'真扇子，狂點！':'假的！停手！',W/2,HY(H),Math.min(W*.085,40,H*.075),s.real?'#d8ff9a':'#ff9a8a');if(s.bad>0){s.bad-=dt;txt(g,'火更大了！',fx,gy+u*.38,Math.max(15,u*.27),'#ffd84a');}
   bar(g,W,H,H*.175,s.fire/110,'#ff6a2a','火勢 '+Math.round(s.fire));},
  win:s=>!!s.n,score:s=>s.n?+s.tt.toFixed(1):0,low:1,end:(s,w)=>w?[['借扇子的土地婆',`${s.tt.toFixed(1)} 秒就搧熄了！你的手腕是租來的嗎？`],['小紅帽','明天我可能沒辦法舉手發問了。']]:[['借扇子的土地婆','火還沒熄……眉毛倒是先少了一半。'],['小紅帽','紅扇子出現的時候要忍住，手比腦袋快真的很可怕。']],
  sci:['借扇子的土地婆','用力搧，熱會被風帶走，溫度降到燃點以下，火就熄了。可是小小搧，只是多送氧氣給它，火反而更旺！']},
