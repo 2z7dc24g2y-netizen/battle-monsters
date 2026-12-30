@@ -187,7 +187,7 @@ button:disabled{background:#e4d9c4;color:#a8977c;box-shadow:0 3px 0 #c8bba0}
 #eHb .hgrid .card{position:relative}#eHb .hgrid .n.z{background:#cfc4b0}
 #eHb .gchips button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:86px;padding:7px 3px;font-size:13px;line-height:1.25}
 #eHb .gchips button .gi2{font-size:36px;line-height:1.1;height:42px;display:flex;align-items:center}#eHb .gchips button .gi2 .ico{height:42px;margin:0;vertical-align:0}
-#eHb .card[data-keep]{display:block}#eHb .card[data-keep] .face{float:left;margin-right:10px}#eHb .card[data-keep] .gchips{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));padding-top:8px}#eHb .gchips button{width:auto}
+#eHb .card[data-keep]{display:flow-root}#eHb .card[data-keep] .face{float:left;margin-right:10px}#eHb .card[data-keep] .gchips{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));padding-top:8px}#eHb .gchips button{width:auto}
 #eHb .hgrid .card>span svg{width:66px;height:66px}
 #eHb .htop #hbX{margin-left:auto}
 #eHb #hbOpt{display:none;gap:8px;padding:0 10px 8px}#eHb #hbOpt.on{display:flex}#eHb #hbOpt button{margin:0!important;flex:1 1 0!important;font-size:15px!important;padding:10px 6px!important}
@@ -322,6 +322,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 #eHb .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #eHb button.gx{background:#e4dccd;color:#9a8c78;box-shadow:0 3px 0 #cbbfa8}
 #eHb .loads{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin:6px 0 10px}
+#eHb .gchg{float:right;position:relative;min-width:64px;min-height:44px;margin-left:8px}
 #eHb .gtop{display:flex;gap:8px;margin-bottom:6px}
 /* 冒險手冊橫拿：左邊放分頁按鈕，右邊整片放內容 */
 @media (orientation:landscape) and (max-height:520px){
@@ -5960,17 +5961,21 @@ function autoGear(){
   for(const k of Object.keys(save.equip))if(team.some(p=>p.k===k))delete save.equip[k];
   Object.assign(save.equip,next);store();
 }
+// 裝備頁：平常只列身上那件，按「更換」才展開那位夥伴的全部裝備（一次開一位）；三件以下直接列出來。紅點留到展開看過為止
+let gearOpen=null;const gearNew=new Set();
 HB_GEAR=()=>{
-  const team=party(),own=Object.keys(save.gear),fresh=new Set(own.filter(k=>!save.seenGear[k]));
+  const team=party(),own=Object.keys(save.gear),few=own.length<=3;own.forEach(k=>{if(!save.seenGear[k])gearNew.add(k);});
+  const fresh=new Set(gearNew),shown=few||team.some(p=>p.k===gearOpen);if(shown)gearNew.clear();
   setTimeout(()=>{own.forEach(k=>save.seenGear[k]=1);store();hud();},0);
   if(!own.length)return'<div class="card"><div>還沒有裝備。到鐵匠那裡買，或在迷宮裡找傳說寶箱。</div></div>';
   const ld=n=>{const L=save.loads[n];return L?`（${Object.keys(L).length} 件）`:'（空）';};
   return`<div class="gtop"><button id="gAuto">一鍵最佳</button><button id="gNone" class="off">全部卸下</button></div>
   <h4>配置（存下目前的穿法，下次一鍵換回）</h4><div class="loads">${[1,2,3].map(n=>`<b>配置 ${n} <small>${ld(n)}</small></b><button data-sv="${n}">存</button><button data-ld="${n}" class="off">讀</button>`).join('')}</div>`+
   team.map(p=>{const e=hStat(p),cur=save.equip[p.k];
-    return`<div class="card" data-keep="1">${face(p.k)}<div><b>${e.hero}</b>　<span class="tag ${p.go?'go1':''}">${p.go?'出戰':'待命'}</span><br><small>${cur?GEAR[cur][0]+' '+GEAR[cur][1]+'：'+GEAR[cur][3]:'沒有裝備'}</small>
-    <div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}"><span class="gi2">${gPic(g)}</span>${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div></div></div>`;}).join('')+
-  '<small>灰色＝別人正穿著，點了會換過來。紅點＝新裝備。</small>';
+    const op=few||gearOpen===p.k;
+    return`<div class="card" data-keep="1">${face(p.k)}<div>${few?'':`<button data-gopen="${p.k}" aria-expanded="${op}" class="gchg${op?' off':''}${!op&&fresh.size?' rd':''}">${op?'收起':'更換'}</button>`}<b>${e.hero}</b>　<span class="tag ${p.go?'go1':''}">${p.go?'出戰':'待命'}</span><br><small>${cur?GEAR[cur][0]+' '+GEAR[cur][1]+'：'+GEAR[cur][3]:'沒有裝備'}</small>
+    ${op?`<div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}"><span class="gi2">${gPic(g)}</span>${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div>`:''}</div></div>`;}).join('')+
+  (shown?'<small>灰色＝別人正穿著，點了會換過來。紅點＝新裝備。</small>':'');
 };
 HB_SPLICE=1;
 const ISLES=[
@@ -6063,7 +6068,7 @@ if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備
 Object.assign(FACE,{'賣豆商人':'v_trader','雲上農夫':'v_farmer','傑克的媽媽':'v_baker','雲上農婦':'v_girl','金蛋鵝':'v_farmer','田地':'v_farmer','魔豆田':'v_farmer'});
 function drawHb(){
   const tabs=$('hbTabs');tabs.innerHTML='';
-  HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
+  HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;gearOpen=null;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
   if($('hbOpt'))$('hbOpt').classList.toggle('on',HBT[hbTab]==='設定');const body=$('hbBody');body.innerHTML=HB[hbTab]();
   body.querySelectorAll('[data-who]').forEach(el=>el.onclick=()=>{hbWho=el.dataset.who;hbTab=1;drawHb();});
   if($('hbAdv'))$('hbAdv').onclick=()=>advCard(true);
@@ -6073,6 +6078,8 @@ function drawHb(){
     if(next)save.equip[hbWho]=next;else delete save.equip[hbWho];
     store();SFX.step();drawHb();};
   body.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,h=b.dataset.h;equipSet(h,save.equip[h]===g?null:g);store();SFX.step();drawHb();});
+  body.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{const k=b.dataset.gopen;gearOpen=gearOpen===k?null:k;SFX.step();drawHb();
+    const n=[...body.querySelectorAll('[data-gopen]')].find(x=>x.dataset.gopen===k);if(n)body.scrollTop+=n.closest('.card').getBoundingClientRect().top-body.getBoundingClientRect().top-6;});
   if($('gAuto'))$('gAuto').onclick=()=>{autoGear();SFX.win();drawHb();};
   if($('gNone'))$('gNone').onclick=()=>{party().forEach(p=>delete save.equip[p.k]);store();drawHb();};
   body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const L={};party().forEach(p=>{if(save.equip[p.k])L[p.k]=save.equip[p.k];});save.loads[b.dataset.sv]=L;store();SFX.ok();drawHb();});
@@ -9387,7 +9394,7 @@ function playFinale(done){
   el.onclick=next;el.style.display='flex';show();
 }
 
-function openHb(){if(talking)return;audioStart();path=[];$('eHb').style.display='block';drawHb();}
+function openHb(){if(talking)return;audioStart();path=[];gearOpen=null;$('eHb').style.display='block';drawHb();}
 const fxBtn=()=>{$('hbFx').textContent='特效：'+(save.fxLite?'簡化':'華麗');};fxBtn();$('hbFx').onclick=()=>{save.fxLite=!save.fxLite;store();fxBtn();};
 $('hbX').onclick=()=>{$('eHb').style.display='none';hud();};
 
