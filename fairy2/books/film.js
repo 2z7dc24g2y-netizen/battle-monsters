@@ -120,5 +120,9 @@ $('bNext').onclick=function(){if(page===0&&!opSeen()&&!save.seen)return playOp((
 const b=document.createElement('button');b.id='bOp';b.textContent='▶ 看片頭';b.style.cssText='background:#6a4fae;color:#fff';b.onclick=()=>playOp();$('bSkip').after(b);
 const sp0=showPage;showPage=function(){const r=sp0.apply(this,arguments);b.style.display=page?'none':'';return r;};b.style.display=page?'none':'';
 // 冒險手冊：可以重看的動畫（第六冊用 cine.js 原本的卡片，再加片頭）
-const card0=CINE.card;CINE.card=function(){const L=Object.keys(CINE.FILM).filter(k=>/^b\d/.test(k)&&(save.quest['cin_'+k]||bookAll())),B=[['op','總片頭'],...L.map(k=>[k,CINE.FILM[k].name])];return `<div class="card" style="flex-wrap:wrap"><div><b>${BOOK===6?'片頭':'劇情動畫'}</b><br><small>看過的動畫可以再看一次。</small></div><div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:6px">${B.map(([k,n])=>`<button onclick="CINE.replay('${k}')">▶ ${n}</button>`).join('')}</div></div>`+card0.call(CINE);};
+// 手冊「設定」頁的動畫清單：平常收起來，按「開啟」才展開（以前全部攤開，把存檔備份推到很下面）
+CINE.card=function(){
+  let old=[];try{if(j9Show())old=this.list();}catch(e){}
+  const L=Object.keys(CINE.FILM).filter(k=>/^b\d/.test(k)&&(save.quest['cin_'+k]||bookAll())),B=['op',...L,...old.filter(k=>k!=='op'&&!L.includes(k))];
+  return `<div class="card" style="flex-wrap:wrap"><div><b>劇情動畫</b><br><small>看過的可以再看一次（${B.length} 段）。</small></div><button onclick="const g=this.nextElementSibling,o=g.style.display==='none';g.style.display=o?'grid':'none';this.textContent=o?'收起':'開啟'">開啟</button><div style="display:none;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;flex:1 0 100%">${B.map(k=>`<button style="padding:9px 4px;font-size:15px" onclick="CINE.replay('${k}')">▶ ${CINE.FILM[k].name}</button>`).join('')}</div></div>`;};
 })();
