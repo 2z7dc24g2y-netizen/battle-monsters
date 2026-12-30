@@ -4209,10 +4209,13 @@ function wbPractice(qs,i){
     };box.appendChild(bt);});
   });
 }
-const HB_WRONG=()=>{const w=save.wrong||{},ks=wrongKeys();
+// 錯題本：最新答錯的排最上面，一次先列 10 題，按「再看」多列 10 題
+let wbShow=10;const wbList=()=>wrongKeys().reverse();
+const HB_WRONG=()=>{const w=save.wrong||{},ks=wbList(),left=ks.length-wbShow;
   if(!ks.length)return'<div class="card"><div>目前沒有錯題。戰鬥、寶箱、村民任務答錯的題目會記在這裡，每題再答對 2 次就會移除。</div></div>';
   return`<div class="card"><div>錯題 <b>${ks.length}</b> 題。每題再答對 2 次就會移除。</div><button id="wbAll">全部練習</button></div>`+
-  ks.map((q,i)=>{const it=wrongIt(q),r=w[q];return`<div class="card"><div><b>${it.u?it.u+'｜':''}${it.q}</b><br><small>正解：${it.a}　·　錯 ${r.n} 次　·　還要答對 ${2-r.ok} 次</small></div><button data-wq="${i}">練習</button></div>`;}).join('');};
+  ks.slice(0,wbShow).map((q,i)=>{const it=wrongIt(q),r=w[q];return`<div class="card"><div><b>${it.u?it.u+'｜':''}${it.q}</b><br><small>正解：${it.a}<br>錯 ${r.n} 次，再對 ${2-r.ok} 次就移除</small></div><button data-wq="${i}">練習</button></div>`;}).join('')+
+  (left>0?`<button id="wbMore" style="${mbtn}">再看 ${Math.min(10,left)} 題（還有 ${left} 題）</button>`:'');};
 
 // ----- 種子與作物 -----
 const SEEDS={
@@ -6068,7 +6071,7 @@ if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備
 Object.assign(FACE,{'賣豆商人':'v_trader','雲上農夫':'v_farmer','傑克的媽媽':'v_baker','雲上農婦':'v_girl','金蛋鵝':'v_farmer','田地':'v_farmer','魔豆田':'v_farmer'});
 function drawHb(){
   const tabs=$('hbTabs');tabs.innerHTML='';
-  HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;gearOpen=null;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
+  HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;gearOpen=null;wbShow=10;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
   if($('hbOpt'))$('hbOpt').classList.toggle('on',HBT[hbTab]==='設定');const body=$('hbBody');body.innerHTML=HB[hbTab]();
   body.querySelectorAll('[data-who]').forEach(el=>el.onclick=()=>{hbWho=el.dataset.who;hbTab=1;drawHb();});
   if($('hbAdv'))$('hbAdv').onclick=()=>advCard(true);
@@ -6097,7 +6100,8 @@ function drawHb(){
   if($('hbCrop'))$('hbCrop').onclick=cropModal;
   body.querySelectorAll('[data-it]').forEach(c=>c.onclick=()=>itemDetail(c.dataset.it));
   if($('wbAll'))$('wbAll').onclick=()=>wbPractice(shuffle(wrongKeys()),0);
-  body.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>{const ks=wrongKeys(),i=+b.dataset.wq;wbPractice([ks[i],...ks.filter((_,j)=>j!==i)],0);});
+  if($('wbMore'))$('wbMore').onclick=()=>{wbShow+=10;SFX.step();drawHb();};
+  body.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>{const ks=wbList(),i=+b.dataset.wq;wbPractice([ks[i],...ks.filter((_,j)=>j!==i)],0);});
 }
 
 var CLOUD={cfg:{apiKey:"AIzaSyAcxXJx5I_8EdIbNS7TDlh51iJKui_8W8c",authDomain:"battle-monsters-65ce0.firebaseapp.com",databaseURL:"https://battle-monsters-65ce0-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"battle-monsters-65ce0",storageBucket:"battle-monsters-65ce0.firebasestorage.app",messagingSenderId:"23294350694",appId:"1:23294350694:web:d0392c45ea193c2df1a4a7"},
@@ -9394,7 +9398,7 @@ function playFinale(done){
   el.onclick=next;el.style.display='flex';show();
 }
 
-function openHb(){if(talking)return;audioStart();path=[];gearOpen=null;$('eHb').style.display='block';drawHb();}
+function openHb(){if(talking)return;audioStart();path=[];gearOpen=null;wbShow=10;$('eHb').style.display='block';drawHb();}
 const fxBtn=()=>{$('hbFx').textContent='特效：'+(save.fxLite?'簡化':'華麗');};fxBtn();$('hbFx').onclick=()=>{save.fxLite=!save.fxLite;store();fxBtn();};
 $('hbX').onclick=()=>{$('eHb').style.display='none';hud();};
 
