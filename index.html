@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261230b"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=35"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122403"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261230b"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=36"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122403"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -498,7 +498,7 @@ canvas.anim{width:100%;height:auto;aspect-ratio:1;display:block}
 .livebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-weight:700}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}.live i{width:11px;height:11px;border-radius:50%;flex:none}
 .live.lr i{background:#e0483a;box-shadow:0 0 0 3px rgba(224,72,58,.25)}.mon .live.lr{color:#c0392b;font-weight:900}.live.lg i{background:#3fbf5a;box-shadow:0 0 0 3px rgba(63,191,90,.25)}.live.ly i{background:#f2b63c;box-shadow:0 0 0 3px rgba(242,182,60,.25)}.live.lx i{background:#b8b0a6}
-.mon .live{display:flex;justify-content:center;margin-top:4px;color:var(--ink);white-space:nowrap}.mon .livea{display:block;font-size:11.5px;color:var(--muted);text-align:center}.mon.lv-x{opacity:.55}
+.mon .live{display:flex;justify-content:center;margin-top:4px;color:var(--ink);line-height:1.3;text-align:center}.mon .livea{display:block;font-size:11.5px;color:var(--muted);text-align:center}.mon.lv-x{opacity:.55}
 .burst{border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe9a8 40%,rgba(255,233,168,0) 70%);animation:burst 1s ease-out both}
 @keyframes burst{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.shake,.pop,.burst,.orbrow img{animation:none}}
@@ -885,6 +885,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 .lgx-last{text-align:center;font-size:12px;color:#b6a6ec;margin:-6px 0 12px}
 @media (prefers-reduced-motion:reduce){.lgx-hero::before,.lgx-throne::before,.lgx-team img,.lgx-big,.lgx-tag .lg-flag{animation:none}}
 @media (max-width:420px){.lg-sea{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.lg-rank .r{grid-template-columns:34px 1fr auto;}.lg-rank .r>:last-child{grid-column:2/-1}}
+.lvhd{grid-column:1/-1;font-size:15px;font-weight:900;padding:6px 2px 0;border-top:2px solid currentColor;margin-top:4px}
 .lvn{display:inline-block;margin:4px 0 0 4px;padding:2px 8px;border-radius:10px;background:#fff3df;border:1px solid #e0a526;color:#7a4b00;font-size:12px;font-weight:800;cursor:pointer}
 .tools .btn{max-width:100%;white-space:normal;text-align:left;line-height:1.3}
 html,body{overflow-x:hidden}
@@ -1063,7 +1064,7 @@ html.boss-on [id^="v-"]{visibility:hidden}
         <div class="card stack" id="lab-mock" data-pn="mock">
           <h2 style="margin:0">AI 學習診斷系統</h2>
           <p class="small muted" style="margin:0">模擬考訂正、題本練習、歷屆會考題。做完找出弱點，一題一題弄懂。</p>
-          <a class="btn" href="exam/index.html" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">打開考卷</a>
+          <a class="btn" href="exam/index.html" style="text-decoration:none;text-align:center">打開考卷</a>
         </div>
         <div class="card stack" id="lab-train" data-pn="train"></div>
         <div class="card stack isle-card" id="lab-isle" data-pn="isle" hidden></div>
@@ -1674,7 +1675,7 @@ function renderBoard() {
       else studentDetail(seat);
     };
   });
-  renderSelbar(); renderMisBar();
+  renderSelbar(); renderMisBar(); liveSort();
 }
 $('#b-refresh').onclick = function () { refreshBoard(this); };
 /* ---------- 課堂任務 ---------- */
@@ -1947,25 +1948,50 @@ function liveTick() {
   if (!S.tok) return stopLive(true);
   call('liveBoard', { tok: S.tok, code: LIVE.code }).then(function (d) {
     if (!LIVE.on) return;
-    LIVE.d = d; var c = d.count;
+    LIVE.d = d;
     if (!LIVE.paused) liveEvents(d);
     livePill();
     if (!liveHere()) { $('#b-livebar').hidden = true; return; }
     LIVE.stu = S.board.students;
-    var away = Object.keys(d.live).filter(function (k) { var l = d.live[k]; return l.out && l.md === liveToday() && !liveNav(l); }).length, lateN = LIVE.log.filter(function (x) { return x.late; }).length;
+    var rk = [0, 0, 0, 0]; Object.keys(d.live).forEach(function (k) { rk[liveRank(d.live[k])]++; });   /* 和下面的分組用同一種算法，一個人只算一次 */
+    var away = rk[0], lateN = LIVE.log.filter(function (x) { return x.late; }).length;
     $('#b-livebar').hidden = false;
-    $('#b-livebar').innerHTML = '<b>' + (LIVE.paused ? '課堂監控已暫停' : '課堂監控中') + '</b><span class="live lg"><i></i>在操作 <b>' + c.g + '</b></span><span class="live ly"><i></i>沒在動或切走 <b>' + c.y + '</b></span><span class="live lx"><i></i>沒上線 <b>' + c.x + '</b></span>' +
+    $('#b-livebar').innerHTML = '<b>' + (LIVE.paused ? '課堂監控已暫停' : '課堂監控中') + '</b><span class="live lg"><i></i>在操作 <b>' + rk[3] + '</b></span><span class="live ly"><i></i>沒在動或切走 <b>' + rk[1] + '</b></span><span class="live lx"><i></i>沒上線 <b>' + rk[2] + '</b></span>' +
       (away ? '<span class="live lr"><i></i>離開中 <b>' + away + '</b></span>' : '') +
       (!LIVE.paused && (LIVE.err || Date.now() - LIVE.ok > 120000) ? '<button class="btn sm" id="lv-re" style="background:#dc2626;color:#fff;border-color:#dc2626">⚠ 監控可能已中斷，點此重新連線</button>' : '') +
       (LIVE.gaps.length ? '<span class="live lr" title="這段時間學生的離開不會被記錄"><i></i>中斷 ' + LIVE.gaps.length + ' 次・共 ' + Math.max(1, Math.round(LIVE.gaps.reduce(function (a, g) { return a + g.to - g.from; }, 0) / 60000)) + ' 分鐘</span>' : '') +
-      '<button class="btn sm ghost" id="lv-all" title="在全班同學的畫面跳出提醒">🔔 通知全班</button><button class="btn sm ghost" id="lv-log">離開紀錄（' + LIVE.log.length + '・逾時 ' + lateN + '）</button><button class="btn sm ghost" id="lv-pause">' + (LIVE.paused ? '繼續監控' : '暫停') + '</button><button class="btn sm red" id="lv-end">結束監控</button>';
+      '<button class="btn sm ghost" id="lv-all" title="在全班同學的畫面跳出提醒">🔔 通知全班</button><button class="btn sm ghost" id="lv-log">離開紀錄（' + LIVE.log.length + '・逾時 ' + lateN + '）</button><button class="btn sm ghost" id="lv-pause">' + (LIVE.paused ? '繼續監控' : '暫停') + '</button><button class="btn sm ghost" id="lv-ord" title="切換學生卡片的排列方式">' + (liveOrd() ? '排列：需要注意的在前' : '排列：照座號') + '</button><button class="btn sm red" id="lv-end">結束監控</button>';
+    $('#lv-ord').onclick = function () { try { localStorage.setItem('sciHatch.monord', liveOrd() ? 'seat' : 'need'); } catch (e) {} LIVE.ords = ''; LIVE.touch = 0; this.textContent = liveOrd() ? '排列：需要注意的在前' : '排列：照座號'; liveSort(); };
     if ($('#lv-re')) $('#lv-re').onclick = function () { liveBeat(); setTimeout(liveTick, 600); };
     $('#lv-log').onclick = liveLogOv; $('#lv-all').onclick = function () { liveNudge(0); }; $('#lv-pause').onclick = function () { liveMode(LIVE.paused ? 'on' : 'pause'); }; $('#lv-end').onclick = function () { stopLive(); };
     S.board.students.forEach(function (m) { var b = document.querySelector('#b-grid .mon[data-seat="' + m.seat + '"]'); if (!b) return;
       b.querySelectorAll('.live,.livea,.lvn').forEach(function (x) { x.remove(); }); b.insertAdjacentHTML('beforeend', liveTag(m.seat) + '<span class="lvn" role="button" tabindex="0" data-seat="' + m.seat + '" title="只提醒這位同學">🔔 通知</span>');
       b.classList.toggle('lv-x', d.live[m.seat] && d.live[m.seat].s === 'x'); });
+    liveSort();
   }).catch(function (e) { toast(e.message); });
 }
+/* 需要注意的學生排最前面：離開中 → 沒動作或切走 → 沒上線 → 正在操作。只改排列（CSS order），卡片本身不搬動。
+ * 老師的手指還在卡片區時先不重排，免得按錯人 */
+var LVG = [['離開中', '#e5534b'], ['沒動作或切到別的畫面', '#d98e1f'], ['沒有上線', '#8f88a0'], ['正在操作', '#2fa35c']];
+function liveOrd() { try { return localStorage.getItem('sciHatch.monord') !== 'seat'; } catch (e) { return true; } }
+function liveRank(l) {
+  if (!l) return 2;
+  if (l.out && l.md === liveToday()) return liveNav(l) ? 3 : 0;
+  return l.s === 'x' ? 2 : l.s === 'y' ? 1 : 3;
+}
+function liveSort() {
+  var g = $('#b-grid'); if (!g) return; var on = liveHere() && LIVE.d && liveOrd(), bs = g.querySelectorAll('.mon');
+  if (!on) { g.querySelectorAll('.lvhd').forEach(function (x) { x.remove(); }); bs.forEach(function (b) { b.style.order = ''; }); LIVE.ords = ''; return; }
+  var cnt = [0, 0, 0, 0], ls = [].map.call(bs, function (b) { var k = b.dataset.seat, l = LIVE.d.live[k], r = liveRank(l); cnt[r]++; return { b: b, k: Number(k), r: r, o: r === 0 ? l.out : 0 }; });
+  var fresh = !g.querySelector('.lvhd');   /* 看板剛重畫過 */
+  if (!fresh && (S.select || Date.now() - (LIVE.touch || 0) < 4000)) return;
+  ls.sort(function (a, b) { return a.r - b.r || a.o - b.o || a.k - b.k; });   /* 離開中的，離開最久的在最前 */
+  var key = ls.map(function (x) { return x.r + ':' + x.k; }).join(','); if (!fresh && key === LIVE.ords) return; LIVE.ords = key;
+  g.querySelectorAll('.lvhd').forEach(function (x) { x.remove(); });
+  ls.forEach(function (x, i) { x.b.style.order = x.r * 1000 + i + 1; });
+  cnt.forEach(function (n, r) { if (!n) return; var h = document.createElement('div'); h.className = 'lvhd'; h.style.order = r * 1000; h.style.color = LVG[r][1]; h.textContent = LVG[r][0] + '　' + n + ' 人'; g.appendChild(h); });
+}
+['pointerdown', 'pointermove', 'touchstart'].forEach(function (ev) { $('#b-grid').addEventListener(ev, function () { LIVE.touch = Date.now(); }, { passive: true, capture: true }); });
 /* 老師決定要不要提醒：to＝座號，0＝全班。學生端不會自動跳警告 */
 function liveNudge(to) {
   var now = Date.now(); LIVE.nz = LIVE.nz || {};
@@ -1980,21 +2006,7 @@ function liveNudge(to) {
   g.addEventListener('click', hit, true);
   g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') hit(e); }, true);
 })();
-/* 學生端：收到老師的通知才跳出（3 分鐘內、沒看過的才顯示） */
-window.fbNudge = function (code, n) {
-  try {
-    if (!n || !S.auth || String(S.auth.code) !== String(code) || S.tok) return;
-    var mine = Number(n.to) === 0 || Number(n.to) === Number(S.auth.seat);
-    if (!mine || (window.fbNow ? window.fbNow() : Date.now()) - Number(n.at) > 180000) return;
-    var k = 'sciHatch.nudge.' + code + '-' + S.auth.seat;
-    if (localStorage.getItem(k) === n.id) return; localStorage.setItem(k, n.id);
-    var el = document.getElementById('nudge-ov'); if (el) el.remove(); el = document.createElement('div'); el.id = 'nudge-ov';
-    el.style.cssText = 'position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(10,8,20,.6);padding:20px';
-    el.innerHTML = '<div style="background:#fff;color:#2b2039;border-radius:22px;padding:22px;max-width:420px;width:100%;text-align:center;font:600 17px/1.6 system-ui,\'Noto Sans TC\',sans-serif"><div style="font-size:22px;font-weight:900;margin-bottom:6px;color:#2f74b3">🔔 老師提醒</div><div>' + esc(n.msg || '請回到課堂畫面，專心上課。') + '</div><button type="button" style="margin-top:14px;min-height:48px;min-width:160px;border:0;border-radius:14px;background:#2f74b3;color:#fff;font:800 17px system-ui,sans-serif">我知道了</button></div>';
-    el.querySelector('button').onclick = function () { el.remove(); };
-    document.body.appendChild(el);
-  } catch (e) {}
-};
+/* 學生端收到「🔔 通知」的畫面在 hatch-fb.js 的 fbNudge（首頁、科學島、所有遊戲共用） */
 function liveLogOv() {
   var cnt = {}; LIVE.log.forEach(function (x) { var c = cnt[x.seat] = cnt[x.seat] || { n: 0, late: 0 }; c.n++; if (x.late) c.late++; });
   openOv('<div class="ov-head"><h2>今天的離開紀錄</h2><button class="x" aria-label="關閉">×</button></div>' +
@@ -2037,6 +2049,7 @@ function stopLive(silent) {
   if (LIVE.on && !silent && S.tok && LIVE.code) call('updateClass', { tok: S.tok, code: LIVE.code, mon: 'off' }).catch(function () {});
   LIVE.on = false; var pl = $('#live-pill'); if (pl) pl.hidden = true; clearInterval(LIVE.timer); clearInterval(LIVE.beat); var b = $('#b-live'); if (b) b.setAttribute('aria-pressed', 'false'); var bar = $('#b-livebar'); if (bar) bar.hidden = true;
   document.querySelectorAll('#b-grid .live,#b-grid .livea,#b-grid .lvn').forEach(function (x) { x.remove(); }); document.querySelectorAll('#b-grid .lv-x').forEach(function (x) { x.classList.remove('lv-x'); });
+  liveSort();
 }
 $('#b-live').onclick = function () {
   if (LIVE.on && liveHere()) { stopLive(); return; }

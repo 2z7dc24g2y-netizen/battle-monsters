@@ -1627,6 +1627,28 @@ var FBX = (function () {
       document.body.appendChild(el);
     } catch (e) {}
   }
+  /* 老師按「🔔 通知」：3 分鐘內、這位同學沒看過的才跳。首頁、科學島、每個遊戲都共用這一份。
+   * 更多遊戲是由藏在頁面裡的小框（live-ping.html）連線，所以小框收到時要畫在外面的遊戲頁上。
+   * popover 會浮在所有東西上面（包含全螢幕的遊戲）；舊平板沒有 popover，就用最大的 z-index。 */
+  window.fbNudge = function (code, n) {
+    try {
+      if (!n || !STU || String(STU.code) !== String(code)) return;
+      var to = Number(n.to); if ((to !== 0 && to !== Number(STU.seat)) || srvNow() - Number(n.at) > 180000) return;
+      var k = 'sciHatch.nudge.' + code + '-' + STU.seat;
+      if (localStorage.getItem(k) === n.id) return; localStorage.setItem(k, n.id);
+      var W = /\/live-ping\.html$/.test(location.pathname) && window.parent !== window ? window.parent : window, d = W.document;
+      var el = d.getElementById('nudge-ov'); if (el) el.remove(); el = d.createElement('div'); el.id = 'nudge-ov';
+      el.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(10,8,20,.6);padding:20px;touch-action:none';
+      el.innerHTML = '<div style="background:#fff;color:#2b2039;border-radius:22px;padding:22px;max-width:420px;width:100%;box-sizing:border-box;text-align:center;font:600 17px/1.6 system-ui,\'Noto Sans TC\',sans-serif"><div style="font-size:22px;font-weight:900;margin-bottom:6px;color:#2f74b3">🔔 老師提醒</div><div class="nm"></div><button type="button" style="margin-top:14px;min-height:48px;min-width:160px;border:0;border-radius:14px;background:#2f74b3;color:#fff;font:800 17px system-ui,sans-serif">我知道了</button></div>';
+      el.querySelector('.nm').textContent = n.msg || '請回到課堂畫面，專心上課。';
+      /* 有些遊戲會擋掉 click，所以手指放開也算；晚一點才收掉，避免同一下按到後面的遊戲 */
+      var b = el.querySelector('button'), bye = function () { W.setTimeout(function () { el.remove(); }, 300); };
+      b.onclick = bye; b.addEventListener('pointerup', bye);
+      ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      (d.body || d.documentElement).appendChild(el);
+      try { if (el.showPopover) { el.setAttribute('popover', 'manual'); el.showPopover(); } } catch (e) { el.removeAttribute('popover'); }
+    } catch (e) {}
+  };
   function ekey(email) { return String(email || '').trim().toLowerCase().replace(/\./g, ','); }
   function nice(e) {
     var c = e && e.code || '', m = String(e && e.message || e || '');
@@ -1674,7 +1696,7 @@ var FBX = (function () {
   }
   var LASTME = '';
   function ensureClass(db, code, staff) {
-    var j = [watch(db, 'classes/' + code, function (v) { if (v) { C.classes[code] = v; if (!staff && window.fbNudge) { try { window.fbNudge(code, v.nudge); } catch (e) {} } } else delete C.classes[code]; }),
+    var j = [watch(db, 'classes/' + code, function (v) { if (v) { C.classes[code] = v; if (!staff) window.fbNudge(code, v.nudge); } else delete C.classes[code]; }),
       watch(db, 'students/' + code, function (v) {
         C.students[code] = v || {};
         /* 自己的紀錄有變（可能是別台裝置練的、老師加的）：通知頁面更新顯示 */
