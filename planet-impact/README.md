@@ -19,5 +19,8 @@
 
 ## 修改
 
-`render.js` 和 `core.wasm` 是產生出來的，要改請改 `src/render.src.js`、`src/core.c`。
-把 `src/` 的檔案複製到上一層後執行 `sh bld.sh`（繪圖）或 `sh cc.sh`（計算核心，需要 clang）。
+根目錄的 `.js` 是壓縮過的，請改 `src/` 裡的原始碼，再重新產生：
+
+1. `sh bld.sh`：由 `render.src.js` 產生 `render.js`
+2. `sh cc.sh`：由 `core.c` 產生 `core.wasm`（需要 clang）
+3. `npx esbuild 檔名.js --minify --charset=utf8 --target=es2020 --outfile=../檔名.js`：壓縮
