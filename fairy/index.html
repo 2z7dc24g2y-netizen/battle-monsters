@@ -1415,7 +1415,7 @@ function chooseUlt(){
   if(!sel||actState!=='menu'||!canAtk||sel.energy<3)return;
   if(!ultTargets(sel).length&&sel.guest!=='vinegod'){setMsg('必殺範圍（3 格）內沒有敵人');return;}
   const u=sel;atkKeys=ultOne(u)?new Set(ultTargets(u).map(e=>key(e.x,e.y))):rangeKeys(u,u.guest==='vinegod'?st(u).rng:3);
-  setMsg(`必殺：${ULTS[u.type].name}！`);
+  setMsg(`必殺：${ultName(u)}！`);
   autoThen(()=>{if(LV.net&&NET.guest){netSend('ult',u);return;}u.energy=0;ultimate(u);endTurn(u);});
 }
 function chooseWait(){if(sel&&actState==='menu'){sel.guard=true;popup(sel.x,sel.y,'防禦','#7fc4ff',false);endTurn(sel);}}
