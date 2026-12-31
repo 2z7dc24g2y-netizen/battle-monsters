@@ -472,10 +472,11 @@ var X7C={};   // x7.js 填入這一集的文字和設定
 const SAVE='fairy2.b'+BOOK;
 // ===== 六冊共用的進度：等級、金幣、裝備、道具、種子…（存在 fairy2.sh）。每一冊自己的關卡、寶箱、任務還是分開存 =====
 // 這一冊沒有的裝備先放在 save.gearX，存檔時再合起來，不會弄丟
-const SHK=['level','xp','gold','forge','items','glv','seenGear','seeds','crops','fruits','diff','hclear','fxLite'];
+const SHK=['level','xp','gold','forge','items','glv','seenGear','seeds','crops','fruits','diff','hclear','fxLite','ham','hamB','hamBox','hamUsed','hamS','hamGear','hamNest','hamGift','hamLog','hamQ','hamAw'];
 function shSave(){try{const o={t:Date.now(),gear:Object.assign({},save.gearX,save.gear)};SHK.forEach(k=>{if(save[k]!==undefined)o[k]=save[k];});localStorage.setItem('fairy2.sh',JSON.stringify(o));}catch(e){}}
 function shLoad(isNew){try{let o=JSON.parse(localStorage.getItem('fairy2.sh')||'null');
   if(!o){let b=null;for(let n=1;n<7;n++){const s=n===BOOK?save:JSON.parse(localStorage.getItem('fairy2.b'+n)||'null');if(s&&(!b||(s.level|0)>(b.level|0)))b=s;}if(!b||b===save)return;o=b;}   // 舊存檔：用等級最高的那一冊
+  if(!save.hamS&&o.ham!==undefined&&o!==save)window.__hamX=[save.ham,save.hamB];   // 以前各冊分開養的倉鼠，交給 books/ham2.js 合併
   SHK.forEach(k=>{if(o[k]!==undefined)save[k]=o[k];});if(o.gear)save.gear=o.gear;save.gearX={};
   if(isNew&&BOOK>1&&Object.keys(save.gear||{}).length>2)save.carry=1;}catch(e){}}
 // 換冊的飛行畫面：出發和到達都用同一張，中間重新載入也不會看到空白
@@ -3474,7 +3475,7 @@ function sideFight(){
 const HAMP=1000;
 const hamNow=()=>Date.now()+(window.__hamOff||0);
 const hamSleepAt=t=>{const h=new Date(t).getHours();return h>=6&&h<17;};
-const hamSleeping=()=>window.__bh!=null?(window.__bh>=6&&window.__bh<17):hamSleepAt(hamNow());
+const hamSleeping=()=>window.MOOD?!MOOD.night():window.__bh!=null?(window.__bh>=6&&window.__bh<17):hamSleepAt(hamNow());
 const hamH=()=>save.ham||(save.ham={st:'none',gone:[]});
 const HAMCAUSE={food:'肚子餓壞了',water:'渴壞了',clean:'住在太髒的籠子裡生了重病',mood:'太孤單，心碎了'};
 function hamSync(){
@@ -3485,10 +3486,10 @@ function hamSync(){
   while(t<now&&guard++<1200){
     const dt=Math.min(now-t,15*60000),h=dt/3600000;t+=dt;
     const sl=hamSleepAt(t);
-    H.food=Math.max(0,H.food-2.4*h*(sl?.6:1));H.water=Math.max(0,H.water-3*h*(sl?.6:1));
-    H.clean=Math.max(0,H.clean-2*h);H.mood=Math.max(0,H.mood-2.5*h*(sl?.5:1));
+    const hf=k=>window.HAMGO?HAMGO.f(k):1;H.food=Math.max(0,H.food-2.4*h*(sl?.6:1)*hf('food'));H.water=Math.max(0,H.water-3*h*(sl?.6:1)*hf('water'));
+    H.clean=Math.max(0,H.clean-2*h*hf('clean'));H.mood=Math.max(0,H.mood-2.5*h*(sl?.5:1)*hf('mood'));
     let d=0;if(H.food<=0)d-=2;if(H.water<=0)d-=2.5;if(H.clean<=0)d-=1.5;if(H.mood<=0)d-=.8;
-    if(d===0&&H.food>25&&H.water>25&&H.clean>25)d=3;
+    if(d===0&&H.food>25&&H.water>25&&H.clean>25)d=3*hf('health');
     H.health=Math.min(100,H.health+d*h);
     if((t-H.born)/86400000>=(H.life||900)){H.st='dead';H.deadAt=t;H.cause='old';break;}
     if(H.health<=0){
@@ -3576,7 +3577,7 @@ function hamSceneArt(H,view,playing){
   const dead=view==='dead',live=view==='live',empty=view==='none';
   const sl=live&&hamSleeping(),sick=live&&H.health<45;
   const clean=live||dead?H.clean:100;
-  const hr=new Date(hamNow()).getHours(),night=window.__bh!=null?(window.__bh<6||window.__bh>=19):(hr<6||hr>=19);
+  const hr=new Date(hamNow()).getHours(),night=window.MOOD?MOOD.night():window.__bh!=null?(window.__bh<6||window.__bh>=19):(hr<6||hr>=19);
   const st=(live||dead)?hamStage(H):['',1];
   const tp=hamPose.until>Date.now()?hamPose.k:'';
   let pk='';
@@ -3608,7 +3609,7 @@ function hamSceneArt(H,view,playing){
   return `<svg viewBox="0 0 960 720" class="hsv">
    <image href="${hamURL(night?'ham_bgnight':'ham_bgday')}" x="0" y="0" width="960" height="720" preserveAspectRatio="none"/>
    <image href="${hamURL('ham_bed')}" x="90" y="470" width="780" height="84" preserveAspectRatio="none"/>${dirtImg}
-   ${hamPic('house',180,536,190)}
+   ${window.HAMGO&&HAMGO.house()||hamPic('house',180,536,190)}
    ${pk==='wheel'?'':hamPic('wheel0',660,548,270)}
    ${hamPic((live||dead)&&H.food>35?'bowlfull':'bowl',330,546,100)}
    ${hamPic('bottle',835,365,96)}<rect x="806" y="192" width="56" height="${(94*(1-wl/100)).toFixed(1)}" fill="#f6efe0" opacity=".85"/>
@@ -3625,7 +3626,7 @@ function hamSceneSvg(H,view,playing){
   const clean=live||dead?H.clean:100;
   let dirt='';const nd=Math.round((100-clean)/9);
   for(let i=0;i<nd;i++)dirt+=`<ellipse cx="${60+(i*37)%180}" cy="${160+(i*11)%12}" rx="${3+(i%3)}" ry="2" fill="#7a5a34"/>`;
-  const hr=new Date(hamNow()).getHours(),night=window.__bh!=null?(window.__bh<6||window.__bh>=19):(hr<6||hr>=19);
+  const hr=new Date(hamNow()).getHours(),night=window.MOOD?MOOD.night():window.__bh!=null?(window.__bh<6||window.__bh>=19):(hr<6||hr>=19);
   const seeds=live||dead?Math.ceil(H.food/20):0;let sd='';
   for(let i=0;i<seeds;i++)sd+=`<ellipse cx="${72+(i%3)*8}" cy="${167-Math.floor(i/3)*3}" rx="3" ry="1.8" fill="${i%2?'#6b4a2a':'#c9b28a'}"/>`;
   const wl=live||dead?H.water:0,wh=Math.round(56*wl/100);
@@ -5469,7 +5470,7 @@ function interact(o){
   if(o.id==='shop'){
     const buy=k=>()=>{if(save.gold<ITEM[k][2])return say([[who,'錢不夠喔。']]);save.gold-=ITEM[k][2];save.items[k]++;store();SFX.ok();interact(o);};
     say([[who,`你有 💰${save.gold}\n點一下就買。`]],
-      [...Object.keys(ITEM).map(k=>[`${ITEM[k][0]} ${ITEM[k][1]} 💰${ITEM[k][2]}\n${{pie:'回復一人一半體力',eraser:'刪掉兩個錯誤選項',glass:'換成另一題'}[k]||ITEM[k][3]}\n身上有 ${save.items[k]||0} 個`,buy(k)]),...(()=>{const f=save.fruits||{},g=(f.apple||0)*8+(f.berry||0)*5;return g?[[`賣水果 ＋${g} 金幣\n蘋果 ${f.apple||0}、莓果 ${f.berry||0}`,()=>{save.gold+=g;save.fruits={apple:0,berry:0};store();SFX.ok();say([[who,`收下了！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[];})(),...(save.fish>0?[[`賣魚 ＋${save.fish*10} 金幣\n${save.fish} 條`,()=>{const g=save.fish*10;save.gold+=g;save.fish=0;store();SFX.ok();say([[who,`好新鮮！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[]),['離開']]);$('eChoice').className='gear';return;
+      [...Object.keys(ITEM).map(k=>[`${ITEM[k][0]} ${ITEM[k][1]} 💰${ITEM[k][2]}\n${{pie:'回復一人一半體力',eraser:'刪掉兩個錯誤選項',glass:'換成另一題'}[k]||ITEM[k][3]}\n身上有 ${save.items[k]||0} 個`,buy(k)]),...(()=>{const f=save.fruits||{},g=(f.apple||0)*8+(f.berry||0)*5;return g?[[`賣水果 ＋${g} 金幣\n蘋果 ${f.apple||0}、莓果 ${f.berry||0}`,()=>{save.gold+=g;save.fruits={apple:0,berry:0};store();SFX.ok();say([[who,`收下了！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[];})(),...(window.HAMGO?HAMGO.shop(who,o):[]),...(save.fish>0?[[`賣魚 ＋${save.fish*10} 金幣\n${save.fish} 條`,()=>{const g=save.fish*10;save.gold+=g;save.fish=0;store();SFX.ok();say([[who,`好新鮮！給你 ${g} 金幣。`]],null,()=>interact(o));}]]:[]),['離開']]);$('eChoice').className='gear';return;
   }
   return say([[who,'想變勇敢，先把本事練好。草叢裡的小兵可以讓你一直練。']],[['現在就練',practice],['知道了']]);
 }
@@ -9500,6 +9501,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/forest.js?v=8"></script>
 <script src="books/mood.js?v=4"></script>
 <script src="books/ham.js?v=2"></script>
+<script src="books/ham2.js?v=1"></script>
 <script src="paper.js?v=6"></script>
 <script src="moves3.js?v=2"></script>
 <script src="kirie.js?v=2"></script>
