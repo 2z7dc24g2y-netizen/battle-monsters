@@ -4,7 +4,7 @@ K.bank('c2.json?v=3','第 2 章 力與運動');
 /* ---- 圖（暫代） ---- */
 tintFrom('x_tang','v_monk','sepia(.5) saturate(1.8) hue-rotate(-18deg) brightness(1.1)');tintFrom('boqin','hunter','hue-rotate(40deg) saturate(1.2)');tintFrom('bailong','sea_king','grayscale(.85) brightness(1.5)');tintFrom('x_guanyin','v_flowergirl','grayscale(.75) brightness(1.35)');
 PICS.maze_gate=PICS.x_cave;
-Object.assign(FACE,{'唐僧':'x_tang','劉伯欽':'boqin','小白龍':'bailong','白龍馬':'x_horse','觀音菩薩':'x_guanyin','毛賊老大':'ink','毛賊':'mush','投壺先生':'v_trader','推車大叔':'v_farmer','賣胡餅大娘':'v_baker','馬夫':'v_mason','里社老人':'x_puti','竹馬小孩':'v_boy','蝦兵':'cloud','山腳客棧老闆':'v_inn2','漁夫':'v_farmer','劉媽媽':'grandma'});
+Object.assign(FACE,{'唐僧':'x_tang','劉伯欽':'boqin','小白龍':'bailong','白龍馬':'x_horse','觀音菩薩':'x_guanyin','毛賊老大':'ink','毛賊':'mush','投壺先生':'v_trader','推車大叔':'v_farmer','賣胡餅大娘':'v_baker','馬夫':'v_mason','里社老人':'v_monk','竹馬小孩':'v_boy','蝦兵':'cloud','山腳客棧老闆':'v_inn2','漁夫':'v_farmer','劉媽媽':'grandma'});
 /* ---- 夥伴、魔王 ---- */
 
 FOE.bailong={hero:'玉龍三太子',short:'小白龍',move:3,rng:2,atk:28,hp:400,spd:8,layers:3};J9BOSS.bailong=1;HITFX.bailong='splash';
@@ -107,7 +107,7 @@ function cart(){const n='推車大叔',RD=[{m:10,f:10,a:2},{m:20,f:10,a:2},{m:30
   const end=()=>{if(ok>=2){q().ycart=1;store();}say([[n,ok===3?'一次就叫對人！你當工頭好了！':ok===2?'省了不少力氣！':'大家都喘得說不出話了……'],['小紅帽','先用質量乘加速度，算出需要的合力，再把摩擦力加回去。'],[n,'原來如此！我以前都是看誰有空就叫誰。']].concat(day('ycart_d',ok*20)));};};
  say([[n,'這幾車糧食要送過橋。推太輕不會動，推太重米會灑出來。'],[n,'每個人出力 10 牛頓，你幫我算要叫幾個人好不好？']],[['來算',play],['等一下']]);}
 /* ---- 住戶 ---- */
-Object.assign(FOLK,{yinn:{name:'山腳客棧老闆',art:'v_inn2'},yliu:{name:'劉媽媽',art:'grandma'},yshrine:{name:'里社老人',art:'x_puti'},yfish:{name:'漁夫',art:'v_farmer'}});
+Object.assign(FOLK,{yinn:{name:'山腳客棧老闆',art:'v_inn2'},yliu:{name:'劉媽媽',art:'grandma'},yshrine:{name:'里社老人',art:'v_monk'},yfish:{name:'漁夫',art:'v_farmer'}});
 J9INN.yinn='客官，住店嗎？本店的床特別穩，因為合力永遠是零。';
 {const t0=talkFolk;talkFolk=function(id){if(id==='yinn')return innStay();
  if(id==='yliu')return say([['劉媽媽','我家伯欽說「過了前面那座山就不能送」，結果每次都送到人家家門口。'],['劉媽媽','他從小就這樣，一動起來就停不下來。'],['小紅帽','那是慣性。']]);
@@ -132,7 +132,7 @@ K.world({name:'鷹愁澗',W:36,HH:33,start:[6,28],tree:'x_pinecn',
  dec:[{art:'x_five',n:3,x:12,y:20},{art:'x_nimbus',n:1,x:4,y:27,w:2},{art:'x_touhu',n:1,x:17,y:25,w:2},{art:'x_cart',n:1,x:23,y:25,w:2.3},{art:'x_lamp',n:1,x:19,y:24,w:.9},{art:'x_lamp',n:1,x:21,y:24,w:.9},{art:'x_lamp',n:1,x:19,y:27,w:.9},{art:'x_lamp',n:1,x:21,y:27,w:.9},{art:'x_lamp',n:1,x:16,y:6,w:.9},{art:'x_lamp',n:1,x:18,y:6,w:.9},{art:'x_table',n:1,x:14,y:26,w:1.9}],
  houses:[{x:10,y:26,name:'劉伯欽的家',art:'x_hut',bed:1,rm:'xdao',who:'yliu',find:[{gold:30,text:'虎皮底下壓著幾枚銅錢。'}]},{x:26,y:26,name:'山腳客棧',art:'x_inn',inn:1,who:'yinn',find:[]},{x:21,y:4,name:'里社祠',art:'x_temple',rm:'xdao',who:'yshrine',find:[{item:'glass',text:'供桌旁邊有一個沙漏。'}]},{x:12,y:4,name:'漁家',art:'x_hut',rm:'xdao',who:'yfish',find:[{item:'eraser',text:'漁網裡卡著一塊橡皮擦。'}]}],
  npcs:[{id:'smith',name:'打鐵師傅',x:13,y:29,col:'#8a5a3a'},{id:'shop',name:'雜貨擔',x:18,y:29,col:'#b98a4a'}],
- walkers:[{name:'唐僧',art:'x_tang',x:8,y:20,act:tang},{name:'馬夫',art:'v_mason',x:24,y:19,act:brake},{name:'投壺先生',art:'v_trader',x:18,y:25,act:touhu},{name:'推車大叔',art:'v_farmer',x:24,y:25,act:cart},{name:'賣胡餅大娘',art:'v_baker',x:22,y:26,act:cake},{name:'土地公',art:'x_tudi',x:12,y:15,act:tudi},
+ walkers:[{name:'唐僧',art:'x_tang',x:8,y:20,act:tang},{name:'馬夫',art:'v_mason',x:24,y:19,act:brake},{name:'投壺先生',art:'v_trader',x:18,y:25,act:touhu},{name:'推車大叔',art:'v_farmer',x:23,y:27,act:cart},{name:'賣胡餅大娘',art:'v_baker',x:22,y:26,act:cake},{name:'土地公',art:'x_tudi',x:12,y:15,act:tudi},
   {name:'竹馬小孩',art:'v_boy',x:15,y:27,say:['我的竹馬跑得比白馬還快！因為是我自己在跑。','停下來的時候我會往前跌一步，我的竹馬不會，因為它沒有感情。']},{name:'蝦兵',art:'cloud',x:21,y:11,say:['我在站崗，合力是零，所以我一動也不動。','龍太子說他等取經人等到肚子餓。我說可以吃便當，他說便當會動比較新鮮。']},{name:'說書人',art:'v_trader',x:24,y:6,say:['話說那孫悟空，一根毫毛變出百萬猴兵！……他要付多少便當錢啊？','下回分解！什麼？現在就想聽？那要加錢。']},{name:'白龍馬',art:'x_horse',x:20,y:7,when:has5,act:()=>say([['白龍馬','嘶——'],['小紅帽','他好像有話想說？'],['白龍馬','（搖頭）嘶！']])}],
  chests:[[29,27,{gold:60}],[4,23,{item:'pie',q:1}],[31,23,{item:'eraser'}],[27,14,{gold:80,q:1}],[26,6,{item:'glass',q:1}],[9,6,{gold:70}]],
  picks:[{id:'y_lug',names:LUG,art:'x_bundle',when:()=>q().ylug===1,at:[[4,20],[25,15],[13,6]],back:'拿回去給唐僧吧！'}],
