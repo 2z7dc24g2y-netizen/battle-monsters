@@ -127,12 +127,22 @@ function orbit(ka, kb, f, thDeg) {
   return res;
 }
 
+/* 核彈實驗：單一天體，表面引爆。能量小時星球不會變形，只推進時間；能量夠大才用粒子計算 */
+function blast(key, E, count, one) {
+  const s = BODIES[key], U = { M: s.M, R: s.R }; U.v = Math.sqrt(G * U.M / U.R); U.t = U.R / U.v; U.E = G * U.M * U.M / U.R; U.c = C / U.v; U.rho = U.M / U.R ** 3;
+  const n = one ? 1 : Math.min(24, Math.max(1, Math.round(count))), e = E / U.E, live = e > 3e-3, S0 = [Math.cos(-.61) * .985, Math.sin(-.61) * .985, .174], sites = [];
+  for (let i = 0; i < n; i++) { // 第一顆在正面，其餘平均分布在整顆星球
+    const z = 1 - 2 * i / 24, q = Math.sqrt(Math.max(0, 1 - z * z)), p = i * 2.39996, x = q * Math.cos(p), y = q * Math.sin(p), a = S0, k = 1 / (1 + a[2]); // 把北極轉到 S0
+    sites.push([x * (1 - a[0] * a[0] * k) - y * a[0] * a[1] * k + z * a[0], -x * a[0] * a[1] * k + y * (1 - a[1] * a[1] * k) + z * a[1], -x * a[0] - y * a[1] + z * a[2]]); }
+  return { mode: 'NB', s, o: s, U, ms: 1, mo: 0, Mt: 1, Ro: 0, d: 1, rs: 0, rt: 0, x: [0, 0, 0], v: [0, 0, 0], vc: 0, vesc: Math.SQRT2, f: 1, th: 0, rate: .85, E, e, live, count, one: !!one, sites, Tf: 2.2, gap: live ? .4 / n : .07, bind: 3 / (5 - (s.n || 0)) * U.E };
+}
+
 /* 編譯核心（core.c → core.wasm）；不支援時自動改用下面的 JavaScript 版本 */
 const CACHE = new Map(); let wasm = null, EVERY = 5; const loadCore = b => { try { wasm = new WebAssembly.Module(b); return true; } catch { wasm = null; return false; } };
 
 class Sim {
   constructor(ka, kb, f, th, N, progress) {
-    const o = this.o = orbit(ka, kb, f, th); this.mode = o.mode; this.U = o.U; this.t = 0; this.n = 0; this.steps = 0;
+    const o = this.o = ka.nuke ? blast(ka.nuke, ka.E, ka.count, ka.one) : orbit(ka, kb, f, th); this.mode = o.mode; this.U = o.U; this.t = 0; this.n = 0; this.steps = 0;
     this.eaten = 0; this.flash = 0; this.maxT = 0; this.contactT = null; this.vHit = 0; this.done = false; this.Eheat = 0; this.trail = [];
     this.pt = null; this.big = null; this.wave = [];
     if (this.mode === 'PP') return this.initPP();
@@ -140,7 +150,8 @@ class Sim {
     const U = this.U, fO = o.mo / o.Mt, fS = o.ms / o.Mt; // 質心座標
     const place = (b, i0, n, pos, vel, id, bi) => { this.build(b, i0, n, id, bi, progress); for (let i = i0; i < i0 + n; i++) for (let k = 0; k < 3; k++) { this.x[3 * i + k] += pos[k]; this.v[3 * i + k] = vel[k]; } };
     this.bodies = [];
-    if (this.mode === 'SS') {
+    if (this.mode === 'NB') { if (!o.live) N = 600; place(o.s, 0, N, [0, 0, 0], [0, 0, 0], 0, 0); this.n = N; this.fired = 0; this.sep = 1; this.vrel = 0; }
+    else if (this.mode === 'SS') {
       const n2 = Math.round(N * Math.max(.17, fO)), n1 = N - n2;
       place(o.s, 0, n1, o.x.map(q => q * -fO), o.v.map(q => q * -fO), 0, 0);
       place(o.o, n1, n2, o.x.map(q => q * fS), o.v.map(q => q * fS), 1, 1); this.n = N;
@@ -350,7 +361,15 @@ class Sim {
     for (let k = 0; k < 3; k++) { const dr = r[k] - r0[k], dv = v[k] - v0[k]; for (let i = A.i0; i < A.i0 + A.n; i++) { X[3 * i + k] -= dr * fO; V[3 * i + k] -= dv * fO; } if (B) for (let i = B.i0; i < B.i0 + B.n; i++) { X[3 * i + k] += dr * fS; V[3 * i + k] += dv * fS; } else { this.pt.x[k] += dr * fS; this.pt.v[k] += dv * fS; } }
     this.t += dt; this.steps++; this.dt = dt; this.track(); return true;
   }
+  boomNB() { // 到時間就引爆；回傳 true 表示這一步不必算流體
+    const o = this.o, n = this.n; while (this.fired < o.sites.length && this.t >= o.Tf + this.fired * o.gap - 1e-9) {
+      if (this.contactT === null) { this.contactT = this.t; this.flash = 1; } const s = o.sites[this.fired++]; if (!o.live) continue;
+      const L = [], x = this.x; for (let i = 0; i < n; i++) L.push([(x[3 * i] - s[0] * .88) ** 2 + (x[3 * i + 1] - s[1] * .88) ** 2 + (x[3 * i + 2] - s[2] * .88) ** 2, i]); L.sort((a, b) => a[0] - b[0]); const k = Math.max(8, Math.round(n * (o.one ? .02 : .006)));
+      for (let q = 0; q < k; q++) { const i = L[q][1]; this.u[i] += o.e / o.sites.length / (k * this.m[i]); } this.forces(); this.dt = this.step_dt(); }
+    if (o.live && this.contactT !== null) return false; this.t += .02; this.steps++; this.dt = .02; if (this.contactT !== null && this.t - this.contactT > 3 + o.sites.length * o.gap) this.done = true; return true;
+  }
   step() {
+    if (this.mode === 'NB' && this.boomNB()) return;
     if (this.mode === 'PP') return this.stepPP(); if (this.cr !== 0 && this.cruise()) return;
     const { x, v, a, u, du, alive, pt } = this, n3 = 3 * this.n, n = this.n, dt = this.dt;
     if (!this.ao) { this.ao = new Float64Array(n3); this.uo = new Float64Array(n); } const { ao, uo } = this; // 預測—修正：速度與內能都維持二階精度
@@ -377,13 +396,14 @@ class Sim {
       B.c = c.map(z => z / q); B.v = w.map(z => z / q); B.t = 1; if (B.intact > 0) { let e = 0; for (let i = B.i0; i < B.i0 + B.n; i++) { let z = 0; for (let k = 0; k < 3; k++) z += (x[3 * i + k] - B.c[k] - x0[3 * i + k] * B.Re) ** 2; e += Math.min(z, 9 * B.R * B.R); } e = Math.sqrt(e / B.n) / B.R + (1 - q / B.n) * 3; B.def = e; B.intact = Math.min(B.intact, Math.max(0, Math.min(1, B.kind !== 'rock' && !BODIES[B.key].cool ? 1.8 - e / .045 : 2.3 - e / .1))); if (this.contactT !== null && this.mode !== 'SP') B.intact = Math.min(B.intact, Math.max(0, 1 - (this.t - this.contactT) / .3)); }
     }
     let r, d = this.o.d, s; const A = this.bodies[0];
+    if (this.mode === 'NB') { r = 1; s = 0; } else
     if (this.mode === 'SS') { const B = this.bodies[1]; r = Math.hypot(...A.c.map((q, k) => q - B.c[k])); s = Math.hypot(...A.v.map((q, k) => q - B.v[k])); d = this.o.d * 1.02; }
     else if (this.pt) { r = Math.hypot(...A.c.map((q, k) => q - this.pt.x[k])); s = Math.hypot(...A.v.map((q, k) => q - this.pt.v[k])); this.rmin = Math.min(this.rmin ?? 1e30, r); }
     else { r = Math.hypot(...A.c); s = Math.hypot(...A.v); this.rmin = Math.min(this.rmin ?? 1e30, r); if (r > this.bigR) this.outAgain = this.contactT !== null; }
     this.sep = r; this.vrel = s; if (this.contactT === null && r <= d) { this.contactT = this.t; this.vHit = s; if (this.mode !== 'SP') this.flash = 1; }
     if (this.mode === 'SA' && this.contactT !== null) { const z = 1 - (s / this.vHit) ** 2; if (z > .9 && !this.stopR) { this.stopR = r; this.stopT = this.t; } }
     if (this.steps % 12 === 3) { const L = []; for (let i = 0; i < this.n; i++) if (alive[i]) L.push(this.temp(i)); L.sort((a, b) => a - b); this.Tnow = L.length ? L[Math.floor(L.length * .985)] : 0; } const T = this.Tnow || 0; if (T > this.maxT) this.maxT = T;
-    if (!this.done && this.contactT !== null) { const e = this.t - this.contactT, lim = this.mode === 'SS' ? 26 : this.mode === 'SA' ? (this.stopT ? this.stopT - this.contactT + .7 : 6) : (this.o.rt < this.o.rs ? 8 : 9); if (e > lim || (this.pt && this.left < 12)) this.done = true; }
+    if (!this.done && this.contactT !== null) { const e = this.t - this.contactT, lim = this.mode === 'SS' ? 26 : this.mode === 'NB' ? 9 : this.mode === 'SA' ? (this.stopT ? this.stopT - this.contactT + .7 : 6) : (this.o.rt < this.o.rs ? 8 : 9); if (e > lim || (this.pt && this.left < 12)) this.done = true; }
   }
   temp(i, base = 0) { // 內能 → 溫度：岩石含熔化與汽化潛熱；氣體用理想氣體
     const E = (this.u[i] - base) * this.U.v ** 2 + (base ? 3e5 : 0), k = this.mat[i]; if (k < 2) return E < 2e6 ? E / 1000 : E < 3e6 ? 2000 + (E - 2e6) / 1250 : E < 1.3e7 ? 2800 + (E - 3e6) / 1e4 : 3800 + (E - 1.3e7) / 1400;
@@ -407,6 +427,7 @@ class Sim {
     const o = this.o, U = this.U, { x, v, m, alive } = this, n = this.n, R = { mode: this.mode, t: this.t * U.t, tAfter: (this.contactT === null ? 0 : this.t - this.contactT) * U.t, hit: this.contactT !== null, vHit: (this.mode === 'SS' ? o.vc : this.vHit || o.vc) * U.v, E: .5 * (o.s.M * o.o.M / (o.s.M + o.o.M)) * (o.vc * U.v) ** 2, maxT: this.maxT, f: o.f, th: o.th };
     if (this.mode === 'PP') { R.merged = this.merged !== null; const nu = o.nu; R.lost = (.0572 * nu + .498 * nu * nu) * (o.s.M + o.o.M); R.Mf = o.s.M + o.o.M - R.lost; R.E = R.lost * C * C; R.t = this.t * U.t; return R; }
     let melt = 0, vap = 0, rock = 0; for (let i = 0; i < n; i++) if (this.mat[i] < 2) { rock += m[i]; if ((this.u[i] - this.uT[i]) * U.v ** 2 > 7e5) melt += m[i]; if (this.temp(i) > 3400) vap += m[i]; } if (rock) { R.melt = melt / rock; R.vap = vap / rock; }
+    if (this.mode === 'NB') { R.E = o.E; R.hit = this.contactT !== null; if (!o.live) { R.big = 1; R.melt = 0; R.esc = 0; return R; } const a = this.clump(), b = this.clump(a.in); R.big = a.M; R.second = b.M; R.esc = Math.max(0, 1 - a.M - b.M); return R; }
     if (o.soft) { const A = this.bodies[0], r = Math.hypot(...A.c.map((q, k) => q - this.pt.x[k])), w = Math.hypot(...A.v.map((q, k) => q - this.pt.v[k])); R.soft = 1; R.min = this.rmin;
       R.out = r > 1.4 && .5 * w * w - o.Mt / r > 0;
       { // 逐顆算總能量：動能大於位能的氣體才算真的甩出去
@@ -441,7 +462,7 @@ class Sim {
   frame() {
     const { x, x0, nm, m, h, rho, alive, id } = this, n = this.n, out = { t: this.t, done: this.done, sep: this.sep, vrel: this.vrel, flash: this.flash, Tnow: this.Tnow, contact: this.contactT, dt: this.dt, left: this.left }; this.flash *= this.mode === 'PP' ? .985 : .96;
     if (this.mode === 'PP') { const o = this.o; out.pp = { r: this.r.slice(), merged: this.merged, wave: this.wave.filter((_, i, a) => (a.length - 1 - i) % 4 === 0).slice(-64).flat() }; return out; }
-    let F = [0, 0, 0], W = 0; if (this.mode === 'SS') { } else { let mm = 0; const c = this.bodies[0].t ? this.bodies[0].c : this.o.x, q = []; // 焦點：粒子中位數附近
+    let F = [0, 0, 0], W = 0; if (this.mode === 'SS' || this.mode === 'NB') { } else { let mm = 0; const c = this.bodies[0].t ? this.bodies[0].c : this.o.x, q = []; // 焦點：粒子中位數附近
       for (let i = 0; i < n; i++) if (alive[i]) { mm += m[i]; for (let k = 0; k < 3; k++) F[k] += m[i] * x[3 * i + k]; } F = mm ? F.map(q => q / mm) : (this.lastF || this.pt.x.slice()); this.lastF = F; }
     const b = new Float32Array(n * 12), rr = []; const SPm = this.mode === 'SP';
     for (let i = 0; i < n; i++) {
@@ -463,7 +484,7 @@ if (typeof document === 'undefined' && typeof self !== 'undefined' && self.postM
     const d = e.data;
     if (d.cmd === 'core') { // 載入編譯核心並測速
       const ok = loadCore(d.b); let ms = 99; if (ok) try { const s = new Sim('earth', 'sun', 1, 0, 2000), t = performance.now(); for (let k = 0; k < 25; k++) s.step(); ms = (performance.now() - t) / 25; } catch { wasm = null; } postMessage({ core: !!wasm, ms }); }
-    else if (d.cmd === 'init') { sim = new Sim(d.a, d.b, d.f, d.th, d.N, p => postMessage({ prog: p, run: d.run })); debt = 0; const f = sim.frame(); postMessage({ ready: 1, run: d.run, f }, f.buf ? [f.buf.buffer] : []); }
+    else if (d.cmd === 'init') { sim = new Sim(d.nuke || d.a, d.b, d.f, d.th, d.N, p => postMessage({ prog: p, run: d.run })); debt = 0; const f = sim.frame(); postMessage({ ready: 1, run: d.run, f }, f.buf ? [f.buf.buffer] : []); }
     else if (d.cmd === 'tick' && sim) { // adv：這一格要推進的模擬時間；budget：最多花幾毫秒
       const t0 = performance.now(); debt = Math.min(debt + d.adv, d.adv * 4 + sim.dt); let k = 0;
       while (debt > 0 && (k === 0 || performance.now() - t0 < d.budget)) { const b = sim.t; sim.step(); debt -= sim.t - b; k++; }
@@ -471,4 +492,4 @@ if (typeof document === 'undefined' && typeof self !== 'undefined' && self.postM
     } else if (d.cmd === 'report' && sim) postMessage({ run: d.run, report: sim.report() });
   };
 }
-if (typeof module !== 'undefined') module.exports = { loadCore, every: k => EVERY = k, Sim, orbit, plan, BODIES, polytrope, rockProfile };
+if (typeof module !== 'undefined') module.exports = { loadCore, every: k => EVERY = k, Sim, orbit, blast, plan, BODIES, polytrope, rockProfile };
