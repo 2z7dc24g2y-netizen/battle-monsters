@@ -168,7 +168,7 @@ function show(e) {
   ev = e; seen[e.id] = 1; V.set('hist', seen);
   if (e.kind === 'lab') { $('kT').textContent = e.name; $('kW').textContent = e.when; $('kS').textContent = e.story; $('kD').innerHTML = e.facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join(''); $('hCard').hidden = false; return; }
   try { if (!gl) init(); if (e.kind === 'cosmos' && !cosN) { cosmos(); } } catch (x) { console.error(x); gl = null; return; }
-  $('hList').hidden = true; $('hist').hidden = false; window.histOpen = true; A = 0; play = true; Lm = Vm = 1; cam.z = 1; cam.yaw = e.kind === 'cosmos' ? .5 : e.dart ? -.6 : .55; cam.pit = e.kind === 'cosmos' ? .25 : e.jup ? .5 : e.dart ? .45 : e.D ? .4 : .33; scale = Math.min(devicePixelRatio || 1, e.kind === 'cosmos' ? 1.5 : 1.15); slow = .02;
+  $('hList').hidden = true; $('hist').hidden = false; window.histOpen = true; A = 0; play = true; Lm = Vm = 1; cam.z = 1; cam.yaw = e.kind === 'cosmos' ? .5 : e.dart ? -.6 : .55; cam.pit = e.kind === 'cosmos' ? .25 : e.jup ? .5 : e.dart ? .45 : e.D ? .4 : .33; scale = Math.min(devicePixelRatio || 1, e.kind === 'cosmos' ? 1.5 : 1.15, Math.sqrt(1.3e6 / Math.max(1, innerWidth * innerHeight))); slow = .02;
   const co = e.kind === 'cosmos'; $('gT1').textContent = e.name; $('hW').textContent = co ? '不是撞擊，也不是爆炸' : `${e.when}　${e.place}`; $('hS').hidden = co || e.dart; $('hs').hidden = !co; $('hP').hidden = co; $('hT2').hidden = !co; $('gR').hidden = co; $('hM').hidden = co; $('hT2').textContent = '';
   if (!co) { $('sL').value = 0; $('sV').value = e.v; recalc(); } $('hP2').textContent = '暫停'; if (!run) { run = true; prev = performance.now(); requestAnimationFrame(loop); }
 }
