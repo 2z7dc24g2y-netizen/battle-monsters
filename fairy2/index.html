@@ -6005,7 +6005,7 @@ HB_ISLE=()=>{
   ${PICS.isle_sil?`<div class="card" style="display:block;text-align:center"><img src="${PICS.isle_sil.src}" style="width:60%;opacity:.9"><div><small>還有更多島嶼等你解鎖</small></div></div>`:''}<small>每一章一座島，用橋依序連起來。通關後下一座島的黑影才會亮起來。</small>`;
 };
 
-let hbTab=0,hbWho=null;
+let hbTab=0,hbWho=null,bagOpen=false;// bagOpen：背包頁的裝備超過六件時先收起來，按「展開」才列
 const hNext=()=>{const n=j9Next();return n<0?(X7?5:j9Show()?NCH-1:24):n;};
 // 目前這一章認識的夥伴；go＝下一場會出戰
 function party(){
@@ -6041,8 +6041,10 @@ const HB=[
   if(mz&&mst().key&&!mst().open)stuff.push('🔑 迷宮鑰匙');
   return`<div class="card"><div>💰 金幣 <b>${save.gold}</b></div><button id="hbCrop">種子與作物</button></div><h4>道具 <small>（點圖看說明）</small></h4><div class="hgrid">`+
   Object.entries(ITEM).map(([k,v])=>`<div class="card" data-it="i:${k}"><span>${v[0]}</span><i class="n ${save.items[k]?'':'z'}" style="font-style:normal">${save.items[k]||0}</i><b>${v[1]}</b></div>`).join('')+'</div>'+
-  (()=>{const f=save.fruits||{},r=[];if(f.apple)r.push(['f:apple','svg:apple','蘋果',f.apple]);if(f.berry)r.push(['f:berry','svg:berry','莓果',f.berry]);if(save.fish)r.push(['fish','🐟','魚',save.fish]);return r.length?'<h4>收穫物</h4><div class="hgrid">'+r.map(([key,ic,nm,n])=>`<div class="card" data-it="${key}"><span>${gnIco(ic)}</span><i class="n" style="font-style:normal">${n}</i><b>${nm}</b></div>`).join('')+'</div>':'';})()+'<h4>裝備</h4>'+(own.length?'<div class="hgrid">'+own.map(g=>`<div class="card" data-it="g:${g}"><span>${GEAR[g][0]}</span><b>${GEAR[g][1]}${gLvTag(g)}</b><br><small>${gTier(g)?gTier(g)+'<br>':''}${wear(g)}</small></div>`).join('')+'</div>':'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
-  `<div class="card"><div>⚒️ 鐵匠強化：攻擊 +${save.forge*2}</div></div><h4>任務物品</h4><div class="card"><div>${stuff.join('<br>')||'沒有'}</div></div>`;},
+  (()=>{const f=save.fruits||{},r=[];if(f.apple)r.push(['f:apple','svg:apple','蘋果',f.apple]);if(f.berry)r.push(['f:berry','svg:berry','莓果',f.berry]);if(save.fish)r.push(['fish','🐟','魚',save.fish]);return r.length?'<h4>收穫物</h4><div class="hgrid">'+r.map(([key,ic,nm,n])=>`<div class="card" data-it="${key}"><span>${gnIco(ic)}</span><i class="n" style="font-style:normal">${n}</i><b>${nm}</b></div>`).join('')+'</div>':'';})()+`<h4>任務物品</h4><div class="card"><div>${stuff.join('<br>')||'沒有'}</div></div><h4>裝備</h4>`+
+  (own.length>6?`<div class="card"><div>共 ${own.length} 件，${own.filter(gearHolder).length} 件穿在身上</div><button id="bgOpen" aria-expanded="${bagOpen}" class="gchg${bagOpen?' off':''}">${bagOpen?'收起':'展開'}</button></div>`:'')+
+  (own.length>6&&!bagOpen?'':own.length?'<div class="hgrid">'+own.map(g=>`<div class="card" data-it="g:${g}"><span>${GEAR[g][0]}</span><b>${GEAR[g][1]}${gLvTag(g)}</b><br><small>${gTier(g)?gTier(g)+'<br>':''}${wear(g)}</small></div>`).join('')+'</div>':'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
+  `<div class="card"><div>⚒️ 鐵匠強化：攻擊 +${save.forge*2}</div></div>`;},
  ()=>{const q=save.quest,n=j9Next(),sum=(a,b)=>save.stars.slice(a,b).reduce((t,v)=>t+(v||0),0);
   const main=n<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(n)&&save.stars[n-1]>0?`走出「${MAZES.find(m=>m.gate===n).name}」`:`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`;
   const row=(name,state,hint)=>`<div class="card"><div><b>${name}</b> <span class="tag ${state==='進行中'||state==='可回報'?'go1':''}">${state}</span><br><small>${hint}</small></div></div>`;
@@ -6071,7 +6073,7 @@ if(typeof HB_GEAR!=='undefined'&&HBT.indexOf('裝備')<0){HBT.splice(2,0,'裝備
 Object.assign(FACE,{'賣豆商人':'v_trader','雲上農夫':'v_farmer','傑克的媽媽':'v_baker','雲上農婦':'v_girl','金蛋鵝':'v_farmer','田地':'v_farmer','魔豆田':'v_farmer'});
 function drawHb(){
   const tabs=$('hbTabs');tabs.innerHTML='';
-  HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;gearOpen=null;wbShow=10;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
+  HBT.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i!==hbTab)b.className='off';if(t==='裝備'&&gearFresh())b.classList.add('rd');b.onclick=()=>{hbTab=i;gearOpen=null;bagOpen=false;wbShow=10;drawHb();$('hbBody').scrollTop=0;};tabs.appendChild(b);});
   if($('hbOpt'))$('hbOpt').classList.toggle('on',HBT[hbTab]==='設定');const body=$('hbBody');body.innerHTML=HB[hbTab]();
   body.querySelectorAll('[data-who]').forEach(el=>el.onclick=()=>{hbWho=el.dataset.who;hbTab=1;drawHb();});
   if($('hbAdv'))$('hbAdv').onclick=()=>advCard(true);
@@ -6099,6 +6101,7 @@ function drawHb(){
   if($('hbLv'))$('hbLv').onclick=showMap;
   if($('hbCrop'))$('hbCrop').onclick=cropModal;
   body.querySelectorAll('[data-it]').forEach(c=>c.onclick=()=>itemDetail(c.dataset.it));
+  if($('bgOpen'))$('bgOpen').onclick=()=>{bagOpen=!bagOpen;SFX.step();drawHb();};
   if($('wbAll'))$('wbAll').onclick=()=>wbPractice(shuffle(wrongKeys()),0);
   if($('wbMore'))$('wbMore').onclick=()=>{wbShow+=10;SFX.step();drawHb();};
   body.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>{const ks=wbList(),i=+b.dataset.wq;wbPractice([ks[i],...ks.filter((_,j)=>j!==i)],0);});
@@ -9398,7 +9401,7 @@ function playFinale(done){
   el.onclick=next;el.style.display='flex';show();
 }
 
-function openHb(){if(talking)return;audioStart();path=[];gearOpen=null;wbShow=10;$('eHb').style.display='block';drawHb();}
+function openHb(){if(talking)return;audioStart();path=[];gearOpen=null;bagOpen=false;wbShow=10;$('eHb').style.display='block';drawHb();}
 const fxBtn=()=>{$('hbFx').textContent='特效：'+(save.fxLite?'簡化':'華麗');};fxBtn();$('hbFx').onclick=()=>{save.fxLite=!save.fxLite;store();fxBtn();};
 $('hbX').onclick=()=>{$('eHb').style.display='none';hud();};
 
