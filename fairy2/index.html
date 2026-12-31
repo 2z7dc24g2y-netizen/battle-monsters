@@ -1713,7 +1713,7 @@ function showDeploy(){
   const low=LV.rec&&save.level<LV.rec;
   const warn=LV.final?(finPen(u)[0]<1||finPen(u)[1]>1?`<div style="color:#c4122f"><b>還沒達到最終決戰門檻</b>：要 Lv.${finReq().lv}、每人裝備${gNeedTxt(save.diff|0)}</div>`:''):low?`<div style="color:#c4122f"><b>建議 Lv.${LV.rec}</b>（你 Lv.${save.level}），先練一下比較好打</div>`:'';
   box.innerHTML=`<div id="dSheet"${dOpen?'':' hidden'}>${LV.final?finLine(u):''}<div><b>${e.hero}</b>（${ELEM[u.type].name}）體力 ${e.hp}　攻 ${e.atk}　移 ${e.move}　距 ${e.rng}${home?'　<b style="color:#d1742c">地利加成</b>':''}</div>
-  <div class="row"><button id="dGear">${g?GEAR[g][0]+' '+GEAR[g][1]+'：'+GEAR[g][3]:own.length?'🎒 點我換裝備':'🎒 還沒有裝備（找鐵匠買）'}</button></div>
+  <div class="row"><button id="dGear">${g?gIco(g)+' '+GEAR[g][1]+'：'+GEAR[g][3]:own.length?'🎒 點我換裝備':'🎒 還沒有裝備（找鐵匠買）'}</button></div>
   <div class="row"><button id="dAuto" class="off">一鍵最佳裝備</button></div></div>
   ${warn}<div class="row" id="dTeam"><div id="dHs"></div><button id="dMore" aria-expanded="${dOpen}">${dOpen?'收起 ▾':'裝備／難度 ▴'}</button></div>
   <div class="row"><button class="go" id="dGo">⚔️ 開戰</button><button id="dOut" class="off">回村莊</button></div>`;
@@ -5359,6 +5359,8 @@ const GN_SVG={
 };
 // 傳說寶物有正式圖（art/g_代號.webp）就用圖，沒有就用表情符號
 const gPic=g=>window.X7K&&X7K.PIC('g_'+g)?`<img src="${X7K.PIC('g_'+g)}" style="max-width:100%;max-height:100%;object-fit:contain">`:GEAR[g][0];
+// 夾在文字裡的小圖：同一張正式圖，沒有才用原本的圖示
+const gIco=g=>window.X7K&&X7K.PIC('g_'+g)?`<img class="ico" src="${X7K.PIC('g_'+g)}" alt="">`:GEAR[g][0];
 function gnIco(spec){
   if(spec.startsWith('svg:'))return `<span class="gi"><svg width="50" height="50" viewBox="0 0 24 24" stroke="#5a3a22" stroke-width="1" stroke-linejoin="round">${GN_SVG[spec.slice(4)]||GN_SVG.seed}</svg></span>`;
   if(spec.startsWith('svgc:'))return `<span class="gi"><svg width="50" height="50" viewBox="0 0 24 24" stroke="#5a3a22" stroke-width="1"><circle cx="12" cy="12" r="8" fill="${spec.slice(5)}"/><circle cx="9.5" cy="9.5" r="2.4" fill="#fff6"/></svg></span>`;
@@ -5976,7 +5978,7 @@ HB_GEAR=()=>{
   <h4>配置（存下目前的穿法，下次一鍵換回）</h4><div class="loads">${[1,2,3].map(n=>`<b>配置 ${n} <small>${ld(n)}</small></b><button data-sv="${n}">存</button><button data-ld="${n}" class="off">讀</button>`).join('')}</div>`+
   team.map(p=>{const e=hStat(p),cur=save.equip[p.k];
     const op=few||gearOpen===p.k;
-    return`<div class="card" data-keep="1">${face(p.k)}<div>${few?'':`<button data-gopen="${p.k}" aria-expanded="${op}" class="gchg${op?' off':''}${!op&&fresh.size?' rd':''}">${op?'收起':'更換'}</button>`}<b>${e.hero}</b>　<span class="tag ${p.go?'go1':''}">${p.go?'出戰':'待命'}</span><br><small>${cur?GEAR[cur][0]+' '+GEAR[cur][1]+'：'+GEAR[cur][3]:'沒有裝備'}</small>
+    return`<div class="card" data-keep="1">${face(p.k)}<div>${few?'':`<button data-gopen="${p.k}" aria-expanded="${op}" class="gchg${op?' off':''}${!op&&fresh.size?' rd':''}">${op?'收起':'更換'}</button>`}<b>${e.hero}</b>　<span class="tag ${p.go?'go1':''}">${p.go?'出戰':'待命'}</span><br><small>${cur?gIco(cur)+' '+GEAR[cur][1]+'：'+GEAR[cur][3]:'沒有裝備'}</small>
     ${op?`<div class="gchips">${own.map(g=>{const h=gearHolder(g),mine=h===p.k;return`<button data-g="${g}" data-h="${p.k}" class="${mine?'':h?'gx':'off'}"><span class="gi2">${gPic(g)}</span>${GEAR[g][1]}${fresh.has(g)?'<i class="rd"></i>':''}</button>`;}).join('')}</div>`:''}</div></div>`;}).join('')+
   (shown?'<small>灰色＝別人正穿著，點了會換過來。紅點＝新裝備。</small>':'');
 };
@@ -6018,7 +6020,7 @@ function party(){
 function hStat(u){const L=LV;LV={};const e=st({type:u.type,guest:u.guest});LV=L;return e;}
 const hRatio=k=>mz?Math.max(.3,mst().hp[k]??1):Math.max(.5,save.hp[k]??1);
 const face=(k,c='')=>PICS[k]?`<img class="face ${c}" src="${PICS[k].src}" alt="">`:'';
-const gTag=k=>save.equip[k]?`${GEAR[save.equip[k]][0]}${GEAR[save.equip[k]][1]}`:'沒有裝備';
+const gTag=k=>save.equip[k]?`${gIco(save.equip[k])}${GEAR[save.equip[k]][1]}`:'沒有裝備';
 const HB=[
  ()=>`<div class="card"><div><b>隊伍 Lv.${save.level}</b>　💰${save.gold}<div class="bar"><i style="width:${save.level<MAXLV?100*save.xp/need(save.level):100}%;background:#ffb300"></i></div>經驗 ${save.level<MAXLV?save.xp+' / '+need(save.level):'已滿級'}${save.rested?'　<span class="tag go1">😴 好眠加成</span>':''}<div style="margin-top:6px">難度　${[0,1,2].map(i=>`<button data-df="${i}" ${diffOK(i)?'':'disabled'} style="margin-right:4px;${(save.diff|0)===i?'font-weight:700;background:#ffb300;':''}">${['\uE00B','\uE00C','\uE00D'][i]}${DN[i]}</button>`).join('')}<br><small>${diffOK(1)?'':'通關四章後開放困難。'}${diffOK(2)?'':'用困難通關第五章最終關後開放地獄。'}隨時可以改。越難，金幣越多、掉的裝備越好；地獄才會掉史詩裝備。</small></div></div></div>`+
   party().map(u=>{const e=hStat(u),r=hRatio(u.k);return`<div class="card" data-who="${u.k}">${face(u.k)}<div><b>${e.hero}</b>（${ELEM[u.type].name}） <span class="tag ${u.go?'go1':''}">${u.go?'出戰':'待命'}</span>
@@ -6043,7 +6045,7 @@ const HB=[
   Object.entries(ITEM).map(([k,v])=>`<div class="card" data-it="i:${k}"><span>${v[0]}</span><i class="n ${save.items[k]?'':'z'}" style="font-style:normal">${save.items[k]||0}</i><b>${v[1]}</b></div>`).join('')+'</div>'+
   (()=>{const f=save.fruits||{},r=[];if(f.apple)r.push(['f:apple','svg:apple','蘋果',f.apple]);if(f.berry)r.push(['f:berry','svg:berry','莓果',f.berry]);if(save.fish)r.push(['fish','🐟','魚',save.fish]);return r.length?'<h4>收穫物</h4><div class="hgrid">'+r.map(([key,ic,nm,n])=>`<div class="card" data-it="${key}"><span>${gnIco(ic)}</span><i class="n" style="font-style:normal">${n}</i><b>${nm}</b></div>`).join('')+'</div>':'';})()+`<h4>任務物品</h4><div class="card"><div>${stuff.join('<br>')||'沒有'}</div></div><h4>裝備</h4>`+
   (own.length>6?`<div class="card"><div>共 ${own.length} 件，${own.filter(gearHolder).length} 件穿在身上</div><button id="bgOpen" aria-expanded="${bagOpen}" class="gchg${bagOpen?' off':''}">${bagOpen?'收起':'展開'}</button></div>`:'')+
-  (own.length>6&&!bagOpen?'':own.length?'<div class="hgrid">'+own.map(g=>`<div class="card" data-it="g:${g}"><span>${GEAR[g][0]}</span><b>${GEAR[g][1]}${gLvTag(g)}</b><br><small>${gTier(g)?gTier(g)+'<br>':''}${wear(g)}</small></div>`).join('')+'</div>':'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
+  (own.length>6&&!bagOpen?'':own.length?'<div class="hgrid">'+own.map(g=>`<div class="card" data-it="g:${g}"><span>${gPic(g)}</span><b>${GEAR[g][1]}${gLvTag(g)}</b><br><small>${gTier(g)?gTier(g)+'<br>':''}${wear(g)}</small></div>`).join('')+'</div>':'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
   `<div class="card"><div>⚒️ 鐵匠強化：攻擊 +${save.forge*2}</div></div>`;},
  ()=>{const q=save.quest,n=j9Next(),sum=(a,b)=>save.stars.slice(a,b).reduce((t,v)=>t+(v||0),0);
   const main=n<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(n)&&save.stars[n-1]>0?`走出「${MAZES.find(m=>m.gate===n).name}」`:`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`;
