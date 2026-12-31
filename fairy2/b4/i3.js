@@ -138,7 +138,7 @@ K.world({name:'蘋果島',W,HH,start:[23,40],trees:['d_oak','d_apl','d_pine','d_
  houses:[{x:26,y:36,name:'酸甜苦辣旅館',art:'d_inn3',inn:1,who:'d3inn',find:[]},{x:16,y:24,name:'白雪檢驗所',art:'d_lab',who:'d3lab',find:[{item:'eraser',text:'試管架旁邊有一塊橡皮擦，貼著標籤：「pH 7，可以安心使用」。'}]},{x:7,y:25,name:'礦工的小屋',art:'d_mhut',who:'d3hut',bed:1,find:[{gold:100,text:'第七張床底下有一袋錢，上面寫：「勸架基金」。'}]},{x:29,y:24,name:'果汁店',art:'d_juiceh',who:'d3jui',find:[{item:'pie',text:'櫃子後面藏著一塊檸檬派，紙條寫：「噓，超好吃」。'}]},{x:28,y:12,name:'王后的城堡',art:'d_qcas',who:'d3cas',find:[{gold:120,text:'梳妝台的抽屜裡有一袋金幣，和一張紙條：「買新面霜」。旁邊被畫了一個大叉叉。'}]}],
  npcs:[{id:'smith',name:'鐵匠',x:27,y:29,col:'#8a5a3a'},{id:'shop',name:'雜貨商',x:21,y:31,col:'#b98a4a'}],
  walkers:[{name:'白雪公主',art:'snow',x:19,y:26,act:detect},{name:'小七',art:'miner',x:12,y:25,act:titr},{name:'小一',art:'d_mn1',x:35,y:26,act:bulb},{name:'魔鏡',art:'d_mirror',x:22,y:14,act:mir},{name:'果汁大姊',art:'d_juice',x:27,y:26,say:['檸檬的酸和電瓶的酸，不一樣。一個可以喝，一個會受傷。','沒有測過的，再好看也不要喝。這是我這個月學到的。']},{name:'獵人',art:'d_hunt',x:13,y:30,say:['王后叫我去森林裡找「最不酸的東西」。我帶了一塊石頭回去。','我把蘋果放在帽子上練習射箭。……沒有人願意當幫手，所以我放在稻草人頭上。']},K.bros(20,35,['（弟弟寫：「蘋果是紅的。」哥哥加上：「pH 13。」）','哥哥：「王后最後要不要跳舞？」弟弟：「讓她喝杯茶就好了吧。」']),{name:'王后',art:'d_queen',x:26,y:15,when:done3,say:['我現在喝無糖綠茶，早睡早起。鏡子說我氣色好多了。這次，我信。','蘋果我用清水洗過了。……要不要先測一下？我不會生氣。']}],
- chests:[[5,24,{gold:150}],[36,5,{item:'pie',q:1}],[37,33,{gold:180,q:1}],[12,16,{item:'glass'}],[21,40,{item:'eraser',q:1}],[36,15,{gold:160}]],
+ chests:[[10,28,{gold:150}],[36,5,{item:'pie',q:1}],[37,33,{gold:180,q:1}],[12,16,{item:'glass'}],[21,40,{item:'eraser',q:1}],[36,15,{gold:160}]],
  picks:[{id:'d3_k',name:'鏡子碎片',art:'d_shard4',when:()=>q().d3mir===1,at:[[30,5],[8,31],[36,20]],back:'拿回去給魔鏡吧！'}],
  groves:[[12,31,2],[33,33,2],[14,18,1]],
  maze,mq,levels,talks,epi,

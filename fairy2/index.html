@@ -8011,7 +8011,7 @@ function j9Occ(){const t=performance.now();if(t-J9OCC.t<12)return J9OCC.pts;
   J9OCC={t,pts};return pts;}
 /* 島上圖片的大小（第二～五冊）：以小紅帽的身高當尺。h＝房子、t＝樹、g＝迷宮入口、a＝攤位，數字是放大倍數；某一張圖要單獨調就寫在 X7ART */
 const X7SZ=BOOK>=2&&BOOK<=5?{h:1.32,t:1.3,g:1.3}:{h:1,t:1,g:1};
-const X7ART={/* 房子 */c_tool:1.4,c_home:1.4,c_cabin:1.2,c_watch:1.15,c_inn:1.2,c_inn2:1.4,c_fhome:1.4,c_saltho:1.4,c_lab:1.4,c_dye:1.45,c_inn3:1.5,c_alihome:1.4,c_rich:1.65,c_music:1.4,c_tailorh:1.4,c_inn4:1.5,c_adhome:1.45,c_glass:1.4,c_lampsh:1.4,c_tower:1.35,c_inn5:1.5,c_workh:1.4,c_iceh:1.4,c_furh:1.4,c_tent:1.65,c_inn6:1.5,c_alchh:1.4,c_dentist:1.4,c_school:1.25,c_foundry:1.4,d_inn1:1.3,d_candy:1.4,d_bakery:1.3,d_jamh:1.3,d_hut:1.45,d_inn2:1.35,b_bell2:.68,b_daisyt:.88,b_board:.8,b_daisy:.78,b_daisy2:.78,b_tulip2:.85,b_tulip3:.85,b_ginger:1.25,b_rhole:1.15,b_iceberg:1.35,b_hay:1.15,b_cakes:.8,b_clock:.85,b_dew:.85,b_page:.9,b_reed:1.1};
+const X7ART={/* 房子 */d_clothh:1.4,d_poth:1.4,d_fwork:1.45,d_smelth:1.4,d_castle:1.65,d_inn3:1.4,d_lab:1.4,d_mhut:1.35,d_juiceh:1.35,d_qcas:1.65,d_inn4:1.45,d_girlh:1.4,d_clockh:1.35,d_pharh:1.35,d_rcas:1.65,d_inn5:1.5,d_shoeh:1.4,d_soaph:1.35,d_namerh:1.5,d_inn6:1.5,d_boath:1.45,d_tailh:1.4,d_musich:1.4,d_bighouse:1.9,x_inn:1.5,x_hut:1.45,x_temple:1.7,x_manor:1.8,x_tower:1.55,x_palace:1.6,x_moonhall:1.7,c_tool:1.4,c_home:1.4,c_cabin:1.2,c_watch:1.15,c_inn:1.2,c_inn2:1.4,c_fhome:1.4,c_saltho:1.4,c_lab:1.4,c_dye:1.45,c_inn3:1.5,c_alihome:1.4,c_rich:1.65,c_music:1.4,c_tailorh:1.4,c_inn4:1.5,c_adhome:1.45,c_glass:1.4,c_lampsh:1.4,c_tower:1.35,c_inn5:1.5,c_workh:1.4,c_iceh:1.4,c_furh:1.4,c_tent:1.65,c_inn6:1.5,c_alchh:1.4,c_dentist:1.4,c_school:1.25,c_foundry:1.4,d_inn1:1.3,d_candy:1.4,d_bakery:1.3,d_jamh:1.3,d_hut:1.45,d_inn2:1.35,b_bell2:.68,b_daisyt:.88,b_board:.8,b_daisy:.78,b_daisy2:.78,b_tulip2:.85,b_tulip3:.85,b_ginger:1.25,b_rhole:1.15,b_iceberg:1.35,b_hay:1.15,b_cakes:.8,b_clock:.85,b_dew:.85,b_page:.9,b_reed:1.1};
 function szArt(k){return BOOK>=2&&BOOK<=5&&X7ART[k]||1;}
 /* 窄橋、窄路：站在這一格會把路切斷，村民散步時不走上去 */
 function narrowAt(x,y){const r=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([a,b])=>walkable(x+a,y+b));return r.filter((v,i)=>v&&!r[(i+7)%8]).length>1;}
@@ -9489,7 +9489,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="books/start.js?v=3"></script>
 <script src="books/shelf.js?v=5"></script>
 <script src="books/b1book.js?v=2"></script>
-<script>if(X7)document.write('<script src="x7/x7.js?v=78"><\/script>');</script>
+<script>if(X7)document.write('<script src="x7/x7.js?v=79"><\/script>');</script>
 <script src="books/farm.js?v=5"></script>
 <script src="books/food.js?v=2"></script>
 <script src="books/world.js?v=1"></script>
