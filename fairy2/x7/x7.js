@@ -388,7 +388,7 @@ J9DI.x_nimbus=()=>{const b=save.x7b||{},done=k=>k===ISL?cleared(5):!!(b[k]&&(b[k
  if(!L.length)return say([['小紅帽','一朵金色的雲停在這裡，軟綿綿的。'],['系統','打倒這座島的魔王以後，就能搭筋斗雲去下一座島。']]);
  say([['孫悟空','上來上來！俺老孫的筋斗雲，要去哪裡？']],[...L,['先不要']]);};
 /* ---------- 開始 ---------- */
-const start=(x,y,w,h)=>{if(!save.pos||!(save.pos[0]>=X))save.pos=at_(x,y);[P0.x,P0.y]=save.pos;P0.dx=P0.x;P0.dy=P0.y;FOG=null;fogPos='';
+const start=(x,y,w,h)=>{window.X7ST=at_(x,y);if(!save.pos||!(save.pos[0]>=X))save.pos=at_(x,y);[P0.x,P0.y]=save.pos;P0.dx=P0.x;P0.dy=P0.y;FOG=null;fogPos='';
  if(typeof save.fog==='string'&&save.fog.length!==w*h)save.fog=null;showPage();if(save.seen)showWorld();};
 fogMigrate=()=>{fogReveal(P0.x,P0.y,6);fogSave();};X7C.no=ISL;
 {const s0=showWorld;showWorld=function(){const f=!save.seen,r=s0();if(f&&!mz)setTimeout(j9Epi,350);return r;};}
