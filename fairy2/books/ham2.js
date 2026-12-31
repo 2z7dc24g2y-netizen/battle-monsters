@@ -100,7 +100,7 @@ function mkQ(D){const R=D.slice(-14),T=[],A=R[0],Z=R[R.length-1],i=Math.floor(Ma
  T.push(()=>({q:'這張體重圖的橫軸，代表什麼？',a:'第幾天（時間）',o:mix('第幾天（時間）',['體重','食量','跑步的距離']),e:'橫軸是時間，縱軸是體重。'}));
  const N=T.filter((_,k)=>k<T.length-1);return (N.length&&Math.random()<.85?N[Math.floor(Math.random()*N.length)]:T[T.length-1])();}
 const B=(h,a,t,c='')=>`<button data-h="${h}" data-a="${a}" class="${c}">${t}</button>`;
-function pgNest(){const n=put();return `<h2>小窩</h2><div class="hsub">一次擺一個，擺出來的才有效果</div>${[1,2,3,4,5,6].map(k=>{const N=NEST[k],o=own(k),kn=o||bookOpen(k)||k===BOOK;return `<div class="hnst${o?'':' no'}">${icon(k,58)}<div><b>${kn?N[0]:'？？？'}</b><br><small>${kn?N[3]:'還沒去過的地方'}${o?'':`<br>${BOOKS[k].n}的雜貨攤有賣　${N[1]} 金`}</small></div>${o?n===k?'<i>擺著</i>':B('nest',k,'擺出來'):''}</div>`;}).join('')}<div class="hbs">${n?B('nest',0,'換回小木屋'):''}${B('v','','回到籠子','pri')}</div>`;}
+function pgNest(){const n=put();return `<h2>小窩</h2><div class="hsub">一次擺一個，擺出來的才有效果</div><div class="hng">${[1,2,3,4,5,6].map(k=>{const N=NEST[k],o=own(k),kn=o||bookOpen(k)||k===BOOK;return `<div class="hnst${o?'':' no'}">${icon(k,58)}<div><b>${kn?N[0]:'？？？'}</b><br><small>${kn?N[3]:'還沒去過的地方'}${o?'':`<br>${BOOKS[k].n}的雜貨攤有賣　${N[1]} 金`}</small></div>${o?n===k?'<i>擺著</i>':B('nest',k,'擺出來'):''}</div>`;}).join('')}</div><div class="hbs">${n?B('nest',0,'換回小木屋'):''}${B('v','','回到籠子',n?'pri':'w pri')}</div>`;}
 function pgLog(H){const L=book(H),D=L.d,t=today(H),W=save.hamAw||{};let h=`<div class="hL"><h2>${esc(H.name)}的觀察日記</h2><div class="hsub">第 ${hamAge(H)} 天　已經寫了 ${D.length} 篇</div>`;
  h+=t?`<div class="hnar">今天：體重 ${t[1]} 公克，吃了 ${t[2]} 公克，跑了 ${t[3]} 公里。</div>`:`<div class="hbs">${B('weigh','','把牠放上小秤，量今天的體重','w pri')}</div>`;
  h+=`<div class="hmsg">${hamMsg}</div>`;
@@ -123,7 +123,11 @@ const css=document.createElement('style');css.textContent=`#hamUI .hnst{display:
 #hamUI .hbs.haw{grid-template-columns:repeat(4,1fr)}#hamUI .hbs.haw button{font-size:14px;line-height:1.35;padding:7px 1px;word-break:keep-all}#hamUI .hbs.haw small{font-size:12px}#hamUI .log h4{margin:10px 2px 0}#hamUI .two.log .hnar{min-height:0}
 @media(max-height:620px){#hamUI .log.qz .hL .hnar,#hamUI .log.qz .hL .hmsg,#hamUI .log.qz .hL .hbs:not(.tb){display:none}}
 @media(orientation:landscape) and (min-width:540px) and (max-height:500px){#hamUI .log .hL{display:flex;flex-direction:column;height:calc(100vh - 54px);min-height:250px}#hamUI .log .hL .hch{flex:1 1 0;height:auto;min-height:0}#hamUI .log .hL .hmsg:empty{display:none}#hamUI .log .hL .hbs{margin-top:4px}#hamUI .log .hL button{padding:6px 4px}#hamUI .log .hL .tb button{min-height:36px;padding:2px}#hamUI .log .hq{margin-top:4px;padding:8px;font-size:16px}}
-@media(orientation:landscape) and (min-width:540px) and (max-height:350px){#hamUI .log .hL .hnar:has(+.hmsg:not(:empty)){display:none}}`;document.head.appendChild(css);
+@media(orientation:landscape) and (min-width:540px) and (max-height:350px){#hamUI .log .hL .hnar:has(+.hmsg:not(:empty)){display:none}}
+/* 小窩頁橫拿：六個小窩排兩欄，手機再縮矮，按鈕不用捲 */
+@media(orientation:landscape) and (min-width:540px){#hamUI .hng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#hamUI .hng .hnst{margin:0;min-width:0}}
+@media(orientation:landscape) and (min-width:540px) and (max-height:500px){#hamUI .nst h2{padding:5px 0;font-size:17px}#hamUI .nst .hsub{margin:0 0 3px;font-size:12px}#hamUI .hng{gap:5px}#hamUI .hng .hnst{padding:2px 6px;gap:7px;font-size:15px;line-height:1.25}#hamUI .hng .hnst svg{width:46px;height:46px}#hamUI .hng .hnst small{font-size:13px}#hamUI .hng button{padding:8px 6px}#hamUI .nst .hbs{margin-top:6px}#hamUI .nst .hbs button{padding:7px 4px}}
+@media(orientation:landscape) and (min-width:540px) and (max-height:350px){#hamUI .hng .hnst{padding:1px 6px;line-height:1.15}#hamUI .nst .hbs{margin-top:4px}#hamUI .nst .hbs button{padding:5px 4px}}`;document.head.appendChild(css);
 // 空籠子、離開的倉鼠：也分成兩半。領養排最前面，貼密碼收成一排，老闆的話縮短；剛取出來時先看到密碼
 let nmT='';
 function split(H){const pg=hamEl().querySelector('.hpg'),sv=pg&&pg.querySelector('.hsv');if(!sv||pg.querySelector('.hR'))return;const q=x=>pg.querySelector(x),L=document.createElement('div'),R=document.createElement('div'),none=H.st==='none',row=(...k)=>{const d=document.createElement('div');d.className='had';d.append(...k);return d;};
@@ -139,7 +143,7 @@ function split(H){const pg=hamEl().querySelector('.hpg'),sv=pg&&pg.querySelector
  if(!view){r0(p);const pg=hamEl().querySelector('.hpg'),at=pg&&pg.querySelector('.hhint');if(at&&live(H)&&!pg.querySelector('[data-a=log]'))at.insertAdjacentHTML('beforebegin',`<div class="hbs">${B('v','log',today(H)?'觀察日記':'寫觀察日記')}${B('v','nest','換小窩')}</div>`);
   // 分成兩半：左邊籠子和數值、右邊按鈕；直拿時照樣上下排，橫拿才左右排（樣式在上面）
   if(at&&live(H)&&!pg.querySelector('.hR')){const L=document.createElement('div'),R=document.createElement('div'),K=[...pg.children],i=K.findIndex(x=>x.classList.contains('hbars'))+1;if(i){L.className='hL';R.className='hR';L.append(...K.slice(0,i));R.append(...K.slice(i));pg.append(L,R);pg.classList.add('two');const nr=L.querySelector('.hnar');if(nr&&hamMsg)nr.classList.add('off');const sv=L.querySelector('.hsv');if(sv&&innerHeight>innerWidth)sv.setAttribute('preserveAspectRatio','xMidYMid slice');pg.parentNode.classList.add('wide');}}if(live(H))nmT='';else split(H);return;}
- const e=hamEl();e.innerHTML=(view==='nest'?'<div class="hbk"><div class="hpg">':`<div class="hbk wide"><div class="hpg two log${qz?' qz':''}">`)+(view==='nest'?pgNest():pgLog(H))+'</div></div>';e.classList.add('show');};}
+ const e=hamEl();e.innerHTML=(view==='nest'?'<div class="hbk wide"><div class="hpg nst">':`<div class="hbk wide"><div class="hpg two log${qz?' qz':''}">`)+(view==='nest'?pgNest():pgLog(H))+'</div></div>';e.classList.add('show');};}
 /* ---------- 冒險手冊的「倉鼠」頁：每一冊都能照顧 ---------- */
 const page=()=>{hamSync();hamSyncB();const L=[save.ham,save.hamB].filter(live),H=best();
  const row=(n,t,d)=>`<div class="card"><div><b>${t}</b> <span class="tag ${H&&H.bond>=n?'':'go1'}">${H&&H.bond>=n?'已學會':H?`感情 ${Math.min(H.bond,n)}／${n}`:'要先養一隻'}</span><br><small>${d}</small></div></div>`;
