@@ -5764,7 +5764,7 @@ function wdraw(now){
     if(mz&&!seen[key(o.x,o.y)])continue;
     if(fg&&!fogSeen(o.x,o.y))continue;
     if(ISO&&!islShow(o.x,o.y))continue;
-    if(o.kind==='walker'){o.dx+=(o.x-o.dx)*.08;o.dy+=(o.y-o.dy)*.08;}
+    if(o.kind==='walker'&&!window.LIVE){o.dx+=(o.x-o.dx)*.08;o.dy+=(o.y-o.dy)*.08;}
     let [cx,cy]=o.kind==='walker'?wpos(o.dx,o.dy):wpos(o.x,o.y);const bob=Math.sin(now/300+o.x)*3;
     if(!room&&(cx<-4*h||cx>W+4*h||cy<-2*h||cy>H+5*h))continue;
     const rw=room?roomWall(o):'';if(rw==='A'){cx+=h*.26;cy-=v*.26;}else if(rw==='B'){cx-=h*.26;cy-=v*.26;}
@@ -5826,7 +5826,7 @@ function wloop(now){
   if(window.CINE&&CINE.on){wLast=now;requestAnimationFrame(wloop);return;}   // 劇情動畫播放中，底下的地圖先不畫
   const wBusy=path.length||wptr.size||talking||Math.abs(P0.dx-P0.x)+Math.abs(P0.dy-P0.y)>.05||Math.abs(wpan[0])+Math.abs(wpan[1])>.5;
   if(wBusy)wBusyAt=now;
-  if(now-wLast<(now-wBusyAt>2500?60:FCAP)){requestAnimationFrame(wloop);return;}
+  if(now-wLast<(now-wBusyAt>2500?(window.LIVE&&LIVE.mv&&!save.fxLite?33:60):FCAP)){requestAnimationFrame(wloop);return;}
   rqTick(now,wBusy&&!talking);const wdt=Math.min(100,now-wLast);wLast=now;const wk=1-Math.pow(.7,Math.min(3,wdt/16.67));
   P0.dx+=(P0.x-P0.dx)*wk;P0.dy+=(P0.y-P0.dy)*wk;
   wanderStep(now);fogTick();
@@ -5843,8 +5843,8 @@ function wloop(now){
 function wtap(px,py){
   if(talking)return;
   const h=W_h,v=h*.56;
-  const dd=o=>{const [cx,cy]=wpos(o.x,o.y);return Math.abs(px-cx)/h+Math.abs(py-cy)/v;};
-  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot'||(o.kind==='j9d'&&!(typeof J9DI!=='undefined'&&J9DI[o.art])))return false;const [cx,cy]=wpos(o.x,o.y);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9*X7SZ.h:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8*X7SZ.h:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
+  const wp=o=>o.kind==='walker'?wpos(o.dx,o.dy):wpos(o.x,o.y),dd=o=>{const [cx,cy]=wp(o);return Math.abs(px-cx)/h+Math.abs(py-cy)/v;};
+  let hit=objects().filter(o=>{if(fogOn()&&!fogSeen(o.x,o.y))return false;if(o.kind==='plot'||(o.kind==='j9d'&&!(typeof J9DI!=='undefined'&&J9DI[o.art])))return false;const [cx,cy]=wp(o);if(o.kind==='nm')return Math.abs(px-cx)<h*1.6&&py>cy-h*3.3&&py<cy+v*1.0;if(o.kind==='maze'&&MAZES[o.i].pal)return Math.abs(px-cx)<h*1.2&&py>cy-h*2.1&&py<cy+v*1.4;return Math.abs(px-cx)<h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?.9*X7SZ.h:.55)&&py>cy-h*((o.kind==='house'||o.kind==='market'||o.kind==='seafood')?1.8*X7SZ.h:1.4)&&py<cy+v*.6;}).sort((a,b)=>b.x+b.y-a.x-a.y)[0];
   if(!hit){const pl=objects().filter(o=>o.kind==='plot'&&dd(o)<=1.25).sort((a,b)=>dd(a)-dd(b))[0];if(pl)hit=pl;}
   let cell=null,best=-1;
   for(let j=-WOY;j<WH-WOY;j++)for(let i=-WOX;i<WW-WOX;i++){const [cx,cy]=wpos(i,j);if(Math.abs(px-cx)/h+Math.abs(py-cy)/v<=1&&i+j>best){best=i+j;cell=[i,j];}}
@@ -9513,6 +9513,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="moves3.js?v=2"></script>
 <script src="kirie.js?v=2"></script>
 <script src="books/grade.js?v=1"></script>
+<script src="books/live.js?v=1"></script>
 <script src="books/ultart.js?v=4"></script>
 <script src="books/bossq.js?v=1"></script>
 <script src="books/load.js?v=1"></script>
