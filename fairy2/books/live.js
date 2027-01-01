@@ -8,8 +8,8 @@ const STAY=/^(port_|fw_|os_(sign|shateki|pingpong|manju|milk|bandai|massage)$|j9
  ROAM=/^(pun_|x_tang|bajie|shaseng|x_horse|x_tudi|x_gold|x_mk|thumb|b_swan|rabbit|b_wduck|d_dog6|d_cat6|d_girl4|dog|x_rabbit|os_kid|hansel)/,
  KID=/^(v_boy|v_bao|v_girl|x_mk|x_gold|dog|j_boy|j9_snowkid|npc_islandkid|os_kid|hansel|x_hong|b_ratbake|rabbit|x_rabbit|d_girl4|d_fgirl|x_yaob|b_wduck|b_turkeykid)/,
  OLD=/^(grandma|tongbei|x_gao|x_chen|x_tudi|b_oldduck|cobbler|v_mason|c_camel|x_ox|j9_baasan|j_baasan|npc_captain|b_mole|pun_pian)/,
- DULL=/lamp|nimbus|carpet|perch|duck|hay|shroom|well|flag|page|note|coral|shell|lava|rose|spine|tree|dew|shadow|stele|nest/,
- SELL=/老闆|攤|賣|師傅|小販|店|裁判|司儀|畫|博士/;
+ DULL=/lamp|nimbus|carpet|perch|duck|hay|shroom|well|flag|page|note|coral|shell|lava|rose|spine|tree|dew|stele|nest/,
+ SELL=/老闆|攤|賣|師傅|小販|店|裁判|司儀|畫|博士|團長/;
 const hyp=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),K=(x,y)=>x+','+y,R=Math.random,ri=(a,b)=>a+R()*(b-a),any=L=>L[Math.floor(R()*L.length)];
 const isNight=()=>!!(window.MOOD&&MOOD.night());
 let DEC_=null,decFor=null;

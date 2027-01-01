@@ -133,7 +133,7 @@ seg(19,20,25,20);seg(25,20,25,23);seg(22,23,25,23);                             
 /* ---------- 人、房子、東西 ---------- */
 const bt=[[9,11],[14,10],[24,9],[15,15],[22,23],[8,23]];
 BATTLE.length=0;bt.forEach(([x,y])=>BATTLE.push(at_(x,y)));
-const DEC=[{art:'x_stone',n:2,x:8,y:9},{art:'x_fall',n:3,x:17,y:7},{art:'x_flag',n:1,x:13,y:19,w:1.9},{art:'x_flag',n:1,x:17,y:19,w:1.9},{art:'x_table',n:1,x:18,y:18,w:3},{art:'x_table',n:1,x:10,y:21,w:3},{art:'x_flag',n:1,x:24,y:22,w:1.9},{art:'x_nimbus',n:1,x:12,y:26,w:2},{art:'x_shadow',n:2,x:9,y:19},{art:'x_sugar',n:1,x:13,y:24,w:2.9},{art:'x_dough',n:1,x:17,y:24,w:3},{art:'x_lamp',n:1,x:14,y:22,w:1.35},{art:'x_lamp',n:1,x:16,y:22,w:1.35},{art:'x_lamp',n:1,x:10,y:22,w:1.35},{art:'x_lamp',n:1,x:20,y:21,w:1.35},{art:'x_lamp',n:1,x:14,y:17,w:1.35},{art:'x_lamp',n:1,x:16,y:17,w:1.35},{art:'x_shopc',n:1,x:22,y:22,w:3.2}].map(d=>({...d,x:X+d.x,kind:'j9d'}));
+const DEC=[{art:'x_stone',n:2,x:8,y:9},{art:'x_fall',n:3,x:17,y:7},{art:'x_flag',n:1,x:13,y:19,w:1.9},{art:'x_flag',n:1,x:17,y:19,w:1.9},{art:'x_table',n:1,x:18,y:18,w:3},{art:'x_table',n:1,x:7,y:18,w:3},{art:'x_flag',n:1,x:24,y:22,w:1.9},{art:'x_nimbus',n:1,x:12,y:26,w:2},{art:'x_shadow',n:2,x:9,y:22},{art:'x_sugar',n:1,x:13,y:24,w:2.9},{art:'x_dough',n:1,x:17,y:24,w:3},{art:'x_lamp',n:1,x:14,y:22,w:1.35},{art:'x_lamp',n:1,x:16,y:22,w:1.35},{art:'x_lamp',n:1,x:11,y:22,w:1.35},{art:'x_lamp',n:1,x:20,y:21,w:1.35},{art:'x_lamp',n:1,x:14,y:17,w:1.35},{art:'x_lamp',n:1,x:16,y:17,w:1.35},{art:'x_shopc',n:1,x:22,y:22,w:3.2}].map(d=>({...d,x:X+d.x,kind:'j9d'}));
 HOUSES.length=0;HOUSES.push(
  {x:X+11,y:19,name:'悟空的石屋',art:'x_hut',bed:1,find:[{gold:20,text:'石碗底下壓著幾枚銅錢。'}]},
  {x:X+20,y:19,name:'仙桃客棧',art:'x_inn',inn:1,who:'xinn',find:[]},
@@ -157,7 +157,7 @@ const W1=[
  {name:'曬太陽的老猴',art:'tongbei',x:10,y:24,say:['我躺在這裡一整天，x–t 圖就是一條水平線，多漂亮。','年輕時我跑得可快了。現在嘛，我的加速度都是負的。']},
  {name:'糖葫蘆伯',art:'v_farmer1',x:14,y:23,act:()=>sugar()},
  {name:'麵人師傅',art:'v_mason1',x:18,y:24,act:()=>dough()},
- {name:'皮影戲團長',art:'v_trader1',x:9,y:21,act:()=>shadow()},
+ {name:'皮影戲團長',art:'v_trader1',x:9,y:23,act:()=>shadow()},
  {name:'數猴子的小妖',art:'x_yaoa',x:20,y:22,say:['一隻、兩隻、三隻……猴子一直動，數不完啦！大王說數錯要扣薪水。','我其實不想抓猴子，我只是來應徵的。']}];
 WALKERS.length=0;WALKERS.push(...W1.map(w=>({...w,x:X+w.x})));wander=null;
 CHESTS.length=0;CHESTS.push(...[[12,7,{gold:40}],[10,7,{item:'pie',q:1}],[29,11,{gold:60,q:1}],[28,21,{item:'eraser'}],[5,18,{item:'glass',q:1}],[19,27,{gold:50}]].map(([x,y,o])=>({x:X+x,y,...o})));
