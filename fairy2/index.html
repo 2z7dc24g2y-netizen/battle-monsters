@@ -1900,7 +1900,7 @@ function drawCell(x,y,atk,dyn){
   {const c=(a,b)=>[wx(a,b)-camX,wy(a,b)-camY-elev(x,y)];
    if(ground(tt||'grass',x,y,c(x,y),c(x+1,y),c(x,y+1))){
      const snowy=LV&&LV.snow&&(!tt||tt==='grass'||tt==='soil'||tt==='mud');
-     const wash=snowy?`rgba(244,249,255,${(x+y)%2?.86:.8})`:!tt?`rgba(255,255,255,${(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
+     const wash=snowy?`rgba(244,249,255,${(x+y)%2?.86:.8})`:!tt?`rgba(255,255,255,${window.GRADE&&GRADE.on?((x+y)%2?.16:.07):(x+y)%2?.46:.38})`:tt==='grass'?'rgba(20,120,40,.24)':null;
      if(snowy&&picOK('i17')){ctx.save();tilePath(x,y);ctx.clip();ctx.globalAlpha=.94;quadImg(picOK('i17'),c(x,y),c(x+1,y),c(x,y+1),(((x%3)+3)%3)*128,(((y%3)+3)%3)*128,128,128);ctx.restore();}
      else if(wash){tilePath(x,y);ctx.fillStyle=wash;ctx.fill();}}}
    if(dyn===0){{tilePath(x,y);ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;ctx.stroke();}return;}}
@@ -9512,6 +9512,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="paper.js?v=6"></script>
 <script src="moves3.js?v=2"></script>
 <script src="kirie.js?v=2"></script>
+<script src="books/grade.js?v=1"></script>
 <script src="books/ultart.js?v=4"></script>
 <script src="books/bossq.js?v=1"></script>
 <script src="books/load.js?v=1"></script>
