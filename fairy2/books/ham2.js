@@ -18,7 +18,7 @@ const NEST={
  4:['薑餅屋窩',600,'clean','籠子比較不容易髒','女巫親手烤的。注意事項第一條：不可以吃自己的房子。'],
  5:['蟠桃抱枕',600,'health','身體恢復得比較快','王母娘娘的桃園紀念品。抱著睡，夢裡都是桃花運。'],
  6:['暖桌小窩',600,'water','比較不容易渴','日本來的暖桌，桌上永遠有一杯茶。進去以後，就不想出來了。']};
-const ART='';   // 正式圖到了，把號碼寫進來（例如 '1 2 3'），圖放 art/ham_n1.webp
+const ART='2 3 4 5 6';   // 正式圖到了，把號碼寫進來（例如 '1 2 3'），圖放 art/ham_n1.webp
 const O='stroke="#4a2f1a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',hole='<path d="M70 176V132Q70 104 100 104Q130 104 130 132V176Z" fill="#3a2418"/>';
 const PIC={
  1:`<path ${O} fill="#d8362c" d="M100 40Q150 14 180 62Q204 122 154 172Q100 194 46 172Q-4 122 20 62Q50 14 100 40Z"/><path fill="#ff8a78" d="M40 66Q50 46 72 46Q48 66 44 98Q34 84 40 66Z"/><path ${O} fill="none" d="M100 42Q98 22 108 8"/><path ${O} fill="#6fae3a" d="M108 26Q130 2 156 14Q140 36 108 26Z"/>${hole}`,
@@ -155,6 +155,6 @@ if(typeof HBT!=='undefined'){const i=HBT.indexOf('錯題本'),k=i>=0?i:HBT.lengt
 /* ---------- 雜貨商：每一冊賣自己的小窩 ---------- */
 const SLOW={food:1,mood:1,clean:1,water:1};
 /* 出錯時不影響原本的籠子 */
-window.HAMGO={f:k=>{const n=put();return n&&NEST[n][2]===k?(SLOW[k]?.75:k==='health'?1.5:1):1;},house:()=>put()?nestPic(put(),62,316,236,230):'',NEST,best,gift,
+window.HAMGO={f:k=>{const n=put();return n&&NEST[n][2]===k?(SLOW[k]?.75:k==='health'?1.5:1):1;},house:()=>{const n=put(),w={3:296,5:262,6:290}[n]||236;return n?nestPic(n,180-w/2+(w>240?-8:0),316,w,230):'';},NEST,best,gift,
  shop:(who,o)=>{const N=NEST[BOOK];if(!N||own(BOOK))return [];return [[`倉鼠小窩：${N[0]} 💰${N[1]}\n${N[3]}`,()=>{if(save.gold<N[1])return say([[who,'錢不夠喔。']],null,()=>interact(o));save.gold-=N[1];(save.hamGear=save.hamGear||{})[BOOK]=1;if(!put())save.hamNest=BOOK;store();hud();SFX.chest();say([[who,N[4]],['系統',`買到${N[0]}了！在「冒險手冊 → 倉鼠」打開籠子，就能換小窩。`]],null,()=>interact(o));}]];}};
 })();
