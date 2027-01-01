@@ -9,7 +9,7 @@
   var EXAM = /\/exam\//.test(location.pathname);   // AI 學習診斷系統可以在自己的頁面登入：登入後才開始回報；老師的設定頁（#t）不回報
   if (EXAM ? location.hash === '#t' : !logged()) return;
   var cs = document.currentScript, base = ((cs && cs.src) || location.href).replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
-  var NAMES = [[/\/fairy\/.*[?&]brawl=1/, '童話勇者大亂鬥'], [/\/exam\//, 'AI 學習診斷系統'], [/ironlab/, 'Iron Lab 健身紀錄'], [/planet-impact/, '星球撞擊實驗室'], [/tactics/, '理化獸戰棋'], [/\/td\.html/, '理化獸塔防自走棋'], [/\/wuxia\//, '紙上武林・秘笈傳奇'], [/wuxia/, '武俠火柴人'], [/\/fairy\//, '童話勇者大戰無知獸'], [/simba/, '辛巴的後院'], [/chroma/, '光譜交響戰'], [/baseball/, '投手模擬訓練'], [/\/hub\//, '遊戲大廳'], [/color-clash/, '色塊對決（單獨開啟）'], [/boss/, '理化大魔王（單獨開啟）']];
+  var NAMES = [[/\/fairy\/.*[?&]brawl=1/, '童話勇者大亂鬥'], [/\/exam\//, 'AI 學習診斷系統'], [/ironlab/, 'Iron Lab 健身紀錄'], [/planet-impact/, '星球撞擊實驗室'], [/population-ball/, '各國人口貢丸'], [/tactics/, '理化獸戰棋'], [/\/td\.html/, '理化獸塔防自走棋'], [/\/wuxia\//, '紙上武林・秘笈傳奇'], [/wuxia/, '武俠火柴人'], [/\/fairy\//, '童話勇者大戰無知獸'], [/simba/, '辛巴的後院'], [/chroma/, '光譜交響戰'], [/baseball/, '投手模擬訓練'], [/\/hub\//, '遊戲大廳'], [/color-clash/, '色塊對決（單獨開啟）'], [/boss/, '理化大魔王（單獨開啟）']];
   var where = (NAMES.filter(function (n) { return n[0].test(location.pathname + location.search); })[0] || [0, (document.title || '遊戲').trim()])[1];
   var last = Date.now(), fr = null, pgAt = 0, navFirst = true;
   function navStart() { try { return performance.timeOrigin || (performance.timing && performance.timing.navigationStart) || 0; } catch (e) { return 0; } }

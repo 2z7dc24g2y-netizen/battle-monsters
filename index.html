@@ -3,7 +3,7 @@
 <head><script src="classvol.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20261230b"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=36"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122403"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><script src="split.js?v=1"></script><script src="panel.js?v=20270101a"></script><script src="config.js?v=2"></script><script src="fbstub.js?v=36"></script><script src="qmem.js?v=1"></script><script>window.SCI_PAGE="hatch"</script><script src="sync.js?v=2026122403"></script>
 </head>
 <body>
 <script>/* HANABI.JS 日本花火特效模組（由 ChatGPT 初版改寫：效能、生命週期、上升動畫）。作者：辛巴王
@@ -955,6 +955,9 @@ html.boss-on [id^="v-"]{visibility:hidden}
     </div>
     <div class="entry">
       <button id="go-planet"><span class="ic" style="background:#0d0612;overflow:hidden"><img src="stand/logo-planet.webp" alt="" style="width:100%;height:100%;object-fit:cover"></span><span><h2>星球撞擊實驗室</h2><p>選兩顆星球撞撞看！科學模擬，還有恐龍滅絕等歷史撞擊事件</p></span></button>
+    </div>
+    <div class="entry">
+      <button id="go-popball"><span class="ic" style="background:#b9c4c6;overflow:hidden"><img src="stand/logo-popball.webp" alt="" style="width:100%;height:100%;object-fit:cover"></span><span><h2>各國人口貢丸</h2><p>從一個人滾成全人類！還能比各國人口、石油、恐龍捏成球有多大</p></span></button>
     </div>
     <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="dex-open">完整怪獸圖鑑</button><button class="btn ghost" id="diary-open">開發者日記</button></div>
     <div class="footer">對戰吧！理化獸 · 作者 辛巴王</div>
@@ -2574,6 +2577,7 @@ $('#go-bb').onclick = function () { location.href = 'baseball/'; };
 $('#go-chroma').onclick = function () { location.href = 'chroma-symphony/'; };
 $('#go-wuxia').onclick = function () { location.href = 'wuxia/'; };
 $('#go-planet').onclick = function () { location.href = 'planet-impact/'; };
+$('#go-popball').onclick = function () { location.href = 'population-ball/'; };
 $('#go-fairy').onclick = function () { location.href = 'fairy/'; };
 (function () { var T = Date.parse('2026-12-15T00:00:00+08:00'), el = document.getElementById('en-fairy'); function sh() { if (Date.now() >= T) { el.style.display = ''; return true; } } if (!sh()) { var iv = setInterval(function () { if (sh()) clearInterval(iv); }, 20000); } })();
 $('#go-student').onclick = function () {
