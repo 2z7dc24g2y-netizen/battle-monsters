@@ -303,6 +303,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 @media (prefers-reduced-motion:reduce){#eStImg,#eStory .box::before,#eStory.title h1,#eStory.title #bNext{animation:none}}
 #eStory .stfoot{position:absolute;left:6%;right:6%;top:68%;bottom:3%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #eStText{font-size:3.6cqw;line-height:1.4;white-space:pre-line;margin:0;min-height:0}
+#eStory.tbox #eStText{background:#fff8e8ee;border-radius:12px;padding:8px 14px;box-shadow:0 2px 8px #0005}
 #eStory .stfoot button{margin:2px 4px;padding-top:7px;padding-bottom:7px}
 #eStory .stfoot div+button,#eStory .stfoot button{flex:none}
 #eStory .stbtns{display:flex;flex:none}
@@ -808,15 +809,15 @@ const LEVELS=[
  {name:'識破假奶奶：迷信大野狼',goal:'kill',kind:'boss',bossHp:380,deploy:true,brave:1.1,soft:1.35,tip:'橘色區會被吹襲。用火剋木、或用必殺打斷大野狼！',
   h:[RED,HUNTER,GRANDMA],e:[m('wood',1,3),m('earth',6,3),['wood',4,1,'boss']],obs:['0,4','7,5','3,5'],traps:['2,5','5,5'],z:Z0},
  // ===== 第二章　三隻小豬 =====
- {name:'草屋被吹垮了',deco:{'3,4':'house_straw','4,4':'house_straw'},goal:'all',rec:4,deploy:true,smart:true,qtime:10000,soft:1.35,tough:1.45,
+ {name:'草屋被吹垮了',deco:{'3,4':'house_straw','4,4':'house_straw'},goal:'all',rec:7,deploy:true,smart:true,qtime:10000,soft:.95,tough:1.05,brave:1.5,
   tip:'第二章敵人會挑弱的、落單的打。站在一起才安全！',
-  h:[['fire',3,8],['wood',4,8,'straw']],e:[m('wood',2,3),m('earth',5,3),m('lightning',3,2),m('water',6,4)],
-  waves:[[m('fire',1,0),m('wood',6,0)]],obs:['3,4','4,4'],z:Z1},
- {name:'木屋守不住',deco:{'1,6':'house_sticks','6,6':'house_sticks'},goal:'survive',maxDown:2,n:15,winText:'撐過去了！快往磚屋跑！',rec:4,deploy:true,smart:true,qtime:10000,soft:1.75,tough:1.7,
+  h:[['fire',3,8],['wood',4,8,'straw']],e:[m('wood',2,3),m('earth',5,3),m('lightning',3,2)],
+  waves:[[m('wood',6,0),m('water',1,0)]],obs:['3,4','4,4'],z:Z1},
+ {name:'木屋守不住',deco:{'1,6':'house_sticks','6,6':'house_sticks'},goal:'survive',maxDown:2,n:15,winText:'撐過去了！快往磚屋跑！',rec:7,deploy:true,smart:true,qtime:10000,soft:1.15,tough:1.25,brave:1.35,
   tip:'撐過 15 次行動，倒下 2 人就失敗。靠木牆和高地，別被包圍。',
-  h:[['fire',3,8],['wood',4,8,'straw'],['water',2,9,'sticks']],e:[m('lightning',1,3),m('earth',6,3),m('water',3,2),m('fire',5,1),m('wood',0,2),m('lightning',7,2)],
-  waves:[[m('wood',0,0),m('earth',7,0),m('lightning',4,0)]],obs:['1,6','2,6','5,6','6,6'],z:Z1},
- {name:'一塊一塊搬磚頭',goal:'pages',maxDown:2,pages:['0,3','7,4','2,1','5,0'],n:24,itemName:'磚塊',rec:5,deploy:true,smart:true,qtime:10000,soft:1.6,tough:1.7,
+  h:[['fire',3,8],['wood',4,8,'straw'],['water',2,9,'sticks']],e:[m('lightning',1,3),m('earth',6,3),m('water',3,2),m('fire',5,1),m('wood',0,2)],
+  waves:[[m('wood',0,0),m('earth',7,0)]],obs:['1,6','2,6','5,6','6,6'],z:Z1},
+ {name:'一塊一塊搬磚頭',goal:'pages',maxDown:2,pages:['0,3','7,4','2,1','5,0'],n:24,itemName:'磚塊',rec:8,deploy:true,smart:true,qtime:10000,soft:1.4,tough:1.5,brave:1.15,
   tip:'走到磚塊上結束行動就能撿起。偷懶的人蓋不出磚屋！',
   h:[['fire',3,8],['earth',4,8],['wood',5,8,'straw'],['water',2,8,'sticks']],e:[m('wood',1,4),m('lightning',5,4),['earth',3,2,'golem'],m('water',6,2),m('fire',1,1)],
   obs:['2,3','5,3'],traps:['3,5','4,3','1,2'],z:Z1},
@@ -1046,7 +1047,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 
 // ---- 戰績與教學 ----
 // 童話勇者2：對戰答題不限時間（2026-12-25 老師決定）
-let streak=0,fever=0,stats=null,deck=[],quiz=null,canAtk=true,tipped=new Set(),tipTimer=0;
+let streak=0,fever=0,stats=null,deck=[],qRec=[],quiz=null,canAtk=true,tipped=new Set(),tipTimer=0;
 const ADV_FX={water:'冰凍（敵人傷害大減）',fire:'灼燒（持續扣血）',wood:'防護減弱',earth:'減速',lightning:'打斷（取消敵人行動）'};
 function advCard(fromBook){
   let box=$('eAdv');if(!box){box=document.createElement('div');box.id='eAdv';
@@ -1303,7 +1304,7 @@ function endTurn(u){
     if(u.alive&&pages.delete(key(u.x,u.y))){SFX.ok();popup(u.x,u.y,`收回${LV.itemName||'書頁'}！`,'#ffb300',true);}}
   showInfo(null);checkOver();if(LV.net&&NET.host)netAfter(u);
 }
-function end(win,msg){over=true;active=null;setMsg(msg);finish(win);if(LV.net)netEnd(win);}
+let endMsg='';function end(win,msg){endMsg=msg||'';over=true;active=null;setMsg(msg);finish(win);if(LV.net)netEnd(win);}
 function checkOver(){
   if(over)return true;
   if(LV.net&&NET.guest)return false;
@@ -1316,7 +1317,7 @@ function checkOver(){
     const ob=units.find(u=>u.kind==='oniking');spawn(['earth',ob?ob.x:3,ob?ob.y:1,'ignorance']);
     busy=performance.now()+2600;SFX.ult();popup(ob?ob.x:3,ob?ob.y:1,'面具碎了！','#ff6a6a',true);
     setMsg('鬼王的面具裂開，無知獸現身！第二階段開始。');
-    const j9P2=()=>{try{say([['鬼王','不……不可能！'],['系統','啪！鬼王的面具裂開，掉了下來。'],['小紅帽','面具底下是……無知獸！'],['無知獸','只要有人不想弄懂，我就會一直戴著不同的面具出現……'],['無知獸','六本書那麼厚，前面學的，你們早就還給老師了吧？'],['小紅帽','才沒有！每一冊，我們都是一關一關走過來的。'],['桃太郎','那我們就一直弄懂下去！']]);}catch(e){}};if(!(window.CINE&&CINE.phase2(j9P2)))j9P2();
+    const j9P2=()=>{try{btSay([['鬼王','不……不可能！'],['系統','啪！鬼王的面具裂開，掉了下來。'],['小紅帽','面具底下是……無知獸！'],['無知獸','只要有人不想弄懂，我就會一直戴著不同的面具出現……'],['無知獸','六本書那麼厚，前面學的，你們早就還給老師了吧？'],['小紅帽','才沒有！每一冊，我們都是一關一關走過來的。'],['桃太郎','那我們就一直弄懂下去！']]);}catch(e){}};if(!(window.CINE&&CINE.phase2(j9P2)))j9P2();
     return false;}
   const g=LV.goal,red=units.find(u=>u.side==='P'&&u.type==='fire'&&!u.guest);
   if(!alive('P').length||(LV.maxDown&&units.filter(u=>u.side==='P'&&!u.alive).length>=LV.maxDown))end(false,LV.maxDown&&alive('P').length?`倒下 ${LV.maxDown} 人，撤退了…`:'勇者全倒了…再挑戰一次');
@@ -1348,7 +1349,11 @@ function openQuiz(u){
   const d=save.qdone||{},bq=window.BOSSQ&&BOSSQ.on();if(!bq)deck=deck.filter(x=>!d[x.q]);   // 魔王關的出題順序在 books/bossq.js
   if(!deck.length&&bq)deck=BOSSQ.deck();
   if(!deck.length){const bp=battlePool(),f=bp.filter(x=>!d[x.q]);if(!f.length)save.qdone={};deck=shuffle(f.length?f:[...bp]);}
-  const item=wrongPick()||deck.pop();
+  const far=x=>!qRec.slice(-7).includes(x.q);   // 同一題至少隔 7 題；同一場最多出 2 次錯題複習
+  let item=wrongPick();if(item&&(!far(item)||qRec.filter(q=>q===item.q).length>=2))item=null;
+  if(!item){let k=deck.length-1;while(k>=0&&!far(deck[k]))k--;if(k>=0)item=deck.splice(k,1)[0];
+    else{const o=deck.pop(),f=battlePool().filter(far);item=!bq&&f.length?f[Math.floor(Math.random()*f.length)]:o;}}
+  qRec.push(item.q);
   $('eTime').style.display='none';quiz={item,done:false};$('bGo').style.display='none';
   const show=item=>{quiz.item=item;$('eQh').textContent=`${item.j?item.u:gradeShort()+(item.u?' · '+item.u:'')}${item.s?' · '+item.s+' 改編':''} · 答對才能攻擊`;
     eQw.textContent=item.q;$('eQi').innerHTML=qPic(item);eQo.innerHTML='';$('eFb').textContent='';
@@ -1361,7 +1366,7 @@ function openQuiz(u){
   const item2=(id,k,fn)=>{const b=$(id);b.textContent=`${ITEM[k][0]} ${ITEM[k][1]} ×${save.items[k]}`;b.disabled=!save.items[k];
     b.onclick=()=>{if(!quiz||quiz.done||!save.items[k])return;save.items[k]--;store();b.disabled=true;b.textContent=ITEM[k][0]+' 已使用';fn();};};
   item2('bEraser','eraser',()=>shuffle([...eQo.children].filter(o=>o.textContent!==quiz.item.a)).slice(0,2).forEach(o=>{o.disabled=true;o.style.visibility='hidden';}));
-  item2('bGlass','glass',()=>{const o=quiz.item,bp=(window.BOSSQ&&BOSSQ.on()?BOSSQ.pool():battlePool()).filter(x=>x!==o),n=deck.pop()||bp[Math.floor(Math.random()*bp.length)];if(n){deck.unshift(o);show(n);$('eFb').textContent='⏳ 沙漏倒過來，換一題！';}});
+  item2('bGlass','glass',()=>{const o=quiz.item,bp=(window.BOSSQ&&BOSSQ.on()?BOSSQ.pool():battlePool()).filter(x=>x!==o),n=deck.pop()||bp[Math.floor(Math.random()*bp.length)];if(n){deck.unshift(o);qRec.push(n.q);show(n);$('eFb').textContent='⏳ 沙漏倒過來，換一題！';}});
   eQuiz.classList.remove('ans');eQuiz.style.display='flex';eQuiz.querySelector('.box').scrollTop=0;
   setMsg(`換${st(u).hero}上場`);
 }
@@ -1400,16 +1405,25 @@ function answer(ok){
   const w=units.find(b=>b.alive&&b.charge);
   if(w)setMsg(w.charge.has(key(u.x,u.y))?'⚠ 你在橘色危險區！快離開或打斷大野狼':`⚠ 用「${ELEM[counterOf(w.type)].name}」屬性或必殺可打斷大野狼`);
 }
+/* 戰鬥中的對話：大地圖的對話框在戰鬥時看不到，改用跳出視窗，一次一句，說完才繼續打 */
+function btSay(L){
+  const gm=game;let i=0;paused=true;
+  const end2=()=>{modalX();paused=false;busy=Math.max(busy,performance.now()+400);};
+  const show=()=>{if(gm!==game||i>=L.length)return end2();const [who,t]=L[i++];
+    modal(`<div style="font-weight:800;color:#a5572c">${who}</div><div style="font-size:19px;margin:8px 0 12px;min-height:3em">${t}</div><button id="btN" style="display:block;width:100%;min-height:48px">${i<L.length?'下一句':'繼續戰鬥'}</button>${i<L.length?'<button id="btS" class="off" style="display:block;width:100%;min-height:44px;margin-top:8px">跳過</button>':''}`,
+      b=>{b.style.paddingTop='28vh';b.querySelector('#btN').onclick=show;const k=b.querySelector('#btS');if(k)k.onclick=end2;});};
+  show();
+}
 function finish(win){
   const g=game,sec=Math.round((performance.now()-stats.start)/1000);
   const rate=stats.total?Math.round(stats.right/stats.total*100):0,safe=units.filter(u=>u.side==='P').every(u=>u.alive);
   const stars=!win?0:1+(rate>=80)+safe;
-  const got=reward(win);brSettle(win);
+  const lv0=save.level,got=reward(win),lvUp=save.level>lv0;brSettle(win);
   if(LV.maze&&mz){const S=mst();
     if(win){for(const u of units)if(u.side==='P')S.hp[u.guest||u.type]=u.alive?u.hp/st(u).hp:.3;if(LV.maze==='guard')S.guard=1;}
     else{S.pos=null;S.hp={};}
-    store();}
-  else if(!LV.brawl){if(win)for(const u of units){if(u.side==='P')save.hp[u.guest||u.type]=u.alive?u.hp/st(u).hp:.5;}else save.hp={};
+    if(lvUp)S.hp={};store();}   // 升級：真的補滿
+  else if(!LV.brawl){if(win)for(const u of units){if(u.side==='P')save.hp[u.guest||u.type]=u.alive?u.hp/st(u).hp:.5;}else save.hp={};if(lvUp)save.hp={};
     if(win&&LV.side==='farm')save.quest.qf=2;store();}
   if(win&&lv<NCH){save.stars[lv]=Math.max(save.stars[lv]||0,stars);store();}
   if(win&&lv===24&&(save.diff|0)>=1)save.hclear=1;
@@ -1425,12 +1439,12 @@ function finish(win){
     const cgk=win&&!LV.maze&&!X7&&(lv===5?'cg_end1':lv===10?'cg_end2':lv===24?'cg_end5':'');$('eCg').style.display=cgk?'block':'none';if(cgk)$('eCg').src=PICS[cgk].src;
     $('eGot').textContent=got+(drop?'　'+drop:'');
     $('eStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
-    $('eStat').textContent=`答對 ${stats.right}/${stats.total}（${rate}%）　最高連對 ${stats.best}　用時 ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`+(!window.PUN?'':'\n'+(win?'「'+PUN.quote().replace(/「/g,'『').replace(/」/g,'』')+'」':PUN.lose()))+
+    $('eStat').textContent=(!win&&endMsg?endMsg+'\n':'')+`答對 ${stats.right}/${stats.total}（${rate}%）　最高連對 ${stats.best}　用時 ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`+(!window.PUN?'':'\n'+(win?'「'+PUN.quote().replace(/「/g,'『').replace(/」/g,'』')+'」':PUN.lose()))+
       (win?`
 ★過關 ${rate>=80?'★':'☆'}答對八成 ${safe?'★':'☆'}全員生還`:'');
     const r=$('eReview');r.innerHTML='';
     if(stats.wrong.size){const h=document.createElement('b');h.textContent='錯題複習';r.appendChild(h);
-      for(const q of stats.wrong.values()){const d=document.createElement('div');d.textContent=`${q.q} → ${q.a}。${q.e}`;r.appendChild(d);}}
+      for(const q of stats.wrong.values()){const d=document.createElement('div');d.innerHTML=qPic(q);d.appendChild(document.createTextNode(`${q.q} → ${q.a}。${q.e}`));r.appendChild(d);}}
     $('eEnd').style.display='flex';$('eEnd').firstElementChild.scrollTop=0;
   },Math.max(1800,busy-performance.now()+250));
 }
@@ -1666,13 +1680,19 @@ addEventListener('keydown',e=>{
   if(id&&started&&!$(id).disabled&&$(id).offsetParent)$(id).click();
 });
 const STORY=[
- BOOK===6?'第六冊　日本童話':BOOK===1?'第一冊　小紅帽與五座童話島':'',
+BOOK===1?'第一冊　小紅帽與五座童話島':'',
  '很久很久以前，\n有個總是披著紅斗篷的女孩，\n大家都叫她小紅帽。\n\n她最愛問「為什麼」。',
  '無知獸撕走了《知識之書》，\n把五股力量散到五個童話裡。\n大家開始聽到什麼就信什麼。\n\n森林裡的大野狼，\n戴上符咒，自稱什麼都知道。',
  '奶奶生病了。\n媽媽烤了蛋糕，\n請小紅帽送到森林另一頭。\n\n第一章：小紅帽的冒險'];
+const STORYX=()=>{const em=((window.X7K&&X7K.HAVE||'').split?X7K.HAVE.split(' '):[...(X7K.HAVE||[])]).includes(X7EM())&&page===STORY.length-1?'art/'+X7EM()+'.webp':'';return em||BOOKS[BOOK].cv;},X7EM=()=>({2:'u',3:'c',4:'d'}[BOOK]||['x','y','z','w','t5','t6','t7'][(save.x7i||1)-1])+(BOOK===5?'':save.x7i||1)+'_em1';   // 第二～五冊：最後一頁放那座島的繪卷，其他頁放封面
+const STORYPIC=[];   // 各冊開場第 2 頁起的圖；沒填就用第一冊的
+if(BOOK===6){
+ STORY.splice(0,STORY.length,'第六冊　日本童話','五座童話島都恢復平靜。\n小紅帽正在家裡吃蛋糕，\n《知識之書》突然自己翻開——\n\n最後一冊，是空白的。','海的另一邊，鬼島上，\n紅鬼和青鬼聽信了一個黑影，\n把書頁搬回島上藏了起來。\n\n「看不懂的東西，\n就別讓人看懂。」','一個揹著黍糰子的男孩，\n划著小船來到小紅帽村。\n\n「我是桃太郎。\n我的刀，砍不到看不懂的東西。\n請幫幫我！」');
+ STORYPIC.push('art/st6_1.webp','art/st6_2.webp','art/st6_3.webp');
+}
 let page=0;
 function showPage(){
-  queueMicrotask(()=>{$('eStImg').src=$('eStBg').src=!page&&BOOKS[BOOK].cv||PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src;});$('eStory').classList.toggle('title',!page);
+  queueMicrotask(()=>{$('eStImg').src=$('eStBg').src=!page&&BOOKS[BOOK].cv||page&&(STORYPIC[page-1]||X7&&STORYX())||PICS[['cg_title','cg_story1','cg_story2','cg_story3'][page]].src;});$('eStory').classList.toggle('title',!page);$('eStory').classList.toggle('tbox',!!page&&BOOK!==1);
   $('eStText').textContent=STORY[page].replace(/\n\n/g,'\n');$('bNext').textContent=!page?'開始冒險':page===STORY.length-1?'出戰！':'下一頁';
 }
 function store(){if(window.__freeze)return;try{save.t=Date.now();const j=JSON.stringify(save);localStorage.setItem(SAVE,j);shSave();if(STU.on)localStorage.setItem('fairy2.unused',j);}catch(e){}try{cloudQueue();}catch(e){}}
@@ -1681,7 +1701,7 @@ function showMap(){
   mazeExit();leaveWorld();endDeploy();game++;started=false;quiz=null;quizUnit=null;sel=null;actState=null;
   for(const id of ['eStory','eEnd','eQuiz','eTip','eTalk','eHb'])$(id).style.display='none';
   const box=$('eLvList');box.innerHTML='';
-  LEVELS.slice(0,X7?6:j9Show()?NCH:25).forEach((l,i)=>{
+  (BOOK===6?[...LEVELS.keys()].slice(25,NCH):[...LEVELS.keys()].slice(0,X7?6:25)).forEach(i=>{const l=LEVELS[i];
     const b=document.createElement('button'),n=save.stars[i]||0;b.disabled=!unlocked(i);
     b.innerHTML=`<b>${unlocked(i)?lvName(i):'🔒'}</b><span>${l.name}</span><i>${'★'.repeat(n)}${'☆'.repeat(3-n)}</i>`;
     b.onclick=()=>startLevel(i);box.appendChild(b);
@@ -1714,7 +1734,7 @@ function fight(){
    if(inMaze)setMsg(`${mz.name}　${LV.name}`);}
   if(save.rested){for(const u of units)if(u.side==='P')u.energy=1;delete save.rested;store();setMsg('😴 好眠加成：全隊能量 +1');}
   tut.m=tut.a=0;if(tutOn())for(const u of units)if(u.side==='P')u.energy=1;
-  tipped.delete('lv');if(LV.tip&&!tutOn())tip('lv',LV.tip);
+  tipped.delete('lv');if(LV.tip&&!tutOn())tip('lv',LV.tip+(LV.brave>1.04&&!LV.brawl?`（這關有「勇氣加成」：勇者體力 ×${+LV.brave.toFixed(2)}）`:''));
 }
 function showDeploy(){
   const box=$('eDeploy'),team=units.filter(u=>u.side==='P'),u=dsel,e=st(u),g=gearOf(u),own=Object.keys(save.gear),home=onHome(u);
@@ -3007,7 +3027,7 @@ function init(){
   LV.e.forEach(([t,x,y,k,g])=>units.push(mkUnit(t,'E',x,y,k,g)));
   herbs.clear();chests.clear();if(LV.brawl)brSetup();
   active=null;actState=null;sel=null;reachKeys=new Set();
-  moved=false;undo=null;atkKeys=new Set();quizUnit=null;quiz=null;streak=0;fever=0;canAtk=true;deck=[];stats={right:0,total:0,best:0,start:performance.now(),wrong:new Map()};$('eEnd').style.display='none';$('eTip').style.display='none';pops=[];fx=[];busy=0;fxD=0;over=false;eQuiz.style.display='none';
+  moved=false;undo=null;atkKeys=new Set();quizUnit=null;quiz=null;streak=0;fever=0;canAtk=true;deck=[];qRec=[];stats={right:0,total:0,best:0,start:performance.now(),wrong:new Map()};$('eEnd').style.display='none';$('eTip').style.display='none';pops=[];fx=[];busy=0;fxD=0;over=false;eQuiz.style.display='none';
   centerOn(2,7);camX=camTX;camY=camTY;
   setMsg(`第 ${lvName(lv)} 關　${LV.name}`);
   showInfo(null);
@@ -3972,7 +3992,7 @@ function mazeEnter(i){
   roomExit();mz=MAZES[i];
   const first=!save.maze[mz.id];
   if(first)save.maze[mz.id]={got:{},seen:{},hp:{},since:0,pos:null};
-  mst().pos=null;mst().hp={...save.hp};mst().since=0;
+  mst().pos=null;mst().hp={...save.hp};mst().since=0;if(save.quest[mz.id])mst().amb=0;
   setMap(mz.map.map(r=>[...r].map(c=>c==='#'?mz.wall:'gqp'.includes(c)?c:'-').join('')));
   store();showWorld();
   if(first)say(mz.id==='m3'&&save.quest.swim?[...mz.intro,['傑克','我已經穿好泳裝了，隨時可以下水！'],['小美人魚','……我剛剛才說這裡是王宮，不是游泳池。']]:mz.intro);
@@ -4007,21 +4027,24 @@ function mazeObjs(){
   }));
   return o;
 }
+/* 一座迷宮最多 4 次伏擊，每次組合不一樣 */
+const AMB=[{s:'沙沙……無知小兵跳出來伏擊！',nm:'小兵伏擊！'},{s:'轟隆……牆角的石頭站起來了！',nm:'石像擋路！',n:-1,g:1},{s:'滴答、啪滋……又濕又麻的腳步聲靠近了！',nm:'水電雙人組！',t:['water','lightning']},{s:'呼——熱風捲著落葉衝過來！',nm:'火燒落葉！',t:['fire','wood']}];
 function mazeFight(kind){
   const base=LEVELS[mz.party],two=mz.id!=='m1'&&!mz.easy,guard=kind==='guard';
   const pool=[[2,3],[5,3],[1,2],[6,2],[3,1]],n=guard?(two?5:4):two?3+(save.level>=6):2+(save.level>=4);
-  const foes=pool.slice(0,n).map(([x,y])=>m(CYCLE[Math.floor(Math.random()*5)],x,y));
+  const A=guard?null:AMB[((mst().amb||1)-1)%AMB.length],foes=pool.slice(0,A&&A.n?Math.max(2,n+A.n):n).map(([x,y])=>m(A&&A.t?A.t[Math.floor(Math.random()*A.t.length)]:CYCLE[Math.floor(Math.random()*5)],x,y));
+  if(A&&A.g)foes[0][3]='golem';
   if(guard){foes[0][3]='golem';if(two)foes[1][3]='golem';}
-  LEVELS[NCH]={name:guard?(mz.gn||'守寶石像'):'小兵伏擊！',maze:kind,goal:'all',h:base.h,e:foes,z:base.z,
+  LEVELS[NCH]={name:guard?(mz.gn||'守寶石像'):A.nm,maze:kind,goal:'all',h:base.h,e:foes,z:base.z,
     tip:guard?'打贏才拿得到寶物。受的傷會帶進來，先去回復泉補滿。':'',
     ...(two?{smart:true,qtime:10000,rec:5,tough:guard?1.9:1.3,soft:guard?1.65:1.3,deploy:guard}:{brave:guard?1.7:2.1,soft:guard?1.0:.65,...(guard?{tough:1.2}:{})})};
   startLevel(NCH);
 }
 function mazeStep(){
   const S=mst();S.pos=[P0.x,P0.y];S.since++;reveal();hud();
-  if(S.since>=14&&Math.random()<(tile(P0.x,P0.y)==='g'?.2:.03)){
-    S.since=0;path=[];store();SFX.no();
-    say([['系統','沙沙……無知小兵跳出來伏擊！']],[['應戰！',()=>mazeFight('ambush')]]);
+  if((S.amb||0)<AMB.length&&S.since>=24&&Math.random()<(tile(P0.x,P0.y)==='g'?.2:.04)){
+    S.since=0;S.amb=(S.amb||0)+1;path=[];store();SFX.no();
+    say([['系統',AMB[S.amb-1].s]],[['應戰！',()=>mazeFight('ambush')]]);
   }
 }
 function mazeQuiz(title,give){
@@ -4199,7 +4222,7 @@ function wrongAdd(it){const w=save.wrong=save.wrong||{},r=w[it.q]||(w[it.q]={n:0
 function wrongOk(it){const r=(save.wrong||{})[it.q];if(r){r.ok++;if(r.ok>=2)delete save.wrong[it.q];}}
 function wrongPick(){const ks=wrongKeys();if(!ks.length||Math.random()>.3)return null;return wrongIt(ks[Math.floor(Math.random()*ks.length)]);}
 function modal(html,wire){let b=$('eMod');if(!b){b=document.createElement('div');b.id='eMod';b.style.cssText='position:fixed;inset:0;z-index:80;background:#000b;overflow-y:auto;padding:12px';document.body.appendChild(b);}
-  b.innerHTML=`<div style="max-width:430px;margin:0 auto;background:#fff8e8;color:#4a3428;border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.5">${html}</div>`;b.style.display='block';if(wire)wire(b);}
+  b.style.paddingTop='12px';b.innerHTML=`<div style="max-width:430px;margin:0 auto;background:#fff8e8;color:#4a3428;border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.5">${html}</div>`;b.style.display='block';if(wire)wire(b);}
 const modalX=()=>{const b=$('eMod');if(b){b.scrollTop=0;b.style.display='none';}};   // 下次打開從最上面看
 const mbtn='display:block;width:100%;margin:6px 0;min-height:44px';
 function wbPractice(qs,i){
@@ -4222,7 +4245,7 @@ let wbShow=10;const wbList=()=>wrongKeys().reverse();
 const HB_WRONG=()=>{const w=save.wrong||{},ks=wbList(),left=ks.length-wbShow;
   if(!ks.length)return'<div class="card"><div>目前沒有錯題。戰鬥、寶箱、村民任務答錯的題目會記在這裡，每題再答對 2 次就會移除。</div></div>';
   return`<div class="card"><div>錯題 <b>${ks.length}</b> 題。每題再答對 2 次就會移除。</div><button id="wbAll">全部練習</button></div>`+
-  ks.slice(0,wbShow).map((q,i)=>{const it=wrongIt(q),r=w[q];return`<div class="card"><div><b>${it.u?it.u+'｜':''}${it.q}</b><br><small>正解：${it.a}<br>錯 ${r.n} 次，再對 ${2-r.ok} 次就移除</small></div><button data-wq="${i}">練習</button></div>`;}).join('')+
+  ks.slice(0,wbShow).map((q,i)=>{const it=wrongIt(q),r=w[q];return`<div class="card"><div><b>${it.u?it.u+'｜':''}${it.q}</b>${qPic(it)}<br><small>正解：${it.a}<br>錯 ${r.n} 次，再對 ${2-r.ok} 次就移除</small></div><button data-wq="${i}">練習</button></div>`;}).join('')+
   (left>0?`<button id="wbMore" style="${mbtn}">再看 ${Math.min(10,left)} 題（還有 ${left} 題）</button>`:'');};
 
 // ----- 種子與作物 -----
@@ -4568,17 +4591,17 @@ const NM_GAME={
  ring:{cost:20,fn:()=>nmRing,
   intro:[['套圈圈老闆','套圈圈！圈子丟出去會一邊飛一邊轉，這叫角動量守恆。'],['傑克','那我丟歪了，是不是也守恆？'],['套圈圈老闆','歪的也守恆，只是守恆在地上。']],
   ask:'五個圈圈 20 金幣：汽水罐 10、小汽車 18、小熊 30。'},
- dice:{cost:20,fn:()=>nmDice,
-  intro:[['骰子攤老闆','來擲骰子！點數比我大，香腸帶回家。'],['小紅帽','三顆骰子加起來比大小，機率是公平的嗎？'],['骰子攤老闆','機率很公平，只有我的運氣不公平。'],['磚屋小豬','你運氣不好，我就放心了。']],
-  ask:'擲三回合 20 金幣：贏一場 20、平手 8、三顆同點直接 50。'},
+ dice:{cost:0,fn:()=>nmDice,
+  intro:[['骰子攤老闆','來擲骰子！免費玩，不賭錢，單純比誰手氣好。'],['小紅帽','三顆骰子加起來比大小，機率是公平的嗎？'],['骰子攤老闆','機率很公平，只有我的運氣不公平。'],['磚屋小豬','你運氣不好，我就放心了。']],
+  ask:'擲三回合，不用錢。玩完就送蘋果派一個，一天送一次。'},
  marble:{cost:20,fn:()=>nmMarble,
   intro:[['彈珠台阿姨','來打彈珠！用尺把彈珠推上去，彈珠就會滾進洞裡！'],['傑克','用尺推彈珠，感覺在推一件很重的事。'],['彈珠台阿姨','力氣不用太大，推得剛剛好，彈珠才爬得上去。'],['小紅帽','推太輕上不去，推太重就衝過頭，這是能量的拿捏。'],['彈珠台阿姨','你講得太好，今天多給你一顆……騙你的，還是五顆。']],
   ask:'五顆彈珠 20 金幣，落進越角落的洞，分數越高。力道會影響落點。'}};
 function nmGameUse(s){
   const G=NM_GAME[s.id],nm=save.nm,first=!nm['v_'+s.id];
   const go=()=>{if(save.gold<G.cost){SFX.no();return say([[s.who,'錢不夠喔，玩一次要 '+G.cost+' 金幣。']]);}save.gold-=G.cost;store();hud();G.fn()(s);};
-  const menu0=()=>say([[s.who,G.ask]],[[`玩一次（${G.cost} 金幣）`,go],['先逛逛']]);
-  const menu=s.id==='dice'?()=>say([[s.who,'打香腸……年齡限制喔，你滿 18 歲了嗎？']],[['滿 18 歲了',menu0],['還沒',()=>say([[s.who,'那先去旁邊喝杯汽水，長大再來。']])]]):menu0;
+  const menu0=()=>say([[s.who,G.ask]],[[G.cost?`玩一次（${G.cost} 金幣）`:'玩一次（免費）',go],['先逛逛']]);
+  const menu=menu0;
   if(!first)return menu();
   nm['v_'+s.id]=1;store();
   say(G.intro.map(l=>l.slice()),[['玩玩看',menu],['先逛逛']]);
@@ -4740,13 +4763,14 @@ function nmRing(s){
 // ---- 骰子打香腸 ----
 function nmDice(s){
   const sh=nmShell('骰子打香腸','按「擲」擲出三顆骰子，點數加起來比老闆大就贏。共三回合。',300,250),g=sh.g;
-  let run=true,round=0,gold=0,wins=0,over=false,phase='ready',tt=0,me=[1,1,1],bk=[1,1,1],msg='按「擲」開始',last=performance.now();
+  let run=true,round=0,wins=0,over=false,phase='ready',tt=0,me=[1,1,1],bk=[1,1,1],msg='按「擲」開始',last=performance.now();
   $('mS').textContent='第 1 / 3 回合';$('mB').innerHTML='';const bt=document.createElement('button');bt.textContent='擲！';bt.style.cssText='min-height:54px;font-size:22px';$('mB').appendChild(bt);$('mX').style.display='';
   const rnd=()=>1+Math.floor(Math.random()*6),sum=a=>a[0]+a[1]+a[2],tri=a=>a[0]===a[1]&&a[1]===a[2];
-  const finish=()=>{if(over)return;over=true;run=false;bt.disabled=true;nmEnd(s,gold,`贏了 ${wins} 回合，獲得 ${gold} 金幣`,wins===3?1:0,wins>=2?'好手氣！今天的香腸都是你的。':wins>0?'有贏一場就不虧，香腸聞聞也算數。':'骰子今天站在我這邊，改天換你。');};
+  const day=new Date().toDateString(),gift=()=>{if(save.nm.diceD===day)return 0;save.nm.diceD=day;return 1;};   // 只送小禮物，不拿金幣當賭注
+  const finish=()=>{if(over)return;over=true;run=false;bt.disabled=true;nmEnd(s,0,`三回合贏了 ${wins} 回合`,gift(),wins>=2?'好手氣！我的香腸都甘拜下風。':wins>0?'有贏一場就不虧，香腸聞聞也算數。':'骰子今天站在我這邊，改天換你。');};
   const roll=()=>{if(!run||phase!=='ready')return;phase='spin';tt=0;SFX.tick();};
   bt.onclick=roll;sh.cv.onpointerdown=roll;
-  miniStop=()=>{run=false;if(!over){over=true;save.gold+=gold;store();hud();}};
+  miniStop=()=>{run=false;over=true;};
   const pips=(x,y,n,sz,col)=>{g.fillStyle='#fffdf5';g.beginPath();g.roundRect(x-sz/2,y-sz/2,sz,sz,sz*.18);g.fill();g.strokeStyle='#8a7a5a';g.lineWidth=1.5;g.stroke();g.fillStyle=col;
     const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
     for(const [a,b] of P[n]){g.beginPath();g.arc(x+a*sz*.27,y+b*sz*.27,sz*.075,0,7);g.fill();}};
@@ -4754,8 +4778,8 @@ function nmDice(s){
     const dt=Math.min(.05,(now-last)/1000);last=now;
     if(phase==='spin'){tt+=dt;me=[rnd(),rnd(),rnd()];bk=[rnd(),rnd(),rnd()];
       if(tt>.9){phase='show';tt=0;
-        let r;if(tri(me)){r=50;msg='三顆同點！直接 50';wins++;}else if(sum(me)>sum(bk)){r=20;msg=`${sum(me)} 比 ${sum(bk)}，你贏了`;wins++;}else if(sum(me)===sum(bk)){r=8;msg=`${sum(me)} 平手`;}else{r=0;msg=`${sum(me)} 比 ${sum(bk)}，老闆贏`;}
-        gold+=r;r>=20?SFX.ok():r?SFX.tick():SFX.no();round++;$('mS').textContent=round>=3?'結束':`第 ${round+1} / 3 回合`;}}
+        let r;if(tri(me)){r=20;msg='三顆同點！太神了';wins++;}else if(sum(me)>sum(bk)){r=20;msg=`${sum(me)} 比 ${sum(bk)}，你贏了`;wins++;}else if(sum(me)===sum(bk)){r=8;msg=`${sum(me)} 平手`;}else{r=0;msg=`${sum(me)} 比 ${sum(bk)}，老闆贏`;}
+        r>=20?SFX.ok():r?SFX.tick():SFX.no();round++;$('mS').textContent=round>=3?'結束':`第 ${round+1} / 3 回合`;}}
     if(phase==='show'){tt+=dt;if(tt>1.3){if(round>=3){phase='end';finish();}else{phase='ready';msg='按「擲」繼續';}}}
     g.clearRect(0,0,300,250);g.fillStyle='#3a1f1f';g.fillRect(0,0,300,250);g.fillStyle='#7a2a2a';g.beginPath();g.roundRect(10,20,280,210,16);g.fill();
     g.fillStyle='#ffe9a8';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText('老闆',150,44);g.fillText('你',150,144);
@@ -5292,7 +5316,7 @@ function harvestDone(o,sc){
   hud();
 }
 const j9dCov=(o,x,y)=>o.n>0?(x>o.x-o.n&&x<=o.x&&y>o.y-o.n&&y<=o.y):(o.x===x&&o.y===y);
-const objAt=(x,y)=>objects().find(o=>o.kind==='j9d'?(typeof J9DI!=='undefined'&&J9DI[o.art]&&j9dCov(o,x,y)):(o.x===x&&o.y===y));
+let objAt=(x,y)=>objects().find(o=>o.kind==='j9d'?(typeof J9DI!=='undefined'&&J9DI[o.art]&&j9dCov(o,x,y)):(o.x===x&&o.y===y));
 const solidAt=(x,y)=>x<-WOX||y<-WOY||x>=WW-WOX||y>=WH-WOY||'~THRWSAC'.includes(tile(x,y))||(x===31&&y===9&&isle3())||(x===49&&y===9&&isle4())||nmSolid(x,y)||j9Solid(x,y);
 // 河上的橋：守住磚窯（第 3 關）後才修好
 const walkable=(x,y)=>!solidAt(x,y)&&!(tile(x,y)==='='&&!unlocked(2))&&!(tile(x,y)==='B'&&!isle2())&&!(tile(x,y)==='b'&&!isle3())&&!(tile(x,y)==='c'&&!isle4())&&!(tile(x,y)==='d'&&!isle5())&&!j9BrBlock(tile(x,y))&&!(tile(x,y)==='B'&&j9Track());
@@ -5423,7 +5447,7 @@ function hud(){
   if(mz){const S=mst(),got=Object.keys(S.got).filter(k=>k[0]==='c').length;
     $('eWStat').innerHTML=`<b>${mz.name}</b> 寶箱 ${got}/${mazeObjs().filter(o=>o.kind==='mchest').length}${S.key&&!S.open?' 🔑':''}${S.got.X?' ★':''}<br>`+
       LEVELS[mz.party].h.map(([t,x,y,g])=>`${(g?GUEST[g]:ELEM[t]).short}${Math.round(100*Math.max(.3,S.hp[g||t]??1))}%`).join(' ');return;}
-  $('eWStat').innerHTML=`🎯 ${next<0?X7?X7C.doneTxt:'五章全部完成！自由探索、練功、找寶箱':!mazeOK(next)&&save.stars[next-1]>0?`走出「${MAZES.find(m=>m.gate===next).name}」`:`第 ${lvName(next)} 關「${LEVELS[next].name}」`}`+(hurt?`<br>🩹 ${hurt}（回家或住旅館可補滿）`:'');
+  $('eWStat').innerHTML=`🎯 ${next<0?X7?X7C.doneTxt:BOOK===6?'五座日本童話島全部完成！自由探索、練功、找寶箱':'五章全部完成！自由探索、練功、找寶箱':!mazeOK(next)&&save.stars[next-1]>0?`走出「${MAZES.find(m=>m.gate===next).name}」`:`第 ${lvName(next)} 關「${LEVELS[next].name}」`}`+(hurt?`<br>🩹 ${hurt}（回家或住旅館可補滿）`:'');
 }
 function interact(o){
   if(o.kind==='maze'&&!mazeShown(MAZES[o.i])&&!save.maze[MAZES[o.i].id])return say([['系統','入口的石門緊閉著，似乎還沒到時候。繼續冒險，路就會打開。']]);
@@ -5455,7 +5479,7 @@ function interact(o){
   if(o.id==='mom'){
     const n=j9Next();
     return say(n<0?[[who,'奶奶平安就好。你長大了，會自己想、自己查證了。']]
-      :[[who,'走大路、別耽擱、別隨便相信陌生人。'],[who,`下一步是「${LEVELS[n].name}」，找有「！」的地方。${n>=6?'第二章很硬，記得先練功、買裝備！':''}`]],
+      :[[who,'走大路、別耽擱、別隨便相信陌生人。'],[who,`下一步是「${LEVELS[n].name}」，找有「！」的地方。${n>=6&&n<11&&BOOK===1?'第二章的敵人會挑弱的打，記得先練功、買裝備！':''}`]],
       [['重打已過關卡',showMap],['知道了']].concat(((save.fruits||{}).apple||0)>=3?[['用 3 顆蘋果做派',()=>goCook(who)]]:[]).concat(!q.granny?[['有什麼要幫忙的嗎',()=>say([[who,'包蛋糕的紅布巾被風吹到村子西北的樹林了，幫我找回來好嗎？']],[['好',()=>{q.granny=1;store();}],['晚點']])]]:q.granny===2?[['布巾找到了',()=>{q.granny=3;save.items.pie+=3;gain(50);say([[who,'謝謝！這 3 個蘋果派帶在路上。'],['系統','獲得 🥧×3、經驗 +50']]);}]]:[]));
   }
   if(o.id==='wood'){
@@ -5535,6 +5559,7 @@ function showWorld(){if(typeof netQuit==='function'&&NET.on)netQuit();
   $('eWorld').style.display='block';hud();
   if(!inWorld){inWorld=true;wresize();requestAnimationFrame(wloop);}
   if(mz){}
+  else if(first&&BOOK===6&&j9Epi()){}
   else if(!first&&cleared(10)&&!save.quest.epi2){save.quest.epi2=1;store();
     say([['偷懶大熊','呼啊……我睡了多久？蜂蜜都沒採！'],['無知獸的黑影','嘖，偷懶的力量也被破解了。下一個，讓你們糊里糊塗……'],
       ['系統','奪回《知識之書》第二頁：「扎實」。'],['磚屋小豬','走吧，我跟你一起去！'],['傑克','（遠方）我的魔豆長出一根通天藤蔓……雲上有人在吹牛！'],['系統','第三章「傑克與魔豆」開始！小豬島東邊的長橋放下來了，過橋去魔豆島。']]);}
@@ -5997,7 +6022,15 @@ const ISLES=[
  {n:'魔豆島',x:138,y:48,done:()=>cleared(15),open:()=>isle3()},
  {n:'小美人魚之島',x:238,y:96,done:()=>cleared(20),open:()=>isle4()},
  {n:'第五島',x:232,y:208,done:()=>false,open:()=>isle5()}];
+/* 第六冊：只列日本五島；第一冊、其他冊各自的島 */
+const HB_ISLE6=()=>{
+  const L=ISLES.slice(5),pic=['i12','i13','i14','i15','i16'],cur=L.findIndex(i=>i.open()&&!i.done());
+  return L.map((i,k)=>{const op=i.open(),a=25+6*k,st=save.stars.slice(a,a+6).reduce((t,v)=>t+(v||0),0);
+    return`<div class="card" style="${k===cur?'outline:3px solid #ffb300':''}"><img src="j9/cine/${pic[k]}.webp" alt="" style="flex:none;width:104px;height:104px;object-fit:contain${op?'':';filter:brightness(0) opacity(.3)'}"><div><b>${op?i.n:'？？？'}</b><br><span class="tag ${k===cur?'go1':''}">${i.done()?'已完成':op?(k===cur?'目前在這裡':'可以去'):'未解鎖'}</span><br><small>${op?`★ ${st} / 18`:'打倒上一座島的島主，橋就會出現。'}</small></div></div>`;}).join('')+
+  (L.every(i=>i.done())?'<small>五座日本童話島全部完成！</small>':'<small>五座島用橋依序連起來。</small>');
+};
 HB_ISLE=()=>{
+  if(BOOK===6)return HB_ISLE6();
   const C=[150,150],P=[...ISLES.filter(i=>i.link===undefined).map(i=>[i.x,i.y]),C];
   const bridge=(a,b)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#a9703f" stroke-width="5" stroke-dasharray="3 3" stroke-linecap="round"/>`+(PICS.isle_bridge?`<image href="${PICS.isle_bridge.src}" x="${mx-22}" y="${my-22}" width="44" height="44" transform="rotate(${Math.abs(ang)>90?ang-180:ang} ${mx} ${my})"/>`:'');};
   let g='';for(let i=0;i<P.length-1;i++)g+=bridge(P[i],P[i+1]);ISLES.filter(i=>i.link!==undefined).forEach(i=>g+=bridge([ISLES[i.link].x,ISLES[i.link].y],[i.x,i.y]));
@@ -6056,9 +6089,9 @@ const HB=[
   (own.length>6&&!bagOpen?'':own.length?'<div class="hgrid">'+own.map(g=>`<div class="card" data-it="g:${g}"><span>${gPic(g)}</span><b>${GEAR[g][1]}${gLvTag(g)}</b><br><small>${gTier(g)?gTier(g)+'<br>':''}${wear(g)}</small></div>`).join('')+'</div>':'<div class="card"><div>還沒有裝備。找鐵匠阿鐵買，或到迷宮深處找。</div></div>')+
   `<div class="card"><div>⚒️ 鐵匠強化：攻擊 +${save.forge*2}</div></div>`;},
  ()=>{const q=save.quest,n=j9Next(),sum=(a,b)=>save.stars.slice(a,b).reduce((t,v)=>t+(v||0),0);
-  const main=n<0?'五章全部完成！自由探索、練功、找寶箱':!mazeOK(n)&&save.stars[n-1]>0?`走出「${MAZES.find(m=>m.gate===n).name}」`:`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`;
+  const main=n<0?(BOOK===6?'五座日本童話島全部完成！':'五章全部完成！')+'自由探索、練功、找寶箱':!mazeOK(n)&&save.stars[n-1]>0?`走出「${MAZES.find(m=>m.gate===n).name}」`:`第 ${lvName(n)} 關「${LEVELS[n].name}」：找地圖上的「！」`;
   const row=(name,state,hint)=>`<div class="card"><div><b>${name}</b> <span class="tag ${state==='進行中'||state==='可回報'?'go1':''}">${state}</span><br><small>${hint}</small></div></div>`;
-  const maze=MAZES.map(m=>{if(!mazeShown(m)&&!q[m.id])return row('？？？迷宮','未發現','繼續冒險就會出現。');
+  const maze=MAZES.filter(m=>BOOK===6?m.gate>=25:m.gate<25).map(m=>{if(!mazeShown(m)&&!q[m.id])return row('？？？迷宮','未發現','繼續冒險就會出現。');
     const S=save.maze[m.id]||{got:{}},got=Object.keys(S.got||{}).filter(k=>k[0]==='c').length,all=m.map.join('').split('c').length-1,legend=save.gear[m.gear];
     return row(m.name,legend&&q[m.id]?'完成':q[m.id]?'已走出':'未走出',`寶箱 ${got} / ${all}　傳說寶物：${legend?GEAR[m.gear][1]:'還沒找到'}`);}).join('');
   const bricks=(q.brickA?1:0)+(q.brickB?1:0)+(q.brickC?1:0);
@@ -6073,7 +6106,7 @@ const HB=[
    row('魚湯食材',q.w_fisher?'完成':'未完成',q.w_fisher?'阿海喝到魚湯了。':'到河邊釣 2 條魚，給漁夫阿海。'),
    row('送信',q.w_post?'完成':'未完成',q.w_post?'小豬郵差的信送到了。':'幫小豬郵差回答三個信件的問題。'),
    isle2()?row('三塊好磚',q.qm===2?'完成':q.qm&&bricks===3?'可回報':q.qm?'進行中':'未接',q.qm===2?'爐子修好了。':q.qm?`已找到 ${bricks} / 3，翻翻小豬島的房子。`:'拜訪磚匠老石家。'):row('？？？','未發現','過橋到下一座島看看。')].join('');
-  return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
+  return`<h4>主線</h4><div class="card"><div><b>🎯 ${main}</b><br><small>${BOOK===6?ISLES.slice(5).map((I,k)=>I.open()?`${I.n.replace('之島','')} ★${sum(25+6*k,31+6*k)} / 18`:'').filter(Boolean).join('　'):`第一章 ★${sum(0,6)} / 18　第二章 ★${sum(6,11)} / 15　第三章 ★${sum(11,16)} / 15　第四章 ★${sum(16,21)} / 15　第五章 ★${sum(21,25)} / 12`}</small></div><button id="hbLv">關卡選單</button></div><h4>迷宮</h4>${maze}<h4>支線</h4>${side}`;}
 ];
 const HB_SET=()=>`<h4>存檔與設定</h4>
   ${gradeCard()}${cloudCard()}${window.CINE?CINE.card():''}${cleared(24)?`<div class="card"><div><b>觀看結局</b><br><small>重看全破的結尾。</small></div><button id="hbFin">觀看</button></div>`:''}${STU.on||CLOUD.ok?'':`<div class="card"><div><b>存檔備份／還原</b><br><small>複製存檔碼備份，或貼上存檔碼還原。</small></div><button id="hbSv">開啟</button></div>`}
@@ -7259,7 +7292,7 @@ if(J9IM){const O=J9ORG0;
   if(typeof wander!=='undefined')wander=null;}
 // 石燈籠是擺設，不是會說話的人：從路人名單拿掉，改成地圖上的石燈籠
 var J9LANT=[];const J9DECW={'石燈籠':['i11',1.5],'龍宮的鳥居':['i10',2.4]};for(let i=WALKERS.length-1;i>=0;i--){const d=J9DECW[WALKERS[i].name];if(d&&WALKERS[i].y>=46){J9LANT.push([WALKERS[i].x,WALKERS[i].y,d[0],d[1]]);WALKERS.splice(i,1);}}
-if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){fetch('j9/layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(L=>{if(L){j9RMLayout(L);j9ApplyLayout(L);}j9SakuraFill(L);try{j9Onsen();}catch(e){console.error(e);}try{if(typeof inWorld==='undefined'||inWorld)j9Unstick();}catch(e){}}).catch(()=>{try{j9SakuraFill();}catch(e){}try{j9Onsen();}catch(e){}});}
+if(typeof fetch==='function'&&typeof j9Show==='function'&&j9Show()){(function lay(n){return fetch('j9/layout.json',{cache:n?'reload':'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(e=>n<5?new Promise(z=>setTimeout(z,600*(n+1))).then(()=>lay(n+1)):Promise.reject(e));})(0).then(L=>{if(L){j9RMLayout(L);j9ApplyLayout(L);}j9SakuraFill(L);try{j9Onsen();}catch(e){console.error(e);}try{if(typeof inWorld==='undefined'||inWorld)j9Unstick();}catch(e){}}).catch(()=>{try{j9SakuraFill();}catch(e){}try{j9Onsen();}catch(e){}});}
 function j9Solid(x,y){return j9Show()&&!!J9SOL&&J9SOL.has(x+','+y);}
 function j9Objs(o){
   if(!j9Show())return;
@@ -9491,7 +9524,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="moves.js?v=7"></script>
 <script src="moves2.js?v=3"></script>
 <script src="trans.js?v=1"></script>
-<script src="cine.js?v=4"></script>
+<script src="cine.js?v=5"></script>
 <script src="books/film.js?v=3"></script>
 <script>if(BOOK<3)document.write("<script src=\"books/film"+BOOK+".js?v=2\"><\/script>");</script>
 <script src="books/start.js?v=3"></script>
@@ -9513,7 +9546,7 @@ if(typeof wander!=='undefined')wander=null;
 <script src="moves3.js?v=2"></script>
 <script src="kirie.js?v=2"></script>
 <script src="books/grade.js?v=1"></script>
-<script src="books/live.js?v=2"></script>
+<script src="books/live.js?v=3"></script>
 <script src="books/ultart.js?v=4"></script>
 <script src="books/bossq.js?v=1"></script>
 <script src="books/load.js?v=1"></script>

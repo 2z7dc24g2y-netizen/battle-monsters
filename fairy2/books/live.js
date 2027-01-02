@@ -9,12 +9,14 @@ const STAY=/^(port_|fw_|os_(sign|shateki|pingpong|manju|milk|bandai|massage)$|j9
  KID=/^(v_boy|v_bao|v_girl|x_mk|x_gold|dog|j_boy|j9_snowkid|npc_islandkid|os_kid|hansel|x_hong|b_ratbake|rabbit|x_rabbit|d_girl4|d_fgirl|x_yaob|b_wduck|b_turkeykid)/,
  OLD=/^(grandma|tongbei|x_gao|x_chen|x_tudi|b_oldduck|cobbler|v_mason|c_camel|x_ox|j9_baasan|j_baasan|npc_captain|b_mole|pun_pian)/,
  DULL=/lamp|nimbus|carpet|perch|duck|hay|shroom|well|flag|page|note|coral|shell|lava|rose|spine|tree|dew|stele|nest/,
+ /* 台詞就說自己不會動的人（站崗、排隊、躺著曬太陽、泡湯、冰住、生鏽） */
+ HOLD=/老猴|^蝦兵|退休蝦兵|號王子|站著的騎士|生鏽的騎士|番台|喝咖啡牛奶/,HSAY=/在站崗|只會站崗|動不了|我躺在|泡在(溫泉|湯)|走不動/,
  SELL=/老闆|攤|賣|師傅|小販|店|裁判|司儀|畫|博士|團長/;
 const hyp=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),K=(x,y)=>x+','+y,R=Math.random,ri=(a,b)=>a+R()*(b-a),any=L=>L[Math.floor(R()*L.length)];
 const isNight=()=>!!(window.MOOD&&MOOD.night());
 let DEC_=null,decFor=null;
 const decs=()=>{if(decFor!==wander){decFor=wander;DEC_=objects().filter(o=>o.kind==='j9d'&&typeof J9DI!=='undefined'&&J9DI[o.art]&&!DULL.test(o.art));}return DEC_;};
-const stay=w=>{const a=String(w.art);if(STAY.test(a))return true;if(ROAM.test(a))return false;if(!w.act)return false;if(SELL.test(w.name))return true;return decs().some(o=>hyp(o,w)<=3);};
+const stay=w=>{const a=String(w.art);if(a==='d_clockm'||a==='x_tudi'&&BOOK===5&&(save.x7i||1)===6||STAY.test(a)||HOLD.test(w.name)||HSAY.test((w.say||[]).join()))return true;if(ROAM.test(a))return false;if(!w.act)return false;if(SELL.test(w.name))return true;return decs().some(o=>hyp(o,w)<=3);};
 const init=(w,now)=>{w.lv=1;w.stay=stay(w);w.rad=w.act||w.quest||w.fx?8:14;const a=String(w.art);w.sp=KID.test(a)?ri(1.9,2.4):OLD.test(a)?ri(.75,.95):ri(1.1,1.45);w.md='idle';w.t=now+ri(300,7000);w.face=R()<.5?1:-1;w.fs=w.face;w.rt=[];w.wt=0;w.ph=R()*9;};
 /* ---- 聊天（短句，一人一句） ---- */
 const TALK_=[['吃飽沒？','剛吃飽！'],['今天好熱','心靜自然涼'],['你瘦了！','是衣服變大'],['要去哪？','隨便走走'],['早安！','已經下午了'],['借我十塊','我先走了'],['你看那朵雲','像雞腿'],['好久不見','我們剛剛才見'],['小紅帽來了','快點裝忙'],['最近好嗎？','還在呼吸'],['聽說有魔王','先吃飯再說'],['你走好快','在躲我老婆'],['作業寫完沒','別提了'],['好想放假','你有上班嗎'],['剛剛那是誰','就那個誰'],['天氣真好','適合睡覺'],['腳好痠','才走三步'],['你擋到我了','路是大家的'],['要不要比賽','我認輸'],['小聲一點','我沒說話'],['等我一下','你慢慢來'],['晚餐吃什麼','隨便'],['隨便是什麼','就是都不要']],
@@ -44,7 +46,7 @@ function plan(w,now){const {m,q}=reach(w,now);if(q.length<5)return rest(w,now,60
 let last=0,planAt=0;
 const LIVE=window.LIVE={mv:0,hid:0,stay,dump:()=>walkers().filter(w=>w.lv).map(w=>[w.name,w.stay?'固定':w.md,w.x,w.y,w.ox,w.oy,w.rt.length])};
 wanderStep=function(now){const dt=Math.min(.12,(now-last)/1000);last=now;if(mz||room){LIVE.mv=0;return;}
- const W=walkers(),goal=path.length?path[path.length-1]:null,pk=path.length?new Set(path.map(p=>K(p[0],p[1]))):null;let mv=0,hd=0,planned=false;
+ const W=walkers(),goal=path.length?path[path.length-1]:null,_g=goal&&(lastGoal=goal),pk=path.length?new Set(path.map(p=>K(p[0],p[1]))):null;let mv=0,hd=0,planned=false;
  for(const w of W){if(!w.lv)init(w,now);if(w.fs!==w.face)w.fs+=Math.sign(w.face-w.fs)*Math.min(Math.abs(w.face-w.fs),dt*9);if(w.stay)continue;
   if(Math.abs(w.x-P0.x)+Math.abs(w.y-P0.y)>34||(w.when&&!w.when()))continue;   // 太遠的先不動，省電
   /* 先把這一步走完 */
@@ -60,10 +62,20 @@ wanderStep=function(now){const dt=Math.min(.12,(now-last)/1000);last=now;if(mz||
   if(w.md==='walk'){const n=w.rt[0];if(!n){const f=w.end;w.end=null;rest(w,now);if(f)f(now);continue;}
    if(now<w.hw)continue;const [x,y]=n;
    if((pk&&pk.has(K(x,y)))||(x===P0.x&&y===P0.y)||!okT(x,y)||objAt(x,y)){w.hw=now+ri(350,800);if(++w.wt>4)rest(w,now,400,1500);continue;}
+   /* 前面是一格寬的窄路：玩家在附近就先讓，不要進去對撞 */
+   if(narrowAt(x,y)&&!narrowAt(w.x,w.y)&&Math.abs(x-P0.x)+Math.abs(y-P0.y)<9){rest(w,now,900,2600);continue;}
    w.wt=0;w.rt.shift();w.x=x;w.y=y;mv=1;continue;}
   if(now<w.t)continue;
   if(planned||now-planAt<120)continue;planned=true;planAt=now;plan(w,now);}
  LIVE.mv=mv;LIVE.hid=hd;};
+/* 擋在路上的路人：找路時當作可以錯身，走到那格就和他換位置。點他本人還是會說話 */
+const soft=o=>o&&o.kind==='walker'&&o.lv&&!o.stay&&!mz&&!room;
+let lastGoal=null;
+{const r0=route;route=function(tx,ty){const p=r0(tx,ty);if(p||mz||room)return p;
+  const ob=objAt;objAt=function(x,y){const o=ob(x,y);return soft(o)&&!(x===tx&&y===ty)?null:o;};try{return r0(tx,ty);}finally{objAt=ob;}};
+ const s0=stepTo;stepTo=function(x,y){const o=objAt(x,y);
+  if(soft(o)&&(path.length||(!(lastGoal&&lastGoal[0]===x&&lastGoal[1]===y)&&narrowAt(x,y)))){o.x=P0.x;o.y=P0.y;o.rt=[];o.end=null;o.md='idle';o.t=performance.now()+400;sayB(o,'借過借過',performance.now(),1100);}
+  return s0.apply(this,arguments);};}
 /* 在屋裡的人先不出現 */
 {const o0=objects;objects=function(){const L=o0();return LIVE.hid&&!mz&&!room?L.filter(o=>!(o.kind==='walker'&&o.hide)):L;};}
 /* ---- 走路的樣子：一步一步、左右搖、轉身翻面 ---- */

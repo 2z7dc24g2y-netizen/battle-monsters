@@ -6,7 +6,7 @@
 const KAI='"Kaiti TC","BiauKai","DFKai-SB","STKaiti","Noto Serif CJK TC",serif',SANS='"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif';
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,P=(t,a,d)=>cl((t-a)/d),out=x=>1-(1-x)**3,inn=x=>x*x*x,io=x=>x*x*(3-2*x),back=x=>1+2.7*(x-1)**3+1.7*(x-1)**2,R=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);},nz=(t,s)=>Math.sin(t*1.3+s)*.5+Math.sin(t*2.7+s*2.1)*.3+Math.sin(t*5.1+s*3.7)*.2;
 const IM={},LC={};let root,cv,g,W,H,D,top_,ph,S,VW,cur=null,vig;const VH=800;
-const get=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>{IM[n].im=i;r(i);};i.onerror=()=>{delete IM[n];r(null);};i.src=n[0]==='@'?(PICS[n.slice(1)]||{}).src||'x':n.includes('/')?n:(n==='j_bulb'?'j9/img/':'j9/cine/')+n+'.webp';}));
+const get=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>{if(IM[n])IM[n].im=i;r(i);};i.onerror=()=>{delete IM[n];r(null);};i.src=n[0]==='@'?(PICS[n.slice(1)]||{}).src||'x':n.includes('/')?n:(n==='j_bulb'?'j9/img/':'j9/cine/')+n+'.webp';}));
 const im=n=>IM[n]&&IM[n].im;
 // 打光：乘色＋一側輪廓光，算一次就存起來
 function lit(n,L){const i=im(n);if(!i)return null;if(!L)return i;const k=n+JSON.stringify(L);if(LC[k])return LC[k];const w=i.width,h=i.height,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='multiply';if(L.g){const e=q.createLinearGradient(0,0,0,h);L.g.forEach((c,j)=>e.addColorStop(j/(L.g.length-1),c));q.fillStyle=e;}else q.fillStyle=L.m||'#fff';if(L.sil){q.globalCompositeOperation='source-in';q.fillStyle=L.sil;}q.fillRect(0,0,w,h);q.globalCompositeOperation='destination-in';q.drawImage(i,0,0);
