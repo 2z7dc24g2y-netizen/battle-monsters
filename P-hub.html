@@ -66,7 +66,7 @@ body{background:#86b8c2}
 .card>span:last-child{min-width:0}
 @media (max-width:560px){.card{flex-direction:column;text-align:center;padding:8px 6px;gap:4px}.card .ic{width:38px;height:38px}.card h3{font-size:15px}.card .meta{font-size:11px}}
 .bubble{display:flex;gap:10px;align-items:center;background:rgba(255,250,243,.96);border-radius:16px;padding:6px 8px 6px 10px;font-size:14.5px;font-weight:700;box-shadow:var(--shadow)}
-.bubble img{width:40px;height:40px;object-fit:contain;flex:none;image-rendering:pixelated}
+.bubble img{width:40px;height:40px;object-fit:contain;flex:none;image-rendering:pixelated}img[src*="stand/water"]{image-rendering:auto!important}
 .bubble .go{margin-left:auto}
 .hint{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 86px);font-size:12px;background:rgba(255,250,243,.9);padding:6px 14px;border-radius:99px;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .6s}
 @media (max-width:520px){.hint{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 190px)}}
@@ -243,10 +243,10 @@ html,body{background:transparent!important}
 <div class="fx" id="fx"><div class="box" id="fxBox"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=4"></script><script src="p-stand.js?v=9"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=5"></script><script src="p-stand.js?v=9"></script>
 <script src="gear.js?v=t1"></script>
 <script src="p-core.js?v=s12"></script><script src="school-p.js?v=3"></script><script src="hanabi.js?v=2"></script><script src="ending.js?v=1"></script>
-<script>var MON_FILES=["earth1", "earth2", "earth3", "elec1", "elec2", "elec3", "fire1", "fire2", "fire3", "water1", "water2", "water3", "wood1", "wood2", "wood3"],MON_V=7;window.MON_ANIM=window.MON_ANIM||{};function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]&&MON_FILES.indexOf(k)>=0}),n=need.length;if(!n)return cb();need.forEach(function(k){var s=document.createElement("script");s.src="mon/"+k+".js?v="+MON_V;s.onload=s.onerror=function(){if(--n===0)cb()};document.head.appendChild(s)})}</script>
+<script>var MON_FILES=["earth1", "earth2", "earth3", "elec1", "elec2", "elec3", "fire1", "fire2", "fire3", "water1", "water2", "water3", "wood1", "wood2", "wood3"],MON_V=8;window.MON_ANIM=window.MON_ANIM||{};function loadMon(keys,cb){var need=keys.filter(function(k,i){return keys.indexOf(k)===i&&!MON_ANIM[k]&&MON_FILES.indexOf(k)>=0}),n=need.length;if(!n)return cb();need.forEach(function(k){var s=document.createElement("script");s.src="mon/"+k+".js?v="+MON_V;s.onload=s.onerror=function(){if(--n===0)cb()};document.head.appendChild(s)})}</script>
 <script>
 (function(){
 'use strict';

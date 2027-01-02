@@ -431,7 +431,7 @@ const tierOf=lv=>(!LOGIN||FAIR)?0:Math.min(5,Math.floor(lv/6));
 const ANIM={};
 function monKey(el,st){return MONKEY[el]+st}
 function loadMon(key){if(ANIM[key])return;ANIM[key]={};const sc=document.createElement('script');sc.src='../mon/'+key+'.js';sc.onload=()=>{const A=(window.MON_ANIM||{})[key];if(!A)return;['idle','skill'].forEach(a=>{if(!A[a])return;const im=new Image();im.onload=()=>drawPick();im.src=A[a].src;ANIM[key][a]=Object.assign({img:im},A[a])});drawPick()};document.head.appendChild(sc)}
-function monFrame(key,act,f){const a=ANIM[key]&&(ANIM[key][act]||ANIM[key].idle);if(!a||!a.img.complete||!a.img.naturalWidth)return null;return{img:a.img,sx:(f%a.frames)*a.w,w:a.w,h:a.h,face:a.face}}
+function monFrame(key,act,f){const a=ANIM[key]&&(ANIM[key][act]||ANIM[key].idle);if(!a||!a.img.complete||!a.img.naturalWidth)return null;return{img:a.img,sx:(f%a.frames)*a.w,w:a.w,h:a.h,face:a.face,px:a.pixel}}
 const post=m=>{if(LAB&&parent!==window)try{parent.postMessage(m,location.origin)}catch(e){}};
 let actT=0;document.addEventListener('pointerdown',()=>{const t=Date.now();if(t-actT>5000){actT=t;post({boss:'act'})}},{capture:true});
 if(LAB){$('#leave').hidden=false;$('#leave').onclick=()=>post({boss:'close'})}
@@ -445,7 +445,7 @@ picks.innerHTML=SL.map((o,i)=>{const k=o.k,e=EL[k],win=Object.keys(BEAT).find(x=
  return `<div class="pk${m?' lab':''}" data-i="${i}" style="--c:${e.c};--c2:${e.c2}">${m?'<canvas class="mp" width="200" height="200"></canvas>':''}<img src="a/top_${k}.png" alt="${nm}"><h3>${nm}${m?' Lv'+m.lv:''}</h3><i>${e.n}屬性</i><p>必殺技 <b>${e.ult}</b>：${e.ud}。<br>${BEAT[k]?`剋制 ${m?EL[BEAT[k]].n+'屬性':bt}（傷害 +30%），被 ${m?EL[win].n+'屬性':wn} 剋制。`:'不剋制誰，也不被誰剋制。'}${m&&!FAIR?'<br>等級加成：攻擊 +'+tierOf(m.lv)*5+'%、受傷 −'+tierOf(m.lv)*4+'%、暴擊 '+(5+tierOf(m.lv)*3)+'%':''}</p></div>`}).join('');
 $('#dots').innerHTML=SL.map(()=>'<span></span>').join('');
 function drawPick(){$('#dots').querySelectorAll('span').forEach((d,i)=>d.classList.toggle('on',i===sel));
- picks.querySelectorAll('.pk').forEach((p,i)=>{const c=p.querySelector('.mp'),o=SL[i];if(!c||!o.m)return;const fr=monFrame(monKey(o.k,o.m.st),'idle',0);if(!fr)return;const x=c.getContext('2d');x.clearRect(0,0,200,200);x.imageSmoothingEnabled=false;const sc=Math.min(200/fr.w,200/fr.h);x.drawImage(fr.img,fr.sx,0,fr.w,fr.h,(200-fr.w*sc)/2,200-fr.h*sc,fr.w*sc,fr.h*sc)})}
+ picks.querySelectorAll('.pk').forEach((p,i)=>{const c=p.querySelector('.mp'),o=SL[i];if(!c||!o.m)return;const fr=monFrame(monKey(o.k,o.m.st),'idle',0);if(!fr)return;const x=c.getContext('2d');x.clearRect(0,0,200,200);x.imageSmoothingEnabled=!fr.px;x.imageSmoothingQuality='high';const sc=Math.min(200/fr.w,200/fr.h);x.drawImage(fr.img,fr.sx,0,fr.w,fr.h,(200-fr.w*sc)/2,200-fr.h*sc,fr.w*sc,fr.h*sc)})}
 const goPick=(i,smooth)=>{i=(i+SL.length)%SL.length;picks.scrollTo({left:i*picks.clientWidth,behavior:smooth?'smooth':'auto'})};
 let pkT=0;picks.addEventListener('scroll',()=>{clearTimeout(pkT);pkT=setTimeout(()=>{const i=Math.max(0,Math.min(SL.length-1,Math.round(picks.scrollLeft/Math.max(1,picks.clientWidth))));sel=i;cfg.el=SL[i].k;if(!LOGIN)save();drawPick()},60)});
 $('#pv').onclick=()=>goPick(sel-1,true);
