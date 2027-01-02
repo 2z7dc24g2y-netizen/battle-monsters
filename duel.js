@@ -136,14 +136,14 @@ function wireWalk(){var bw=$('bWalk'),go=$('avGo');if(!bw||!go||typeof enterWalk
 /* 套裝提示：換上有加成的服裝時浮出小視窗 */
 var lastSet=null,lastAv=null;
 function curTotal(){try{return GEAR.total(avatar,AV_OPTS)}catch(e){return null}}
-function islCount(){var c={};try{Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat],i=avatar[cat];if(i==null||!o.lock)return;var code=o.lock[i];if(!code||!o.names)return;var I=String(code)[0];if(/[A-Q]/.test(I))c[I]=(c[I]||0)+1})}catch(e){}return c}
+function islCount(){var c={};try{Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat],i=avatar[cat];if(i==null||!o.lock||o.cos)return;var code=o.lock[i];if(!code||!o.names)return;var I=String(code)[0];if(/[A-Q]/.test(I))c[I]=(c[I]||0)+1})}catch(e){}return c}
 function pop(html,gold){var el=$('setPop');if(!el){el=document.createElement('div');el.id='setPop';document.body.appendChild(el);
   var st=document.createElement('style');st.textContent='#setPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:9999;max-width:min(92vw,380px);padding:12px 16px;border-radius:18px;background:#fffaf3;color:#2b2622;box-shadow:0 10px 30px rgba(0,0,0,.25);border:2px solid #e9c46a;font-size:14px;line-height:1.55;transition:transform .45s cubic-bezier(.2,.9,.2,1.2);pointer-events:none}#setPop.show{transform:translate(-50%,0)}#setPop.gold{background:linear-gradient(135deg,#fff3c4,#ffd978);border-color:#d9a21b}#setPop b.t{display:block;font-size:15.5px;font-weight:900;color:#8a5a00;margin-bottom:2px}#setPop .s{display:block;font-size:12.5px;color:#6b5a3a}';document.head.appendChild(st)}
   el.className=gold?'gold':'';el.innerHTML=html;void el.offsetWidth;el.classList.add('show');clearTimeout(pop.t);pop.t=setTimeout(function(){el.classList.remove('show')},gold?3600:2400)}
 function onDress(cat,idx){var tot=curTotal();if(!tot)return;var set=tot.set?tot.set.isl:null;
   if(set&&set!==lastSet){try{SFX.done&&SFX.done()}catch(x){}pop('<b class="t">套裝效果啟動！'+(/[Ww]/.test(set)?tot.set.name:(ISLE_NAMES[set]||set)+'套裝')+'</b>'+(/[Ww]/.test(set)?'風系服裝穿了 '+tot.set.n+' 件，加成給風系理化獸':'同一座島的服裝穿了 '+tot.set.n+' 件：理化獸血量 +5%・攻擊 +2%')+'<span class="s">目前總加成：'+GEAR.fmt(tot.sum)+'</span>',true)}
   else if(!set&&lastSet){pop('<b class="t">套裝效果解除</b>'+(/[Ww]/.test(lastSet)?'風系':(ISLE_NAMES[lastSet]||lastSet)+'的')+'服裝少於 3 件了')}
-  else{var o=AV_OPTS[cat],code=o&&o.lock&&o.lock[idx],b=code&&o.names?GEAR.itemBonus(cat,o.names[idx],code):null;
+  else{var o=AV_OPTS[cat],code=o&&o.lock&&o.lock[idx],b=code&&o.names&&!o.cos?GEAR.itemBonus(cat,o.names[idx],code):null;
     if(b){var I=String(code)[0],c=islCount()[I]||0,nd=GEAR.need?GEAR.need(I,AV_OPTS):3,hint=!set&&c===nd-1&&nd>1?'<span class="s">再穿 1 件'+(ISLE_NAMES[I]||'')+'的服裝，就能湊成套裝</span>':'';pop('<b class="t">'+esc(o.names[idx])+'</b>理化獸加成：'+GEAR.fmt(b)+hint)}}
   lastSet=set}
 function wireSetPop(){if(typeof GEAR==='undefined'||typeof AV_OPTS==='undefined')return;var t=curTotal();lastSet=t&&t.set?t.set.isl:null;
@@ -154,7 +154,7 @@ function wireSetPop(){if(typeof GEAR==='undefined'||typeof AV_OPTS==='undefined'
 /* 換裝清單：同一座島的服裝用同一個顏色，正在湊套裝的標上「套」 */
 var ICOL={A:'#c4602f',B:'#b9790f',C:'#b2566a',D:'#5e8a40',E:'#3f6f99',F:'#3f8a84',G:'#6c9152',H:'#93704a',I:'#b05e12',J:'#c2463a',K:'#3d8fb5',L:'#4a874a',M:'#8a6646',N:'#3f7a55',Q:'#6a5fb0',W:'#1f9e8a',w:'#2fae98'};
 function paintCreator(){var rows=$('avRows');if(!rows||typeof AV_OPTS==='undefined')return;var cnt=islCount(),tot=curTotal(),sets=tot&&tot.sets?tot.sets:[],inSet=function(I){return sets.some(function(x){return x.isl===I})};
-  rows.querySelectorAll('.avc.txt[data-k]').forEach(function(b){if(b.classList.contains('lock'))return;var o=AV_OPTS[b.dataset.k],code=o&&o.lock&&o.lock[+b.dataset.i],I=code?String(code)[0]:'';if(!ICOL[I])return;
+  rows.querySelectorAll('.avc.txt[data-k]').forEach(function(b){if(b.classList.contains('lock'))return;var o=AV_OPTS[b.dataset.k],code=o&&!o.cos&&o.lock&&o.lock[+b.dataset.i],I=code?String(code)[0]:'';if(!ICOL[I])return;
     b.style.color=b.classList.contains('on')?'':ICOL[I];b.style.boxShadow='inset 3px 0 0 '+ICOL[I];
     var nd=GEAR.need?GEAR.need(I,AV_OPTS):3;if(b.classList.contains('on')&&(cnt[I]>=2||inSet(I))&&!b.querySelector('.stag')){var t=document.createElement('span');t.className='stag';t.textContent=inSet(I)?'套':cnt[I]+'/'+nd;t.style.cssText='margin-left:5px;font-size:10.5px;font-weight:800;border-radius:99px;padding:0 5px;line-height:16px;color:#fff;background:'+ICOL[I];b.appendChild(t)}});
   var hint=$('avHint');if(hint&&!$('setLegend')){var l=document.createElement('span');l.id='setLegend';l.style.cssText='display:block;margin-top:4px;font-size:12.5px';hint.appendChild(l)}
@@ -163,10 +163,10 @@ function wirePaint(){var rows=$('avRows');if(!rows)return;var busy=false;new Mut
 
 /* 套裝選單：列出每座島的套裝，一鍵換上，直接看效果 */
 var SETMODE=false;
-function setsInfo(){var out={};Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat];if(!o.lock||!o.names)return;o.lock.forEach(function(code,i){if(!code)return;var I=String(code)[0];if(!ICOL[I])return;
+function setsInfo(){var out={};Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat];if(!o.lock||!o.names||o.cos)return;o.lock.forEach(function(code,i){if(!code)return;var I=String(code)[0];if(!ICOL[I])return;
     var s=out[I]||(out[I]={I:I,items:[],cats:{}});var lk=false;try{lk=isLocked(cat,i)}catch(e){}s.items.push({cat:cat,i:i,name:o.names[i],lock:lk});if(!lk)(s.cats[cat]=s.cats[cat]||[]).push(i)})});
   var WG=(GEAR.WIND_GOD||[]),W={I:'W',items:[],cats:{},nd0:WG.length||3},w={I:'w',items:[],cats:{},nd0:3};
-  if(GEAR.itemEl)Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat];if(!o.lock||!o.names)return;o.names.forEach(function(nm,i){if(!o.lock[i])return;var g=WG.indexOf(nm)>=0;if(!g&&GEAR.itemEl(nm,'')!=='wind')return;var s=g?W:w,lk=false;try{lk=isLocked(cat,i)}catch(e){}
+  if(GEAR.itemEl)Object.keys(AV_OPTS).forEach(function(cat){var o=AV_OPTS[cat];if(!o.lock||!o.names||o.cos)return;o.names.forEach(function(nm,i){if(!o.lock[i])return;var g=WG.indexOf(nm)>=0;if(!g&&GEAR.itemEl(nm,'')!=='wind')return;var s=g?W:w,lk=false;try{lk=isLocked(cat,i)}catch(e){}
     s.items.push({cat:cat,i:i,name:nm,lock:lk});if(!lk)(s.cats[cat]=s.cats[cat]||[]).push(i)})});
   var L=Object.keys(out).map(function(k){return out[k]});if(W.items.length)L.push(W);if(w.items.length)L.push(w);return L}
 function bestPick(cat,list){var best=list[0],bv=-1;list.forEach(function(i){var b=GEAR.itemBonus(cat,AV_OPTS[cat].names[i],AV_OPTS[cat].lock[i])||{},v=0;for(var k in b)v+=b[k];if(v>bv){bv=v;best=i}});return best}

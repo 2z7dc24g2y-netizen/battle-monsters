@@ -54,7 +54,7 @@ function add(sum,k,v){sum[k]=(sum[k]||0)+v}
 /* 由穿搭算出總加成：sum 裡 p_火系_攻擊 這類鍵只套用在那一系的理化獸 */
 function total(avatar,items,qm){var sum={},src=[],isl={},wg=0,wo=0;if(!avatar||!items)return{sum:sum,list:src,set:null,sets:[]};
   if(qm===undefined)qm=window.localStorage?qLoad():{};
-  Object.keys(items).forEach(function(cat){var o=items[cat],i=avatar[cat];if(i==null||!o.names||!o.lock)return;var code=o.lock[i];if(!code)return;var nm=o.names[i],b=itemBonus(cat,nm,code,qOf(qm,cat,nm));if(!b)return;
+  Object.keys(items).forEach(function(cat){var o=items[cat],i=avatar[cat];if(i==null||!o.names||!o.lock||o.cos)return;var code=o.lock[i];if(!code)return;var nm=o.names[i],b=itemBonus(cat,nm,code,qOf(qm,cat,nm));if(!b)return;
     src.push({name:nm,b:b});for(var k in b)add(sum,k,b[k]);if(WIND_GOD.indexOf(nm)>=0)wg++;else if(itemEl(nm,'')==='wind')wo++;var I=String(code)[0];if(/[A-Q]/.test(I))isl[I]=(isl[I]||0)+1});
   var sets=[];Object.keys(isl).forEach(function(I){if(isl[I]<need(I,items))return;var t=tierOf(I);sets.push({isl:I,n:isl[I],tier:t.tier,el:t.el,name:tierName(I)});
     if(t.tier==='god'){for(var k in GOD)add(sum,'p_'+t.el+'_'+k,GOD[k]);var pk=PERK[t.el];for(k in pk)add(sum,'p_'+t.el+'_'+k,pk[k])}
