@@ -272,7 +272,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance
 .btn.green{--b:var(--ok);--bd:#357d4c}
 a.btn{display:inline-block;text-decoration:none}
 /* 木系是精靈，畫得比其他系小一號（底部對齊，不會浮起來） */
-img.el-wood{scale:.78;transform-origin:50% 100%}
+img.el-wood{scale:1;transform-origin:50% 100%}
 .clwrap{display:flex;flex-direction:column;gap:6px}.owner{display:flex;align-items:center;gap:6px;padding:0 4px}.owner select{flex:1;font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#fff}
 .tlist{display:flex;flex-direction:column;gap:8px}.trow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--card-2);border-radius:12px;padding:8px 10px}.trow>span:first-of-type{flex:1;min-width:6em}.trow.off{opacity:.6}
 .pinshow{display:flex;gap:12px}.pinshow>div{flex:1;background:var(--card-2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;text-align:center}.pinshow b{font-size:30px;letter-spacing:.08em}
@@ -441,7 +441,7 @@ section.view{display:flex;flex-direction:column;gap:18px}
 .labmon .art{width:100%;height:210px;display:grid;place-items:center}.labmon .art.st1{height:150px}.labmon .art.st2{height:180px}
 .labmon .art img{max-width:100%;max-height:210px;width:auto;height:auto;display:block}.labmon .art.st1 img{max-height:150px}.labmon .art.st2 img{max-height:180px}
 /* 木系精靈：實驗室主圖用較小的高度（不縮放，保持清楚） */
-.labmon .art img.el-wood{scale:none;max-height:165px}.labmon .art.st1 img.el-wood{max-height:115px}.labmon .art.st2 img.el-wood{max-height:140px}.labmon .art svg{height:100%;width:auto;max-width:100%;display:block}
+.labmon .art svg{height:100%;width:auto;max-width:100%;display:block}
 canvas.anim{width:100%;height:auto;aspect-ratio:1;display:block}
 .labmon .art canvas{cursor:pointer}
 .arena canvas.anim{max-width:170px;margin:0 auto}
@@ -740,7 +740,7 @@ table.pins th,table.pins td{border-bottom-color:rgba(255,255,255,.09)}
 .bf-top .btn{padding:6px 12px;font-size:14px}
 .bf-me{border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;background:#2b2140}
 .bf-me.A{background:linear-gradient(135deg,#1f5fae,#3d8ee0)}.bf-me.B{background:linear-gradient(135deg,#a8321f,#e0583d)}
-.bf-me img{width:72px;height:72px;object-fit:contain;flex:none;image-rendering:pixelated}img[src*="stand/water"]{image-rendering:auto!important}
+.bf-me img{width:72px;height:72px;object-fit:contain;flex:none;image-rendering:pixelated}img[src*="stand/"]{image-rendering:auto!important}
 .bf-me img.bf-card{width:116px;height:auto;image-rendering:auto;border-radius:7px;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .bf-me h2{margin:0;font-size:24px;line-height:1.2}.bf-me p{margin:2px 0 0;font-size:14px;opacity:.9}
 .bf-st{border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.08);font-size:16px;line-height:1.5;text-align:center}
@@ -1088,7 +1088,7 @@ html.boss-on [id^="v-"]{visibility:hidden}
 <div class="toast" id="toast" hidden></div>
 
 <div id="bf" hidden></div><div id="rc-ov" hidden></div><div id="rc-bar" hidden role="button" tabindex="0">戰鬥進行中・點這裡回到戰場</div>
-<script src="xmas.js?v=4"></script><script src="stand-img.js?v=7"></script><script src="hot-w.js?v=1"></script><script src="moves.js?v=1"></script><script src="stand.js?v=20270103a"></script>
+<script src="xmas.js?v=4"></script><script src="stand-img.js?v=11"></script><script src="hot-w.js?v=1"></script><script src="moves.js?v=1"></script><script src="stand.js?v=20270103b"></script>
 <script></script>
 <script></script>
 <script>
@@ -1112,7 +1112,7 @@ function moveList(k) { return '<div class="small" style="margin-top:6px;display:
 /* 圖鑑裡直接看大招：第一次按才載入特效 */
 var ULTV = null;
 function ultView(key) {
-  if (!ULTV) ULTV = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ultfx.js?v=6'; s.onload = ok; s.onerror = function () { ULTV = null; no(); }; document.head.appendChild(s); });
+  if (!ULTV) ULTV = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ultfx.js?v=10'; s.onload = ok; s.onerror = function () { ULTV = null; no(); }; document.head.appendChild(s); });
   ULTV.then(function () {
     var k = key.slice(0, -1), g = function (n, x) { return Object.assign({ img: STAND[n], key: n }, x || {}); }, me = g(key, { self: true }), ts;
     if (k === 'wood') ts = [me, g('fire3'), g('water3')];
@@ -2916,7 +2916,7 @@ function qmemBegin_(mode) {
   return window.QMEM.begin(who);
 }
 function buildBT_(cfg, handlers) {
-  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 9; } catch (e) {} }
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 13; } catch (e) {} }
   var json = function (o) { return JSON.stringify(o).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe');
   f.className = 'btframe'; f.title = '理化獸對戰';
@@ -3294,7 +3294,7 @@ var BFV = { f: null, ready: false, sig: '', last: null };
 function bfViewFrame() {
   var o = $('#bf'); if (BFV.f && BFV.f.isConnected) return BFV.f;
   var cfg = { mode: 'view' };
-  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 9; } catch (e) {} }
+  if (!IS_GAS) { try { cfg.monBase = new URL('mon/', location.href).href; cfg.monV = 13; } catch (e) {} }
   var json = function (x) { return JSON.stringify(x).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
   var f = document.createElement('iframe'); f.id = 'bfv'; f.title = '理化獸戰場'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#1b1426';
   f.srcdoc = BATTLE_TPL.replace('/*__CFG__*/', 'var CFG=' + json(cfg) + ';var STAND=' + json(STAND) + ';');

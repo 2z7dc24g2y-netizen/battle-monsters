@@ -61,7 +61,7 @@ function spriteOf(T,h){var t=T.t.clone();t.needsUpdate=true;var m=new THREE.Spri
 function gY(x,z){try{return groundY(x,z)}catch(e){return .12}}
 /* 圖鑑館：五座展示台上的第三型雕像 */
 function statues(){var i=KIND.indexOf('dex'),g=clickables.filter(function(c){return c.userData.uid===i})[0];if(!g)return;g.updateMatrixWorld(true);
-  DEXS.forEach(function(sp,j){texOf(sp[0]+'3',function(T){var s=spriteOf(T,sp[0]==='wood'?.47:.58);s.center.set(.5,0);var p=g.localToWorld(new THREE.Vector3(sp[1],sp[2],sp[3]));s.position.copy(p);scene.add(s);var y0=p.y;
+  DEXS.forEach(function(sp,j){texOf(sp[0]+'3',function(T){var s=spriteOf(T,sp[0]==='wood'?.58:.58);s.center.set(.5,0);var p=g.localToWorld(new THREE.Vector3(sp[1],sp[2],sp[3]));s.position.copy(p);scene.add(s);var y0=p.y;
     anim.push(function(t){s.position.y=y0+.03+Math.sin(t*1.4+j)*.03})})})}
 /* 散步的理化獸 */
 var MONS=[],sig='';
@@ -69,7 +69,7 @@ function monSig(P){return (P.mons||[]).map(function(m){return m.el+stageOf(lvOf(
 function syncMons(force){var P=readJ('sciIsles.P.v1'),s=monSig(P);if(!force&&s===sig)return;if(s===sig&&MONS.length)return;sig=s;
   MONS.forEach(function(m){scene.remove(m.s);scene.remove(m.sh);if(m.lb){m.lb.el.remove();var k=labels.indexOf(m.lb);k>=0&&labels.splice(k,1)}});MONS=[];
   (P.mons||[]).forEach(function(pm,i){var lv=lvOf(pm.xp||0),stg=stageOf(lv),key=pm.el+stg;
-    texOf(key,function(T){var h=[.4,.56,.78][stg-1]*(pm.el==='wood'?.8:1),s=spriteOf(T,h),a=i*2.1+.6,r=.5+i*.2,H0=home();
+    texOf(key,function(T){var h=[.4,.56,.78][stg-1]*(pm.el==='wood'?1:1),s=spriteOf(T,h),a=i*2.1+.6,r=.5+i*.2,H0=home();
       var m={s:s,i:i,x:H0.x+Math.sin(a)*r,z:H0.z+Math.cos(a)*r,tx:0,tz:0,wait:Math.random()*2,h:h,ph:Math.random()*6,dirR:false};m.tx=m.x;m.tz=m.z;
       var sh=new THREE.Mesh(new THREE.CircleGeometry(.5,18),new THREE.MeshBasicMaterial({color:0x1d3a2c,transparent:true,opacity:.18,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(h*.5,h*.28,1);m.sh=sh;
       scene.add(s);scene.add(sh);
