@@ -98,7 +98,8 @@ function sweet(){const n='糖水姐姐',RD=[['小朋友','10%',10],['老爺爺',
   const S=j9Scene('c2_sug','#ffd8e4','#ffb0c4','幫客人調糖水','',(g,W,H)=>{const f=Math.round(Math.min(19,W*.045)),cx=W*.34,cy=H*.5,bw=W*.36,bh=H*.29,tot=s+w,lv=Math.min(1,tot/220),p=tot?s/tot:0;
    card(g,W,H*.07,f*2.4,'#a83a6a',`${RD[r][0]}要一杯 ${RD[r][1]} 的糖水`,f+1);
    g.fillStyle='#fff9';g.fillRect(cx-bw/2,cy-bh,bw,bh);g.fillStyle=`rgba(${255},${Math.round(225-p*420)},${Math.round(235-p*330)},.95)`;g.fillRect(cx-bw/2,cy-bh*lv,bw,bh*lv);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(cx-bw/2,cy-bh,bw,bh);
-   for(let i=0;i<s/5;i++){g.fillStyle='#fff';g.fillRect(cx-bw*.42+(i%8)*bw*.11,cy-9-Math.floor(i/8)*10,7,7);}
+   /* 有水糖就溶了，不留方糖；只有乾的糖才看得到顆粒 */
+   if(!w)for(let i=0;i<s/5;i++){g.fillStyle='#fff';g.fillRect(cx-bw*.42+(i%8)*bw*.11,cy-9-Math.floor(i/8)*10,7,7);}
    g.textAlign='left';g.fillStyle='#5a1a3a';g.font='900 '+(f+2)+'px sans-serif';g.fillText(`糖 ${s} 公克`,W*.58,H*.27);g.fillText(`水 ${w} 公克`,W*.58,H*.32);g.font='700 '+f+'px sans-serif';g.fillText('糖水一共',W*.58,H*.39);g.font='900 '+(f+5)+'px sans-serif';g.fillText(`${tot} 公克`,W*.58,H*.435);
    card(g,W,H*.54,f*3.9,msg?good?'#1f7a3a':'#b02a1a':'#0003',msg||'濃度＝糖 ÷（糖＋水）。分母是整杯糖水！',f);});
   const B=K.bar(S),ui=()=>{S.T.textContent=`第 ${r+1}／3 位客人`;B.clear();if(done)return B.add(r<2?'下一位':'收攤',()=>{if(r>=2){S.close();return end();}r++;s=w=0;msg='';done=0;ui();},'#e2553d');

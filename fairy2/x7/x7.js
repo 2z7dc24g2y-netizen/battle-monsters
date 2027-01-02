@@ -416,7 +416,7 @@ window.X7K={DIR,X,at_,q,ISL,setPic,svg,O_,roof,TMP,tintFrom,hs,quiz3,day,start,H
 window.X7D={BT:bt,DEC,G,epi,micro,cloudRide,sugar,dough,shadow};
 if(ISL===1&&!B2)start(15,25,W,HH);
 })();
-if(BOOK===4)document.write('<script src="x7/kit.js?v=19"><\/script><script src="b4/b4.js?v=7"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=18"><\/script>');
-else if(BOOK===3)document.write('<script src="x7/kit.js?v=19"><\/script><script src="b3/b3.js?v=7"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=16"><\/script>');
-else if(BOOK===2)document.write('<script src="x7/kit.js?v=19"><\/script><script src="b2/b2.js?v=6"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=16"><\/script>');
-else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=19"><\/script><script src="x7/i'+save.x7i+'.js?v=19"><\/script>');
+if(BOOK===4)document.write('<script src="x7/kit.js?v=19"><\/script><script src="b4/b4.js?v=7"><\/script><script src="b4/i'+(save.x7i||1)+'.js?v=19"><\/script>');
+else if(BOOK===3)document.write('<script src="x7/kit.js?v=19"><\/script><script src="b3/b3.js?v=7"><\/script><script src="b3/i'+(save.x7i||1)+'.js?v=17"><\/script>');
+else if(BOOK===2)document.write('<script src="x7/kit.js?v=19"><\/script><script src="b2/b2.js?v=6"><\/script><script src="b2/i'+(save.x7i||1)+'.js?v=17"><\/script>');
+else if((save.x7i||1)>1)document.write('<script src="x7/kit.js?v=19"><\/script><script src="x7/i'+save.x7i+'.js?v=20"><\/script>');

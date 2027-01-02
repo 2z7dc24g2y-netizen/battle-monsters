@@ -80,7 +80,7 @@ function balance(){const n='秤貨大嬸';
  say([[n,s===1?`砝碼還差 ${3-WN()} 個。先用小的，也可以秤啦。`:'蘋果論顆賣，布論手掌賣，天天吵架。我決定了，以後一律上天平！']],ask);}
 /* 小遊戲二：排水法 */
 function dive(){const n='潛水少年',RD=[['紅珊瑚',30,42,1,0],['三顆珍珠',20,26,3,0],['海螺',50,75,1,0],['軟木塞',40,48,1,1]];
- const play=()=>{let r=0,ok=0,ph=0,t=0,sel=null;const ans=()=>(RD[r][2]-RD[r][1])/RD[r][3],opts=()=>{const a=ans(),[,v1,v2]=RD[r],L=[a];for(const k of [v2,v1,v1+v2,v2-v1,a+4])if(!L.includes(k)&&L.length<4)L.push(k);return L.sort((x,y)=>x-y);};
+ const play=()=>{let r=0,ok=0,ph=0,t=0,sel=null;const ans=()=>(RD[r][2]-RD[r][1])/RD[r][3],opts=()=>{const a=ans(),[,v1,v2]=RD[r],L=[a];for(const k of shuffle([a/2,a+5,v2-v1,v1+v2,v2,a*2]))if(!L.includes(k)&&L.length<4)L.push(k);return shuffle(L);};
   const S=j9Scene('c1_vol','#7fd0e8','#e8f4e0','量一量海裡的寶貝','',(g,W,H,now,S)=>{t+=S.dt||.016;const [nm,v1,v2,k,fl]=RD[r],f=Math.round(Math.min(19,W*.045)),bx=W*.3,bw=W*.22,by=H*.54,bh=H*.36,Y=v=>by-bh*v/90,p=ph?Math.min(1,t*1.4):0,v=v1+(v2-v1)*Math.max(0,(p-.6)/.4);
    card(g,W,H*.07,f*2.3,'#1f5a7a',`${nm}${k>1?'（一樣大）':''}的體積${k>1?'，每顆':''}是多少？`,f);
    g.fillStyle='#ffffff99';g.fillRect(bx,by-bh-14,bw,bh+14);g.fillStyle='#4aa8e0cc';g.beginPath();g.moveTo(bx,Y(v)-5);g.quadraticCurveTo(bx+bw/2,Y(v)+5,bx+bw,Y(v)-5);g.lineTo(bx+bw,by);g.lineTo(bx,by);g.fill();g.strokeStyle='#2a5a7a';g.lineWidth=4;g.strokeRect(bx,by-bh-14,bw,bh+14);g.fillStyle='#8a5a34';g.fillRect(bx-W*.05,by,bw+W*.1,12);

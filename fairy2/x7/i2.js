@@ -56,7 +56,7 @@ const has5=()=>cleared(5);
 function brake(){const n='馬夫',RD=[{v:6,d:20},{v:8,d:28},{v:10,d:38}];
  const play=()=>{let r=0,ok=0,x=0,v=RD[0].v,lean=0,b=0,ph='go',rt=0,msg='',fly=0;
   const S=j9Scene('y_brake','#bfe3f5','#cfe6b0','別讓師父飛出去','',(g,W,H,now,S)=>{const dt=S.dt||.016,Q=RD[r],gy=H*.62,mx=W/22,hx=W*.26,left=Q.d-x;
-   if(ph==='go'){const a=b===2?5:b===1?2:0;v=Math.max(0,v-a*dt);x+=v*dt;lean=Math.max(0,lean+(b===2&&v>0?1.5:-.8)*dt);
+   if(ph==='go'){const a=b===2?5:b===1?2:0;v=Math.max(0,v-a*dt);if(v<.15||(b===0&&v<.6&&Q.d-x<3.5))v=0;x+=v*dt;lean=Math.max(0,lean+(b===2&&v>0?1.5:-.8)*dt);
     if(lean>1){ph='end';fly=.01;msg='煞太猛！馬停了，師父還在往前飛。';}
     else if(v<=0){ph='end';const L=Q.d-x;if(L>=0&&L<=3.5){ok++;msg='停得剛剛好！師父還在打瞌睡。';SFX.ok();}else msg=L>3.5?`太早停了，離寺門還有 ${L.toFixed(1)} 公尺。`:'衝過頭了，撞到寺門！';if(L<0||L>3.5)SFX.no();}
     else if(left<-1.5){ph='end';msg='衝過頭了！要早一點輕輕煞車。';SFX.no();}if(ph==='end'){rt=3.2;if(fly)SFX.no();}}

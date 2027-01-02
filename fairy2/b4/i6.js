@@ -1,6 +1,6 @@
 /* 第四冊第 6 島「布萊梅島」（第四冊結局）：課本第 6 章 力與壓力；格林童話《布萊梅樂隊》＋《勇敢的小裁縫》（造型自己設計） */
 (function(){const K=X7K,{X,at_,q,quiz3,day,svg,O_,man,timber,sh,eye,EMO,card}=K,GR=K.GR,IH=K.IH,SW=K.SW,EL=K.EL,DK=['earth',2,9,'donkey'];
-K.bank('c6.json?v=5','第 6 章 力與壓力');
+K.bank('c6.json?v=6','第 6 章 力與壓力');
 /* ---- 圖（暫代） ---- */
 const ANI=(o)=>svg(204,234,`${sh(102,222,56)}<g ${O_}><path fill="${o.c}" d="M52 216Q44 146 102 138Q160 146 152 216Q102 230 52 216Z"/>${o.back||''}<path fill="${o.c}" d="M46 92Q46 44 102 44Q158 44 158 92Q156 146 102 148Q48 146 46 92Z"/>${o.ear}</g>${o.face}${eye(82,90,7)}${eye(122,90,7)}${o.ex||''}`),
  DONK=(x='')=>ANI({c:'#8a8a9a',ear:'<path fill="#8a8a9a" d="M64 58Q40 24 52 2Q78 12 84 50ZM140 58Q164 24 152 2Q126 12 120 50Z"/>',face:'<path fill="#e4e0da" d="M66 112Q102 92 138 112Q140 144 102 148Q64 144 66 112Z"/><circle cx="90" cy="118" r="4" fill="#4a4448"/><circle cx="114" cy="118" r="4" fill="#4a4448"/><path d="M88 132Q102 140 116 132" stroke="#4a4448" stroke-width="4" fill="none"/><path fill="#5a5060" d="M92 46Q102 20 112 46Q108 62 102 64Q96 62 92 46Z"/>',ex:`<path fill="#e2453a" stroke="#fff" stroke-width="4" d="M66 146Q102 166 138 146L134 164Q102 180 70 164Z"/>${x}`}),
@@ -152,7 +152,7 @@ K.world({name:'布萊梅島',W,HH,start:[21,41],trees:['d_oak','d_pine','d_apl',
  marks:{驢子:()=>q().d6bnd===2?'':q().d6bnd===1&&CN()===3?'！':'？',彈簧婆婆:()=>q().d6spr?'':'？',滑雪教練:()=>q().d6snw?'':'？',船匠大叔:()=>q().d6rft?'':'？'},
  quests:Q=>[['漂走的樂器',Q.d6bnd===2?'完成':CN()===3&&Q.d6bnd?'可回報':Q.d6bnd?'進行中':'未接',Q.d6bnd===1?`找到 ${CN()}／3 樣。`:'舞台旁邊的驢子需要幫忙。'],['彈簧婆婆的秤',Q.d6spr?'完成':'未完成','6 題答對 4 題。西邊的彈簧婆婆。'],['雪地選鞋大賽',Q.d6snw?'完成':'未完成','6 位選對 5 位。東邊的滑雪教練。'],['不會沉的木筏',Q.d6rft?'完成':'未完成','三趟都用最少的木板。浮力社的船匠大叔。'],['加入樂隊',Q.d6mus?'完成':'未完成','到走音音樂教室答對三題。']],
  story:['第四冊　格林魔法廚房・布萊梅島','大食譜，\n只剩下最後一行。\n\n白鴨游得很慢，\n因為船上的人，\n越來越多了。','湖中間的小島，\n傳來好奇怪的聲音。\n\n「伊——啊——」\n「汪——」\n「喵——」\n「咕咕咕——」','「四個頭的大怪獸！」\n\n小紅帽聽了一下，\n小聲地說：\n\n「……牠們，\n好像在唱歌。」'],
- txt:{doneTxt:'第四冊全部完成！第五冊的石頭在東方等你',endTxt:'布萊梅島完成！失敗了，寫下來，再試一次',slowTxt:'太慢了，沙子被風吹光了…',bart:{0:'d_stack6',1:'d_wood6',2:'d_dog6',3:'donkey',4:'d_tailor6',5:'giant4'}}});
+ txt:{doneTxt:'第四冊全部完成！第五冊的石頭在東方等你',endTxt:'布萊梅島完成！最後一行寫好了',slowTxt:'太慢了，沙子被風吹光了…',bart:{0:'d_stack6',1:'d_wood6',2:'d_dog6',3:'donkey',4:'d_tailor6',5:'giant4'}}});
 Object.assign(window.X7D,{spring,snow,raft,band});
 {const w=WALKERS.find(o=>o.name==='安靜的兩兄弟');if(w){const L=w.say;delete w.say;w.act=()=>say(done6()?[['格林哥哥','我們把書名想好了，叫《格林童話》。'],['格林弟弟',['我本來想叫《好吃的蛋糕和其他故事》。','第一頁寫著：獻給每一個，敢做第二次的人。'][Math.floor(Math.random()*2)]]]:[['安靜的兩兄弟',L[Math.floor(Math.random()*2)]]]);}}
 })();
